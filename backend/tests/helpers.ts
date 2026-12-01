@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { Prisma, Role } from '@prisma/client';
 import { prisma } from '../src/lib/prisma';
+import { todayVN } from '../src/lib/dates';
 
 const TABLES = [
   'chat_logs',
@@ -127,9 +128,9 @@ export async function makeBooking(
   });
 }
 
-/** YYYY-MM-DD n days from today (UTC calendar; tests only need relative future/past). */
+/** YYYY-MM-DD n days from today's Vietnam calendar date (the backend's notion of "today"). */
 export function daysFromNow(n: number): string {
-  const d = new Date();
+  const d = new Date(`${todayVN()}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }

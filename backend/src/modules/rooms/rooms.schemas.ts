@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { dateString } from '../../lib/dates';
+import { paginationShape } from '../../lib/pagination';
 
 const money = z.coerce.number().int().min(0).max(1_000_000_000);
 
@@ -13,6 +15,24 @@ export const createRoomSchema = z.object({
   status: z.enum(['active', 'inactive']).optional(),
   amenityCodes: z.array(z.string()).max(50).optional(),
 });
+
+export const stayQuery = z.object({ checkIn: dateString, checkOut: dateString });
+
+export const searchRoomsQuery = z.object({
+  province: z.string().trim().min(1).optional(),
+  checkIn: dateString.optional(),
+  checkOut: dateString.optional(),
+  guests: z.coerce.number().int().min(1).max(50).optional(),
+  minPrice: z.coerce.number().int().min(0).optional(),
+  maxPrice: z.coerce.number().int().min(0).optional(),
+  amenities: z
+    .string()
+    .optional()
+    .transform((s) => (s ? s.split(',').map((c) => c.trim()).filter(Boolean) : [])),
+  ...paginationShape,
+});
+
+export type SearchRoomsQuery = z.infer<typeof searchRoomsQuery>;
 
 // No homestayId: unknown keys are stripped by zod, so a room can never be moved to another homestay.
 export const updateRoomSchema = createRoomSchema.partial();
