@@ -90,8 +90,46 @@ export async function makeRoom(homestayId: number, overrides: Partial<Prisma.Roo
   });
 }
 
-/** Seed the fixed amenity codes (Task 4). */
-export const AMENITY_CODES = [
-  'wifi', 'parking', 'pool', 'kitchen', 'bbq', 'mountain_view', 'sea_view',
-  'pet_friendly', 'air_conditioning', 'breakfast', 'washing_machine', 'balcony',
-];
+export { AMENITY_CODES } from '../src/lib/amenities';
+
+/** Insert the fixed amenity rows (resetDb truncates them). */
+export async function seedAmenities(): Promise<void> {
+  const { AMENITIES } = await import('../src/lib/amenities');
+  await prisma.amenity.createMany({ data: [...AMENITIES], skipDuplicates: true });
+}
+
+export async function addAmenities(roomId: number, codes: string[]): Promise<void> {
+  const rows = await prisma.amenity.findMany({ where: { code: { in: codes } } });
+  await prisma.roomAmenity.createMany({ data: rows.map((a) => ({ roomId, amenityId: a.id })) });
+}
+
+/** Insert a booking directly (bypasses API rules) — for setting up search/delete scenarios. */
+export async function makeBooking(
+  roomId: number,
+  guestId: number,
+  checkIn: string,
+  checkOut: string,
+  overrides: Partial<Prisma.BookingUncheckedCreateInput> = {},
+) {
+  seq += 1;
+  return prisma.booking.create({
+    data: {
+      code: `HST${String(seq).padStart(4, '0')}`,
+      roomId,
+      guestId,
+      checkIn: new Date(`${checkIn}T00:00:00Z`),
+      checkOut: new Date(`${checkOut}T00:00:00Z`),
+      numGuests: 1,
+      totalPrice: 1_000_000,
+      status: 'confirmed',
+      ...overrides,
+    },
+  });
+}
+
+/** YYYY-MM-DD n days from today (UTC calendar; tests only need relative future/past). */
+export function daysFromNow(n: number): string {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
