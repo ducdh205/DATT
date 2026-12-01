@@ -1,0 +1,212 @@
+[
+ {
+  "id": 1,
+  "name": "Quản trị viên",
+  "email": "admin@homestay.local",
+  "phone": null,
+  "role": "admin"
+ },
+ {
+  "id": 2,
+  "name": "Bùi Thị An",
+  "email": "host1@homestay.local",
+  "phone": "0999529223",
+  "role": "host"
+ },
+ {
+  "id": 3,
+  "name": "Hoàng Ngọc Lan",
+  "email": "host2@homestay.local",
+  "phone": "0918728463",
+  "role": "host"
+ },
+ {
+  "id": 4,
+  "name": "Đỗ Thị Yến",
+  "email": "host3@homestay.local",
+  "phone": "0999410741",
+  "role": "host"
+ },
+ {
+  "id": 5,
+  "name": "Dương Thu Châu",
+  "email": "host4@homestay.local",
+  "phone": "0979254563",
+  "role": "host"
+ },
+ {
+  "id": 6,
+  "name": "Phan Văn An",
+  "email": "host5@homestay.local",
+  "phone": "0912575562",
+  "role": "host"
+ },
+ {
+  "id": 7,
+  "name": "Phạm Ngọc Tâm",
+  "email": "host6@homestay.local",
+  "phone": "0980801586",
+  "role": "host"
+ },
+ {
+  "id": 8,
+  "name": "Nguyễn Thu Hùng",
+  "email": "host7@homestay.local",
+  "phone": "0996102525",
+  "role": "host"
+ },
+ {
+  "id": 9,
+  "name": "Bùi Khánh Thảo",
+  "email": "host8@homestay.local",
+  "phone": "0956306997",
+  "role": "host"
+ },
+ {
+  "id": 10,
+  "name": "Phạm Hải Trang",
+  "email": "host9@homestay.local",
+  "phone": "0937338124",
+  "role": "host"
+ },
+ {
+  "id": 11,
+  "name": "Hồ Văn Hà",
+  "email": "guest1@homestay.local",
+  "phone": "0993702683",
+  "role": "guest"
+ },
+ {
+  "id": 12,
+  "name": "Phan Quốc Linh",
+  "email": "guest2@homestay.local",
+  "phone": "0920868105",
+  "role": "guest"
+ },
+ {
+  "id": 13,
+  "name": "Phạm Quốc Dũng",
+  "email": "guest3@homestay.local",
+  "phone": "0912448136",
+  "role": "guest"
+ },
+ {
+  "id": 14,
+  "name": "Phan Thị Nam",
+  "email": "guest4@homestay.local",
+  "phone": "0946164955",
+  "role": "guest"
+ },
+ {
+  "id": 15,
+  "name": "Đặng Thanh Bình",
+  "email": "guest5@homestay.local",
+  "phone": "0997942942",
+  "role": "guest"
+ },
+ {
+  "id": 16,
+  "name": "Vũ Thu Dũng",
+  "email": "guest6@homestay.local",
+  "phone": "0950806024",
+  "role": "guest"
+ },
+ {
+  "id": 17,
+  "name": "Trần Thu Long",
+  "email": "guest7@homestay.local",
+  "phone": "0984374605",
+  "role": "guest"
+ },
+ {
+  "id": 18,
+  "name": "Đặng Quốc Trang",
+  "email": "guest8@homestay.local",
+  "phone": "0925808537",
+  "role": "guest"
+ },
+ {
+  "id": 19,
+  "name": "Đỗ Thị Bình",
+  "email": "guest9@homestay.local",
+  "phone": "0988753260",
+  "role": "guest"
+ },
+ {
+  "id": 20,
+  "name": "Phạm Thanh Châu",
+  "email": "guest10@homestay.local",
+  "phone": "0931244663",
+  "role": "guest"
+ },
+ {
+  "id": 21,
+  "name": "Ngô Thị Nga",
+  "email": "guest11@homestay.local",
+  "phone": "0937308985",
+  "role": "guest"
+ },
+ {
+  "id": 22,
+  "name": "Vũ Bảo Nam",
+  "email": "guest12@homestay.local",
+  "phone": "0921831063",
+  "role": "guest"
+ },
+ {
+  "id": 23,
+  "name": "Huỳnh Quốc Hùng",
+  "email": "guest13@homestay.local",
+  "phone": "0989949389",
+  "role": "guest"
+ },
+ {
+  "id": 24,
+  "name": "Hoàng Khánh Yến",
+  "email": "guest14@homestay.local",
+  "phone": "0986977837",
+  "role": "guest"
+ },
+ {
+  "id": 25,
+  "name": "Trần Đức Vy",
+  "email": "guest15@homestay.local",
+  "phone": "0922969840",
+  "role": "guest"
+ },
+ {
+  "id": 26,
+  "name": "Võ Khánh Lan",
+  "email": "guest16@homestay.local",
+  "phone": "0921931511",
+  "role": "guest"
+ },
+ {
+  "id": 27,
+  "name": "Vũ Gia Linh",
+  "email": "guest17@homestay.local",
+  "phone": "0985899313",
+  "role": "guest"
+ },
+ {
+  "id": 28,
+  "name": "Đỗ Thu Lan",
+  "email": "guest18@homestay.local",
+  "phone": "0991887369",
+  "role": "guest"
+ },
+ {
+  "id": 29,
+  "name": "Huỳnh Văn Lan",
+  "email": "guest19@homestay.local",
+  "phone": "0904308421",
+  "role": "guest"
+ },
+ {
+  "id": 30,
+  "name": "Hồ Quốc Nga",
+  "email": "guest20@homestay.local",
+  "phone": "0935935572",
+  "role": "guest"
+ }
+]
