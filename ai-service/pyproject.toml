@@ -45,3 +45,5 @@ torch = { index = "pytorch-cpu" }
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-q"
+# in-memory Qdrant (tests) ignores payload indexes; the server used in dev/prod honours them
+filterwarnings = ["ignore:Payload indexes have no effect in the local Qdrant"]
