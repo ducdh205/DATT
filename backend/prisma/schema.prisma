@@ -1,0 +1,243 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  guest
+  host
+  admin
+}
+
+enum CancellationPolicy {
+  flexible
+  moderate
+  strict
+}
+
+enum HomestayStatus {
+  published
+  pending_review
+  hidden
+}
+
+enum RoomStatus {
+  active
+  inactive
+}
+
+enum BookingStatus {
+  pending
+  confirmed
+  cancelled
+  completed
+  rejected
+}
+
+enum ApprovalType {
+  late_cancellation
+  homestay_publish
+}
+
+enum ApprovalStatus {
+  pending
+  approved
+  rejected
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  phone        String?
+  role         Role     @default(guest)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  homestays          Homestay[]
+  bookings           Booking[]
+  approvalsRequested ApprovalRequest[] @relation("ApprovalRequester")
+  approvalsDecided   ApprovalRequest[] @relation("ApprovalDecider")
+
+  @@map("users")
+}
+
+model Homestay {
+  id                 Int                @id @default(autoincrement())
+  hostId             Int                @map("host_id")
+  name               String             @db.VarChar(255)
+  province           String
+  district           String?
+  address            String             @db.VarChar(512)
+  description        String             @db.Text
+  houseRules         String             @map("house_rules") @db.Text
+  cancellationPolicy CancellationPolicy @map("cancellation_policy")
+  checkInTime        String             @default("14:00") @map("check_in_time")
+  checkOutTime       String             @default("12:00") @map("check_out_time")
+  lat                Float?
+  lng                Float?
+  status             HomestayStatus     @default(published)
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  host      User              @relation(fields: [hostId], references: [id])
+  rooms     Room[]
+  approvals ApprovalRequest[]
+
+  @@index([province])
+  @@map("homestays")
+}
+
+model Room {
+  id            Int        @id @default(autoincrement())
+  homestayId    Int        @map("homestay_id")
+  name          String
+  roomType      String     @map("room_type")
+  capacity      Int
+  pricePerNight Int        @map("price_per_night")
+  weekendPrice  Int?       @map("weekend_price")
+  areaM2        Float?     @map("area_m2")
+  description   String     @db.Text
+  status        RoomStatus @default(active)
+  deletedAt     DateTime?  @map("deleted_at")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+
+  // Restrict (not Cascade): rooms are soft-deleted and keep booking history; a hard delete of a
+  // homestay that still has rooms is rejected by the DB and surfaced as 409 by the error handler.
+  homestay  Homestay      @relation(fields: [homestayId], references: [id], onDelete: Restrict)
+  amenities RoomAmenity[]
+  images    RoomImage[]
+  bookings  Booking[]
+
+  @@map("rooms")
+}
+
+model Amenity {
+  id    Int           @id @default(autoincrement())
+  code  String        @unique
+  name  String
+  rooms RoomAmenity[]
+
+  @@map("amenities")
+}
+
+model RoomAmenity {
+  roomId    Int @map("room_id")
+  amenityId Int @map("amenity_id")
+
+  room    Room    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  amenity Amenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([roomId, amenityId])
+  @@map("room_amenities")
+}
+
+model RoomImage {
+  id        Int    @id @default(autoincrement())
+  roomId    Int    @map("room_id")
+  url       String @db.VarChar(1024)
+  sortOrder Int    @default(0) @map("sort_order")
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@map("room_images")
+}
+
+model Booking {
+  id         Int           @id @default(autoincrement())
+  code       String        @unique
+  roomId     Int           @map("room_id")
+  guestId    Int           @map("guest_id")
+  checkIn    DateTime      @map("check_in") @db.Date
+  checkOut   DateTime      @map("check_out") @db.Date
+  numGuests  Int           @map("num_guests")
+  totalPrice Int           @map("total_price")
+  status     BookingStatus @default(pending)
+  note       String?       @db.Text
+  createdAt  DateTime      @default(now()) @map("created_at")
+  updatedAt  DateTime      @updatedAt @map("updated_at")
+
+  room   Room    @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  guest  User    @relation(fields: [guestId], references: [id], onDelete: Restrict)
+  review Review?
+
+  @@index([roomId, checkIn, checkOut])
+  @@map("bookings")
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  bookingId Int      @unique @map("booking_id")
+  rating    Int
+  comment   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@map("reviews")
+}
+
+model ApprovalRequest {
+  id             Int            @id @default(autoincrement())
+  type           ApprovalType
+  payload        Json
+  requestedBy    Int            @map("requested_by")
+  // Homestay the request concerns; lets a host list only their own requests.
+  homestayId     Int?           @map("homestay_id")
+  status         ApprovalStatus @default(pending)
+  decidedBy      Int?           @map("decided_by")
+  decisionReason String?        @map("decision_reason") @db.Text
+  threadId       String?        @map("thread_id")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  decidedAt      DateTime?      @map("decided_at")
+
+  requester User      @relation("ApprovalRequester", fields: [requestedBy], references: [id], onDelete: Cascade)
+  decider   User?     @relation("ApprovalDecider", fields: [decidedBy], references: [id], onDelete: SetNull)
+  homestay  Homestay? @relation(fields: [homestayId], references: [id], onDelete: Cascade)
+
+  @@index([status, type])
+  @@map("approval_requests")
+}
+
+model KnowledgeDoc {
+  id        Int       @id @default(autoincrement())
+  title     String    @db.VarChar(512)
+  docType   String    @map("doc_type")
+  source    String    @db.VarChar(2048)
+  content   String    @db.Text
+  province  String?
+  metadata  Json?
+  indexedAt DateTime? @map("indexed_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@map("knowledge_docs")
+}
+
+model ChatLog {
+  id           Int      @id @default(autoincrement())
+  threadId     String   @map("thread_id")
+  userId       Int?     @map("user_id")
+  role         String
+  intent       String
+  userMessage  String   @map("user_message") @db.Text
+  answer       String   @db.Text
+  toolsCalled  Json     @map("tools_called")
+  latencyMs    Int      @map("latency_ms")
+  firstTokenMs Int?     @map("first_token_ms")
+  tokensIn     Int?     @map("tokens_in")
+  tokensOut    Int?     @map("tokens_out")
+  cached       Boolean  @default(false)
+  feedback     Int?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([feedback])
+  @@index([intent])
+  @@map("chat_logs")
+}
