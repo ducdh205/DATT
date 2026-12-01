@@ -1,5 +1,6 @@
 import crypto from 'crypto';
-import { Prisma } from '@prisma/client';
+import { Prisma, type ApprovalRequest } from '@prisma/client';
+import { isFreeCancellation } from '../utils/cancellation';
 import { prisma } from '../config/prisma';
 import { ACTIVE_STATUSES, bookingInclude, type BookingWithRoom, serializeBooking } from '../models/booking.model';
 import type { AuthUser } from '../models/user.model';
@@ -160,3 +161,61 @@ async function decide(user: AuthUser, id: number, to: 'confirmed' | 'rejected', 
 
 export const confirmBooking = (user: AuthUser, id: number) => decide(user, id, 'confirmed');
 export const rejectBooking = (user: AuthUser, id: number, reason?: string) => decide(user, id, 'rejected', reason);
+
+export type CancelResult =
+  | { status: 'cancelled'; booking: ReturnType<typeof serializeBooking> }
+  | { status: 'pending_approval'; approvalRequest: ApprovalRequest };
+
+/**
+ * Guest cancels own booking. Pending bookings, or confirmed ones still inside the policy's free window,
+ * are cancelled at once. A late cancel of a confirmed booking becomes a `late_cancellation` approval
+ * request for the host (HITL level 2); the booking stays confirmed until it is decided.
+ */
+export async function cancelBooking(
+  user: AuthUser,
+  id: number,
+  reason: string | undefined,
+  threadId: string | undefined,
+  now: Date = new Date(),
+): Promise<CancelResult> {
+  const b = await prisma.booking.findUnique({ where: { id }, include: bookingInclude });
+  if (!b || b.guestId !== user.id) throw bookingNotFound();
+
+  return prisma.$transaction(
+    async (tx) => {
+      // serialise concurrent cancel requests for the same booking
+      await tx.$queryRaw`SELECT id FROM bookings WHERE id = ${id} FOR UPDATE`;
+      const fresh = await tx.booking.findUniqueOrThrow({ where: { id } });
+      if (!EDITABLE.includes(fresh.status)) throw invalidStatus(fresh.status);
+
+      const free =
+        fresh.status === 'pending' ||
+        isFreeCancellation(b.room.homestay.cancellationPolicy, toDateString(fresh.checkIn), now);
+      if (free) {
+        const booking = await tx.booking.update({
+          where: { id },
+          data: { status: 'cancelled', statusReason: reason ?? null },
+          include: bookingInclude,
+        });
+        return { status: 'cancelled' as const, booking: serializeBooking(booking) };
+      }
+
+      const open = await tx.approvalRequest.findFirst({
+        where: { type: 'late_cancellation', status: 'pending', payload: { path: '$.bookingId', equals: id } },
+      });
+      if (open) throw new HttpError(409, 'APPROVAL_PENDING', 'Yêu cầu hủy đơn này đang chờ chủ nhà duyệt');
+
+      const approvalRequest = await tx.approvalRequest.create({
+        data: {
+          type: 'late_cancellation',
+          payload: { bookingId: id, ...(reason ? { reason } : {}) },
+          requestedBy: user.id,
+          homestayId: b.room.homestay.id,
+          threadId: threadId ?? null,
+        },
+      });
+      return { status: 'pending_approval' as const, approvalRequest };
+    },
+    { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 10_000 },
+  );
+}

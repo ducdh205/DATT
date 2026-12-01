@@ -1,5 +1,6 @@
 import { ah } from '../utils/async-handler';
 import * as bookingService from '../services/booking.service';
+import { threadIdHeader } from '../validators/booking.validator';
 
 export const create = ah(async (req, res) => {
   res.status(201).json({ data: await bookingService.createBooking(req.user!, req.body) });
@@ -23,6 +24,12 @@ export const update = ah(async (req, res) => {
 
 export const confirm = ah(async (req, res) => {
   res.json({ data: await bookingService.confirmBooking(req.user!, Number(req.params.id)) });
+});
+
+export const cancel = ah(async (req, res) => {
+  const threadId = threadIdHeader.parse(req.header('x-thread-id') || undefined);
+  const result = await bookingService.cancelBooking(req.user!, Number(req.params.id), req.body.reason, threadId);
+  res.status(result.status === 'pending_approval' ? 202 : 200).json({ data: result });
 });
 
 export const reject = ah(async (req, res) => {

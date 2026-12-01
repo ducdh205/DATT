@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import type { Notifier } from '../services/notifier.service';
+import { approvalRoutes } from './approval.routes';
 import { authRoutes } from './auth.routes';
 import { bookingRoutes, hostRoutes } from './booking.routes';
 import { homestayRoutes } from './homestay.routes';
@@ -15,5 +16,6 @@ export function apiRoutes({ notifier }: RouteDeps): Router {
   r.use('/rooms', roomRoutes(notifier));
   r.use('/bookings', bookingRoutes());
   r.use('/host', hostRoutes());
+  r.use('/approvals', approvalRoutes(notifier));
   return r;
 }
