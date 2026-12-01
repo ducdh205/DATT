@@ -1,0 +1,16 @@
+# Synthetic dataset for the homestay AI project (Plan 2, Task 2).
+# Run from ai-service/:  uv run python -m scripts.datagen.generate --config ../data/generate_config.yaml
+provinces: [Đà Lạt, Sa Pa, Hội An, Hà Giang, Phú Quốc, Ninh Bình, Mộc Châu, Vũng Tàu]
+homestays_per_province: 12 # 8 x 12 = 96 ≈ 100 homestays
+rooms_per_homestay: [2, 4] # ≈ 300 rooms
+hosts: 9
+guests: 20
+bookings: 700
+past_share: 0.85 # share of bookings before reference_date (→ completed/cancelled)
+review_rate: 0.9 # share of completed bookings that get a review (≈ 500 reviews)
+faq: 150
+guides_per_province: 40 # 8 x 40 = 320
+policies: 30
+reference_date: 2026-12-01
+booking_window: [2026-06-01, 2027-03-31]
+batch_size: 8
