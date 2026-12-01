@@ -1,0 +1,168 @@
+import type { Express, Router } from 'express';
+import { z, type ZodTypeAny } from 'zod';
+import { extendZodWithOpenApi, OpenAPIRegistry, OpenApiGeneratorV3 } from '@asteasolutions/zod-to-openapi';
+import { idParams } from './utils/pagination';
+import { loginSchema, registerSchema } from './validators/auth.validator';
+import { createHomestaySchema, listHomestaysQuery, updateHomestaySchema } from './validators/homestay.validator';
+import { createRoomSchema, searchRoomsQuery, stayQuery, updateRoomSchema } from './validators/room.validator';
+import {
+  createBookingSchema,
+  idOrCodeParams,
+  listBookingsQuery,
+  reasonSchema,
+  updateBookingSchema,
+} from './validators/booking.validator';
+import { decisionSchema, listApprovalsQuery } from './validators/approval.validator';
+import {
+  createKnowledgeDocSchema,
+  listKnowledgeDocsQuery,
+  updateKnowledgeDocSchema,
+} from './validators/knowledge-doc.validator';
+import { createChatLogSchema, feedbackSchema, internalDocsQuery, listChatLogsQuery } from './validators/internal.validator';
+
+extendZodWithOpenApi(z);
+
+type Auth = 'public' | 'optional' | 'guest' | 'host' | 'host|admin' | 'admin' | 'any' | 'service';
+type Endpoint = {
+  method: 'get' | 'post' | 'patch' | 'delete';
+  path: string; // OpenAPI style: /api/v1/rooms/{id}
+  tag: string;
+  summary: string;
+  auth: Auth;
+  params?: z.AnyZodObject;
+  query?: ZodTypeAny;
+  body?: ZodTypeAny;
+  status?: number;
+  errors?: string[];
+};
+
+const V1 = '/api/v1';
+
+/** Single source of truth for the documented API. Kept in sync with the routers by tests/openapi.test.ts. */
+const endpoints: Endpoint[] = [
+  { method: 'post', path: `${V1}/auth/register`, tag: 'auth', summary: 'Đăng ký (guest hoặc host)', auth: 'public', body: registerSchema, status: 201, errors: ['409 EMAIL_TAKEN'] },
+  { method: 'post', path: `${V1}/auth/login`, tag: 'auth', summary: 'Đăng nhập, trả JWT', auth: 'public', body: loginSchema, errors: ['401 INVALID_CREDENTIALS'] },
+  { method: 'get', path: `${V1}/auth/me`, tag: 'auth', summary: 'Người dùng hiện tại', auth: 'any' },
+
+  { method: 'get', path: `${V1}/homestays`, tag: 'homestays', summary: 'Danh sách homestay đã công khai', auth: 'public', query: listHomestaysQuery },
+  { method: 'get', path: `${V1}/homestays/{id}`, tag: 'homestays', summary: 'Chi tiết homestay kèm phòng', auth: 'optional', params: idParams },
+  { method: 'post', path: `${V1}/homestays`, tag: 'homestays', summary: 'Chủ nhà tạo homestay', auth: 'host', body: createHomestaySchema, status: 201 },
+  { method: 'patch', path: `${V1}/homestays/{id}`, tag: 'homestays', summary: 'Sửa homestay (chủ sở hữu/admin)', auth: 'host|admin', params: idParams, body: updateHomestaySchema },
+  { method: 'delete', path: `${V1}/homestays/{id}`, tag: 'homestays', summary: 'Ẩn homestay và xóa mềm phòng', auth: 'host|admin', params: idParams, errors: ['409 HOMESTAY_HAS_FUTURE_BOOKINGS'] },
+  { method: 'post', path: `${V1}/homestays/{id}/rooms`, tag: 'rooms', summary: 'Thêm phòng', auth: 'host|admin', params: idParams, body: createRoomSchema, status: 201, errors: ['400 UNKNOWN_AMENITY'] },
+
+  { method: 'get', path: `${V1}/rooms/search`, tag: 'rooms', summary: 'Tìm phòng trống theo tỉnh, ngày, số khách, giá, tiện ích', auth: 'public', query: searchRoomsQuery, errors: ['400 INVALID_DATES'] },
+  { method: 'get', path: `${V1}/rooms/{id}`, tag: 'rooms', summary: 'Chi tiết phòng', auth: 'optional', params: idParams },
+  { method: 'get', path: `${V1}/rooms/{id}/availability`, tag: 'rooms', summary: 'Kiểm tra phòng trống và giá', auth: 'optional', params: idParams, query: stayQuery, errors: ['400 INVALID_DATES'] },
+  { method: 'patch', path: `${V1}/rooms/{id}`, tag: 'rooms', summary: 'Sửa phòng (không đổi homestay)', auth: 'host|admin', params: idParams, body: updateRoomSchema },
+  { method: 'delete', path: `${V1}/rooms/{id}`, tag: 'rooms', summary: 'Xóa mềm phòng', auth: 'host|admin', params: idParams, errors: ['409 ROOM_HAS_FUTURE_BOOKINGS'] },
+
+  { method: 'post', path: `${V1}/bookings`, tag: 'bookings', summary: 'Khách đặt phòng', auth: 'guest', body: createBookingSchema, status: 201, errors: ['409 BOOKING_OVERLAP', '400 OVER_CAPACITY', '400 INVALID_DATES'] },
+  { method: 'get', path: `${V1}/bookings/mine`, tag: 'bookings', summary: 'Đơn của tôi', auth: 'guest', query: listBookingsQuery },
+  { method: 'get', path: `${V1}/bookings/{idOrCode}`, tag: 'bookings', summary: 'Xem đơn theo id hoặc mã HSxxxxxx (404 nếu không có quyền)', auth: 'any', params: idOrCodeParams },
+  { method: 'patch', path: `${V1}/bookings/{id}`, tag: 'bookings', summary: 'Khách sửa đơn (đổi ngày → về pending)', auth: 'guest', params: idParams, body: updateBookingSchema, errors: ['409 BOOKING_OVERLAP', '409 INVALID_STATUS'] },
+  { method: 'post', path: `${V1}/bookings/{id}/confirm`, tag: 'bookings', summary: 'Chủ nhà xác nhận đơn pending', auth: 'host|admin', params: idParams, errors: ['409 INVALID_STATUS'] },
+  { method: 'post', path: `${V1}/bookings/{id}/reject`, tag: 'bookings', summary: 'Chủ nhà từ chối đơn pending', auth: 'host|admin', params: idParams, body: reasonSchema, errors: ['409 INVALID_STATUS'] },
+  { method: 'post', path: `${V1}/bookings/{id}/cancel`, tag: 'bookings', summary: 'Khách hủy đơn: 200 nếu miễn phí, 202 pending_approval nếu hủy muộn (header X-Thread-Id tùy chọn)', auth: 'guest', params: idParams, body: reasonSchema, errors: ['409 APPROVAL_PENDING', '409 INVALID_STATUS'] },
+  { method: 'get', path: `${V1}/host/bookings`, tag: 'bookings', summary: 'Đơn thuộc các homestay của chủ nhà', auth: 'host|admin', query: listBookingsQuery },
+
+  { method: 'get', path: `${V1}/approvals`, tag: 'approvals', summary: 'Hàng đợi duyệt (host: của mình, admin: tất cả)', auth: 'host|admin', query: listApprovalsQuery },
+  { method: 'post', path: `${V1}/approvals/{id}/approve`, tag: 'approvals', summary: 'Duyệt yêu cầu', auth: 'host|admin', params: idParams, errors: ['409 APPROVAL_DECIDED'] },
+  { method: 'post', path: `${V1}/approvals/{id}/reject`, tag: 'approvals', summary: 'Từ chối yêu cầu', auth: 'host|admin', params: idParams, body: decisionSchema, errors: ['409 APPROVAL_DECIDED'] },
+
+  { method: 'get', path: `${V1}/knowledge-docs`, tag: 'knowledge-docs', summary: 'Danh sách tài liệu tri thức', auth: 'admin', query: listKnowledgeDocsQuery },
+  { method: 'get', path: `${V1}/knowledge-docs/{id}`, tag: 'knowledge-docs', summary: 'Chi tiết tài liệu', auth: 'admin', params: idParams },
+  { method: 'post', path: `${V1}/knowledge-docs`, tag: 'knowledge-docs', summary: 'Tạo tài liệu (re-index kb:{id})', auth: 'admin', body: createKnowledgeDocSchema, status: 201 },
+  { method: 'patch', path: `${V1}/knowledge-docs/{id}`, tag: 'knowledge-docs', summary: 'Sửa tài liệu', auth: 'admin', params: idParams, body: updateKnowledgeDocSchema },
+  { method: 'delete', path: `${V1}/knowledge-docs/{id}`, tag: 'knowledge-docs', summary: 'Xóa tài liệu', auth: 'admin', params: idParams },
+  { method: 'get', path: `${V1}/admin/chat-logs`, tag: 'admin', summary: 'Log hội thoại (lọc theo feedback, intent)', auth: 'admin', query: listChatLogsQuery },
+
+  { method: 'get', path: '/internal/docs', tag: 'internal', summary: 'SourceDoc[] cho ai-service (homestayId | docIds | toàn bộ)', auth: 'service', query: internalDocsQuery },
+  { method: 'post', path: '/internal/chat-logs', tag: 'internal', summary: 'ai-service ghi log hội thoại', auth: 'service', body: createChatLogSchema, status: 201 },
+  { method: 'patch', path: '/internal/chat-logs/{id}/feedback', tag: 'internal', summary: 'Ghi 👍/👎', auth: 'service', params: idParams, body: feedbackSchema },
+];
+
+const errorSchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) }).openapi('Error');
+
+function securityFor(auth: Auth): Record<string, string[]>[] | undefined {
+  if (auth === 'public') return undefined;
+  if (auth === 'service') return [{ serviceKey: [] }];
+  if (auth === 'optional') return [{}, { bearerAuth: [] }];
+  return [{ bearerAuth: [] }];
+}
+
+let cached: ReturnType<OpenApiGeneratorV3['generateDocument']> | undefined;
+
+export function buildOpenApiDocument() {
+  if (cached) return cached;
+  const registry = new OpenAPIRegistry();
+  registry.registerComponent('securitySchemes', 'bearerAuth', { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' });
+  registry.registerComponent('securitySchemes', 'serviceKey', { type: 'apiKey', in: 'header', name: 'X-Service-Key' });
+  registry.register('Error', errorSchema);
+
+  for (const e of endpoints) {
+    const status = e.status ?? 200;
+    const roleNote = e.auth === 'public' || e.auth === 'optional' || e.auth === 'service' ? '' : ` — vai trò: ${e.auth}`;
+    registry.registerPath({
+      method: e.method,
+      path: e.path,
+      tags: [e.tag],
+      summary: e.summary,
+      description: `${e.summary}${roleNote}${e.errors?.length ? `\n\nLỗi nghiệp vụ: ${e.errors.join(', ')}` : ''}`,
+      security: securityFor(e.auth),
+      request: {
+        ...(e.params ? { params: e.params } : {}),
+        ...(e.query ? { query: e.query as z.AnyZodObject } : {}),
+        ...(e.body ? { body: { content: { 'application/json': { schema: e.body } } } } : {}),
+      },
+      responses: {
+        [status]: { description: 'Thành công: `{ data, meta? }`' },
+        400: { description: 'VALIDATION_ERROR hoặc lỗi nghiệp vụ', content: { 'application/json': { schema: errorSchema } } },
+        ...(e.auth !== 'public' ? { 401: { description: 'UNAUTHORIZED' } } : {}),
+      },
+    });
+  }
+
+  cached = new OpenApiGeneratorV3(registry.definitions).generateDocument({
+    openapi: '3.0.3',
+    info: {
+      title: 'Homestay backend API',
+      version: '1.0.0',
+      description: 'API nghiệp vụ mà web và trợ lý AI gọi. Thành công `{data, meta?}`, lỗi `{error:{code,message}}`.',
+    },
+    servers: [{ url: '/' }],
+  });
+  return cached;
+}
+
+type Layer = {
+  route?: { path: string; methods: Record<string, boolean> };
+  name: string;
+  handle: Router & { stack?: Layer[] };
+  regexp: RegExp;
+};
+
+/** Mount path of a router layer, recovered from Express 4's compiled regexp (static mounts only). */
+function mountPath(layer: Layer): string {
+  return layer.regexp.source
+    .replace('^', '')
+    .replace('\\/?(?=\\/|$)', '')
+    .replace(/\\\//g, '/');
+}
+
+/** Every "METHOD /path" served by the app, with Express params rewritten to OpenAPI {param}. */
+export function listRoutes(app: Express): string[] {
+  const out: string[] = [];
+  const walk = (stack: Layer[], prefix: string) => {
+    for (const layer of stack) {
+      if (layer.route) {
+        const path = (prefix + layer.route.path).replace(/:(\w+)/g, '{$1}').replace(/\/$/, '') || '/';
+        for (const m of Object.keys(layer.route.methods)) out.push(`${m.toUpperCase()} ${path}`);
+      } else if (layer.name === 'router' && layer.handle.stack) {
+        walk(layer.handle.stack, prefix + mountPath(layer));
+      }
+    }
+  };
+  walk((app as unknown as { _router: { stack: Layer[] } })._router.stack, '');
+  return out.filter((r) => r.includes(' /api/') || r.includes(' /internal/'));
+}

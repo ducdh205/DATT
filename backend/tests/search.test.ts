@@ -1,0 +1,147 @@
+import request from 'supertest';
+import { createApp } from '../src/app';
+import { prisma } from '../src/config/prisma';
+import { addAmenities, daysFromNow, makeBooking, makeHomestay, makeRoom, makeUser, resetDb, seedAmenities } from './helpers';
+
+const app = createApp();
+const search = (q: Record<string, unknown>) => request(app).get('/api/v1/rooms/search').query(q);
+const ids = (res: request.Response) => res.body.data.map((r: { id: number }) => r.id).sort((a: number, b: number) => a - b);
+
+// Day offsets relative to today: booked [D10, D12)
+const D = (n: number) => daysFromNow(n);
+
+let guestId: number;
+let hostId: number;
+
+beforeEach(async () => {
+  await resetDb();
+  await seedAmenities();
+  guestId = (await makeUser('guest')).user.id;
+  hostId = (await makeUser('host')).user.id;
+});
+afterAll(() => prisma.$disconnect());
+
+describe('GET /rooms/search', () => {
+  it('excludes a room with an overlapping confirmed booking; check-out day == check-in day is not an overlap', async () => {
+    const hs = await makeHomestay(hostId);
+    const booked = await makeRoom(hs.id);
+    const free = await makeRoom(hs.id);
+    await makeBooking(booked.id, guestId, D(10), D(12));
+
+    const overlapping = await search({ checkIn: D(11), checkOut: D(13) });
+    expect(overlapping.status).toBe(200);
+    expect(ids(overlapping)).toEqual([free.id]);
+
+    const touching = await search({ checkIn: D(12), checkOut: D(14) });
+    expect(ids(touching)).toEqual([booked.id, free.id]);
+
+    const before = await search({ checkIn: D(8), checkOut: D(10) });
+    expect(ids(before)).toEqual([booked.id, free.id]);
+
+    const enclosing = await search({ checkIn: D(9), checkOut: D(15) });
+    expect(ids(enclosing)).toEqual([free.id]);
+  });
+
+  it('pending blocks; cancelled and rejected do not', async () => {
+    const hs = await makeHomestay(hostId);
+    const p = await makeRoom(hs.id);
+    const c = await makeRoom(hs.id);
+    const r = await makeRoom(hs.id);
+    await makeBooking(p.id, guestId, D(10), D(12), { status: 'pending' });
+    await makeBooking(c.id, guestId, D(10), D(12), { status: 'cancelled' });
+    await makeBooking(r.id, guestId, D(10), D(12), { status: 'rejected' });
+    expect(ids(await search({ checkIn: D(10), checkOut: D(12) }))).toEqual([c.id, r.id]);
+  });
+
+  it('filters by guests (capacity), province, price range and requires ALL amenities', async () => {
+    const dl = await makeHomestay(hostId, { province: 'Đà Lạt' });
+    const vt = await makeHomestay(hostId, { province: 'Vũng Tàu' });
+    const small = await makeRoom(dl.id, { capacity: 2, pricePerNight: 300_000 });
+    const big = await makeRoom(dl.id, { capacity: 4, pricePerNight: 900_000 });
+    const sea = await makeRoom(vt.id, { capacity: 6, pricePerNight: 1_500_000 });
+    await addAmenities(small.id, ['wifi']);
+    await addAmenities(big.id, ['wifi', 'pool']);
+    await addAmenities(sea.id, ['pool']);
+
+    expect(ids(await search({ guests: 4 }))).toEqual([big.id, sea.id]);
+    expect(ids(await search({ province: 'Đà Lạt' }))).toEqual([small.id, big.id]);
+    expect(ids(await search({ minPrice: 500_000, maxPrice: 1_000_000 }))).toEqual([big.id]);
+    expect(ids(await search({ amenities: 'wifi,pool' }))).toEqual([big.id]);
+    expect(ids(await search({ amenities: 'pool' }))).toEqual([big.id, sea.id]);
+  });
+
+  it('hides soft-deleted rooms, inactive rooms and rooms of unpublished homestays', async () => {
+    const hs = await makeHomestay(hostId);
+    const hidden = await makeHomestay(hostId, { status: 'hidden' });
+    const ok = await makeRoom(hs.id);
+    await makeRoom(hs.id, { deletedAt: new Date() });
+    await makeRoom(hs.id, { status: 'inactive' });
+    await makeRoom(hidden.id);
+    expect(ids(await search({}))).toEqual([ok.id]);
+  });
+
+  it('returns the documented shape; totalPrice/nights only when both dates are given', async () => {
+    const hs = await makeHomestay(hostId, { name: 'Gió', province: 'Sa Pa', district: 'Tả Van' });
+    const room = await makeRoom(hs.id, { pricePerNight: 500_000, weekendPrice: null });
+    await addAmenities(room.id, ['wifi']);
+
+    const noDates = await search({});
+    expect(noDates.body.data[0]).toEqual({
+      id: room.id,
+      name: room.name,
+      roomType: 'double',
+      capacity: 2,
+      pricePerNight: 500_000,
+      weekendPrice: null,
+      amenities: ['wifi'],
+      homestay: { id: hs.id, name: 'Gió', province: 'Sa Pa', district: 'Tả Van' },
+    });
+    expect(noDates.body.meta).toEqual({ page: 1, limit: 10, total: 1 });
+
+    const withDates = await search({ checkIn: D(3), checkOut: D(5) });
+    expect(withDates.body.data[0]).toMatchObject({ nights: 2, totalPrice: 1_000_000 });
+  });
+
+  it('invalid dates → 400 INVALID_DATES (checkOut<=checkIn, past checkIn, >30 nights, only one date)', async () => {
+    for (const q of [
+      { checkIn: D(5), checkOut: D(5) },
+      { checkIn: D(5), checkOut: D(4) },
+      { checkIn: D(-1), checkOut: D(2) },
+      { checkIn: D(1), checkOut: D(32) },
+      { checkIn: D(1) },
+    ]) {
+      const r = await search(q);
+      expect(r.status).toBe(400);
+      expect(r.body.error.code).toBe('INVALID_DATES');
+    }
+    expect((await search({ checkIn: '2026-02-30', checkOut: '2026-03-02' })).status).toBe(400);
+    expect((await search({ checkIn: D(0), checkOut: D(1) })).status).toBe(200);
+  });
+});
+
+describe('GET /rooms/:id and /rooms/:id/availability', () => {
+  it('room detail includes amenities and homestay summary; deleted room → 404', async () => {
+    const hs = await makeHomestay(hostId);
+    const room = await makeRoom(hs.id);
+    await addAmenities(room.id, ['balcony']);
+    const r = await request(app).get(`/api/v1/rooms/${room.id}`);
+    expect(r.status).toBe(200);
+    expect(r.body.data).toMatchObject({ id: room.id, amenities: ['balcony'], homestay: { id: hs.id, name: hs.name } });
+    const gone = await makeRoom(hs.id, { deletedAt: new Date() });
+    expect((await request(app).get(`/api/v1/rooms/${gone.id}`)).status).toBe(404);
+  });
+
+  it('availability reports overlap and price', async () => {
+    const hs = await makeHomestay(hostId);
+    const room = await makeRoom(hs.id, { pricePerNight: 500_000, weekendPrice: null });
+    await makeBooking(room.id, guestId, D(10), D(12));
+    const busy = await request(app).get(`/api/v1/rooms/${room.id}/availability`).query({ checkIn: D(11), checkOut: D(13) });
+    expect(busy.status).toBe(200);
+    expect(busy.body.data).toEqual({ available: false, nights: 2, totalPrice: 1_000_000 });
+    const free = await request(app).get(`/api/v1/rooms/${room.id}/availability`).query({ checkIn: D(12), checkOut: D(13) });
+    expect(free.body.data).toEqual({ available: true, nights: 1, totalPrice: 500_000 });
+    const bad = await request(app).get(`/api/v1/rooms/${room.id}/availability`).query({ checkIn: D(13), checkOut: D(12) });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error.code).toBe('INVALID_DATES');
+  });
+});
