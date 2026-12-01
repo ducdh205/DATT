@@ -115,7 +115,7 @@ export async function makeBooking(
   seq += 1;
   return prisma.booking.create({
     data: {
-      code: `HST${String(seq).padStart(4, '0')}`,
+      code: `HST${String(seq).padStart(5, '0')}`, // HS + 6 chars, like real codes
       roomId,
       guestId,
       checkIn: new Date(`${checkIn}T00:00:00Z`),

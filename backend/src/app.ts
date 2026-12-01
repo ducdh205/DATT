@@ -5,6 +5,7 @@ import { NoopNotifier, type Notifier } from './lib/notifier';
 import { authRoutes } from './modules/auth/auth.routes';
 import { homestaysRoutes } from './modules/homestays/homestays.routes';
 import { roomsRoutes } from './modules/rooms/rooms.routes';
+import { bookingsRoutes, hostRoutes } from './modules/bookings/bookings.routes';
 
 export type AppDeps = { notifier?: Notifier };
 
@@ -22,6 +23,8 @@ export function createApp(deps: AppDeps = {}): Express {
   app.use('/api/v1/auth', authRoutes());
   app.use('/api/v1/homestays', homestaysRoutes(notifier));
   app.use('/api/v1/rooms', roomsRoutes(notifier));
+  app.use('/api/v1/bookings', bookingsRoutes());
+  app.use('/api/v1/host', hostRoutes());
 
   app.use(notFoundHandler);
   app.use(errorHandler);

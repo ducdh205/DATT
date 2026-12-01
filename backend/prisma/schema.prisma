@@ -150,18 +150,20 @@ model RoomImage {
 }
 
 model Booking {
-  id         Int           @id @default(autoincrement())
-  code       String        @unique
-  roomId     Int           @map("room_id")
-  guestId    Int           @map("guest_id")
-  checkIn    DateTime      @map("check_in") @db.Date
-  checkOut   DateTime      @map("check_out") @db.Date
-  numGuests  Int           @map("num_guests")
-  totalPrice Int           @map("total_price")
-  status     BookingStatus @default(pending)
-  note       String?       @db.Text
-  createdAt  DateTime      @default(now()) @map("created_at")
-  updatedAt  DateTime      @updatedAt @map("updated_at")
+  id           Int           @id @default(autoincrement())
+  code         String        @unique
+  roomId       Int           @map("room_id")
+  guestId      Int           @map("guest_id")
+  checkIn      DateTime      @map("check_in") @db.Date
+  checkOut     DateTime      @map("check_out") @db.Date
+  numGuests    Int           @map("num_guests")
+  totalPrice   Int           @map("total_price")
+  status       BookingStatus @default(pending)
+  note         String?       @db.Text
+  // Why the booking was rejected/cancelled (host reason, cancellation reason).
+  statusReason String?       @map("status_reason") @db.Text
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
 
   room   Room    @relation(fields: [roomId], references: [id], onDelete: Restrict)
   guest  User    @relation(fields: [guestId], references: [id], onDelete: Restrict)
