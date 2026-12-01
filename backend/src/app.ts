@@ -3,6 +3,7 @@ import cors from 'cors';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 import { NoopNotifier, type Notifier } from './services/notifier.service';
 import { apiRoutes } from './routes';
+import { internalRoutes } from './routes/internal.routes';
 
 export type AppDeps = { notifier?: Notifier };
 
@@ -18,6 +19,7 @@ export function createApp(deps: AppDeps = {}): Express {
   });
 
   app.use('/api/v1', apiRoutes({ notifier }));
+  app.use('/internal', internalRoutes());
 
   app.use(notFoundHandler);
   app.use(errorHandler);
