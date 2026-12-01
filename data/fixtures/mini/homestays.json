@@ -1,0 +1,4 @@
+[
+ {"id": 1, "host_id": 2, "name": "Nhà Kính Mây Trắng", "province": "Đà Lạt", "district": "Phường 10", "address": "12/5 Nguyễn Thị Minh Khai", "description": "Nhà kính nhìn ra thung lũng, phù hợp cặp đôi và nhóm bạn nhỏ muốn ngắm mây và đồi thông.", "house_rules": "- Giờ yên lặng từ 22h\n- Không hút thuốc trong nhà", "cancellation_policy": "moderate", "check_in_time": "14:00", "check_out_time": "12:00", "lat": 11.94, "lng": 108.45, "status": "published"},
+ {"id": 2, "host_id": 2, "name": "Biển Xanh Bungalow", "province": "Vũng Tàu", "district": "Bãi Sau", "address": "8 Thùy Vân", "description": "Bungalow sát biển Bãi Sau, sáng ngắm bình minh, tối nướng hải sản trong sân vườn.", "house_rules": "- Không mang thú cưng\n- Trả phòng trước 11h", "cancellation_policy": "strict", "check_in_time": "13:00", "check_out_time": "11:00", "lat": 10.34, "lng": 107.09, "status": "published"}
+]

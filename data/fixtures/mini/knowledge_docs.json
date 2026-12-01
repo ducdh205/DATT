@@ -1,0 +1,4 @@
+[
+ {"id": 1, "title": "Tôi có thể hủy đơn đang chờ xác nhận không?", "doc_type": "faq", "province": null, "source": "fixture", "content": "Hỏi: Tôi có thể hủy đơn đang chờ xác nhận không?\n\nĐáp: Có. Đơn đang chờ xác nhận có thể hủy ngay bất cứ lúc nào, không mất phí."},
+ {"id": 2, "title": "Ăn gì ở Đà Lạt", "doc_type": "local_guide", "province": "Đà Lạt", "source": "fixture", "content": "# Ăn gì ở Đà Lạt\n\nBánh tráng nướng, lẩu gà lá é và sữa đậu nành nóng ở chợ đêm là những món nên thử khi trời se lạnh."}
+]

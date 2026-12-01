@@ -1,0 +1,5 @@
+[
+ {"id": 1, "code": "HSMINI01", "room_id": 1, "guest_id": 3, "check_in": "2026-07-10", "check_out": "2026-07-12", "num_guests": 2, "total_price": 1450000, "status": "completed", "note": null, "status_reason": null},
+ {"id": 2, "code": "HSMINI02", "room_id": 3, "guest_id": 4, "check_in": "2027-01-15", "check_out": "2027-01-17", "num_guests": 2, "total_price": 2050000, "status": "confirmed", "note": "Nhận phòng muộn", "status_reason": null},
+ {"id": 3, "code": "HSMINI03", "room_id": 2, "guest_id": 3, "check_in": "2027-02-01", "check_out": "2027-02-03", "num_guests": 3, "total_price": 2400000, "status": "pending", "note": null, "status_reason": null}
+]
