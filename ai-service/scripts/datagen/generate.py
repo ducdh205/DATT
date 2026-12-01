@@ -62,6 +62,7 @@ class GenConfig(BaseModel):
     reference_date: date = date(2026, 12, 1)
     booking_window: tuple[date, date] = (date(2026, 6, 1), date(2027, 3, 31))
     batch_size: int = 8
+    workers: int = 1  # concurrent LLM calls; output is identical for any value
 
     @classmethod
     def from_yaml(cls, path: Path) -> "GenConfig":
@@ -144,41 +145,57 @@ def _room_spec(rng: random.Random, kind: str) -> dict[str, Any]:
 
 
 def make_homestays_and_rooms(cfg: GenConfig, rng: random.Random, llm: CachedLLM, hosts: list[UserRec]):
-    homestays: list[HomestayRec] = []
-    rooms: list[RoomRec] = []
-    styles: dict[int, str] = {}
+    # 1) every random decision, in a fixed order (independent of LLM output)
+    plans: list[dict[str, Any]] = []
     for province in cfg.provinces:
         info = PROVINCES[province]
         for k in range(cfg.homestays_per_province):
-            hid = len(homestays) + 1
-            host = hosts[(hid - 1) % len(hosts)]
-            policy = rng.choices(["flexible", "moderate", "strict"], weights=[35, 45, 20])[0]
-            style = rng.choice(P.STYLES)
-            check_in = rng.choice(["13:00", "14:00", "14:00", "15:00"])
-            check_out = rng.choice(["11:00", "12:00", "12:00"])
-            lat = round(info["lat"] + rng.uniform(-0.05, 0.05), 6)
-            lng = round(info["lng"] + rng.uniform(-0.05, 0.05), 6)
-            specs = [_room_spec(rng, info["kind"]) for _ in range(rng.randint(*cfg.rooms_per_homestay))]
-
-            text = llm.generate(P.homestay_prompt(province, style, policy, k), P.HomestayText)
-            room_texts = llm.generate(P.rooms_prompt(text.name, province, style, specs), P.RoomTexts).rooms
-
-            homestays.append(
-                HomestayRec(
-                    id=hid, host_id=host.id, name=text.name.strip(), province=province, district=text.district.strip(),
-                    address=text.address.strip(), description=text.description.strip(), house_rules=text.house_rules.strip(),
-                    cancellation_policy=policy, check_in_time=check_in, check_out_time=check_out, lat=lat, lng=lng,
-                )
+            hid = len(plans) + 1
+            plans.append(
+                {
+                    "hid": hid,
+                    "k": k,
+                    "province": province,
+                    "host_id": hosts[(hid - 1) % len(hosts)].id,
+                    "policy": rng.choices(["flexible", "moderate", "strict"], weights=[35, 45, 20])[0],
+                    "style": rng.choice(P.STYLES),
+                    "check_in": rng.choice(["13:00", "14:00", "14:00", "15:00"]),
+                    "check_out": rng.choice(["11:00", "12:00", "12:00"]),
+                    "lat": round(info["lat"] + rng.uniform(-0.05, 0.05), 6),
+                    "lng": round(info["lng"] + rng.uniform(-0.05, 0.05), 6),
+                    "specs": [_room_spec(rng, info["kind"]) for _ in range(rng.randint(*cfg.rooms_per_homestay))],
+                }
             )
-            styles[hid] = style
-            seen: set[str] = set()
-            for i, spec in enumerate(specs):
-                rt = _pick(room_texts, i)
-                name = rt.name.strip()
-                if name in seen:
-                    name = f"{name} {i + 1}"
-                seen.add(name)
-                rooms.append(RoomRec(id=len(rooms) + 1, homestay_id=hid, name=name, description=rt.description.strip(), **spec))
+
+    # 2) free text, concurrently (room prompts need the homestay names first)
+    texts = llm.generate_many(
+        [(P.homestay_prompt(p["province"], p["style"], p["policy"], p["k"]), P.HomestayText) for p in plans], cfg.workers
+    )
+    room_texts = llm.generate_many(
+        [(P.rooms_prompt(t.name, p["province"], p["style"], p["specs"]), P.RoomTexts) for p, t in zip(plans, texts)], cfg.workers
+    )
+
+    # 3) assemble records
+    homestays: list[HomestayRec] = []
+    rooms: list[RoomRec] = []
+    styles: dict[int, str] = {}
+    for p, text, rts in zip(plans, texts, room_texts):
+        homestays.append(
+            HomestayRec(
+                id=p["hid"], host_id=p["host_id"], name=text.name.strip(), province=p["province"], district=text.district.strip(),
+                address=text.address.strip(), description=text.description.strip(), house_rules=text.house_rules.strip(),
+                cancellation_policy=p["policy"], check_in_time=p["check_in"], check_out_time=p["check_out"], lat=p["lat"], lng=p["lng"],
+            )
+        )
+        styles[p["hid"]] = p["style"]
+        seen: set[str] = set()
+        for i, spec in enumerate(p["specs"]):
+            rt = _pick(rts.rooms, i)
+            name = rt.name.strip()
+            if name in seen:
+                name = f"{name} {i + 1}"
+            seen.add(name)
+            rooms.append(RoomRec(id=len(rooms) + 1, homestay_id=p["hid"], name=name, description=rt.description.strip(), **spec))
     return homestays, rooms, styles
 
 
@@ -229,14 +246,18 @@ def make_reviews(cfg: GenConfig, rng: random.Random, llm: CachedLLM, homestays: 
         if b.status == "completed" and rng.random() < cfg.review_rate:
             rating = rng.choices([5, 4, 3, 2, 1], weights=[45, 33, 12, 6, 4])[0]
             chosen[room_home[b.room_id]].append((b, rating))
-    reviews: list[ReviewRec] = []
+    chunks: list[list[tuple[BookingRec, int]]] = []
+    jobs = []
     for h in homestays:
         items = chosen.get(h.id, [])
         for start in range(0, len(items), 12):  # keep each LLM call small
             chunk = items[start : start + 12]
-            texts = llm.generate(P.reviews_prompt(h.name, h.province, [r for _, r in chunk]), P.ReviewTexts).reviews
-            for i, (b, rating) in enumerate(chunk):
-                reviews.append(ReviewRec(id=len(reviews) + 1, booking_id=b.id, rating=rating, comment=_pick(texts, i).strip()))
+            chunks.append(chunk)
+            jobs.append((P.reviews_prompt(h.name, h.province, [r for _, r in chunk]), P.ReviewTexts))
+    reviews: list[ReviewRec] = []
+    for chunk, out in zip(chunks, llm.generate_many(jobs, cfg.workers)):
+        for i, (b, rating) in enumerate(chunk):
+            reviews.append(ReviewRec(id=len(reviews) + 1, booking_id=b.id, rating=rating, comment=_pick(out.reviews, i).strip()))
     return reviews
 
 
@@ -259,7 +280,29 @@ def _collect(n: int, batch_size: int, fetch) -> list:
     return out
 
 
+def _first_round_sizes(n: int, size: int) -> list[int]:
+    """Batch sizes _collect asks for when every batch returns exactly what was requested (used to prefetch)."""
+    return [min(size, n - b * size) for b in range(math.ceil(n / size))] if n > 0 else []
+
+
+def _prefetch_knowledge(cfg: GenConfig, llm: CachedLLM) -> None:
+    """Warm the cache concurrently with the calls the sequential collectors below will most likely make."""
+    jobs: list[tuple[str, type]] = [
+        (P.faq_prompt(P.FAQ_TOPICS[b % len(P.FAQ_TOPICS)], n, b), P.FaqBatch) for b, n in enumerate(_first_round_sizes(cfg.faq, cfg.batch_size))
+    ]
+    for province in cfg.provinces:
+        jobs += [
+            (P.guide_prompt(province, P.GUIDE_TOPICS[b % len(P.GUIDE_TOPICS)], n, b), P.ArticleBatch)
+            for b, n in enumerate(_first_round_sizes(cfg.guides_per_province, cfg.batch_size))
+        ]
+    topics = P.POLICY_TOPICS[: cfg.policies]
+    jobs += [(P.policy_prompt(topics[s : s + 5]), P.ArticleBatch) for s in range(0, len(topics), 5)]
+    llm.generate_many(jobs, cfg.workers)
+
+
 def make_knowledge_docs(cfg: GenConfig, llm: CachedLLM) -> list[KnowledgeDocRec]:
+    if cfg.workers > 1:
+        _prefetch_knowledge(cfg, llm)
     docs: list[KnowledgeDocRec] = []
 
     def add(title: str, doc_type: str, content: str, source: str, province: str | None = None):

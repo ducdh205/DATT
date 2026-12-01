@@ -141,3 +141,25 @@ def test_cached_llm_keys_on_prompt_and_schema(tmp_path):
     llm.generate("xin chào", B)
     llm.generate("tạm biệt", A)
     assert fake.calls == 3
+
+
+def test_generate_many_keeps_order_and_matches_sequential(tmp_path):
+    class A(BaseModel):
+        text: str
+
+    jobs = [(f"câu {i}", A) for i in range(10)]
+    par = CachedLLM(FakeStructuredLLM(), cache_dir=tmp_path / "par").generate_many(jobs, workers=4)
+    seq = [CachedLLM(FakeStructuredLLM(), cache_dir=tmp_path / "seq").generate(p, s) for p, s in jobs]
+    assert par == seq
+
+
+def test_parallel_generation_gives_identical_files(tmp_path):
+    seq_cfg = small_config()
+    par_cfg = small_config().model_copy(update={"workers": 4})
+    cache = tmp_path / "cache"
+    generate_all(seq_cfg, CachedLLM(FakeStructuredLLM(), cache_dir=cache), tmp_path / "seq", seed=7)
+    fake = FakeStructuredLLM()
+    generate_all(par_cfg, CachedLLM(fake, cache_dir=cache), tmp_path / "par", seed=7)
+    assert fake.calls == 0  # same prompts → all served from cache
+    for name in FILES:
+        assert (tmp_path / "seq" / f"{name}.json").read_bytes() == (tmp_path / "par" / f"{name}.json").read_bytes()

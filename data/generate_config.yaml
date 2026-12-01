@@ -14,3 +14,4 @@ policies: 30
 reference_date: 2026-12-01
 booking_window: [2026-06-01, 2027-03-31]
 batch_size: 8
+workers: 6 # concurrent Groq calls; output is identical for any value
