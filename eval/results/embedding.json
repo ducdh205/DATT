@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "title": "So sánh model embedding (recursive 512/64, dense)",
+    "questions": 119,
+    "docs": 1174,
+    "note": "recall@5 và MRR tính ở mức tài liệu."
+  },
+  "rows": [
+    {
+      "config": "bge-m3",
+      "recall@5": 0.958,
+      "mrr": 0.886,
+      "n_chunks": 1183,
+      "index_seconds": 992.5
+    },
+    {
+      "config": "e5-large",
+      "recall@5": 0.9664,
+      "mrr": 0.899,
+      "n_chunks": 1183,
+      "index_seconds": 998.0
+    },
+    {
+      "config": "vn-embedding",
+      "recall@5": 0.9412,
+      "mrr": 0.8749,
+      "n_chunks": 1183,
+      "index_seconds": 998.5
+    }
+  ]
+}

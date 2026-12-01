@@ -1,0 +1,119 @@
+{"question": "Ở Sàn Gió Long Hải tại Vũng Tàu thì giờ nhận và trả phòng là mấy giờ?", "gold_doc_ids": ["homestay:94:overview"], "doc_type": "homestay_overview", "chunk_id": "homestay:94:overview#0"}
+{"question": "Nếu tôi muốn hủy phòng ở Nhà Trình Tường Phố Cáo mà không bị mất phí thì cần báo trước bao lâu?", "gold_doc_ids": ["homestay:44:policy"], "doc_type": "cancellation_policy", "chunk_id": "homestay:44:policy#0"}
+{"question": "Khi chủ nhà xác nhận đơn đặt phòng, giá tôi đã thấy lúc đặt có bị thay đổi không?", "gold_doc_ids": ["kb:126"], "doc_type": "faq", "chunk_id": "kb:126#0"}
+{"question": "Tại Hiên Kính Ô Quy Hồ, tôi có được mang thú cưng vào phòng không?", "gold_doc_ids": ["homestay:14:rules"], "doc_type": "house_rules", "chunk_id": "homestay:14:rules#0"}
+{"question": "Nhà Sàn Suối Nậm Cang cho phép hủy phòng miễn phí nếu báo trước bao lâu?", "gold_doc_ids": ["homestay:21:rules"], "doc_type": "house_rules", "chunk_id": "homestay:21:rules#0"}
+{"question": "Ở Mộc Châu vào mùa xuân, những địa điểm nào nổi tiếng để ngắm hoa mận và hoa đào?", "gold_doc_ids": ["kb:415"], "doc_type": "local_guide", "chunk_id": "kb:415#0"}
+{"question": "Biệt Thự Bến Đò Cẩm Nam ở Hội An có những loại phòng nào và mỗi phòng tối đa bao nhiêu khách?", "gold_doc_ids": ["homestay:28:overview"], "doc_type": "homestay_overview", "chunk_id": "homestay:28:overview#0"}
+{"question": "Nếu hủy đơn đặt phòng trước ngày nhận phòng, khách có được viết đánh giá về chủ nhà không?", "gold_doc_ids": ["kb:66"], "doc_type": "faq", "chunk_id": "kb:66#0"}
+{"question": "Ở Nhà Gỗ Rừng Sa Mu Lao Chải tại Sa Pa thì giờ nhận và trả phòng là mấy giờ?", "gold_doc_ids": ["homestay:17:overview"], "doc_type": "homestay_overview", "chunk_id": "homestay:17:overview#0"}
+{"question": "Nem chua Yên Mạc ở Ninh Bình được làm từ những nguyên liệu nào và có vị như thế nào?", "gold_doc_ids": ["kb:357"], "doc_type": "local_guide", "chunk_id": "kb:357#0"}
+{"question": "Nếu tôi muốn hủy phòng tại Villa Đá Vôi Tam Cốc mà không bị mất phí thì cần hủy trước ngày nhận phòng bao lâu?", "gold_doc_ids": ["homestay:62:policy"], "doc_type": "cancellation_policy", "chunk_id": "homestay:62:policy#0"}
+{"question": "Phòng Gia Đình Ban Công Mai Anh Đào tại Studio Cạnh Ga Cổ Quang Trung ở Đà Lạt có thể chứa tối đa bao nhiêu khách?", "gold_doc_ids": ["homestay:11:overview"], "doc_type": "homestay_overview", "chunk_id": "homestay:11:overview#0"}
+{"question": "Ở Vườn Sứ Cẩm Châu, wifi có ổn không và sáng chủ nhà có chuẩn bị gì cho khách?", "gold_doc_ids": ["homestay:25:reviews"], "doc_type": "reviews", "chunk_id": "homestay:25:reviews#0"}
+{"question": "Từ trạm Tôn đi bộ bao xa mới tới thác Tình Yêu và cần chuẩn bị gì cho đường đi?", "gold_doc_ids": ["kb:206"], "doc_type": "local_guide", "chunk_id": "kb:206#0"}
+{"question": "Nếu muốn ngắm bình minh ở đồi chè Cầu Đất thì nên xuất phát lúc nào và đi bằng phương tiện gì?", "gold_doc_ids": ["kb:174"], "doc_type": "local_guide", "chunk_id": "kb:174#0"}
+{"question": "Theo đánh giá, phòng ở Ban Công Kính Ruộng Bậc Hầu Thào có vấn đề gì về nhiệt độ và ánh sáng?", "gold_doc_ids": ["homestay:20:reviews"], "doc_type": "reviews", "chunk_id": "homestay:20:reviews#0"}
+{"question": "Ở Nhà Hoa Súng Gia Hưng, buổi sáng cô chủ thường chuẩn bị đồ uống gì cho khách?", "gold_doc_ids": ["homestay:69:reviews"], "doc_type": "reviews", "chunk_id": "homestay:69:reviews#1"}
+{"question": "Trại Gà Tre Cẩm Kim ở Hội An có những loại phòng nào và mỗi loại tối đa được bao nhiêu khách?", "gold_doc_ids": ["homestay:27:overview"], "doc_type": "homestay_overview", "chunk_id": "homestay:27:overview#0"}
+{"question": "Khi đi cáp treo lên Hồ Mây trên Núi Lớn, từ cabin có thể nhìn thấy những địa danh nào ở bên dưới?", "gold_doc_ids": ["kb:446"], "doc_type": "local_guide", "chunk_id": "kb:446#0"}
+{"question": "Trong lịch trình ba ngày Đà Lạt kết hợp Lạc Dương, buổi chiều ngày thứ hai du khách sẽ ghé thăm hoạt động văn hóa nào của người Cơ Ho?", "gold_doc_ids": ["kb:187"], "doc_type": "local_guide", "chunk_id": "kb:187#0"}
+{"question": "Khách ở Nhà Gỗ Rừng Sa Mu Lao Chải có phản hồi gì về chất lượng nước nóng trong nhà vệ sinh?", "gold_doc_ids": ["homestay:17:reviews"], "doc_type": "reviews", "chunk_id": "homestay:17:reviews#0"}
+{"question": "Nếu tôi hủy phòng trên sàn Homestay AI sau thời hạn miễn phí thì quy trình xử lý như thế nào?", "gold_doc_ids": ["kb:476"], "doc_type": "platform_policy", "chunk_id": "kb:476#0"}
+{"question": "Phòng Đơn Bếp Nhỏ tại Biệt Thự Lá Dừa Cẩm Thanh có giá bao nhiêu vào tối thứ Bảy?", "gold_doc_ids": ["room:105"], "doc_type": "room", "chunk_id": "room:105#0"}
+{"question": "Phòng Đôi Đồng Chiêm ở Trại Nhỏ Đồng Chiêm có những tiện ích gì cho khách?", "gold_doc_ids": ["room:196"], "doc_type": "room", "chunk_id": "room:196#0"}
+{"question": "Nhà Sàn Giáy Bên Cầu Treo cho phép hủy phòng miễn phí trước ngày nhận bao lâu?", "gold_doc_ids": ["homestay:18:policy"], "doc_type": "cancellation_policy", "chunk_id": "homestay:18:policy#0"}
+{"question": "Sàn Homestay AI có thu tiền thay cho chủ nhà khi khách thanh toán không?", "gold_doc_ids": ["kb:499"], "doc_type": "platform_policy", "chunk_id": "kb:499#0"}
+{"question": "Nếu tôi đổi ngày ở của một đơn đã xác nhận thì giá phòng và trạng thái đơn sẽ thay đổi thế nào?", "gold_doc_ids": ["kb:130"], "doc_type": "faq", "chunk_id": "kb:130#0"}
+{"question": "Phòng Gia Đình Hiên Kính tại Hiên Kính Ô Quy Hồ có cho phép mang thú cưng vào không?", "gold_doc_ids": ["room:43"], "doc_type": "room", "chunk_id": "room:43#0"}
+{"question": "Mình muốn hủy phòng ở Trại Nhỏ Đồng Chiêm thì phải báo trước bao lâu để được miễn phí?", "gold_doc_ids": ["homestay:64:rules"], "doc_type": "house_rules", "chunk_id": "homestay:64:rules#0"}
+{"question": "Phòng Đôi Gác Mái Nhà Thờ tại Căn Gác Nhà Thờ Đá ở Sa Pa có giá bao nhiêu vào tối thứ Bảy?", "gold_doc_ids": ["room:41"], "doc_type": "room", "chunk_id": "room:41#0"}
+{"question": "Đi Vũng Tàu dịp Tết Nguyên đán thì nên xuất phát lúc nào để tránh kẹt xe?", "gold_doc_ids": ["kb:458"], "doc_type": "local_guide", "chunk_id": "kb:458#0"}
+{"question": "Khách đánh giá nhà tắm của Nhà Trình Tường Lũng Cẩm như thế nào?", "gold_doc_ids": ["homestay:39:reviews"], "doc_type": "reviews", "chunk_id": "homestay:39:reviews#0"}
+{"question": "Nếu tôi muốn hủy phòng ở Bungalow Mặt Hồ Chiều Tím mà không bị mất tiền đặt cọc thì cần báo trước bao nhiêu ngày?", "gold_doc_ids": ["homestay:83:rules"], "doc_type": "house_rules", "chunk_id": "homestay:83:rules#0"}
+{"question": "Ở Đà Lạt vào tháng Mười Hai thì ban ngày và ban đêm thời tiết khác nhau thế nào để tôi chuẩn bị đồ phù hợp?", "gold_doc_ids": ["kb:176"], "doc_type": "local_guide", "chunk_id": "kb:176#0"}
+{"question": "Phòng Đôi Hoa Đào tại Vườn Đào Thôn Nậm Đăm có giá bao nhiêu một đêm và bao gồm những tiện ích gì?", "gold_doc_ids": ["room:123"], "doc_type": "room", "chunk_id": "room:123#0"}
+{"question": "Khi đi Mộc Châu mùa hoa cải trắng cuối năm, tôi nên mặc trang phục màu gì để chụp ảnh đẹp trên nền hoa?", "gold_doc_ids": ["kb:425"], "doc_type": "local_guide", "chunk_id": "kb:425#0"}
+{"question": "Ở Kính Xanh Trà Quế tại Hội An, khách có thể làm gì vào buổi sáng để trải nghiệm cuộc sống địa phương?", "gold_doc_ids": ["homestay:35:overview"], "doc_type": "homestay_overview", "chunk_id": "homestay:35:overview#0"}
+{"question": "Trong quy trình duyệt homestay mới, điều gì xảy ra nếu hồ sơ đăng ký chưa đạt yêu cầu?", "gold_doc_ids": ["kb:487"], "doc_type": "platform_policy", "chunk_id": "kb:487#0"}
+{"question": "Khách của Nhà Xưa Bà Rịa Cũ có thể hủy phòng miễn phí nếu thực hiện trước thời điểm nào so với ngày nhận phòng?", "gold_doc_ids": ["homestay:89:policy"], "doc_type": "cancellation_policy", "chunk_id": "homestay:89:policy#0"}
+{"question": "Theo lịch trình hai ngày ở bán đảo Vũng Tàu, du khách nên chọn homestay ở khu vực nào để thuận tiện cho việc đi săn bình minh vào sáng sớm?", "gold_doc_ids": ["kb:465"], "doc_type": "local_guide", "chunk_id": "kb:465#0"}
+{"question": "Phòng gia đình Cửa Sông ở Sàn Tre Cửa Cạn có giá bao nhiêu vào tối thứ Bảy?", "gold_doc_ids": ["room:157"], "doc_type": "room", "chunk_id": "room:157#0"}
+{"question": "Tôi cần hủy phòng tại Thủy Mộc Villa An Bàng trước bao nhiêu ngày để được miễn phí?", "gold_doc_ids": ["homestay:30:policy"], "doc_type": "cancellation_policy", "chunk_id": "homestay:30:policy#0"}
+{"question": "Chòi Gia Đình Hướng Biển tại Chòi Gỗ Suối Tranh có cho phép mang theo thú cưng không?", "gold_doc_ids": ["room:163"], "doc_type": "room", "chunk_id": "room:163#0"}
+{"question": "Khi đặt phòng, chủ nhà có được xem mật khẩu tài khoản của tôi không?", "gold_doc_ids": ["kb:80"], "doc_type": "faq", "chunk_id": "kb:80#0"}
+{"question": "Phòng Gia Đình Vườn Dừa ở Biệt Thự Bến Đò Cẩm Nam có giá bao nhiêu một đêm và bao gồm những tiện ích gì?", "gold_doc_ids": ["room:83"], "doc_type": "room", "chunk_id": "room:83#0"}
+{"question": "Leo 800 bậc thang lên Tượng Chúa Kitô Vua trên Núi Nhỏ ở Vũng Tàu mất bao lâu và cần lưu ý gì về trang phục?", "gold_doc_ids": ["kb:439"], "doc_type": "local_guide", "chunk_id": "kb:439#0"}
+{"question": "Khách đánh giá 3/5 về Nhà Sàn Giáy Bên Cầu Treo có phản hồi gì về chất lượng giấc ngủ và côn trùng?", "gold_doc_ids": ["homestay:18:reviews"], "doc_type": "reviews", "chunk_id": "homestay:18:reviews#1"}
+{"question": "Nếu hủy phòng theo chính sách vừa phải sau thời hạn miễn phí thì quy trình xử lý như thế nào?", "gold_doc_ids": ["kb:473"], "doc_type": "platform_policy", "chunk_id": "kb:473#0"}
+{"question": "Phòng Nguyên Căn Gỗ Pơ Mu ở Nhà Gỗ Rừng Sa Mu Lao Chải có cho phép mang theo thú cưng không?", "gold_doc_ids": ["room:52"], "doc_type": "room", "chunk_id": "room:52#0"}
+{"question": "Ở Phú Quốc, nếu gia đình đông người muốn thuê ô tô có tài xế thì cần thống nhất những gì với tài xế trước?", "gold_doc_ids": ["room:180"], "doc_type": "room", "chunk_id": "room:180#0"}
+{"question": "Đồi chè trái tim ở Tân Lập nên đến vào khung giờ nào để chụp ảnh đẹp nhất?", "gold_doc_ids": ["kb:334"], "doc_type": "local_guide", "chunk_id": "kb:334#0"}
+{"question": "Ở chợ đêm Sa Pa, món trứng nướng được chế biến như thế nào trước khi lên than?", "gold_doc_ids": ["kb:193"], "doc_type": "local_guide", "chunk_id": "kb:193#0"}
+{"question": "Homestay Nhà Vườn Hoa Giấy Bé Na tại Vũng Tàu có những loại phòng nào và nhận phòng vào lúc mấy giờ?", "gold_doc_ids": ["homestay:91:overview"], "doc_type": "homestay_overview", "chunk_id": "homestay:91:overview#0"}
+{"question": "Khi ăn cháo ấu tẩu ở Hà Giang, người mới ăn lần đầu nên lưu ý gì về khẩu phần?", "gold_doc_ids": ["kb:271"], "doc_type": "local_guide", "chunk_id": "kb:271#0"}
+{"question": "Từ cảng Cửa Đại đi tàu cao tốc ra Cù Lao Chàm mất bao lâu và cần chuẩn bị giấy tờ gì?", "gold_doc_ids": ["kb:246"], "doc_type": "local_guide", "chunk_id": "kb:246#0"}
+{"question": "Khi đăng ký tài khoản trên sàn, nếu tôi muốn vừa đặt phòng đi du lịch vừa đăng homestay cho thuê thì nên chọn vai trò nào?", "gold_doc_ids": ["kb:58"], "doc_type": "faq", "chunk_id": "kb:58#0"}
+{"question": "Phòng Đôi Dạ Lý tại Nhà Vườn Dạ Lý Hương ở Vũng Tàu có giá bao nhiêu vào tối thứ Sáu và thứ Bảy?", "gold_doc_ids": ["room:262"], "doc_type": "room", "chunk_id": "room:262#0"}
+{"question": "Theo đánh giá của khách, chủ nhà của Biệt Thự Đá Vân Long đã làm gì cho bà của họ khi bà mệt?", "gold_doc_ids": ["homestay:71:reviews"], "doc_type": "reviews", "chunk_id": "homestay:71:reviews#1"}
+{"question": "Sàn Tre Cửa Cạn có điểm đánh giá trung bình bao nhiêu và khách hàng có phàn nàn gì về điều hòa trong phòng không?", "gold_doc_ids": ["homestay:52:reviews"], "doc_type": "reviews", "chunk_id": "homestay:52:reviews#0"}
+{"question": "Nhà Cổ Ba Gian Hoa Lư cho phép hủy phòng miễn phí trước bao lâu so với ngày nhận phòng?", "gold_doc_ids": ["homestay:70:policy"], "doc_type": "cancellation_policy", "chunk_id": "homestay:70:policy#0"}
+{"question": "Căn Hộ Ngắm Phan Xi Păng có cho phép mang thú cưng vào ở không?", "gold_doc_ids": ["homestay:24:rules"], "doc_type": "house_rules", "chunk_id": "homestay:24:rules#0"}
+{"question": "Đoàn đông người muốn đổi ngày cho đơn đã xác nhận thì giá phòng sẽ được tính như thế nào?", "gold_doc_ids": ["kb:494"], "doc_type": "platform_policy", "chunk_id": "kb:494#0"}
+{"question": "Phòng Đôi Ngắm Biển tại Nhà Vườn Dạ Lý Hương có giá bao nhiêu vào thứ Sáu và thứ Bảy?", "gold_doc_ids": ["room:263"], "doc_type": "room", "chunk_id": "room:263#0"}
+{"question": "Ở Mộc Châu, khách có thể thưởng thức cá suối nướng và rêu đá tại những địa điểm nào?", "gold_doc_ids": ["kb:393"], "doc_type": "local_guide", "chunk_id": "kb:393#0"}
+{"question": "Xe buýt công cộng ở Phú Quốc có đi đến các bãi biển hoang sơ hay làng chài nhỏ không?", "gold_doc_ids": ["kb:331"], "doc_type": "local_guide", "chunk_id": "kb:331#0"}
+{"question": "Khi đổi ngày cho đơn đặt phòng đã xác nhận, giá phòng sẽ được tính như thế nào?", "gold_doc_ids": ["kb:21"], "doc_type": "faq", "chunk_id": "kb:21#0"}
+{"question": "Nếu ở homestay gần làng Cẩm Nam, Hội An, làm thế nào để thưởng thức chè bắp?", "gold_doc_ids": ["kb:237"], "doc_type": "local_guide", "chunk_id": "kb:237#0"}
+{"question": "Phòng Gia Đình Sàn Gỗ Bản Áng ở Nhà Sàn Bản Áng Sương Sớm có cho mang theo thú cưng không?", "gold_doc_ids": ["room:253"], "doc_type": "room", "chunk_id": "room:253#0"}
+{"question": "Mình muốn hủy phòng ở Nhà Sàn Suối Nậm Cang thì cần báo trước bao lâu để được miễn phí?", "gold_doc_ids": ["homestay:21:policy"], "doc_type": "cancellation_policy", "chunk_id": "homestay:21:policy#0"}
+{"question": "Ở Thung Nham, khoảng mấy giờ chiều thì đàn chim bay về tổ nhiều nhất?", "gold_doc_ids": ["kb:366"], "doc_type": "local_guide", "chunk_id": "kb:366#0"}
+{"question": "Nhận phòng và trả phòng tại Nhà Sàn Khói Bếp Lũng Cẩm vào mấy giờ?", "gold_doc_ids": ["homestay:48:policy"], "doc_type": "cancellation_policy", "chunk_id": "homestay:48:policy#0"}
+{"question": "Chính sách hủy vừa phải cho phép hủy miễn phí trước ngày nhận phòng bao lâu?", "gold_doc_ids": ["kb:18"], "doc_type": "faq", "chunk_id": "kb:18#0"}
+{"question": "Phòng Tập Thể Gác Lanh tại Nhà Trình Tường Phố Cáo ở Hà Giang có giá bao nhiêu vào thứ Bảy?", "gold_doc_ids": ["room:131"], "doc_type": "room", "chunk_id": "room:131#0"}
+{"question": "Bãi Sao ở Phú Quốc cách trung tâm Dương Đông bao xa?", "gold_doc_ids": ["kb:319"], "doc_type": "local_guide", "chunk_id": "kb:319#0"}
+{"question": "Khi đi Đà Lạt mùa hè, gia đình nên chuẩn bị những vật dụng gì để phù hợp với thời tiết?", "gold_doc_ids": ["kb:181"], "doc_type": "local_guide", "chunk_id": "kb:181#0"}
+{"question": "Phòng Đơn Hướng Đồi Thông tại Studio Cạnh Ga Cổ Quang Trung ở Đà Lạt có giá bao nhiêu vào tối thứ Bảy?", "gold_doc_ids": ["room:34"], "doc_type": "room", "chunk_id": "room:34#0"}
+{"question": "Phòng Đôi Dân Phượt tại Ổ Gà Mường Hoa ở Sa Pa có cung cấp bữa sáng không?", "gold_doc_ids": ["room:67"], "doc_type": "room", "chunk_id": "room:67#0"}
+{"question": "Ở Vũng Tàu, nên đến Bãi Trước trước giờ mặt trời lặn bao lâu để chọn chỗ ngắm hoàng hôn?", "gold_doc_ids": ["kb:460"], "doc_type": "local_guide", "chunk_id": "kb:460#0"}
+{"question": "Chủ nhà trên sàn Homestay AI có được phép từ chối đơn đặt phòng vì lý do quê quán của khách không?", "gold_doc_ids": ["kb:491"], "doc_type": "platform_policy", "chunk_id": "kb:491#0"}
+{"question": "Phòng Tập Thể Sân Thượng ở Căn Hộ Hải Đăng Nhỏ tại Vũng Tàu có giá bao nhiêu vào tối thứ Bảy?", "gold_doc_ids": ["room:275"], "doc_type": "room", "chunk_id": "room:275#0"}
+{"question": "Chủ nhà trên Homestay AI có nhận được tiền từ khách đặt phòng qua sàn không?", "gold_doc_ids": ["kb:14"], "doc_type": "faq", "chunk_id": "kb:14#0"}
+{"question": "Chủ nhà có thể tự chỉnh giờ nhận phòng của homestay thành 13:00 thay vì giờ mặc định không?", "gold_doc_ids": ["kb:35"], "doc_type": "faq", "chunk_id": "kb:35#0"}
+{"question": "Mùa khô ở Phú Quốc kéo dài từ tháng nào đến tháng nào?", "gold_doc_ids": ["kb:335"], "doc_type": "local_guide", "chunk_id": "kb:335#0"}
+{"question": "Ở Hội An, tôi nên hỏi chủ nhà homestay điều gì trước khi đi thuyền trên sông Hoài vào mùa lũ?", "gold_doc_ids": ["kb:252"], "doc_type": "local_guide", "chunk_id": "kb:252#0"}
+{"question": "Phòng Ba Người Kính Toàn Cảnh tại Ban Công Kính Ruộng Bậc Hầu Thào ở Sa Pa có sức chứa tối đa bao nhiêu khách?", "gold_doc_ids": ["homestay:20:overview"], "doc_type": "homestay_overview", "chunk_id": "homestay:20:overview#0"}
+{"question": "Phòng Đơn Gác Dừa tại Trại Gà Tre Cẩm Kim có giá bao nhiêu vào tối thứ Bảy?", "gold_doc_ids": ["room:80"], "doc_type": "room", "chunk_id": "room:80#0"}
+{"question": "Tôi có thể hủy miễn phí đặt phòng tại Kính Mây Nà Ka nếu hủy trước ngày nhận phòng bao lâu?", "gold_doc_ids": ["homestay:77:policy"], "doc_type": "cancellation_policy", "chunk_id": "homestay:77:policy#0"}
+{"question": "Nếu bay đến Nội Bài, làm sao để lên Hà Giang mà không phải vào trung tâm Hà Nội?", "gold_doc_ids": ["kb:288"], "doc_type": "local_guide", "chunk_id": "kb:288#0"}
+{"question": "Homestay Giường Tầng Phố Cầu Mây ở Sa Pa có những loại phòng nào và nhận phòng lúc mấy giờ?", "gold_doc_ids": ["homestay:19:overview"], "doc_type": "homestay_overview", "chunk_id": "homestay:19:overview#0"}
+{"question": "Tại Nhà Sàn Giáy Bên Cầu Treo ở Tả Van, khách có thể tham gia những hoạt động trải nghiệm nào cùng chủ nhà?", "gold_doc_ids": ["homestay:18:overview"], "doc_type": "homestay_overview", "chunk_id": "homestay:18:overview#0"}
+{"question": "Phòng Đôi Hiên Gạch Tàu tại Nhà Xưa Bà Rịa Cũ ở Vũng Tàu có giá bao nhiêu vào cuối tuần và có cho mang thú cưng không?", "gold_doc_ids": ["room:271"], "doc_type": "room", "chunk_id": "room:271#0"}
+{"question": "Ở Sa Pa mùa đông, tôi nên chuẩn bị những vật dụng gì để di chuyển an toàn trên đường đèo?", "gold_doc_ids": ["kb:230"], "doc_type": "local_guide", "chunk_id": "kb:230#0"}
+{"question": "Homestay Ổ Phượt Đồi Chè ở Mộc Châu có điểm nào bị khách phàn nàn về chất lượng phòng và tiện nghi không?", "gold_doc_ids": ["homestay:81:reviews"], "doc_type": "reviews", "chunk_id": "homestay:81:reviews#0"}
+{"question": "Nếu tôi nhận phòng vào thứ Tư và ở 5 đêm dịp lễ Quốc khánh, giá các đêm trong tuần sẽ được tính như thế nào?", "gold_doc_ids": ["kb:108"], "doc_type": "faq", "chunk_id": "kb:108#0"}
+{"question": "Khi muốn ở Đà Lạt 5 tuần, tôi có thể đặt trọn gói trong một đơn duy nhất trên sàn được không?", "gold_doc_ids": ["kb:28"], "doc_type": "faq", "chunk_id": "kb:28#0"}
+{"question": "Phòng Đơn Ngắm Núi tại Biệt Thự Chân Đồi Rô Bin ở Đà Lạt có giá bao nhiêu vào thứ Bảy?", "gold_doc_ids": ["room:21"], "doc_type": "room", "chunk_id": "room:21#0"}
+{"question": "Nếu đến Hội An bằng tàu đêm, tôi nên làm gì với hành lý trước khi nhận phòng?", "gold_doc_ids": ["kb:263"], "doc_type": "local_guide", "chunk_id": "kb:263#0"}
+{"question": "Hủy đơn ở homestay Đà Lạt theo chính sách nghiêm ngặt thì cần báo trước bao nhiêu ngày để được miễn phí?", "gold_doc_ids": ["kb:45"], "doc_type": "faq", "chunk_id": "kb:45#0"}
+{"question": "Nhận phòng và trả phòng tại Nhà Sàn Rạch Tràm vào mấy giờ?", "gold_doc_ids": ["homestay:49:policy"], "doc_type": "cancellation_policy", "chunk_id": "homestay:49:policy#0"}
+{"question": "Phòng Đơn Gác Thương Hội ở Phúc Hưng Cổ Gia Hội An có giá bao nhiêu vào thứ Bảy?", "gold_doc_ids": ["room:99"], "doc_type": "room", "chunk_id": "room:99#0"}
+{"question": "Nếu muốn mang ô tô ra Phú Quốc thì nên đi phà từ bến nào và cần chuẩn bị giấy tờ gì?", "gold_doc_ids": ["kb:329"], "doc_type": "local_guide", "chunk_id": "kb:329#0"}
+{"question": "Mình đặt phòng ở Nhà Gỗ Rừng Sa Mu Lao Chải thì cần hủy trước bao nhiêu ngày để được miễn phí?", "gold_doc_ids": ["homestay:17:policy"], "doc_type": "cancellation_policy", "chunk_id": "homestay:17:policy#0"}
+{"question": "Trạm Dừng Chân Ba Lô Tam Cốc yêu cầu trả phòng vào giờ nào?", "gold_doc_ids": ["homestay:63:policy"], "doc_type": "cancellation_policy", "chunk_id": "homestay:63:policy#0"}
+{"question": "Khách đánh giá thế nào về món ăn và không gian tại Nhà Sàn Bản Áng Sương Sớm?", "gold_doc_ids": ["homestay:82:reviews"], "doc_type": "reviews", "chunk_id": "homestay:82:reviews#0"}
+{"question": "Phòng mái kính ở Mái Kính Lùng Khúy có những điểm trừ nào về ánh sáng và nước nóng theo phản hồi của khách?", "gold_doc_ids": ["homestay:38:reviews"], "doc_type": "reviews", "chunk_id": "homestay:38:reviews#0"}
+{"question": "Biệt Thự Đá Vân Long có những món ăn đặc sản nào được khách khen ngợi?", "gold_doc_ids": ["homestay:71:reviews"], "doc_type": "reviews", "chunk_id": "homestay:71:reviews#0"}
+{"question": "Nếu chủ nhà từ chối đơn đặt phòng, tiền tôi đã thanh toán trên sàn có bị trừ không?", "gold_doc_ids": ["kb:132"], "doc_type": "faq", "chunk_id": "kb:132#0"}
+{"question": "Nếu tôi đến homestay từ sáng sớm thì có được gửi hành lý trước giờ nhận phòng không?", "gold_doc_ids": ["kb:118"], "doc_type": "faq", "chunk_id": "kb:118#0"}
+{"question": "Phòng Đôi Bên Hồ Bơi tại Biệt Thự Đỉnh Sương Hoàng Liên ở Sa Pa có giá bao nhiêu vào thứ Bảy?", "gold_doc_ids": ["room:70"], "doc_type": "room", "chunk_id": "room:70#0"}
+{"question": "Gian Nhà Sàn Hiên Rộng tại Nhà Sàn Khói Bếp Lũng Cẩm ở Hà Giang có sức chứa tối đa bao nhiêu khách?", "gold_doc_ids": ["room:143"], "doc_type": "room", "chunk_id": "room:143#0"}
+{"question": "Nếu đơn của tôi đang ở trạng thái chờ xác nhận sau khi đổi ngày thì hủy có bị mất phí không?", "gold_doc_ids": ["kb:140"], "doc_type": "faq", "chunk_id": "kb:140#0"}
+{"question": "Từ cuối đường Hạ Long ở Vũng Tàu, mình cần đi bộ bao lâu để ra tới Mũi Nghinh Phong?", "gold_doc_ids": ["kb:443"], "doc_type": "local_guide", "chunk_id": "kb:443#0"}
+{"question": "Phòng Đôi Bếp Lửa Ngoài Hiên tại Ngắm Mây Pa Phách có cho phép mang theo thú cưng không?", "gold_doc_ids": ["room:246"], "doc_type": "room", "chunk_id": "room:246#0"}
+{"question": "Ở Phòng Đôi Sườn Núi tại Vườn Tam Giác Mạch Nhà Pó, bữa sáng có những món gì?", "gold_doc_ids": ["room:116"], "doc_type": "room", "chunk_id": "room:116#0"}
+{"question": "Khi đi cáp treo lên Fansipan, từ ga trên cùng mình còn phải leo bao nhiêu bậc đá để tới chóp đỉnh?", "gold_doc_ids": ["kb:199"], "doc_type": "local_guide", "chunk_id": "kb:199#0"}
+{"question": "Đồi Con Heo ở Vũng Tàu có nhà vệ sinh hay quán nước trên đỉnh không?", "gold_doc_ids": ["kb:444"], "doc_type": "local_guide", "chunk_id": "kb:444#0"}
+{"question": "Phòng Đôi Yên Tĩnh Cuối Đồi tại Ngắm Mây Pa Phách có giá bao nhiêu vào thứ Bảy?", "gold_doc_ids": ["room:247"], "doc_type": "room", "chunk_id": "room:247#0"}
+{"question": "Xe giường nằm từ Sài Gòn lên Đà Lạt thường mất bao lâu và đi qua những địa điểm nào?", "gold_doc_ids": ["kb:168"], "doc_type": "local_guide", "chunk_id": "kb:168#0"}
+{"question": "Chủ nhà có được phép từ chối đơn đặt phòng khi khách ghi mang theo chó lớn không?", "gold_doc_ids": ["kb:52"], "doc_type": "faq", "chunk_id": "kb:52#0"}
