@@ -2,7 +2,7 @@ import path from 'path';
 import dotenv from 'dotenv';
 
 // The monorepo keeps a single .env at the repo root. Existing env vars win (Docker, tests).
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
 function required(name: string): string {
   const v = process.env[name];

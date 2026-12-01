@@ -1,6 +1,6 @@
-import { calcTotalPrice } from '../src/lib/pricing';
-import { overlapWhere } from '../src/lib/overlap';
-import { dateOnly, todayVN } from '../src/lib/dates';
+import { calcTotalPrice } from '../src/utils/pricing';
+import { overlapWhere } from '../src/utils/overlap';
+import { dateOnly, todayVN } from '../src/utils/dates';
 
 describe('calcTotalPrice', () => {
   // 2026-12-04 is a Friday

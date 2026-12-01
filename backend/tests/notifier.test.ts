@@ -1,6 +1,6 @@
 import http from 'http';
 import type { AddressInfo } from 'net';
-import { HttpNotifier } from '../src/lib/notifier';
+import { HttpNotifier } from '../src/services/notifier.service';
 
 type Received = { url?: string; key?: string; body: unknown };
 

@@ -13,5 +13,5 @@
     "forceConsistentCasingInFileNames": true,
     "types": ["node", "jest"]
   },
-  "include": ["src", "tests", "prisma", "jest.config.ts"]
+  "include": ["src", "tests", "jest.config.ts", "prisma.config.ts"]
 }

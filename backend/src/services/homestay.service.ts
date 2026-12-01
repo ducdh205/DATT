@@ -1,12 +1,13 @@
 import type { Prisma } from '@prisma/client';
-import { prisma } from '../../lib/prisma';
-import { HttpError, notFound } from '../../lib/http-error';
-import { assertCanManage, canManage } from '../../lib/ownership';
-import { pageArgs, pageMeta } from '../../lib/pagination';
-import type { Notifier } from '../../lib/notifier';
-import type { AuthUser } from '../../middleware/auth';
-import { activeFutureBookingsWhere, roomInclude, serializeRoom } from '../rooms/rooms.service';
-import type { CreateHomestayInput, ListHomestaysQuery, UpdateHomestayInput } from './homestays.schemas';
+import { prisma } from '../config/prisma';
+import { homestayDetailInclude, serializeHomestayDetail } from '../models/homestay.model';
+import type { AuthUser } from '../models/user.model';
+import { HttpError, notFound } from '../utils/http-error';
+import { assertCanManage, canManage } from '../utils/ownership';
+import { pageArgs, pageMeta } from '../utils/pagination';
+import type { Notifier } from './notifier.service';
+import { activeFutureBookingsWhere } from './room.service';
+import type { CreateHomestayInput, ListHomestaysQuery, UpdateHomestayInput } from '../validators/homestay.validator';
 
 export async function listHomestays(q: ListHomestaysQuery) {
   const where: Prisma.HomestayWhereInput = {
@@ -23,12 +24,9 @@ export async function listHomestays(q: ListHomestaysQuery) {
 
 /** Public sees only published homestays; the owner and admins also see hidden/pending ones. */
 export async function getHomestay(id: number, user?: AuthUser) {
-  const h = await prisma.homestay.findUnique({
-    where: { id },
-    include: { rooms: { where: { deletedAt: null }, include: roomInclude, orderBy: { id: 'asc' } } },
-  });
+  const h = await prisma.homestay.findUnique({ where: { id }, include: homestayDetailInclude });
   if (!h || (h.status !== 'published' && !canManage(user, h))) throw notFound('Không tìm thấy homestay');
-  return { ...h, rooms: h.rooms.map(serializeRoom) };
+  return serializeHomestayDetail(h);
 }
 
 async function findHomestay(id: number) {

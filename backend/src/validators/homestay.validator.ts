@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { paginationShape } from '../../lib/pagination';
+import { paginationShape } from '../utils/pagination';
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Giờ phải có dạng HH:mm');
 

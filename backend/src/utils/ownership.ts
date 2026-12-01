@@ -1,4 +1,4 @@
-import type { AuthUser } from '../middleware/auth';
+import type { AuthUser } from '../models/user.model';
 import { forbidden } from './http-error';
 
 /** Host owning the homestay, or admin. Everyone else → 403. */

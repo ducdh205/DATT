@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { createApp } from '../src/app';
-import { prisma } from '../src/lib/prisma';
+import { prisma } from '../src/config/prisma';
 import { addAmenities, daysFromNow, makeBooking, makeHomestay, makeRoom, makeUser, resetDb, seedAmenities } from './helpers';
 
 const app = createApp();

@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express';
 import type { ZodSchema } from 'zod';
-import { HttpError } from '../lib/http-error';
+import { HttpError } from '../utils/http-error';
 
 type Schemas = { body?: ZodSchema; query?: ZodSchema; params?: ZodSchema };
 

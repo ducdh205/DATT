@@ -26,6 +26,23 @@ docker compose -f infra/docker-compose.yml --env-file .env ps   # mysql, redis, 
 
 ## Backend
 
+Kiến trúc phân lớp trong `backend/src`. Một request đi qua theo thứ tự: route → middleware → controller → service → Prisma.
+
+```
+src/
+  config/        biến môi trường (index.ts), Prisma client (prisma.ts)
+  models/        schema.prisma (toàn bộ bảng) + kiểu TS, include và hàm serialize cho từng model
+  migrations/    migration Prisma (đường dẫn khai báo trong prisma.config.ts)
+  middlewares/   auth (JWT, vai trò, service key), validate (zod), xử lý lỗi
+  validators/    schema zod cho body/query/params của từng nhóm API
+  routes/        khai báo đường dẫn + middleware + controller; index.ts gom tất cả dưới /api/v1
+  controllers/   nhận request, gọi service, trả {data, meta?}
+  services/      nghiệp vụ và phân quyền dữ liệu (ownership, khóa đặt phòng, ...); notifier gọi ai-service
+  utils/         hàm thuần: ngày, giá, overlap, phân trang, lỗi HTTP, JWT
+  app.ts         createApp(deps), dùng cho test và server
+  server.ts      khởi động HTTP server
+```
+
 ```bash
 cd backend
 npm install

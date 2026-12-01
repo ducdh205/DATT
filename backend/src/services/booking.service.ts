@@ -1,32 +1,15 @@
 import crypto from 'crypto';
-import { Prisma, type BookingStatus } from '@prisma/client';
-import { prisma } from '../../lib/prisma';
-import { dateOnly, toDateString, todayVN } from '../../lib/dates';
-import { HttpError, notFound } from '../../lib/http-error';
-import { canManage } from '../../lib/ownership';
-import { overlapWhere } from '../../lib/overlap';
-import { pageArgs, pageMeta } from '../../lib/pagination';
-import { assertValidStay, calcTotalPrice } from '../../lib/pricing';
-import type { AuthUser } from '../../middleware/auth';
-import type { CreateBookingInput, ListBookingsQuery, UpdateBookingInput } from './bookings.schemas';
-
-export const bookingInclude = {
-  room: {
-    select: {
-      id: true,
-      name: true,
-      homestayId: true,
-      capacity: true,
-      homestay: { select: { id: true, name: true, province: true, hostId: true, cancellationPolicy: true } },
-    },
-  },
-} satisfies Prisma.BookingInclude;
-
-export type BookingWithRoom = Prisma.BookingGetPayload<{ include: typeof bookingInclude }>;
-
-export function serializeBooking(b: BookingWithRoom) {
-  return { ...b, checkIn: toDateString(b.checkIn), checkOut: toDateString(b.checkOut) };
-}
+import { Prisma } from '@prisma/client';
+import { prisma } from '../config/prisma';
+import { ACTIVE_STATUSES, bookingInclude, type BookingWithRoom, serializeBooking } from '../models/booking.model';
+import type { AuthUser } from '../models/user.model';
+import { dateOnly, toDateString, todayVN } from '../utils/dates';
+import { HttpError, notFound } from '../utils/http-error';
+import { canManage } from '../utils/ownership';
+import { overlapWhere } from '../utils/overlap';
+import { pageArgs, pageMeta } from '../utils/pagination';
+import { assertValidStay, calcTotalPrice } from '../utils/pricing';
+import type { CreateBookingInput, ListBookingsQuery, UpdateBookingInput } from '../validators/booking.validator';
 
 const overlapError = () => new HttpError(409, 'BOOKING_OVERLAP', 'Phòng đã có người đặt trong khoảng ngày này');
 const overCapacity = (cap: number) => new HttpError(400, 'OVER_CAPACITY', `Phòng chỉ chứa tối đa ${cap} khách`);
@@ -122,7 +105,7 @@ export const listMine = (user: AuthUser, q: ListBookingsQuery) => list({ guestId
 export const listForHost = (user: AuthUser, q: ListBookingsQuery) =>
   list(user.role === 'admin' ? {} : { room: { homestay: { hostId: user.id } } }, q);
 
-const EDITABLE: BookingStatus[] = ['pending', 'confirmed'];
+const EDITABLE = ACTIVE_STATUSES;
 
 export async function updateBooking(user: AuthUser, id: number, input: UpdateBookingInput) {
   const b = await prisma.booking.findUnique({ where: { id }, include: bookingInclude });

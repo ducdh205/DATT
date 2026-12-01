@@ -1,17 +1,10 @@
 import bcrypt from 'bcryptjs';
-import { Prisma, type User } from '@prisma/client';
-import { prisma } from '../../lib/prisma';
-import { HttpError } from '../../lib/http-error';
-import { signToken } from '../../middleware/auth';
-import type { LoginInput, RegisterInput } from './auth.schemas';
-
-export type PublicUser = Omit<User, 'passwordHash'>;
-
-export function toPublicUser(u: User): PublicUser {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { passwordHash, ...rest } = u;
-  return rest;
-}
+import { Prisma } from '@prisma/client';
+import { prisma } from '../config/prisma';
+import { type PublicUser, toPublicUser } from '../models/user.model';
+import { HttpError } from '../utils/http-error';
+import { signToken } from '../utils/jwt';
+import type { LoginInput, RegisterInput } from '../validators/auth.validator';
 
 const emailTaken = () => new HttpError(409, 'EMAIL_TAKEN', 'Email đã được sử dụng');
 const invalidCredentials = () => new HttpError(401, 'INVALID_CREDENTIALS', 'Email hoặc mật khẩu không đúng');

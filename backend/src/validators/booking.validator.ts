@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { dateString } from '../../lib/dates';
-import { paginationShape } from '../../lib/pagination';
+import { dateString } from '../utils/dates';
+import { paginationShape } from '../utils/pagination';
 
 export const bookingStatus = z.enum(['pending', 'confirmed', 'cancelled', 'completed', 'rejected']);
 

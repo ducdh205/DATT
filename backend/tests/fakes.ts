@@ -1,4 +1,4 @@
-import type { Notifier } from '../src/lib/notifier';
+import type { Notifier } from '../src/services/notifier.service';
 
 export type NotifierCall =
   | { method: 'syncHomestay'; homestayId: number }

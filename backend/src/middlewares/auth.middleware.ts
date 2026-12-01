@@ -1,12 +1,11 @@
 import crypto from 'crypto';
 import type { RequestHandler } from 'express';
-import jwt from 'jsonwebtoken';
 import type { Role } from '@prisma/client';
 import { config } from '../config';
-import { HttpError } from '../lib/http-error';
-import { prisma } from '../lib/prisma';
-
-export type AuthUser = { id: number; role: Role };
+import { prisma } from '../config/prisma';
+import type { AuthUser } from '../models/user.model';
+import { HttpError } from '../utils/http-error';
+import { verifyToken } from '../utils/jwt';
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -19,13 +18,6 @@ declare global {
 
 const unauthorized = (message = 'Cần đăng nhập') => new HttpError(401, 'UNAUTHORIZED', message);
 
-export function signToken(user: AuthUser): string {
-  return jwt.sign({ sub: user.id, role: user.role }, config.jwtSecret, {
-    algorithm: 'HS256',
-    expiresIn: config.jwtExpiresIn,
-  });
-}
-
 function bearer(header: string | undefined): string | null {
   if (!header) return null;
   const [scheme, token] = header.split(' ');
@@ -34,14 +26,12 @@ function bearer(header: string | undefined): string | null {
 
 /** Verify the JWT and re-read the user, so a deleted user or changed role takes effect immediately. */
 async function resolveUser(token: string): Promise<AuthUser> {
-  let payload: jwt.JwtPayload;
+  let id: number;
   try {
-    payload = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] }) as jwt.JwtPayload;
+    id = verifyToken(token);
   } catch {
     throw unauthorized('Token không hợp lệ hoặc đã hết hạn');
   }
-  const id = Number(payload.sub);
-  if (!Number.isInteger(id)) throw unauthorized('Token không hợp lệ');
   const user = await prisma.user.findUnique({ where: { id }, select: { id: true, role: true } });
   if (!user) throw unauthorized('Tài khoản không còn tồn tại');
   return user;

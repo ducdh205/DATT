@@ -1,8 +1,8 @@
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { Prisma, Role } from '@prisma/client';
-import { prisma } from '../src/lib/prisma';
-import { todayVN } from '../src/lib/dates';
+import { prisma } from '../src/config/prisma';
+import { todayVN } from '../src/utils/dates';
 
 const TABLES = [
   'chat_logs',
@@ -91,11 +91,11 @@ export async function makeRoom(homestayId: number, overrides: Partial<Prisma.Roo
   });
 }
 
-export { AMENITY_CODES } from '../src/lib/amenities';
+export { AMENITY_CODES } from '../src/utils/amenities';
 
 /** Insert the fixed amenity rows (resetDb truncates them). */
 export async function seedAmenities(): Promise<void> {
-  const { AMENITIES } = await import('../src/lib/amenities');
+  const { AMENITIES } = await import('../src/utils/amenities');
   await prisma.amenity.createMany({ data: [...AMENITIES], skipDuplicates: true });
 }
 

@@ -1,6 +1,6 @@
 import { config } from './config';
 import { createApp } from './app';
-import { HttpNotifier } from './lib/notifier';
+import { HttpNotifier } from './services/notifier.service';
 
 const app = createApp({ notifier: new HttpNotifier(config.aiServiceUrl, config.serviceKey) });
 app.listen(config.port, () => {

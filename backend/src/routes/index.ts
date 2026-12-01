@@ -1,0 +1,19 @@
+import { Router } from 'express';
+import type { Notifier } from '../services/notifier.service';
+import { authRoutes } from './auth.routes';
+import { bookingRoutes, hostRoutes } from './booking.routes';
+import { homestayRoutes } from './homestay.routes';
+import { roomRoutes } from './room.routes';
+
+export type RouteDeps = { notifier: Notifier };
+
+/** Everything under /api/v1. */
+export function apiRoutes({ notifier }: RouteDeps): Router {
+  const r = Router();
+  r.use('/auth', authRoutes());
+  r.use('/homestays', homestayRoutes(notifier));
+  r.use('/rooms', roomRoutes(notifier));
+  r.use('/bookings', bookingRoutes());
+  r.use('/host', hostRoutes());
+  return r;
+}

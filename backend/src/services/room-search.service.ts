@@ -1,14 +1,14 @@
 import type { Prisma } from '@prisma/client';
-import { prisma } from '../../lib/prisma';
-import { dateOnly, todayVN } from '../../lib/dates';
-import { HttpError, notFound } from '../../lib/http-error';
-import { canManage } from '../../lib/ownership';
-import { overlapWhere } from '../../lib/overlap';
-import { pageArgs, pageMeta } from '../../lib/pagination';
-import { assertValidStay, calcTotalPrice } from '../../lib/pricing';
-import type { AuthUser } from '../../middleware/auth';
-import type { SearchRoomsQuery } from './rooms.schemas';
-import { roomInclude, serializeRoom } from './rooms.service';
+import { prisma } from '../config/prisma';
+import { dateOnly, todayVN } from '../utils/dates';
+import { HttpError, notFound } from '../utils/http-error';
+import { canManage } from '../utils/ownership';
+import { overlapWhere } from '../utils/overlap';
+import { pageArgs, pageMeta } from '../utils/pagination';
+import { assertValidStay, calcTotalPrice } from '../utils/pricing';
+import type { AuthUser } from '../models/user.model';
+import type { SearchRoomsQuery } from '../validators/room.validator';
+import { roomInclude, serializeRoom } from '../models/room.model';
 
 function stayFrom(q: { checkIn?: string; checkOut?: string }): { checkIn: string; checkOut: string } | null {
   if (!q.checkIn && !q.checkOut) return null;

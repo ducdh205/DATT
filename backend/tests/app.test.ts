@@ -2,10 +2,10 @@ import express from 'express';
 import request from 'supertest';
 import { Prisma } from '@prisma/client';
 import { createApp } from '../src/app';
-import { HttpError } from '../src/lib/http-error';
-import { errorHandler } from '../src/middleware/error';
-import { validate } from '../src/middleware/validate';
-import { prisma } from '../src/lib/prisma';
+import { HttpError } from '../src/utils/http-error';
+import { errorHandler } from '../src/middlewares/error.middleware';
+import { validate } from '../src/middlewares/validate.middleware';
+import { prisma } from '../src/config/prisma';
 import { z } from 'zod';
 import { makeUser, resetDb } from './helpers';
 

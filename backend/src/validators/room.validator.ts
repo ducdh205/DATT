@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { dateString } from '../../lib/dates';
-import { paginationShape } from '../../lib/pagination';
+import { dateString } from '../utils/dates';
+import { paginationShape } from '../utils/pagination';
 
 const money = z.coerce.number().int().min(0).max(1_000_000_000);
 

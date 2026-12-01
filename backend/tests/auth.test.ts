@@ -1,9 +1,9 @@
 import express from 'express';
 import request from 'supertest';
 import { createApp } from '../src/app';
-import { prisma } from '../src/lib/prisma';
-import { errorHandler } from '../src/middleware/error';
-import { requireAuth, requireRole, requireServiceKey, optionalAuth } from '../src/middleware/auth';
+import { prisma } from '../src/config/prisma';
+import { errorHandler } from '../src/middlewares/error.middleware';
+import { requireAuth, requireRole, requireServiceKey, optionalAuth } from '../src/middlewares/auth.middleware';
 import { makeUser, resetDb, tokenFor } from './helpers';
 
 const app = createApp();
