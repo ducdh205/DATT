@@ -61,3 +61,39 @@ def test_sync_keeps_collection_when_source_fails():
     with pytest.raises(httpx.ConnectError):
         ing.sync(homestay_id=1)
     assert chunk_ids(ing) == before
+
+
+def test_ingest_all_removes_docs_that_left_the_source():
+    docs = three_docs()
+    ing = make_ingestor(docs)
+    ing.ingest_all()
+    ing.source.docs = [d for d in docs if d.doc_id != "room:7"]
+    ing.ingest_all()
+    assert not any(c.startswith("room:7#") for c in chunk_ids(ing))
+    assert "kb:1#0" in chunk_ids(ing)
+
+
+def test_ingest_all_removes_chunks_beyond_new_count():
+    docs = three_docs()
+    ing = make_ingestor(docs)
+    ing.ingest_all()
+    docs[0] = doc("homestay:1", "Ngắn.", "homestay_overview", homestay_id=1)
+    ing.source.docs = docs
+    ing.ingest_all()
+    assert {c for c in chunk_ids(ing) if c.startswith("homestay:1#")} == {"homestay:1#0"}
+
+
+def test_sync_keeps_old_chunks_when_embedding_fails():
+    import pytest
+
+    ing = make_ingestor(three_docs())
+    ing.ingest_all()
+    before = chunk_ids(ing)
+
+    def broken(texts):
+        raise RuntimeError("model crashed")
+
+    ing.embedder.embed_documents = broken
+    with pytest.raises(RuntimeError):
+        ing.sync(homestay_id=1)
+    assert chunk_ids(ing) == before

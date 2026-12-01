@@ -55,3 +55,8 @@ def test_full_starts_in_background(client, ingestor):
     r = client.post("/ingest/full", headers=KEY)
     assert r.status_code == 202 and r.json() == {"status": "started"}
     assert ingestor.client.count(ingestor.collection).count > 0  # TestClient runs background tasks before returning
+
+
+def test_sync_rejects_homestay_and_doc_ids_together(client):
+    r = client.post("/ingest/sync", json={"homestayId": 1, "docIds": ["kb:1"]}, headers=KEY)
+    assert r.status_code == 422

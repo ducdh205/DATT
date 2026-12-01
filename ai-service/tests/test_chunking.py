@@ -99,3 +99,16 @@ def test_text_is_normalised_to_nfc():
 def test_semantic_requires_embeddings():
     with pytest.raises(ValueError):
         chunk_document(doc(long_text(100)), "semantic", length_fn=words)
+
+
+@pytest.mark.parametrize("raw", [unicodedata.normalize("NFD", "Đà Lạt"), "TP. Đà Lạt", "Da Lat"])
+def test_payload_province_is_canonical(raw):
+    d = doc("Phòng có ban công.")
+    d.metadata.province = raw
+    assert chunk_document(d, length_fn=len)[0].metadata["province"] == "Đà Lạt"
+
+
+def test_unknown_province_is_still_nfc():
+    d = doc("Phòng có ban công.")
+    d.metadata.province = unicodedata.normalize("NFD", "Côn Đảo")
+    assert chunk_document(d, length_fn=len)[0].metadata["province"] == unicodedata.normalize("NFC", "Côn Đảo")

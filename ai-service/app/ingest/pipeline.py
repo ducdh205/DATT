@@ -11,14 +11,15 @@ import time
 from pathlib import Path
 
 from pydantic import BaseModel
-from qdrant_client import QdrantClient
+from qdrant_client import QdrantClient, models
+from qdrant_client.models import SparseVector
 
 from app.ingest.chunking import LengthFn, Strategy, chunk_document
 from app.ingest.embeddings import DenseEmbedder, as_langchain
 from app.ingest.models import Chunk, SourceDoc
 from app.ingest.source import DocSource
 from app.ingest.sparse import encode_sparse_doc
-from app.ingest.store import delete_where, ensure_collection, upsert_chunks
+from app.ingest.store import delete_where, ensure_collection, point_id, upsert_chunks
 
 
 class IngestReport(BaseModel):
@@ -53,27 +54,47 @@ class Ingestor:
         emb = as_langchain(self.embedder) if self.strategy == "semantic" else None
         return [c for d in docs for c in chunk_document(d, self.strategy, self.size, self.overlap, self.length_fn, emb)]
 
-    def _upsert(self, docs: list[SourceDoc]) -> IngestReport:
-        ensure_collection(self.client, self.collection, self.embedder.dim)
-        chunks = self._chunks(docs)
+    def _embed(self, chunks: list[Chunk]) -> tuple[list[list[float]], list[SparseVector]]:
+        dense: list[list[float]] = []
         for start in range(0, len(chunks), self.batch):
-            part = chunks[start : start + self.batch]
-            texts = [c.text for c in part]
-            upsert_chunks(self.client, self.collection, part, self.embedder.embed_documents(texts), [encode_sparse_doc(t) for t in texts])
-        return IngestReport(docs=len(docs), chunks=len(chunks))
+            dense.extend(self.embedder.embed_documents([c.text for c in chunks[start : start + self.batch]]))
+        return dense, [encode_sparse_doc(c.text) for c in chunks]
+
+    def _prune_except(self, keep: set[str]) -> None:
+        """Delete every point whose id is not in `keep` (docs that left the source, chunks past a doc's new count)."""
+        stale: list = []
+        offset = None
+        while True:
+            points, offset = self.client.scroll(self.collection, limit=1024, offset=offset, with_payload=False, with_vectors=False)
+            stale.extend(p.id for p in points if str(p.id) not in keep)
+            if offset is None:
+                break
+        for start in range(0, len(stale), 1024):
+            self.client.delete(self.collection, points_selector=models.PointIdsList(points=stale[start : start + 1024]), wait=True)
 
     def ingest_all(self) -> IngestReport:
-        # Point ids derive from chunk_id, so re-running overwrites instead of duplicating.
-        return self._upsert(self.source.fetch())
+        """Make the collection match the source: upsert every chunk (ids derive from chunk_id), then drop the rest."""
+        docs = self.source.fetch()
+        chunks = self._chunks(docs)
+        dense, sparse = self._embed(chunks)
+        ensure_collection(self.client, self.collection, self.embedder.dim)
+        upsert_chunks(self.client, self.collection, chunks, dense, sparse)
+        self._prune_except({point_id(c.chunk_id) for c in chunks})
+        return IngestReport(docs=len(docs), chunks=len(chunks))
 
     def sync(self, homestay_id: int | None = None, doc_ids: list[str] | None = None, deleted: bool = False) -> IngestReport:
         if homestay_id is None and not doc_ids:
             raise ValueError("sync needs homestay_id or doc_ids")
-        # Fetch first: if the backend is down nothing has been deleted yet and the collection stays intact.
+        if homestay_id is not None and doc_ids:
+            raise ValueError("sync takes homestay_id or doc_ids, not both")  # the backend feed ignores docIds then
+        # Fetch, chunk and embed first: if the backend or the model fails, nothing has been deleted yet.
         docs = [] if deleted else self.source.fetch(homestay_id=homestay_id, doc_ids=doc_ids)
+        chunks = self._chunks(docs)
+        dense, sparse = self._embed(chunks)
         ensure_collection(self.client, self.collection, self.embedder.dim)
         delete_where(self.client, self.collection, doc_ids=doc_ids, homestay_id=homestay_id)
-        return self._upsert(docs) if docs else IngestReport(docs=0, chunks=0)
+        upsert_chunks(self.client, self.collection, chunks, dense, sparse)
+        return IngestReport(docs=len(docs), chunks=len(chunks))
 
 
 def build_ingestor() -> Ingestor:

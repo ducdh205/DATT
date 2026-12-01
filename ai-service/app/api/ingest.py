@@ -29,6 +29,8 @@ class SyncRequest(BaseModel):
     def _has_target(self):
         if self.homestay_id is None and not self.doc_ids:
             raise ValueError("homestayId or docIds is required")
+        if self.homestay_id is not None and self.doc_ids:
+            raise ValueError("send homestayId or docIds, not both")
         return self
 
 

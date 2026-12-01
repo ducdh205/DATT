@@ -8,7 +8,7 @@ from langchain_core.embeddings import Embeddings
 from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
 
 from app.ingest.models import Chunk, SourceDoc
-from app.ingest.textnorm import normalize_text
+from app.ingest.textnorm import canonical_province, normalize_text
 
 Strategy = Literal["fixed", "recursive", "heading", "semantic"]
 LengthFn = Callable[[str], int]
@@ -80,6 +80,9 @@ def chunk_document(
     title = normalize_text(doc.title)
     bodies = [b.strip() for b in _split(text, strategy, size, overlap, length_fn or bge_m3_token_len, embeddings)]
     base = {k: v for k, v in doc.metadata.model_dump().items() if v is not None}
+    if "province" in base:
+        # live edits skip clean.py: payload filters need the canonical (NFC) province name
+        base["province"] = canonical_province(base["province"]) or normalize_text(base["province"])
     return [
         Chunk(
             chunk_id=f"{doc.doc_id}#{i}",
