@@ -24,7 +24,7 @@ from pydantic import BaseModel, ValidationError
 
 from scripts.datagen import prompts as P
 from scripts.datagen.generate import GenConfig, generate_all
-from scripts.datagen.llm_cache import CachedLLM
+from scripts.datagen.llm_cache import CachedLLM, atomic_write_text
 
 SCHEMAS: dict[str, type[BaseModel]] = {
     s.__name__: s for s in (P.HomestayText, P.RoomTexts, P.ReviewTexts, P.FaqBatch, P.ArticleBatch)
@@ -64,9 +64,9 @@ class _Stub:
                 placeholder = _stub(schema, _requested_items(prompt))
                 if "__pending_" in prompt:  # depends on an unanswered call; it will be dumped in a later round
                     raise _Recorded(placeholder)
-                (stub.pending_dir / f"{key}.json").write_text(
+                atomic_write_text(
+                    stub.pending_dir / f"{key}.json",
                     json.dumps({"key": key, "schema": schema.__name__, "json_schema": schema.model_json_schema(), "prompt": prompt}, ensure_ascii=False, indent=1),
-                    "utf-8",
                 )
                 stub.recorded += 1
                 raise _Recorded(placeholder)
@@ -122,7 +122,7 @@ def ingest(args) -> int:
             print(f"INVALID {path.name}: {e.errors()[:2]}")
             bad += 1
             continue
-        (cache / f"{key}.json").write_text(value.model_dump_json(), "utf-8")
+        atomic_write_text(cache / f"{key}.json", value.model_dump_json())  # cache first: a crash after it only re-ingests
         path.unlink()
         job_path.unlink()
         ok += 1

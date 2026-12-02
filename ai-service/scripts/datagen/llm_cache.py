@@ -12,6 +12,17 @@ from pydantic import BaseModel
 T = TypeVar("T", bound=BaseModel)
 
 
+def atomic_write_text(path: Path, text: str) -> None:
+    """Write via a temp file + rename: an interrupted run never leaves a half-written file at `path`."""
+    tmp = path.with_suffix(f".{threading.get_ident()}.tmp")
+    try:
+        tmp.write_text(text, "utf-8")
+        tmp.replace(path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+
+
 class CachedLLM:
     """`generate(prompt, schema)` → schema instance. Key = sha256(schema name + JSON schema + prompt)."""
 
@@ -43,9 +54,7 @@ class CachedLLM:
         result = self.llm.with_structured_output(schema).invoke(prompt)
         if not isinstance(result, schema):
             result = schema.model_validate(result)
-        tmp = path.with_suffix(f".{threading.get_ident()}.tmp")
-        tmp.write_text(result.model_dump_json(), "utf-8")
-        tmp.replace(path)  # atomic: an interrupted run never leaves a half-written cache entry
+        atomic_write_text(path, result.model_dump_json())
         return result
 
     def generate_many(self, jobs: list[tuple[str, type[T]]], workers: int = 1) -> list[T]:

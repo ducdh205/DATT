@@ -67,3 +67,26 @@ def test_requested_items(prompt, expected):
     from scripts.datagen.agent_fill import _requested_items
 
     assert _requested_items(prompt) == expected
+
+
+def test_interrupted_ingest_leaves_no_partial_cache_entry_and_keeps_the_answer(tmp_path, monkeypatch):
+    args = _args(tmp_path)
+    dump(args)
+    assert _answer_all(args.raw) > 0
+    cache = args.raw / "cache"
+    real_write = type(cache).write_text
+
+    def crash_midway(self, data, *a, **kw):
+        if cache in self.parents:  # the process dies after writing half of a cache file
+            real_write(self, data[: len(data) // 2], *a, **kw)
+            raise KeyboardInterrupt
+        return real_write(self, data, *a, **kw)
+
+    monkeypatch.setattr(type(cache), "write_text", crash_midway)
+    with pytest.raises(KeyboardInterrupt):
+        ingest(args)
+    monkeypatch.undo()
+
+    assert list(cache.glob("*")) == []  # neither a half-written entry nor a leftover temp file
+    assert len(list((args.raw / "answers").glob("*.json"))) == len(list((args.raw / "pending").glob("*.json")))
+    assert ingest(args) == 0  # re-running finishes the job
