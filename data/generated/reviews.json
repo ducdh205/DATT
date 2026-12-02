@@ -1,0 +1,2990 @@
+[
+ {
+  "id": 1,
+  "booking_id": 86,
+  "rating": 4,
+  "comment": "Giường đặt sát vách kính, nằm nhìn thung lũng nhà kính lúc bình minh rất đẹp. Chăn lông ấm, phòng sạch. Chỉ hơi bất tiện vì đường lên dốc khá gắt, chạy xe số phải cẩn thận."
+ },
+ {
+  "id": 2,
+  "booking_id": 175,
+  "rating": 5,
+  "comment": "Ban đêm đèn trong các vườn ươm bật sáng cả thung lũng, khung cảnh lung linh mà mình chưa thấy ở đâu khác. Hai vợ chồng ngồi sân cỏ uống trà đến khuya. Rất đáng để quay lại."
+ },
+ {
+  "id": 3,
+  "booking_id": 222,
+  "rating": 3,
+  "comment": "Cảnh đẹp thật nhưng vách kính khiến phòng khá lạnh về đêm, máy sưởi nhỏ không đủ ấm. Rèm hơi mỏng nên năm giờ sáng đã chói mắt. Chủ nhà thân thiện, giá chấp nhận được."
+ },
+ {
+  "id": 4,
+  "booking_id": 262,
+  "rating": 4,
+  "comment": "Chủ nhà chuẩn bị sẵn ấm siêu tốc, trà và cà phê, sáng ra ghế lười trước phòng nhâm nhi rất thư thái. Đi bộ xuống chùa Ve Chai chừng mười phút. Phòng tắm hơi nhỏ, còn lại ổn."
+ },
+ {
+  "id": 5,
+  "booking_id": 279,
+  "rating": 5,
+  "comment": "Đi tàu lửa cổ từ ga trung tâm lên Trại Mát rồi đi bộ về phòng, trải nghiệm thú vị. Phòng sạch bóng, ga giường trắng tinh, thơm. Chủ nhà nhắn tin hỏi han chu đáo suốt chuyến đi."
+ },
+ {
+  "id": 6,
+  "booking_id": 303,
+  "rating": 5,
+  "comment": "Nhóm bạn bốn đứa thuê hai phòng cạnh nhau, chụp được cả trăm tấm ảnh đẹp với sương sớm. Không gian yên tĩnh tuyệt đối, ngủ một giấc tới sáng. Giá cả hợp lý so với cảnh quan."
+ },
+ {
+  "id": 7,
+  "booking_id": 304,
+  "rating": 5,
+  "comment": "Chọn nơi này để kỷ niệm một năm yêu nhau và không hối hận. Chủ nhà còn trang trí hoa và nến nhỏ trên bàn trà. Phòng riêng tư, view thung lũng tuyệt vời."
+ },
+ {
+  "id": 8,
+  "booking_id": 442,
+  "rating": 4,
+  "comment": "Vị trí hơi xa chợ, đi xe khoảng hai mươi phút, nhưng bù lại cực kỳ yên bình. Phòng gọn gàng, nước nóng mạnh. Gần đó có quán bánh canh ngon mà chủ nhà giới thiệu."
+ },
+ {
+  "id": 9,
+  "booking_id": 552,
+  "rating": 3,
+  "comment": "Phòng đẹp, view ổn nhưng cách âm giữa các phòng kém, nghe rõ tiếng nói chuyện bên cạnh. Bãi đậu xe ô tô nhỏ, tối về phải đậu dưới dốc rồi đi bộ lên. Tạm được cho một đêm."
+ },
+ {
+  "id": 10,
+  "booking_id": 75,
+  "rating": 4,
+  "comment": "Nhà gỗ mái tôn đỏ xinh xắn, hiên nhìn ra luống dâu tây xanh mướt. Bọn trẻ mê nhất là được cho dê, thỏ ăn mỗi sáng. Chỉ hơi xa trung tâm nên cần thuê xe máy."
+ },
+ {
+  "id": 11,
+  "booking_id": 138,
+  "rating": 5,
+  "comment": "Chuyến đi đáng nhớ nhất của gia đình mình. Chủ nhà hiền lành, dắt các con đi nhặt trứng gà, vắt sữa bò. Rau dâu hái tại vườn nấu lên ngọt lịm, phòng sạch thơm mùi gỗ."
+ },
+ {
+  "id": 12,
+  "booking_id": 213,
+  "rating": 3,
+  "comment": "Không khí trong lành, vườn rau đẹp. Tuy nhiên đường vào nhà đất đỏ, trời mưa trơn trượt khó đi. Buổi sáng tiếng gà gáy và tiếng bò khá sớm, ai khó ngủ sẽ bị đánh thức."
+ },
+ {
+  "id": 13,
+  "booking_id": 291,
+  "rating": 5,
+  "comment": "Cả nhà được tham gia làm mứt dâu cùng chủ nhà, mang về làm quà rất ý nghĩa. Bếp nhỏ đầy đủ nồi niêu, tối tự nấu lẩu rau vườn ấm cúng vô cùng."
+ },
+ {
+  "id": 14,
+  "booking_id": 318,
+  "rating": 5,
+  "comment": "Từ hiên nhìn xa thấy đồi chè Cầu Đất và rừng thông, bình minh lên đẹp mê hồn. Không gian yên tĩnh tuyệt đối, đúng nơi để trốn khỏi phố thị ồn ào."
+ },
+ {
+  "id": 15,
+  "booking_id": 447,
+  "rating": 5,
+  "comment": "Giá rất hợp lý so với trải nghiệm nhận được. Bánh nướng buổi chiều thơm ngon, sữa bò tươi uống ngay trong ngày. Con gái mình nhất định đòi quay lại vào hè năm sau."
+ },
+ {
+  "id": 16,
+  "booking_id": 456,
+  "rating": 3,
+  "comment": "Trải nghiệm nông trại vui, trẻ con thích. Nhưng phòng tắm nước nóng yếu, buổi tối lạnh tắm khá vất vả. Muỗi ở hiên nhiều, nhà nên trang bị thêm vợt hoặc hương xua muỗi."
+ },
+ {
+  "id": 17,
+  "booking_id": 499,
+  "rating": 5,
+  "comment": "Chủ nhà chu đáo, chuẩn bị sẵn ủng và găng tay cho khách ra vườn. Chăn dày, giường sạch, đêm lạnh mà ngủ rất ấm. Một kỳ nghỉ cuối tuần hoàn hảo cho cả nhà."
+ },
+ {
+  "id": 18,
+  "booking_id": 535,
+  "rating": 4,
+  "comment": "Phòng rộng, mỗi căn hai phòng ngủ nên đi hai gia đình rất vừa. Hái dâu tây tự tay rất vui. Chỗ đậu ô tô hơi dốc, tài xế mới nên cẩn thận."
+ },
+ {
+  "id": 19,
+  "booking_id": 558,
+  "rating": 4,
+  "comment": "Đồ ăn sáng đơn giản nhưng toàn nguyên liệu nhà trồng, trứng gà ta béo ngậy. Mạng hơi chập chờn ở căn cuối, nhưng bù lại được nghỉ ngơi thực sự."
+ },
+ {
+  "id": 20,
+  "booking_id": 1,
+  "rating": 1,
+  "comment": "Rất tệ. Lò sưởi không hoạt động, đêm Đà Lạt lạnh buốt mà chỉ có một chăn mỏng. Sàn gỗ nhiều bụi, nhà tắm có mùi hôi. Đường lên đồi đất trơn, đi xe máy suýt ngã mà chủ nhà không hề nhắc trước."
+ },
+ {
+  "id": 21,
+  "booking_id": 530,
+  "rating": 5,
+  "comment": "Căn nhà gỗ nằm giữa rừng thông ba lá đẹp như cổ tích, sáng sớm sương giăng giữa các tán cây. Tối chủ nhà chuẩn bị bếp than, đốt lửa trại, có cả đàn ghi ta. Kỷ niệm khó quên!"
+ },
+ {
+  "id": 22,
+  "booking_id": 117,
+  "rating": 3,
+  "comment": "Hồ bơi tràn bờ nhìn ra hồ Tuyền Lâm đẹp đúng như ảnh, nhưng nước không đủ ấm vào buổi tối. Một phòng ngủ có mùi ẩm, lò sưởi đá chỉ để trang trí chứ không dùng được. Quản gia nhiệt tình nên vẫn cho ba sao."
+ },
+ {
+  "id": 23,
+  "booking_id": 239,
+  "rating": 5,
+  "comment": "Ngâm mình trong hồ bơi tràn bờ lúc hoàng hôn, cảm giác như mặt nước nối liền với lòng hồ bên dưới. Phòng ngủ có ban công hướng hồ, chăn nệm êm như khách sạn. Cả nhóm đều mê."
+ },
+ {
+  "id": 24,
+  "booking_id": 245,
+  "rating": 4,
+  "comment": "Quản gia chuẩn bị tiệc nướng ngoài trời rất chu đáo, thịt bò và rau củ tươi ngon. Bếp lớn đủ cho cả nhóm cùng nấu. Chỉ trừ một điểm vì đường dốc vào biệt thự hơi hẹp."
+ },
+ {
+  "id": 25,
+  "booking_id": 335,
+  "rating": 5,
+  "comment": "Đi bộ vài phút là tới bến thuyền, cả nhà chèo thuyền độc mộc rồi đi cáp treo lên Thiền viện Trúc Lâm. Biệt thự sạch sẽ, riêng tư, ông bà và các cháu đều vui."
+ },
+ {
+  "id": 26,
+  "booking_id": 379,
+  "rating": 5,
+  "comment": "Kiến trúc Pháp cổ với mái ngói đỏ, trần cao, lò sưởi đá rất sang trọng. Phòng tắm riêng rộng rãi, có bồn tắm nước nóng. Công ty mình tổ chức nghỉ dưỡng ở đây, mọi người đều khen."
+ },
+ {
+  "id": 27,
+  "booking_id": 478,
+  "rating": 5,
+  "comment": "Sáng sớm sương bao phủ rừng thông và mặt hồ, đứng ở ban công uống cà phê mà như lạc vào tranh. Không gian tĩnh lặng tuyệt đối, chỉ có tiếng chim và gió thông."
+ },
+ {
+  "id": 28,
+  "booking_id": 531,
+  "rating": 5,
+  "comment": "Đội ngũ phục vụ chuyên nghiệp, nhận phòng nhanh, hướng dẫn kỹ từng tiện ích. Nhà được dọn dẹp mỗi ngày, khăn tắm thay đều. Giá cao nhưng hoàn toàn xứng đáng."
+ },
+ {
+  "id": 29,
+  "booking_id": 548,
+  "rating": 5,
+  "comment": "Tổ chức sinh nhật cho mẹ ở đây, quản gia còn giúp trang trí bàn tiệc bên hồ bơi. Phòng khách rộng, cả nhà mười người ngồi quây quần thoải mái. Kỷ niệm đáng nhớ."
+ },
+ {
+  "id": 30,
+  "booking_id": 123,
+  "rating": 4,
+  "comment": "Vườn cẩm tú cầu đẹp như tấm thảm, cả nhà chụp ảnh mỏi tay. Phòng ấm, có lò sưởi. Chỉ hơi xa trung tâm nên mỗi lần đi ăn phải chạy xe khá lâu."
+ },
+ {
+  "id": 31,
+  "booking_id": 146,
+  "rating": 3,
+  "comment": "Cảnh đẹp, không khí trong lành, ban đêm nhìn rõ trời sao. Nhưng phòng tắm tầng trệt nước nóng chập chờn, sáng ra rất lạnh. Đường đèo vào nhà tối không có đèn, lái xe hơi run."
+ },
+ {
+  "id": 32,
+  "booking_id": 156,
+  "rating": 5,
+  "comment": "Các bé được chủ nhà dạy giâm cành và làm thiệp hoa khô, về nhà vẫn còn kể mãi. Nhà chòi gỗ ngoài sân là chỗ chơi yêu thích của bọn trẻ. Một kỳ nghỉ gia đình trọn vẹn."
+ },
+ {
+  "id": 33,
+  "booking_id": 252,
+  "rating": 5,
+  "comment": "Tối thứ bảy cả nhóm nướng thịt ngoài sân, chủ nhà chuẩn bị than và vỉ sẵn rất chu đáo. Phòng khách có lò sưởi, bàn ăn lớn bên cửa sổ nhìn ra vườn hoa, ngồi mãi không chán."
+ },
+ {
+  "id": 34,
+  "booking_id": 289,
+  "rating": 1,
+  "comment": "Trải nghiệm tệ. Phòng ngủ trên lầu có kiến bò khắp giường, khăn tắm bị ố vàng. Chúng tôi báo chủ nhà nhưng chỉ được đổi khăn, kiến vẫn còn. Giá như vậy mà vệ sinh kém thì không chấp nhận được."
+ },
+ {
+  "id": 35,
+  "booking_id": 319,
+  "rating": 4,
+  "comment": "Sáng dậy đi bộ ra đồi chè gần nhà, sương mù giăng kín rất đẹp. Chiều ghé nông trại bò sữa uống sữa tươi. Nhà sạch sẽ, yên tĩnh. Trừ một điểm vì wifi khá chập chờn."
+ },
+ {
+  "id": 36,
+  "booking_id": 343,
+  "rating": 4,
+  "comment": "Ông bà đi cùng cháu nên cần chỗ yên tĩnh, ở đây đúng ý. Giường êm, chăn dày. Chủ nhà hỏi han mỗi sáng và mang bánh tráng nướng ra mời. Rất đáng tiền."
+ },
+ {
+  "id": 37,
+  "booking_id": 358,
+  "rating": 5,
+  "comment": "Mùa hoa nở rộ, ba màu xanh hồng tím đan xen, bạn bè xem ảnh ai cũng ghen tị. Bếp đầy đủ để tự nấu lẩu. Không gian mát lạnh, ngủ ngon cả đêm không cần quạt."
+ },
+ {
+  "id": 38,
+  "booking_id": 382,
+  "rating": 3,
+  "comment": "Hoa đẹp, chủ nhà vui vẻ nhưng giá cuối tuần hơi cao so với phòng khá cũ. Cửa sổ phòng nhỏ bị hở gió nên đêm lạnh. Bữa sáng đơn giản, chỉ có bánh mì và trứng."
+ },
+ {
+  "id": 39,
+  "booking_id": 462,
+  "rating": 4,
+  "comment": "Đi gia đình năm người, ba phòng ngủ vừa đủ. Thác nước nhỏ gần đó rất đáng ghé. Mọi thứ đều ổn, chỉ có chó nhà hàng xóm sủa hơi nhiều vào sáng sớm."
+ },
+ {
+  "id": 40,
+  "booking_id": 568,
+  "rating": 5,
+  "comment": "Lần thứ hai quay lại và vẫn hài lòng như lần đầu. Vườn được chăm kỹ hơn, có thêm xích đu mới. Chủ nhà nhớ tên cả nhà mình, cảm giác như về thăm người quen."
+ },
+ {
+  "id": 41,
+  "booking_id": 95,
+  "rating": 4,
+  "comment": "Hồ bơi nước nóng có mái kính là điểm ăn tiền, tối se lạnh vẫn bơi thoải mái. Phòng rộng, ban công nhìn ra rặng thông. Chỉ hơi tiếc phòng xông hơi nhỏ, nhóm đông phải chờ lượt."
+ },
+ {
+  "id": 42,
+  "booking_id": 135,
+  "rating": 5,
+  "comment": "Tổ chức kỷ niệm ngày cưới của bố mẹ ở đây, cả đại gia đình mười hai người đều hài lòng. Phòng khách có lò sưởi và đàn dương cầm, tối cả nhà hát hò rất vui. Bếp đủ đồ để nấu tiệc lớn."
+ },
+ {
+  "id": 43,
+  "booking_id": 309,
+  "rating": 5,
+  "comment": "Vị trí quá tiện, đi vài phút là lên cáp treo ngắm thung lũng, ghé thiền viện rồi thác Đatanla. Vườn hoa hồng được chăm rất kỹ, sáng nào cũng thơm ngát. Nhà sạch sẽ, quản lý nhiệt tình."
+ },
+ {
+  "id": 44,
+  "booking_id": 559,
+  "rating": 2,
+  "comment": "Biệt thự đẹp nhưng vệ sinh chưa tốt. Phòng tắm tầng ba có tóc trong bồn, khăn không đủ cho số người đặt. Máy sưởi phòng ngủ hỏng, chúng tôi phải xin thêm chăn. Với giá thuê như vậy thì khá thất vọng."
+ },
+ {
+  "id": 45,
+  "booking_id": 200,
+  "rating": 5,
+  "comment": "Hiên gỗ vươn ra sát mép nước, sáng sớm nằm võng ngắm sương bốc lên mặt hồ Than Thở, cảm giác yên bình tuyệt đối. Căn nhà mái lá xinh xắn, chăn ấm, phòng tắm nước nóng sạch."
+ },
+ {
+  "id": 46,
+  "booking_id": 268,
+  "rating": 5,
+  "comment": "Buổi tối quây quần ở sân chung đốt lửa, nướng khoai, nghe ếch nhái râm ran, đúng chất trốn phố. Chủ nhà vui tính, còn cho mượn cần câu cá miễn phí."
+ },
+ {
+  "id": 47,
+  "booking_id": 370,
+  "rating": 4,
+  "comment": "Đạp xe theo con đường ven hồ rợp bóng thông rất thích, cách trung tâm chỉ mười phút. Phòng đẹp, cửa kính lớn. Chỉ hơi tiếc giường hơi nhỏ so với hai người cao lớn."
+ },
+ {
+  "id": 48,
+  "booking_id": 581,
+  "rating": 5,
+  "comment": "Chèo thuyền dạo quanh hồ lúc hoàng hôn là trải nghiệm lãng mạn nhất chuyến đi của hai vợ chồng. Bungalow sạch, riêng tư, giá cả hợp lý. Chắc chắn sẽ quay lại."
+ },
+ {
+  "id": 49,
+  "booking_id": 16,
+  "rating": 2,
+  "comment": "Phòng nhỏ hơn ảnh rất nhiều, bếp điện một vùng nấu không được món gì. Tối cuối tuần tiếng nhạc và tiếng rao từ chợ đêm vọng lên đến tận khuya, chẳng thấy cách âm như quảng cáo. Thang máy còn hỏng suốt hai ngày."
+ },
+ {
+  "id": 50,
+  "booking_id": 139,
+  "rating": 4,
+  "comment": "Vị trí quá tiện, đi xuống vài bậc thang là tới khu ăn uống chợ đêm và hồ Xuân Hương. Căn hộ tông trắng gỗ xinh, giường êm. Lối lên hơi dốc nếu kéo vali."
+ },
+ {
+  "id": 51,
+  "booking_id": 380,
+  "rating": 5,
+  "comment": "Cửa sổ lớn nhìn ra những mái nhà lô xô trên đồi, tối đến đèn phố lung linh cực lãng mạn. Phòng sạch, có máy nước nóng mạnh, bàn làm việc rộng. Rất hài lòng!"
+ },
+ {
+  "id": 52,
+  "booking_id": 540,
+  "rating": 4,
+  "comment": "Giá hợp lý cho căn hộ ngay trung tâm. Chủ nhà phản hồi nhanh, hướng dẫn gửi xe máy rõ ràng. Tủ lạnh hơi nhỏ nhưng đủ dùng cho hai người."
+ },
+ {
+  "id": 53,
+  "booking_id": 41,
+  "rating": 4,
+  "comment": "Bãi cỏ ven hồ, cát vàng mịn sát mép nước, đúng là cảm giác bãi biển thu nhỏ giữa núi. Hiên rộng có võng nằm đọc sách rất thích. Chỉ hơi xa trung tâm, đi lại mất thời gian."
+ },
+ {
+  "id": 54,
+  "booking_id": 87,
+  "rating": 4,
+  "comment": "Chèo thuyền ra giữa hồ lúc sáng sớm, sương bảng lảng trên mặt nước đẹp mê hồn. Bungalow mái tranh dễ thương, phòng tắm riêng sạch. Tối hơi lạnh, nên mang thêm áo khoác."
+ },
+ {
+  "id": 55,
+  "booking_id": 96,
+  "rating": 5,
+  "comment": "Tiệc nướng cá hồ bên lửa trại là kỷ niệm đáng nhớ nhất của nhóm. Chủ nhà chuẩn bị chu đáo từ than, cá đến nước chấm. Ai cũng hẹn nhau năm sau quay lại."
+ },
+ {
+  "id": 56,
+  "booking_id": 157,
+  "rating": 4,
+  "comment": "Cung đèo từ trung tâm vào đây rất đẹp, chạy xe hai mươi phút mà ngắm cảnh không chán. Phòng gọn gàng, giường êm. Wifi đôi lúc chập chờn khi trời mưa."
+ },
+ {
+  "id": 57,
+  "booking_id": 162,
+  "rating": 5,
+  "comment": "Được ghé vườn cà phê học cách rang xay, mang về túi cà phê tự tay rang. Chủ nhà nhiệt tình, vui vẻ. Không gian yên tĩnh, chỉ nghe tiếng chim và tiếng nước."
+ },
+ {
+  "id": 58,
+  "booking_id": 166,
+  "rating": 4,
+  "comment": "Cả nhà câu cá rô phi cả buổi chiều, mấy đứa nhỏ thích lắm. Bungalow sạch sẽ, rèm vải thô xinh xắn. Trừ điểm vì muỗi khá nhiều vào buổi tối dù đã có màn."
+ },
+ {
+  "id": 59,
+  "booking_id": 276,
+  "rating": 1,
+  "comment": "Thất vọng hoàn toàn. Mái tranh bị dột ngay trên giường khi trời mưa, chăn ướt sũng. Chúng tôi gọi chủ nhà gần một tiếng mới có người đến, chỉ đưa thêm cái chậu hứng nước. Không có phòng khác để đổi."
+ },
+ {
+  "id": 60,
+  "booking_id": 363,
+  "rating": 5,
+  "comment": "Cắm trại trên bãi cỏ cạnh bungalow, tối nằm ngắm sao rồi nghe tiếng sóng hồ vỗ nhẹ. Nhân viên dễ thương, giá cả phải chăng. Một nơi tuyệt vời cho dân thích dã ngoại."
+ },
+ {
+  "id": 61,
+  "booking_id": 526,
+  "rating": 4,
+  "comment": "Đồ ăn sáng ngon, có bánh mì chảo và cà phê vườn đậm đà. Phòng thoáng, view hồ đẹp. Chỉ tiếc bãi đậu xe hơi xa bungalow, kéo hành lý qua bãi cỏ khá vất vả."
+ },
+ {
+  "id": 62,
+  "booking_id": 527,
+  "rating": 5,
+  "comment": "Hai vợ chồng đi kỷ niệm ngày cưới, được chủ nhà xếp căn ở cuối dãy riêng tư nhất. Sáng ra hiên uống trà nhìn rừng thông phản chiếu trên mặt hồ, quá bình yên."
+ },
+ {
+  "id": 63,
+  "booking_id": 591,
+  "rating": 3,
+  "comment": "Cảnh đẹp, hoạt động phong phú nhưng tối thứ bảy có nhóm khách mở loa lửa trại đến khuya, khó ngủ. Phòng tắm nước nóng lúc có lúc không. Nhìn chung tạm ổn."
+ },
+ {
+  "id": 64,
+  "booking_id": 45,
+  "rating": 4,
+  "comment": "Nhà ba tầng rộng rãi, phòng gia đình có cả giường đôi và giường đơn nên đi bốn người rất vừa. Sân thượng nhìn ra cả cánh đồng nhà kính. Chỉ hơi xa trung tâm một chút."
+ },
+ {
+  "id": 65,
+  "booking_id": 80,
+  "rating": 4,
+  "comment": "Vườn hồng cổ trước nhà đẹp mê, mỗi góc chụp ảnh đều xinh. Phòng sạch sẽ, chăn ga thơm tho. Buổi tối đường làng hơi tối, nên về sớm."
+ },
+ {
+  "id": 66,
+  "booking_id": 207,
+  "rating": 4,
+  "comment": "Bọn trẻ được chủ nhà dạy cắt cành và tự bó hoa mang về, thích lắm. Bếp chung đầy đủ nồi niêu, cả nhà tự nấu được bữa tối. Nước nóng hơi yếu ở tầng ba."
+ },
+ {
+  "id": 67,
+  "booking_id": 226,
+  "rating": 5,
+  "comment": "Chủ nhà là gia đình trồng hoa lâu năm, cực kỳ thân thiện và hiếu khách. Sáng nào cũng mời trà nóng, kể chuyện nghề hoa. Một kỳ nghỉ ấm áp đúng nghĩa."
+ },
+ {
+  "id": 68,
+  "booking_id": 259,
+  "rating": 4,
+  "comment": "Không gian yên tĩnh, đêm ngủ chỉ nghe tiếng côn trùng. Giá cả hợp lý so với phòng rộng như vậy. Mạng hơi chậm vào buổi tối nhưng không đáng kể."
+ },
+ {
+  "id": 69,
+  "booking_id": 398,
+  "rating": 5,
+  "comment": "Bữa sáng với bánh mì trứng, rau vườn và cà phê Đà Lạt rất ngon. Chủ nhà còn chỉ cho các quán lẩu gà lá é gần đó. Rất đáng để quay lại."
+ },
+ {
+  "id": 70,
+  "booking_id": 429,
+  "rating": 5,
+  "comment": "Sáng sớm đứng trên sân thượng nhìn sương tan dần trên các mái nhà kính, nắng chiếu lấp lánh, đẹp không tả nổi. Phòng ốc gọn gàng, sạch sẽ. Mười điểm!"
+ },
+ {
+  "id": 71,
+  "booking_id": 508,
+  "rating": 4,
+  "comment": "Đi cùng chú chó nhỏ mà chủ nhà vẫn vui vẻ đón tiếp, còn chuẩn bị cả bát nước. Phòng có ban công thoáng. Chỗ đỗ ô tô hơi hẹp, phải lùi xe khéo."
+ },
+ {
+  "id": 72,
+  "booking_id": 537,
+  "rating": 5,
+  "comment": "Lần thứ hai quay lại và vẫn hài lòng như lần đầu. Hồ bơi nước ấm cho trẻ con chơi cả chiều, người lớn ngồi uống trà ngắm hoa. Tuyệt vời!"
+ },
+ {
+  "id": 73,
+  "booking_id": 597,
+  "rating": 4,
+  "comment": "Vị trí ngay giữa làng hoa Vạn Thành nên đi dạo chụp ảnh rất tiện. Phòng sạch, có máy giặt. Hơi tiếc vì gần đường lớn nên sáng sớm có tiếng xe chở hoa đi chợ."
+ },
+ {
+  "id": 74,
+  "booking_id": 158,
+  "rating": 4,
+  "comment": "Căn hộ sạch sẽ, nội thất gỗ sáng rất xinh, bếp và máy giặt riêng nên ở dài ngày rất tiện. Sáng nghe còi tàu ở ga cổ khá thú vị. Chỉ tiếc chỗ đậu ô tô hơi chật."
+ },
+ {
+  "id": 75,
+  "booking_id": 260,
+  "rating": 5,
+  "comment": "Vị trí tuyệt vời, đối diện ga Đà Lạt, đi xe vài phút là ra hồ Xuân Hương. Chủ nhà nhiệt tình chỉ đường lên tàu về Trại Mát. Cửa sổ nhìn ra hàng mai anh đào đẹp như tranh, chắc chắn sẽ quay lại."
+ },
+ {
+  "id": 76,
+  "booking_id": 385,
+  "rating": 4,
+  "comment": "Phòng yên tĩnh, giường êm, chăn dày nên ngủ rất ngon dù trời lạnh. Xung quanh có nhiều quán cà phê và bánh căn ngon. Giá hợp lý so với chất lượng, chỉ mong có thêm ấm đun nước lớn hơn."
+ },
+ {
+  "id": 77,
+  "booking_id": 72,
+  "rating": 5,
+  "comment": "Đúng mùa mai anh đào nở, bước ra cổng là có cả triền dốc hồng rực để chụp ảnh. Nhà kiểu Pháp ấm cúng, tối ngồi bên lò sưởi uống trà gừng rất thích. Cả gia đình mình đều mãn nguyện."
+ },
+ {
+  "id": 78,
+  "booking_id": 107,
+  "rating": 4,
+  "comment": "Hai bé nhà mình mê nhất là xích đu và hồ cá nhỏ trong vườn, còn được trồng một chậu hoa mang về. Phòng sạch, giường lớn. Chỉ tiếc nước nóng phòng tắm tầng trên hơi yếu vào buổi tối."
+ },
+ {
+  "id": 79,
+  "booking_id": 237,
+  "rating": 5,
+  "comment": "Góc rau sạch trong vườn cho khách tự hái là điểm cộng lớn, sáng nào mình cũng hái cải về nấu canh. Bếp đầy đủ dụng cụ, bàn ăn ngoài hiên nhìn ra vườn hồng rất thơ mộng."
+ },
+ {
+  "id": 80,
+  "booking_id": 359,
+  "rating": 3,
+  "comment": "Vị trí thuận tiện, đi xe năm phút tới đồi Mộng Mơ và chợ. Có điều mùa hoa khách du lịch đổ về chụp ảnh trước cổng khá đông và ồn, buổi sáng khó ngủ nướng. Phòng ổn nhưng giá mùa này hơi cao."
+ },
+ {
+  "id": 81,
+  "booking_id": 554,
+  "rating": 4,
+  "comment": "Ông bà nhà mình đi cùng nên rất cần sự yên tĩnh và an toàn, nơi này đáp ứng tốt. Chủ nhà thân thiện, chỉ đường đi chợ và quán bánh căn ngon. Phòng khách rộng, cả nhà quây quần thoải mái."
+ },
+ {
+  "id": 82,
+  "booking_id": 582,
+  "rating": 2,
+  "comment": "Không hài lòng lắm. Phòng ngủ nhỏ có mùi ẩm, chăn hơi mỏng so với khí hậu lạnh về đêm. Lò sưởi không được nhóm sẵn dù đã nhắn trước. Dốc lên nhà khá gắt, xe ô tô bảy chỗ đậu rất khó khăn."
+ },
+ {
+  "id": 83,
+  "booking_id": 592,
+  "rating": 5,
+  "comment": "Nhóm bạn thân bốn đứa ở hai đêm, sáng ngồi sân hiên ăn bánh mì uống cà phê ngắm hoa oải hương, chiều đi dạo dốc chụp ảnh. Nhà sạch bóng, chủ nhà dễ thương. Chắc chắn mùa hoa sau quay lại."
+ },
+ {
+  "id": 84,
+  "booking_id": 51,
+  "rating": 4,
+  "comment": "Đi bộ ba phút là tới nhà thờ đá và chợ đêm, tối dạo phố ăn đồ nướng xong về ngủ luôn. Căn hộ gọn gàng, máy sưởi ấm. Chỉ hơi ồn vì gần quảng trường vào cuối tuần."
+ },
+ {
+  "id": 85,
+  "booking_id": 193,
+  "rating": 4,
+  "comment": "Bồn tắm nước nóng là cứu tinh giữa trời lạnh Sa Pa, ngâm mình xong ngủ một mạch tới sáng. Bếp nhỏ đủ nồi niêu để nấu mì. Giường êm, chăn dày."
+ },
+ {
+  "id": 86,
+  "booking_id": 297,
+  "rating": 5,
+  "comment": "Cửa sổ hướng về dãy Hoàng Liên, sáng sớm mây trôi ngang mái nhà thờ, đẹp đến nao lòng. Góc cà phê chung có bản đồ vẽ tay gợi ý đường đi bộ rất hữu ích. Chủ nhà chu đáo."
+ },
+ {
+  "id": 87,
+  "booking_id": 410,
+  "rating": 3,
+  "comment": "Vị trí trung tâm tiện lợi, phòng sạch sẽ. Nhưng căn mình ở khá nhỏ, cửa sổ nhìn thẳng vào tường nhà bên chứ không thấy núi. Nhạc từ quán bar gần đó vọng lên đến khuya."
+ },
+ {
+  "id": 88,
+  "booking_id": 569,
+  "rating": 3,
+  "comment": "Phòng xinh, ánh gỗ sáng ấm áp, nhưng máy sưởi kêu ồn và nước nóng phải chờ lâu mới có. Dốc lên khá trơn khi trời mưa. Giá mùa cao điểm hơi đắt so với diện tích."
+ },
+ {
+  "id": 89,
+  "booking_id": 476,
+  "rating": 4,
+  "comment": "Sáng thức dậy thấy biển mây dâng kín thung lũng ngay trước giường, đẹp đến nghẹn lời. Bữa tối gà đồi, rau cải mèo do gia đình chủ nhà nấu rất ngon. Chỉ tiếc đường đèo khá xa trung tâm, đi lại hơi mất thời gian."
+ },
+ {
+  "id": 90,
+  "booking_id": 190,
+  "rating": 5,
+  "comment": "Ở đúng mùa đào nở, mở cửa ban công là thấy cả sườn núi hồng rực. Căn hộ tối giản, sạch sẽ, có máy giặt riêng rất tiện. Đi bộ ra hồ trung tâm chưa tới năm phút."
+ },
+ {
+  "id": 91,
+  "booking_id": 191,
+  "rating": 5,
+  "comment": "Mình làm việc từ xa một tuần ở đây, mạng ổn định, bàn làm việc đủ ánh sáng. Chiều rảnh thì leo lên vườn lan, cổng trời ngắm cảnh. Một nơi lý tưởng để vừa làm vừa chơi."
+ },
+ {
+  "id": 92,
+  "booking_id": 253,
+  "rating": 4,
+  "comment": "Bếp từ và tủ lạnh đầy đủ, mình đi chợ mua thịt trâu gác bếp, rau cải về tự nấu. Phòng ấm áp, giường êm. Chỉ tiếc tòa nhà không có thang máy, xách vali lên tầng bốn khá mệt."
+ },
+ {
+  "id": 93,
+  "booking_id": 269,
+  "rating": 4,
+  "comment": "Vị trí ngay dưới lối lên núi Hàm Rồng, sáng đi bộ tập thể dục rất thích. Chủ nhà nhắn tin hướng dẫn nhận phòng rõ ràng. Cách âm chưa tốt lắm, nghe tiếng xe ngoài đường vào buổi sáng."
+ },
+ {
+  "id": 94,
+  "booking_id": 313,
+  "rating": 4,
+  "comment": "Căn hộ màu kem xanh rêu nhìn rất dễ chịu, chăn ga sạch thơm. Giá thuê dài ngày khá hợp lý. Có điều sofa hơi nhỏ, hai người ngồi xem phim không thoải mái lắm."
+ },
+ {
+  "id": 95,
+  "booking_id": 470,
+  "rating": 5,
+  "comment": "Đi một mình mà cảm thấy rất an toàn và thoải mái. Chủ nhà dễ thương, gợi ý quán cà phê nhìn ra hồ và chỗ ăn lẩu cá hồi ngon. Tôi sẽ giới thiệu cho bạn bè."
+ },
+ {
+  "id": 96,
+  "booking_id": 532,
+  "rating": 5,
+  "comment": "Hai vợ chồng ở ba đêm, mỗi tối dạo phố uống cà phê rồi về căn hộ ấm cúng nghỉ ngơi. Phòng tắm nước nóng mạnh, khăn tắm dày. Không có gì để chê."
+ },
+ {
+  "id": 97,
+  "booking_id": 31,
+  "rating": 5,
+  "comment": "Hồ bơi nước khoáng nóng tự nhiên là điểm đặc biệt nhất, tối se lạnh ngâm mình ngắm sương phủ đồi rất thư thái. Phòng khách có lò sưởi, cả nhà tám người quây quần ấm cúng."
+ },
+ {
+  "id": 98,
+  "booking_id": 46,
+  "rating": 2,
+  "comment": "Không như mong đợi. Hồ bơi khoáng nóng hôm chúng tôi đến bị đục và có lá, phải chờ đến chiều hôm sau mới được vệ sinh. Bữa tối đặt trước bị trễ hơn một tiếng, cá suối nướng thì nguội."
+ },
+ {
+  "id": 99,
+  "booking_id": 419,
+  "rating": 5,
+  "comment": "Đi bộ sang bản người Tày, thăm thác Bản Hồ rồi về tắm suối, một ngày trọn vẹn. Chủ nhà nấu bữa tối với thịt lợn bản và rau rừng rất ngon. Khí hậu ấm hơn trung tâm, dễ chịu."
+ },
+ {
+  "id": 100,
+  "booking_id": 570,
+  "rating": 5,
+  "comment": "Ba thế hệ trong gia đình đều hài lòng. Ngôi nhà đá xanh kết hợp gỗ đẹp và chắc chắn, vườn chuối, đào, mận xanh mát. Yên tĩnh tuyệt đối, xa hẳn tiếng ồn phố thị."
+ },
+ {
+  "id": 101,
+  "booking_id": 10,
+  "rating": 1,
+  "comment": "Rất thất vọng. Đêm đầu lò sưởi củi bị ám khói, cả căn nhà ngột ngạt, phải mở cửa ngủ trong lạnh. Chăn có mùi ẩm mốc, nhà vệ sinh nước nóng lúc có lúc không. Báo chủ nhà thì đến sáng hôm sau mới có người xử lý."
+ },
+ {
+  "id": 102,
+  "booking_id": 17,
+  "rating": 4,
+  "comment": "Nhà gỗ pơ mu thơm, nằm dưới rừng sa mu rất thơ. Buổi tối ngồi bên bếp lửa nướng khoai nghe chủ nhà kể chuyện bản làng rất vui. Đường lên hơi dốc, mang vali nặng khá mệt."
+ },
+ {
+  "id": 103,
+  "booking_id": 433,
+  "rating": 5,
+  "comment": "Hiên nhỏ nhìn xuống thung lũng Mường Hoa và ruộng bậc thang, sáng sớm sương phủ đẹp không tả nổi. Giường kê sát cửa sổ, nằm ngắm mây trôi. Một trải nghiệm quá tuyệt vời."
+ },
+ {
+  "id": 104,
+  "booking_id": 457,
+  "rating": 2,
+  "comment": "Cảnh đẹp nhưng dịch vụ kém. Đồ ăn tối mặn và nguội, giá lại cao hơn hẳn quán dưới bản. Căn mình ở gần lối đi chung, khách khác qua lại nói chuyện ồn đến khuya."
+ },
+ {
+  "id": 105,
+  "booking_id": 479,
+  "rating": 3,
+  "comment": "Không gian đẹp, gỗ thơm, cảm giác như ở nhà cổ tích. Tuy nhiên trời mưa thì đường mòn lầy lội, phòng hơi tối và ít ổ cắm. Chủ nhà dễ thương nhưng ít nói tiếng Kinh."
+ },
+ {
+  "id": 106,
+  "booking_id": 563,
+  "rating": 5,
+  "comment": "Theo đường mòn đi bộ xuống bản Lao Chải chỉ vài chục phút, chủ nhà còn dẫn đường miễn phí. Phòng sạch sẽ, chăn bông dày, đêm lạnh mà vẫn ấm. Rất đáng tiền."
+ },
+ {
+  "id": 107,
+  "booking_id": 66,
+  "rating": 5,
+  "comment": "Được chủ nhà người Giáy dạy nhuộm chàm, tay xanh cả ngày nhưng vui vô cùng. Tối ngồi bên bếp lửa ăn cơm lam, thịt treo gác bếp, uống chén rượu ngô ấm bụng. Trải nghiệm văn hóa thật sự."
+ },
+ {
+  "id": 108,
+  "booking_id": 81,
+  "rating": 4,
+  "comment": "Đứng trên sàn nhà nhìn ra ruộng bậc thang mùa lúa chín vàng rực, đẹp như tranh. Chăn đệm dày, ấm. Chỉ có cầu thang gỗ hơi dốc, người lớn tuổi đi lại cần cẩn thận."
+ },
+ {
+  "id": 109,
+  "booking_id": 101,
+  "rating": 5,
+  "comment": "Vị trí ngay đầu cầu treo, sáng sớm sương giăng trên suối Mường Hoa rất đẹp. Từ đây mình đi bộ sang Giàng Tà Chải theo đường mòn dễ đi. Chủ nhà chỉ đường cặn kẽ."
+ },
+ {
+  "id": 110,
+  "booking_id": 284,
+  "rating": 2,
+  "comment": "Khu ngủ tập thể ồn ào, tối có nhóm khách uống rượu hát hò đến khuya mà chủ nhà không nhắc nhở. Nhà vệ sinh dưới tầng trệt, nước nóng yếu, sáng phải tắm nước gần lạnh giữa mùa đông."
+ },
+ {
+  "id": 111,
+  "booking_id": 328,
+  "rating": 5,
+  "comment": "Phòng riêng ngăn vách gỗ sạch sẽ, màn mới, chăn thơm mùi nắng. Hai vợ chồng mình ngủ rất ngon. Sáng dậy có trà nóng và bánh ngô do bà chủ làm."
+ },
+ {
+  "id": 112,
+  "booking_id": 348,
+  "rating": 5,
+  "comment": "Nhóm bạn sáu đứa thử giã gạo cùng chủ nhà, cười không ngớt. Đồ ăn đậm vị núi rừng, đặc biệt món cá suối chiên giòn. Giá rất hợp lý cho trải nghiệm như vậy."
+ },
+ {
+  "id": 113,
+  "booking_id": 364,
+  "rating": 5,
+  "comment": "Đi theo chủ nhà ra đồng làm cỏ lúa, được nghe kể phong tục cưới hỏi của người Giáy. Không gian yên bình, chỉ nghe tiếng suối và gà gáy. Nhất định sẽ quay lại mùa nước đổ."
+ },
+ {
+  "id": 114,
+  "booking_id": 444,
+  "rating": 3,
+  "comment": "Cảnh đẹp, chủ nhà hiền lành nhưng đường xuống từ thị xã khá xa, xe ôm tính giá cao. Phòng riêng cách âm kém, nghe rõ tiếng bên khu ngủ chung. Bữa tối ngon, bù lại được phần nào."
+ },
+ {
+  "id": 115,
+  "booking_id": 486,
+  "rating": 5,
+  "comment": "Bạn mình người nước ngoài đi cùng rất thích, cứ khen mãi về lòng hiếu khách của gia đình. Nhà sạch, khu bếp lửa ấm cúng. Đây là nơi đáng nhớ nhất trong hành trình Sa Pa."
+ },
+ {
+  "id": 116,
+  "booking_id": 512,
+  "rating": 3,
+  "comment": "Trải nghiệm bản địa thú vị, đồ ăn ngon. Tuy nhiên đệm trên sàn hơi mỏng, nằm đau lưng, và có khá nhiều côn trùng bay vào khi bật đèn. Phù hợp với người thích phiêu lưu hơn là nghỉ dưỡng."
+ },
+ {
+  "id": 117,
+  "booking_id": 155,
+  "rating": 2,
+  "comment": "Giường tầng chật, rèm che bị rách nên đèn hành lang chiếu thẳng vào mặt. Phòng tám người nhưng chỉ có một phòng tắm, sáng ra phải xếp hàng rất lâu. Tối có nhóm khách ồn ào trên tầng thượng đến gần nửa đêm."
+ },
+ {
+  "id": 118,
+  "booking_id": 208,
+  "rating": 5,
+  "comment": "Đi một mình mà không thấy cô đơn chút nào. Tối nào tầng thượng cũng rôm rả, mình làm quen được mấy bạn rồi cùng nhau leo Lảo Thẩn. Chủ nhà nhiệt tình giới thiệu người dẫn đường rất uy tín."
+ },
+ {
+  "id": 119,
+  "booking_id": 285,
+  "rating": 5,
+  "comment": "Chỗ ở giá mềm mà sạch sẽ bất ngờ. Phòng tắm nước nóng mạnh, có tủ khóa cá nhân, giá để giày leo núi. Mỗi giường đều có ổ cắm và đèn đọc sách riêng, rất chu đáo cho dân phượt."
+ },
+ {
+  "id": 120,
+  "booking_id": 564,
+  "rating": 5,
+  "comment": "Vị trí ngay đầu dốc xuống Lao Chải, Tả Van nên sáng đi bộ rất tiện. Bếp chung cho tự nấu mì, pha cà phê. Chủ nhà chỉ chỗ thuê xe máy tốt, giá phải chăng. Sẽ quay lại lần sau."
+ },
+ {
+  "id": 121,
+  "booking_id": 24,
+  "rating": 5,
+  "comment": "Đi trăng mật mà được nằm trên giường đếm sao qua vách kính, lãng mạn không gì bằng. Bồn tắm đặt cạnh kính nhìn xuống thung lũng ruộng bậc thang, hai vợ chồng mê tít."
+ },
+ {
+  "id": 122,
+  "booking_id": 165,
+  "rating": 5,
+  "comment": "Đúng mùa nước đổ, ruộng bậc thang loang loáng như những tấm gương dưới nắng chiều. Mình chụp được những bức ảnh phong cảnh đẹp nhất từ trước tới nay. Ban công gỗ là góc chụp hoàn hảo."
+ },
+ {
+  "id": 123,
+  "booking_id": 186,
+  "rating": 3,
+  "comment": "Cảnh đẹp xuất sắc nhưng đường lên mỏm đồi rất dốc và lầy khi mưa, xe máy suýt trượt. Vách kính giữ nhiệt kém, máy sưởi chạy cả đêm vẫn lạnh. Rèm cản sáng không kín hoàn toàn."
+ },
+ {
+  "id": 124,
+  "booking_id": 254,
+  "rating": 3,
+  "comment": "View ruộng bậc thang tuyệt vời, chủ nhà dễ mến. Tuy vậy phòng khá xa trung tâm, buổi tối muốn ăn gì cũng phải đặt trước. Bữa sáng ngon nhưng nước nóng bồn tắm không đủ ấm."
+ },
+ {
+  "id": 125,
+  "booking_id": 280,
+  "rating": 5,
+  "comment": "Bữa sáng với bánh ngô, trứng gà và trà shan tuyết hái ngay đồi sau nhà, mộc mạc mà ngon. Vợ chồng chủ nhà người Mông trẻ trung, nhiệt tình, nói chuyện rất duyên."
+ },
+ {
+  "id": 126,
+  "booking_id": 399,
+  "rating": 5,
+  "comment": "Mùa lúa chín, cả thung lũng chuyển sang sắc vàng óng ả ngay trước mắt. Phòng sạch, giường lớn, máy sưởi ấm. Không gian yên tĩnh, đúng nơi để nghỉ ngơi thư giãn."
+ },
+ {
+  "id": 127,
+  "booking_id": 522,
+  "rating": 5,
+  "comment": "Ở hai đêm mà không muốn về. Ngồi ban công ngắm sương tan dần trên suối Mường Hoa, uống trà nóng, nghe tiếng gà gáy trong thôn. Giá cả xứng đáng với trải nghiệm."
+ },
+ {
+  "id": 128,
+  "booking_id": 52,
+  "rating": 4,
+  "comment": "Nhà sàn gỗ ngay bên suối, đêm ngủ nghe tiếng nước chảy róc rách rất êm tai. Bữa cơm có cá suối nướng và xôi ngũ sắc ngon tuyệt. Chỉ tiếc đường vào khá xa và xóc."
+ },
+ {
+  "id": 129,
+  "booking_id": 64,
+  "rating": 2,
+  "comment": "Đường vào quá xấu, xe máy trượt mấy lần, chủ nhà không báo trước tình trạng đường. Khu ngủ chung có nhiều muỗi dù đã có màn, nhà vệ sinh ở ngoài, tối đi rất bất tiện và lạnh."
+ },
+ {
+  "id": 130,
+  "booking_id": 108,
+  "rating": 5,
+  "comment": "Theo chú chủ nhà vào rừng hái măng, lấy mật ong là trải nghiệm không thể quên. Tối quây quần bên bếp lửa nghe hát then, cả nhóm như được sống trong bản thật sự. Gia đình người Tày rất hiếu khách."
+ },
+ {
+  "id": 131,
+  "booking_id": 153,
+  "rating": 4,
+  "comment": "Không khí yên bình, gần như tách biệt khỏi phố thị. Đệm và màn mới, sạch sẽ. Các bé được tắm suối, cho cá ăn ở ao sau nhà. Sóng điện thoại hơi yếu nhưng cũng là dịp để nghỉ ngơi."
+ },
+ {
+  "id": 132,
+  "booking_id": 320,
+  "rating": 2,
+  "comment": "Gian ngủ chung không có vách ngăn, đêm có khách ngáy và trẻ con khóc nên mất ngủ cả đêm. Nước nóng phải đun bằng bếp củi, chờ rất lâu. Giá như vậy thì chưa xứng đáng."
+ },
+ {
+  "id": 133,
+  "booking_id": 365,
+  "rating": 4,
+  "comment": "Cối giã gạo chạy bằng sức nước trước sân làm bọn trẻ thích thú vô cùng. Gà thả vườn luộc chấm muối mắc khén ngon khó quên. Phòng hơi lạnh về đêm, nên mang thêm áo ấm."
+ },
+ {
+  "id": 134,
+  "booking_id": 29,
+  "rating": 5,
+  "comment": "Phòng nhìn thẳng xuống thung lũng Mường Hoa, ruộng bậc thang mùa lúa chín vàng rực ngay trước mắt. Sáng ngồi ban công uống cà phê ngắm mây vờn núi, quá đỗi bình yên."
+ },
+ {
+  "id": 135,
+  "booking_id": 42,
+  "rating": 4,
+  "comment": "Chủ nhà người Mông nhiệt tình, dẫn cả nhóm đi bộ qua bản Lao Chải, Tả Van, giới thiệu rất nhiều về nghề nhuộm chàm. Phòng ấm, sạch. Chỉ hơi xa thị trấn Sa Pa."
+ },
+ {
+  "id": 136,
+  "booking_id": 76,
+  "rating": 3,
+  "comment": "View đẹp, giá ổn. Nhưng phòng gỗ cách âm kém, nhóm bên cạnh nói chuyện khuya nghe rõ mồn một. Nước nóng dùng bình năng lượng mặt trời nên hôm mưa tắm hơi lạnh."
+ },
+ {
+  "id": 137,
+  "booking_id": 125,
+  "rating": 4,
+  "comment": "Bữa tối có gà đen nướng, cơm lam và rau cải mèo luộc, ăn với rượu táo mèo ấm bụng. Chủ nhà còn bày cho cách làm bánh ngô. Trừ một sao vì đường vào dốc, đi xe máy khá mệt."
+ },
+ {
+  "id": 138,
+  "booking_id": 389,
+  "rating": 4,
+  "comment": "Phòng sạch sẽ, có chăn điện và máy sưởi nên đêm lạnh vẫn ngủ ngon. Có xe đưa đón từ thị trấn xuống bản rất tiện. Wifi hơi yếu nhưng chấp nhận được."
+ },
+ {
+  "id": 139,
+  "booking_id": 434,
+  "rating": 1,
+  "comment": "Rất tệ. Đặt phòng riêng nhưng đến nơi lại bị xếp vào phòng chung với nhóm khác. Nhà vệ sinh bẩn, nước rỉ ra sàn, chăn có mùi hôi. Chủ nhà không xin lỗi mà còn bảo mùa cao điểm phải chịu."
+ },
+ {
+  "id": 140,
+  "booking_id": 246,
+  "rating": 4,
+  "comment": "Biệt thự nằm trên dốc cao, nhìn thẳng ra dãy Hoàng Liên Sơn, sáng ra mây trôi ngang cửa sổ đẹp như mơ. Hồ bơi nước ấm nên dù trời lạnh vẫn bơi được. Chỉ là đường lên khá dốc, xe nhỏ phải đi cẩn thận."
+ },
+ {
+  "id": 141,
+  "booking_id": 286,
+  "rating": 4,
+  "comment": "Phòng sạch sẽ, sưởi ấm tốt, chăn lông rất dày. Nhân viên nướng thịt lợn bản cho cả nhóm buổi tối, ngon và nhiệt tình. Cách trung tâm thị trấn hơi xa, nhưng bù lại rất yên tĩnh và riêng tư."
+ },
+ {
+  "id": 142,
+  "booking_id": 126,
+  "rating": 5,
+  "comment": "Cửa sổ sát trần nhìn thẳng ra đỉnh Phan Xi Păng, sáng ra thấy cả đường cáp treo vắt qua thung lũng. Căn hộ mới, sàn gỗ sạch bóng, máy sưởi chạy êm. Quá hài lòng!"
+ },
+ {
+  "id": 143,
+  "booking_id": 181,
+  "rating": 4,
+  "comment": "Vị trí rất tiện, đi bộ năm phút là tới ga tàu leo núi Mường Hoa, ra quảng trường cũng gần. Phòng gọn gàng, đủ đồ dùng. Hơi tiếc là hôm mình ở trời mù nên không thấy núi."
+ },
+ {
+  "id": 144,
+  "booking_id": 255,
+  "rating": 4,
+  "comment": "Quán cà phê tầng trệt làm bữa sáng ngon, phở và bánh cuốn nóng hổi. Nhân viên lễ tân nhiệt tình giữ hành lý giúp sau giờ trả phòng. Sẽ giới thiệu bạn bè."
+ },
+ {
+  "id": 145,
+  "booking_id": 272,
+  "rating": 3,
+  "comment": "Phòng đẹp, hiện đại, cảnh núi ấn tượng. Nhưng cách âm kém, nghe rõ tiếng phòng bên và tiếng xe ngoài đường lúc sáng sớm. Vòi sen lúc đầu ra nước nóng hơi chậm."
+ },
+ {
+  "id": 146,
+  "booking_id": 329,
+  "rating": 5,
+  "comment": "Giá rất hợp lý cho một căn hộ mới tinh ngay trung tâm. Sofa giường rộng, mình đi ba người vẫn thoải mái. Bếp nhỏ đủ để nấu mì, pha trà nóng buổi tối lạnh."
+ },
+ {
+  "id": 147,
+  "booking_id": 344,
+  "rating": 4,
+  "comment": "Chủ nhà trẻ, nhiệt tình, nhắn tin hướng dẫn tự nhận phòng rất rõ ràng. Phòng sạch, chăn ấm, máy sấy tóc dùng tốt. Chỗ gửi xe máy hơi chật vào cuối tuần."
+ },
+ {
+  "id": 148,
+  "booking_id": 298,
+  "rating": 4,
+  "comment": "Vườn sứ trắng thơm ngát cả lối đi, phòng sạch sẽ và yên tĩnh. Cô chủ hiền lành, sáng nào cũng chuẩn bị bánh mì Hội An và cà phê. Từ đây đạp xe vào phố cổ chỉ khoảng mười phút, rất tiện. Chỉ tiếc wifi hơi yếu ở phòng cuối dãy."
+ },
+ {
+  "id": 149,
+  "booking_id": 235,
+  "rating": 5,
+  "comment": "Con trai mình được ngồi bàn xoay nặn một chú voi nhỏ, nung xong mang về khoe khắp họ hàng. Gia đình chủ nhà làm gốm ba đời, kể chuyện nghề rất cuốn hút. Kỳ nghỉ ý nghĩa cho cả nhà."
+ },
+ {
+  "id": 150,
+  "booking_id": 412,
+  "rating": 3,
+  "comment": "Vườn đẹp, nhiều hoa giấy và lan trồng trong bình gốm rất lạ mắt. Có điều phòng đôi khá nhỏ, quạt trần kêu to, buổi trưa nhiều muỗi. Bữa sáng ngon nhưng ít lựa chọn."
+ },
+ {
+  "id": 151,
+  "booking_id": 480,
+  "rating": 5,
+  "comment": "Bữa sáng ngoài hiên với cao lầu, bánh mì và trà thảo mộc, nhìn ra vườn cau xanh mát, cảm giác thư thái vô cùng. Phòng gia đình rộng rãi, sạch sẽ, có cả điều hòa lẫn quạt."
+ },
+ {
+  "id": 152,
+  "booking_id": 518,
+  "rating": 5,
+  "comment": "Đạp xe mười lăm phút là vào phố cổ, chiều về dạo bờ sông Thu Bồn hóng gió. Chủ nhà cho mượn xe đạp miễn phí, còn chỉ đường tới công viên đất nung. Rất đáng ở."
+ },
+ {
+  "id": 153,
+  "booking_id": 528,
+  "rating": 5,
+  "comment": "Nhà gỗ mộc mạc nhưng ấm cúng, giường thơm và êm. Đêm làng gốm yên tĩnh, chỉ nghe tiếng ếch và gió sông. Ông bà nhà mình rất thích không khí quê như thế này."
+ },
+ {
+  "id": 154,
+  "booking_id": 571,
+  "rating": 2,
+  "comment": "Phòng gia đình có mùi ẩm, nệm bị lún một bên. Điều hòa không đủ lạnh vào giữa trưa tháng sáu. Buổi chiều khách tham quan làng gốm qua lại trước cổng khá ồn, không riêng tư như mô tả."
+ },
+ {
+  "id": 155,
+  "booking_id": 5,
+  "rating": 4,
+  "comment": "Homestay nằm trên đảo Cẩm Kim, đi qua cầu là tới phố cổ nhưng không gian quê yên ả hẳn. Phòng sạch, đồ đạc đơn giản. Sáng sớm gà gáy hơi to, ai ngủ nướng thì chuẩn bị tinh thần."
+ },
+ {
+  "id": 156,
+  "booking_id": 43,
+  "rating": 4,
+  "comment": "Chủ nhà rất vui tính, dẫn bọn mình đi xem làng mộc Kim Bồng và nghề đóng ghe. Phòng thoáng, có quạt và máy lạnh. Chỉ tiếc là nhà tắm nước nóng hơi yếu."
+ },
+ {
+  "id": 157,
+  "booking_id": 118,
+  "rating": 4,
+  "comment": "Giá rẻ hơn hẳn so với ở trong phố cổ mà không gian lại rộng, có vườn và ruộng lúa xung quanh. Đạp xe qua cầu vào phố chừng mười phút. Rất hợp với người thích yên tĩnh."
+ },
+ {
+  "id": 158,
+  "booking_id": 140,
+  "rating": 5,
+  "comment": "Một trải nghiệm làng quê đáng nhớ. Bữa tối cô chủ nấu gà nướng lá chanh, canh rau tập tàng, cơm gạo mới thơm phức. Buổi chiều nằm võng ngoài vườn nghe gió sông Thu Bồn thổi vào, thích lắm."
+ },
+ {
+  "id": 159,
+  "booking_id": 216,
+  "rating": 3,
+  "comment": "Không gian quê mộc mạc, chủ nhà tốt bụng. Nhưng muỗi khá nhiều vì gần sông và ruộng, mùng màn có sẵn nhưng phòng hơi bí. Đường vào buổi tối tối om, không có đèn đường nên đi xe phải cẩn thận."
+ },
+ {
+  "id": 160,
+  "booking_id": 413,
+  "rating": 5,
+  "comment": "Mình thích nhất là được theo chú chủ nhà ra đồng thả diều và xem bắt cá. Bọn trẻ nhà mình vui như hội. Phòng gia đình rộng, giường sạch sẽ. Ước gì ở được lâu hơn."
+ },
+ {
+  "id": 161,
+  "booking_id": 430,
+  "rating": 5,
+  "comment": "Nhà gỗ đơn giản nhưng sạch tinh tươm, khăn tắm và ga giường thơm. Bữa sáng có mì Quảng và cao lầu, ngon không thua gì quán ngoài phố. Năm sao xứng đáng."
+ },
+ {
+  "id": 162,
+  "booking_id": 572,
+  "rating": 5,
+  "comment": "Ngủ cực ngon vì xung quanh chỉ có tiếng ếch nhái và côn trùng. Sáng dậy đạp xe dọc bờ sông ngắm bình minh. Chủ nhà còn tặng túi bánh tráng mang về làm quà. Chắc chắn quay lại."
+ },
+ {
+  "id": 163,
+  "booking_id": 11,
+  "rating": 3,
+  "comment": "Biệt thự đẹp, hồ bơi sạch và vườn dừa rất mát. Tuy vậy phòng tầng dưới hơi ẩm, chăn có mùi ẩm mốc nhẹ, máy lạnh chạy khá ồn vào ban đêm. Chủ nhà dễ thương nhưng phản hồi tin nhắn hơi chậm. Nhìn chung tạm ổn so với kỳ vọng."
+ },
+ {
+  "id": 164,
+  "booking_id": 47,
+  "rating": 5,
+  "comment": "Cả nhà mình sáu người ở ba đêm, ai cũng mê. Chiều nào cũng ngâm hồ bơi ngắm hoàng hôn đổ xuống sông Hoài, đẹp không tả nổi. Phòng nào cũng có ban công và phòng tắm riêng, rất tiện cho gia đình đông người."
+ },
+ {
+  "id": 165,
+  "booking_id": 65,
+  "rating": 5,
+  "comment": "Lớp học nấu mì Quảng tại nhà là trải nghiệm đáng nhớ nhất chuyến đi. Cô chủ hướng dẫn tận tình từ cách nấu nước dùng đến làm bánh tráng. Tối đó cả nhóm ăn chính món mình nấu bên hồ bơi, vui lắm."
+ },
+ {
+  "id": 166,
+  "booking_id": 159,
+  "rating": 1,
+  "comment": "Rất thất vọng. Chúng tôi đến lúc hai giờ chiều nhưng phải đợi gần một tiếng mới được nhận phòng vì chưa dọn xong. Hồ bơi nổi đầy lá, phòng tắm tầng hai bị tắc cống, báo mãi đến sáng hôm sau mới có người sửa."
+ },
+ {
+  "id": 167,
+  "booking_id": 187,
+  "rating": 5,
+  "comment": "Vị trí tuyệt vời, đi bộ qua cầu năm phút là vào phố cổ, tối về lại yên tĩnh chỉ nghe tiếng côn trùng. Chủ nhà còn đặt giúp thuyền thả đèn hoa đăng trên sông, các con mình thích mê."
+ },
+ {
+  "id": 168,
+  "booking_id": 194,
+  "rating": 5,
+  "comment": "Kiến trúc mái ngói âm dương, cột gỗ lim và tường vàng đúng chất phố Hội, chụp ảnh góc nào cũng đẹp. Nhà sạch sẽ, khăn tắm thơm tho, bếp đầy đủ nồi chảo để tự nấu ăn. Chắc chắn sẽ quay lại."
+ },
+ {
+  "id": 169,
+  "booking_id": 240,
+  "rating": 4,
+  "comment": "Nhóm bạn mình thuê nguyên căn dịp cuối tuần, không gian riêng tư, thoải mái. Xe đạp chủ nhà chuẩn bị sẵn để dạo phố rất tiện. Chỉ tiếc wifi tầng trên hơi yếu, còn lại đều hài lòng."
+ },
+ {
+  "id": 170,
+  "booking_id": 290,
+  "rating": 5,
+  "comment": "Đi tuần trăng mật mà chọn chỗ này là đúng. Sáng dậy ra ban công nhìn đò qua lại trên sông, chiều ra hồ bơi giữa vườn hoa giấy. Chủ nhà chu đáo, còn tặng một đĩa trái cây chào đón."
+ },
+ {
+  "id": 171,
+  "booking_id": 310,
+  "rating": 5,
+  "comment": "Bố mẹ tôi lớn tuổi nên rất thích sự tĩnh lặng nơi đây. Chủ nhà hỏi han ân cần, chỉ chỗ ăn cao lầu ngon gần cầu An Hội. Phòng rộng, giường êm, ông bà ngủ rất ngon suốt mấy đêm."
+ },
+ {
+  "id": 172,
+  "booking_id": 333,
+  "rating": 4,
+  "comment": "Giá thuê nguyên biệt thự chia ra mỗi người thì khá hợp lý so với tiện nghi có hồ bơi riêng. Phòng khách rộng rãi để cả nhóm quây quần. Có điều buổi sáng muỗi khá nhiều ở khu vườn."
+ },
+ {
+  "id": 173,
+  "booking_id": 336,
+  "rating": 4,
+  "comment": "Bếp đầy đủ, mình đi chợ mua hải sản về nấu thoải mái. Hồ bơi được vệ sinh mỗi ngày, nước trong. Trẻ con có phao và áo phao sẵn. Chỉ trừ điểm vì đường vào hơi nhỏ, xe lớn khó quay đầu."
+ },
+ {
+  "id": 174,
+  "booking_id": 414,
+  "rating": 4,
+  "comment": "Không gian xanh mát, nhiều cây, sáng nghe chim hót rất dễ chịu. Nhân viên dọn phòng gọn gàng, thay khăn đều đặn. Đêm cuối có đám cưới gần đó mở nhạc hơi khuya, nhưng nhìn chung kỳ nghỉ vẫn rất ổn."
+ },
+ {
+  "id": 175,
+  "booking_id": 435,
+  "rating": 5,
+  "comment": "Hồ bơi riêng giữa vườn dừa và hoa giấy, chiều ngâm mình ngắm hoàng hôn đổ xuống sông Hoài đẹp như mơ. Biệt thự sạch sẽ, mỗi phòng có ban công riêng. Cả nhà đều mê."
+ },
+ {
+  "id": 176,
+  "booking_id": 503,
+  "rating": 4,
+  "comment": "Kiến trúc mái ngói âm dương, cột gỗ lim rất đậm chất phố Hội. Bếp đầy đủ nên tự nấu được hải sản mua ở chợ. Đi bộ sang phố cổ hơi xa, phải đạp xe."
+ },
+ {
+  "id": 177,
+  "booking_id": 513,
+  "rating": 5,
+  "comment": "Chủ nhà chu đáo, đặt giúp thuyền thả hoa đăng và xe đạp cho cả đoàn. Khu vực bên kia cầu An Hội yên tĩnh, đêm ngủ rất ngon. Giá xứng đáng từng đồng."
+ },
+ {
+  "id": 178,
+  "booking_id": 337,
+  "rating": 3,
+  "comment": "Biệt thự gần biển, hồ bơi rộng và khu nướng hải sản rất thích. Nhưng phòng tầng dưới khá bí, cát từ ngoài vào nhiều mà không ai quét. Chủ nhà mua giúp cá mực tươi ngon, giá thuê thì hơi cao so với nội thất đã cũ."
+ },
+ {
+  "id": 179,
+  "booking_id": 2,
+  "rating": 4,
+  "comment": "Villa cách biển An Bàng chỉ vài phút đi bộ, sáng sớm ra biển tắm rồi về ăn sáng vẫn kịp. Hồ bơi sạch, cây xanh nhiều nên rất mát. Chỉ tiếc là phòng mình nằm gần đường nên buổi tối hơi nghe tiếng xe."
+ },
+ {
+  "id": 180,
+  "booking_id": 491,
+  "rating": 4,
+  "comment": "Chị chủ nhà rất dễ thương, cho mượn xe đạp miễn phí để đạp vào phố cổ Hội An. Bữa sáng có cao lầu và bánh mì, ngon miệng. Phòng sạch sẽ, khăn tắm thay mỗi ngày. Giá hợp lý cho một kỳ nghỉ thư giãn."
+ },
+ {
+  "id": 181,
+  "booking_id": 468,
+  "rating": 3,
+  "comment": "Giá rẻ, vị trí trong kiệt yên tĩnh, đi bộ ra phố cổ gần. Tuy nhiên giường tầng gỗ kêu cót két mỗi khi người trên trở mình, phòng tập thể hơi bí vào buổi trưa. Chủ nhà dễ mến, cho thuê xe đạp rất tiện."
+ },
+ {
+  "id": 182,
+  "booking_id": 588,
+  "rating": 5,
+  "comment": "Được chủ nhà hướng dẫn làm đèn lồng miễn phí, mình mang về một chiếc làm kỷ niệm. Phòng tắm sạch, nước nóng ổn định, sân thượng có máy giặt và dây phơi. Rất hợp với dân đi bụi như mình."
+ },
+ {
+  "id": 183,
+  "booking_id": 34,
+  "rating": 4,
+  "comment": "Ngôi nhà mái ngói âm dương rêu phong đúng chất Hội An xưa, chụp ảnh góc nào cũng đẹp. Phòng sạch, đồ gỗ được lau kỹ. Đi bộ vào phố cổ chừng mười lăm phút. Trừ một sao vì phòng tắm hơi nhỏ."
+ },
+ {
+  "id": 184,
+  "booking_id": 109,
+  "rating": 5,
+  "comment": "Chủ nhà là bác lớn tuổi kể rất nhiều chuyện về Hội An ngày trước, nghe say mê cả buổi tối. Sáng nào bác cũng pha cà phê phin và mời bánh đậu xanh. Cảm giác như về nhà người thân vậy."
+ },
+ {
+  "id": 185,
+  "booking_id": 314,
+  "rating": 3,
+  "comment": "Kiến trúc đẹp, không gian xưa cũ rất có hồn. Tuy nhiên phòng mình ở tầng dưới hơi ẩm, có mùi gỗ cũ, ban ngày phải mở cửa cho thoáng. Bữa sáng ổn nhưng ít lựa chọn. Giá vừa phải."
+ },
+ {
+  "id": 186,
+  "booking_id": 351,
+  "rating": 5,
+  "comment": "Yên tĩnh tuyệt đối dù khá gần phố cổ, tối về ngủ một mạch tới sáng. Sân trong có giếng nước và chậu cây xanh mát. Chủ nhà còn chỉ cho quán cơm gà bà Buội và bánh mì ngon. Rất hài lòng."
+ },
+ {
+  "id": 187,
+  "booking_id": 355,
+  "rating": 5,
+  "comment": "Đi cùng cả nhà dịp rằm, chủ nhà hướng dẫn thả hoa đăng trên sông Hoài và chuẩn bị đèn lồng cho bọn trẻ. Phòng rộng, giường thơm mùi nắng. Giá như vậy là quá hời. Năm sao không phải nghĩ."
+ },
+ {
+  "id": 188,
+  "booking_id": 556,
+  "rating": 2,
+  "comment": "Không như mong đợi. Máy lạnh phòng mình hỏng ngay đêm đầu, báo thì sáng hôm sau mới có người sửa, cả đêm nóng không ngủ được. Nhà vệ sinh thoát nước chậm, nước đọng lại sàn. Ảnh đăng đẹp hơn thực tế khá nhiều."
+ },
+ {
+  "id": 189,
+  "booking_id": 7,
+  "rating": 4,
+  "comment": "Homestay nằm sát làng rau Trà Quế, sáng ra đi dạo giữa luống húng quế thơm lừng. Phòng sạch, vườn hoa sứ trắng rất đẹp. Chỉ hơi xa phố cổ, phải đạp xe khoảng mười lăm phút."
+ },
+ {
+  "id": 190,
+  "booking_id": 149,
+  "rating": 5,
+  "comment": "Cô chú chủ nhà như người thân trong gia đình, dạy cả nhà làm bánh xèo và gỏi cuốn bằng rau vừa hái. Xe đạp miễn phí, đi biển An Bàng rất gần. Một kỳ nghỉ tuyệt vời."
+ },
+ {
+  "id": 191,
+  "booking_id": 261,
+  "rating": 3,
+  "comment": "Không gian vườn đẹp, yên tĩnh, giá cũng dễ chịu. Tuy nhiên phòng tầng trệt hơi ẩm, ga giường có mùi, mưa xuống thì muỗi rất nhiều. Bữa sáng khá đơn điệu, ngày nào cũng bánh mì trứng."
+ },
+ {
+  "id": 192,
+  "booking_id": 514,
+  "rating": 3,
+  "comment": "Vị trí giữa làng rau và biển rất tiện cho ai thích yên tĩnh. Nhưng đường vào hẻm nhỏ tối, xe công nghệ hay bị lạc. Phòng tắm cũ, vòi sen yếu, nên cải thiện thêm."
+ },
+ {
+  "id": 193,
+  "booking_id": 542,
+  "rating": 4,
+  "comment": "Bữa sáng có mì Quảng và cao lầu ngon, cà phê pha phin đậm đà. Phòng thoáng, cửa sổ nhìn ra vườn. Trừ một sao vì sáng sớm gà nhà hàng xóm gáy khá to."
+ },
+ {
+  "id": 194,
+  "booking_id": 482,
+  "rating": 5,
+  "comment": "Ngôi nhà gỗ cổ được giữ gìn rất đẹp, nằm trong hẻm yên tĩnh nhưng đi bộ ra chùa Cầu chỉ năm phút. Cô chủ nấu cao lầu buổi sáng ngon tuyệt, còn kể cho nghe chuyện ngôi nhà qua mấy đời. Một kỳ nghỉ đúng chất Hội An."
+ },
+ {
+  "id": 195,
+  "booking_id": 58,
+  "rating": 5,
+  "comment": "Căn phòng vách kính nhìn ra những luống rau xanh mướt của làng Trà Quế, sáng sớm thấy các bác nông dân gánh nước tưới rau, bình yên vô cùng. Phòng sạch, thơm, rất đáng tiền."
+ },
+ {
+  "id": 196,
+  "booking_id": 154,
+  "rating": 5,
+  "comment": "Chủ nhà dẫn mình tham gia một buổi làm nông và học nấu bánh xèo, vui cực kỳ. Đạp xe ra phố cổ mất khoảng mười lăm phút, đường đi đẹp. Mười điểm không có nhưng."
+ },
+ {
+  "id": 197,
+  "booking_id": 338,
+  "rating": 3,
+  "comment": "Phòng đẹp, view vườn rau thích mắt. Nhưng vì toàn kính nên buổi trưa rất nóng, điều hòa chạy hết công suất vẫn không mát hẳn. Rèm cũng hơi mỏng."
+ },
+ {
+  "id": 198,
+  "booking_id": 504,
+  "rating": 3,
+  "comment": "Bữa sáng ngon, có mì Quảng và cao lầu đổi món mỗi ngày. Có điều đường vào nhà là đường đất nhỏ, trời mưa lầy lội, đi xe máy khá trơn."
+ },
+ {
+  "id": 199,
+  "booking_id": 533,
+  "rating": 3,
+  "comment": "Giá ở mức hợp lý, phòng sạch sẽ. Tuy vậy phòng mình gần lối đi chung, tối khách khác về muộn nói chuyện to, nghe rõ mồn một. Cách âm cần cải thiện."
+ },
+ {
+  "id": 200,
+  "booking_id": 583,
+  "rating": 5,
+  "comment": "Ở đây ba đêm mà không muốn về. Buổi tối nằm nghe tiếng ếch nhái, ngắm đom đóm bay ngoài vườn. Khăn tắm, ga giường thay mỗi ngày, rất chuyên nghiệp."
+ },
+ {
+  "id": 201,
+  "booking_id": 593,
+  "rating": 5,
+  "comment": "Mình đi một mình và cảm thấy cực kỳ an toàn, thoải mái. Chủ nhà còn cho mượn xe đạp và vẽ bản đồ các quán ăn ngon ở Hội An. Chắc chắn sẽ quay lại."
+ },
+ {
+  "id": 202,
+  "booking_id": 8,
+  "rating": 4,
+  "comment": "Biệt thự nằm giữa rừng dừa nước Cẩm Thanh, buổi chiều ngồi hiên nhìn ra rạch nước rất bình yên. Chủ nhà đặt giúp tour thúng chai, đi rất vui. Phòng sạch, chỉ hơi nhiều muỗi lúc chạng vạng."
+ },
+ {
+  "id": 203,
+  "booking_id": 224,
+  "rating": 4,
+  "comment": "Hồ bơi rộng, nước trong, bọn trẻ nhà mình bơi suốt cả ngày. Bữa sáng có mì Quảng và bánh xèo, ngon và đầy đặn. Đạp xe vào phố cổ mất khoảng hai mươi phút, đường đẹp, hai bên là ruộng lúa."
+ },
+ {
+  "id": 204,
+  "booking_id": 374,
+  "rating": 5,
+  "comment": "Mọi thứ đều hoàn hảo. Phòng rộng, nội thất tre gỗ tinh tế, giường cực êm. Nhân viên thân thiện, nhớ cả tên khách. Tối được học làm đèn lồng ngay trong sân. Một trong những nơi ở đẹp nhất mình từng đến ở Hội An."
+ },
+ {
+  "id": 205,
+  "booking_id": 436,
+  "rating": 4,
+  "comment": "Không gian xanh mát, yên tĩnh, rất hợp để nghỉ ngơi thật sự. Giá hơi cao so với các homestay khác quanh đây nhưng bù lại dịch vụ tốt. Mong có thêm vài món chay cho bữa sáng."
+ },
+ {
+  "id": 206,
+  "booking_id": 483,
+  "rating": 2,
+  "comment": "Hơi thất vọng. Phòng tắm có kiến bò thành hàng ở bồn rửa, khăn tắm có vết ố. Đêm cuối mất điện gần hai tiếng, không có máy phát dự phòng nên nóng nực. Chủ nhà xin lỗi nhưng không có hỗ trợ gì thêm."
+ },
+ {
+  "id": 207,
+  "booking_id": 305,
+  "rating": 5,
+  "comment": "Từ vườn nhà nhìn xuống là cả thung lũng Mậu Duệ với những ruộng ngô bám trên vách đá, đẹp choáng ngợp. Mế chủ nhà nấu mèn mén và canh rau cải ngon lạ. Không khí ấm áp như ở nhà bà ngoại."
+ },
+ {
+  "id": 208,
+  "booking_id": 371,
+  "rating": 4,
+  "comment": "Đường lên Mế Sủng khá xa và dốc nhưng xứng đáng. Phòng sạch, chăn ấm, có nước nóng. Đêm rất yên tĩnh, ngủ ngon. Chỉ có sóng điện thoại hơi chập chờn, ai cần làm việc thì nên lưu ý."
+ },
+ {
+  "id": 209,
+  "booking_id": 214,
+  "rating": 5,
+  "comment": "Nằm trong phòng mái kính ngắm sao đêm ở Quản Bạ là trải nghiệm khó quên. Trời trong, sao dày đặc, sáng ra thấy mây phủ kín thung lũng. Chăn điện ấm, giường êm, đáng từng đồng."
+ },
+ {
+  "id": 210,
+  "booking_id": 264,
+  "rating": 4,
+  "comment": "Chủ nhà là cặp vợ chồng người Dao rất thân thiện, sáng còn dẫn cả nhóm đi bộ vào hang Lùng Khúy, chỉ mất chừng hai mươi phút. Phòng sạch, chỉ trừ điểm nhỏ là buổi trưa mái kính hơi nóng."
+ },
+ {
+  "id": 211,
+  "booking_id": 375,
+  "rating": 2,
+  "comment": "Không hài lòng lắm. Mái kính không có rèm che đủ kín nên năm giờ sáng đã chói, ngủ không được. Nước nóng lúc có lúc không, nhắn chủ nhà thì gần một tiếng sau mới có người lên xem. Với giá này tôi mong chờ nhiều hơn."
+ },
+ {
+  "id": 212,
+  "booking_id": 438,
+  "rating": 5,
+  "comment": "Đồ ăn ở đây ngon bất ngờ: gà đồi nướng, thắng dền, rượu ngô ấm bụng. Chủ nhà nấu theo yêu cầu, cả nhóm ăn no căng. Lần sau đi cung Đồng Văn chắc chắn sẽ ghé lại nghỉ chân."
+ },
+ {
+  "id": 213,
+  "booking_id": 218,
+  "rating": 5,
+  "comment": "Ngôi nhà trình tường cổ được phục dựng rất khéo, tường đất dày, mái ngói rêu phong, ở trong mà cứ như bước vào phim Chuyện của Pao. Ngay bên đường 4C nên đi lại rất tiện."
+ },
+ {
+  "id": 214,
+  "booking_id": 277,
+  "rating": 5,
+  "comment": "Chủ nhà người Mông hiền lành, tối đốt bếp củi, nướng thịt lợn đen và mời rượu ngô. Sáng sớm thung lũng Sủng Là phủ sương, hoa tam giác mạch nở hồng quanh nhà. Đẹp không tả nổi."
+ },
+ {
+  "id": 215,
+  "booking_id": 448,
+  "rating": 4,
+  "comment": "Phòng sạch, chăn ấm, giá phải chăng so với chất lượng. Đêm trên này rất yên tĩnh, chỉ nghe tiếng gió. Trừ một sao vì nhà tắm ở ngoài, tối lạnh đi tắm hơi ngại."
+ },
+ {
+  "id": 216,
+  "booking_id": 88,
+  "rating": 5,
+  "comment": "Đúng mùa tam giác mạch nở, vườn hoa ngay trước nhà hồng rực cả sườn đồi. Chủ nhà là người Mông, rất hiền và hiếu khách, tối còn mời cả đoàn uống rượu ngô. Một trải nghiệm khó quên."
+ },
+ {
+  "id": 217,
+  "booking_id": 128,
+  "rating": 4,
+  "comment": "Nhà trình tường giữ ấm tốt, đêm trên núi lạnh nhưng chăn dày nên ngủ ngon. Bữa tối có thắng cố và rau cải mèo xào tỏi rất vừa miệng. Chỉ hơi xa chợ."
+ },
+ {
+  "id": 218,
+  "booking_id": 171,
+  "rating": 3,
+  "comment": "View núi đẹp, sáng sớm mây trôi ngang sân rất thích. Tuy nhiên nhà vệ sinh dùng chung, phải xếp hàng buổi sáng và nước nóng không đủ cho cả đoàn tắm liền nhau."
+ },
+ {
+  "id": 219,
+  "booking_id": 202,
+  "rating": 4,
+  "comment": "Giá cả rất mềm, bao gồm cả bữa sáng với bánh cuốn trứng và trà nóng. Phòng tuy đơn giản nhưng sạch sẽ, gối chăn thơm tho. Rất hợp với dân phượt tiết kiệm."
+ },
+ {
+  "id": 220,
+  "booking_id": 339,
+  "rating": 3,
+  "comment": "Chủ nhà nhiệt tình, chỉ đường lên Lũng Cú rất kỹ. Nhưng đêm có tiếng gà gáy, chó sủa từ ba giờ sáng nên khó ngủ, phòng gỗ cách âm kém. Ai ngủ thính nên mang theo nút tai."
+ },
+ {
+  "id": 221,
+  "booking_id": 346,
+  "rating": 4,
+  "comment": "Vị trí đẹp, nằm trên cung đường Đồng Văn nên tiện ghé chơi các điểm xung quanh. Có chỗ để xe máy an toàn và nhà còn cho mượn áo mưa. Hài lòng."
+ },
+ {
+  "id": 222,
+  "booking_id": 393,
+  "rating": 5,
+  "comment": "Lần thứ hai mình quay lại đây và vẫn yêu như lần đầu. Bếp lửa giữa nhà, ngồi nướng khoai, nghe chủ nhà kể chuyện bản làng. Không khí ấm cúng như về nhà mình vậy."
+ },
+ {
+  "id": 223,
+  "booking_id": 529,
+  "rating": 4,
+  "comment": "Phòng gọn gàng, sạch sẽ hơn mình nghĩ với một homestay vùng cao. Bữa tối gà đồi luộc chấm muối ớt ngon tuyệt. Trừ một sao vì đường vào dốc, đi xe số yếu tay thì khá vất vả."
+ },
+ {
+  "id": 224,
+  "booking_id": 232,
+  "rating": 5,
+  "comment": "Đúng là trạm dừng chân lý tưởng cho dân phượt cung đường Hà Giang. Phòng sạch, nước nóng mạnh, chạy xe cả ngày về tắm xong là ngủ một mạch tới sáng."
+ },
+ {
+  "id": 225,
+  "booking_id": 311,
+  "rating": 4,
+  "comment": "Chủ nhà hỗ trợ sửa xe máy và bơm lốp miễn phí cho cả đoàn, cực kỳ có tâm. Phòng ổn, chỉ hơi ồn vì gần đường lớn."
+ },
+ {
+  "id": 226,
+  "booking_id": 376,
+  "rating": 5,
+  "comment": "Từ sân nhà nhìn ra cả cao nguyên đá xám trùng điệp, hoàng hôn đổ xuống đẹp ngỡ ngàng. Bữa tối có cháo ấu tẩu và thịt trâu gác bếp. Chắc chắn quay lại."
+ },
+ {
+  "id": 227,
+  "booking_id": 377,
+  "rating": 4,
+  "comment": "Giá rẻ mà đầy đủ, có chỗ để xe rộng và có mái che. Bữa sáng bánh cuốn trứng nóng hổi. Wifi hơi chậm nhưng ở vùng núi thì cũng dễ hiểu."
+ },
+ {
+  "id": 228,
+  "booking_id": 523,
+  "rating": 5,
+  "comment": "Mình đi một mình và được chủ nhà xếp vào đoàn phượt khác cho vui. Tối mọi người ngồi quanh bếp lửa trò chuyện, không khí ấm áp. Một điểm dừng chân rất đáng nhớ."
+ },
+ {
+  "id": 229,
+  "booking_id": 274,
+  "rating": 5,
+  "comment": "Đến đúng mùa hoa đào nở, cả thôn Nậm Đăm hồng rực, ngồi trong sân nhà nhìn ra mà như tranh vẽ. Nhà trình tường cổ, mát về mùa hè ấm về mùa đông. Chủ nhà người Dao rất mến khách. Nhất định quay lại!"
+ },
+ {
+  "id": 230,
+  "booking_id": 321,
+  "rating": 5,
+  "comment": "Mình được ngâm chân lá thuốc của người Dao đỏ sau một ngày chạy xe mệt nhoài, sướng cực kỳ. Bữa tối có thắng cố, rau cải nương xào tỏi và rượu ngô, ngon và đậm vị núi rừng. Mọi thứ đều chu đáo."
+ },
+ {
+  "id": 231,
+  "booking_id": 394,
+  "rating": 4,
+  "comment": "Phòng sạch, chăn đệm mới, nhà vệ sinh có nước nóng đầy đủ. Vị trí cách thị trấn Quản Bạ không xa nên tiện ghé Núi Đôi Cô Tiên. Chỉ có điều sáng sớm gà gáy khá to, ai khó ngủ nên mang nút bịt tai."
+ },
+ {
+  "id": 232,
+  "booking_id": 519,
+  "rating": 4,
+  "comment": "Giá rẻ so với chất lượng, nhóm mình bốn người ở phòng gia đình rộng rãi. Chủ nhà dẫn đi dạo quanh thôn, giới thiệu về cách làm nhà trình tường. Đường vào hơi dốc, trời mưa xe số phải đi chậm."
+ },
+ {
+  "id": 233,
+  "booking_id": 247,
+  "rating": 5,
+  "comment": "Đến đúng mùa hoa cải nở vàng khắp sân vườn, nền là núi đá xám, chụp ảnh đẹp như bưu thiếp. Chủ nhà là chị người Mông rất dễ mến, còn cho mặc thử váy lanh truyền thống. Tuyệt vời!"
+ },
+ {
+  "id": 234,
+  "booking_id": 256,
+  "rating": 5,
+  "comment": "Được xem các mế dệt vải lanh ngay trong làng, từ tước sợi đến nhuộm chàm, rất thú vị. Phòng sạch, chăn đệm thơm, có điều hòa sưởi ấm. Đây là điểm dừng chân đáng nhớ nhất trên cung đường Hà Giang của mình."
+ },
+ {
+  "id": 235,
+  "booking_id": 281,
+  "rating": 5,
+  "comment": "Đồ ăn ngon quá, thắng dền, cháo ấu tẩu, gà đen nướng, ăn món nào cũng đậm đà. Chủ nhà còn chỉ cho cách nấu mèn mén. Phòng rộng, view núi đẹp. Năm sao không thể ít hơn."
+ },
+ {
+  "id": 236,
+  "booking_id": 492,
+  "rating": 4,
+  "comment": "Vị trí gần thị trấn Đồng Văn nên tiện đi chợ phiên và lên Mã Pí Lèng. Phòng gọn gàng, nước nóng đầy đủ. Chỉ có điều buổi tối hơi ồn vì có nhóm phượt về muộn."
+ },
+ {
+  "id": 237,
+  "booking_id": 534,
+  "rating": 4,
+  "comment": "Giá phải chăng, có bữa sáng ăn no. Hồ bơi nhỏ nhưng sạch, bọn trẻ thích lắm. Bãi đỗ xe rộng rãi. Mong homestay bổ sung thêm rèm cản sáng vì sáng ra nắng chiếu vào sớm."
+ },
+ {
+  "id": 238,
+  "booking_id": 560,
+  "rating": 5,
+  "comment": "Đi cùng chú chó nhỏ mà chủ nhà vẫn vui vẻ đón tiếp, còn chuẩn bị chỗ nằm cho bé. Đêm yên tĩnh, ngủ rất ngon. Sáng sớm mở cửa thấy mây vờn quanh núi, không muốn về chút nào."
+ },
+ {
+  "id": 239,
+  "booking_id": 505,
+  "rating": 2,
+  "comment": "Nhà trình tường đẹp, đúng chất làng Phố Cáo nhưng phòng ngủ là gác xép chung, ván gỗ kêu cót két, ai đi lại cũng nghe rõ. Nhà vệ sinh ở ngoài sân, đêm lạnh phải đi xa rất bất tiện. Bữa tối ít món mà giá khá cao."
+ },
+ {
+  "id": 240,
+  "booking_id": 104,
+  "rating": 5,
+  "comment": "Phòng có vách kính lớn nhìn thẳng xuống hẻm Tu Sản và dòng Nho Quế xanh ngọc, nằm trên giường cũng thấy mây trôi qua đèo Mã Pí Lèng. Phòng sạch, chăn ấm, chủ nhà chu đáo. Đáng từng đồng."
+ },
+ {
+  "id": 241,
+  "booking_id": 62,
+  "rating": 5,
+  "comment": "Bungalow sát bờ sông, sáng dậy mở cửa là nghe tiếng nước chảy, sương phủ mặt sông đẹp mê. Chủ nhà nhiệt tình, chỉ đường đi Quản Bạ và Đồng Văn rất kỹ, còn cho mượn áo mưa. Nhất định sẽ quay lại."
+ },
+ {
+  "id": 242,
+  "booking_id": 89,
+  "rating": 4,
+  "comment": "Phòng sạch sẽ, chăn đệm thơm, nước nóng mạnh. Bữa tối có cá sông nướng và rau cải mèo xào rất ngon. Chỉ hơi tiếc là đường vào hơi tối, nên đến trước khi trời tối thì tốt hơn."
+ },
+ {
+  "id": 243,
+  "booking_id": 278,
+  "rating": 3,
+  "comment": "Vị trí gần trung tâm thành phố, tiện đi chợ đêm, giá cũng hợp lý. Tuy nhiên vách bungalow mỏng nên đêm vẫn nghe tiếng nhóm bên cạnh nói chuyện, muỗi cũng khá nhiều. Nếu nhà trang bị thêm màn thì ổn hơn."
+ },
+ {
+  "id": 244,
+  "booking_id": 77,
+  "rating": 5,
+  "comment": "Bãi cát ven sông Nho Quế đẹp không thể tả, nước xanh ngọc giữa hẻm núi Tu Sản. Bungalow sạch sẽ, chăn dày ấm. Anh chủ người Mông rất hiền, kể nhiều chuyện về bản làng. Chuyến đi đáng nhớ nhất của mình."
+ },
+ {
+  "id": 245,
+  "booking_id": 90,
+  "rating": 4,
+  "comment": "Vị trí độc đáo, gần bến thuyền đi hẻm Tu Sản, sáng ra là xuống sông được ngay. Phòng gọn gàng, bữa sáng có cháo ngô và trứng. Đường xuống hơi dốc, nên đi xe vững tay lái."
+ },
+ {
+  "id": 246,
+  "booking_id": 160,
+  "rating": 2,
+  "comment": "Đường xuống homestay rất dốc và hẹp, xe khách không vào được, phải đi bộ cả cây số với ba lô nặng. Phòng ẩm, chăn có mùi mốc. Nước nóng chỉ đủ cho hai người tắm là hết."
+ },
+ {
+  "id": 247,
+  "booking_id": 203,
+  "rating": 3,
+  "comment": "Cảnh đẹp xuất sắc, ngồi ở hiên nhìn xuống sông là quên hết mệt. Nhưng đồ ăn hơi đơn điệu, ba bữa đều gần giống nhau. Wifi yếu, gần như mất sóng vào buổi tối."
+ },
+ {
+  "id": 248,
+  "booking_id": 215,
+  "rating": 5,
+  "comment": "Tụi mình đi xe máy cung Mã Pí Lèng rồi ghé lại đây, đúng là phần thưởng sau con đèo. Chủ nhà nấu thắng cố và rượu ngô mời cả đoàn, không khí ấm áp. Giá cả rất phải chăng."
+ },
+ {
+  "id": 249,
+  "booking_id": 248,
+  "rating": 3,
+  "comment": "Phòng rộng, giường ổn, view sông đẹp. Tuy nhiên tối có nhóm khách hát hò đến khuya, cách âm vách gỗ kém nên khó ngủ. Chủ nhà nhắc nhở nhưng không ăn thua mấy."
+ },
+ {
+  "id": 250,
+  "booking_id": 301,
+  "rating": 1,
+  "comment": "Trải nghiệm tệ. Mình đặt trước phòng gia đình nhưng tới nơi bị xếp vào phòng nhỏ hơn vì quá tải. Nhà vệ sinh dùng chung bẩn, không có giấy. Hỏi hoàn lại phần chênh lệch thì chủ nhà lảng tránh."
+ },
+ {
+  "id": 251,
+  "booking_id": 404,
+  "rating": 4,
+  "comment": "Buổi sáng sương mù phủ kín hẻm núi, mặt trời lên dần mới thấy dòng sông, cảnh như phim. Phòng sạch, khăn mới. Mình chỉ mong có thêm ổ cắm sạc điện thoại."
+ },
+ {
+  "id": 252,
+  "booking_id": 437,
+  "rating": 5,
+  "comment": "Homestay nhỏ xinh, chủ nhà chu đáo đến từng chi tiết, chuẩn bị cả áo mưa và gậy leo núi cho khách. Bữa tối gà đồi luộc chấm muối mắc khén ngon tuyệt. Mười điểm."
+ },
+ {
+  "id": 253,
+  "booking_id": 458,
+  "rating": 4,
+  "comment": "Giá hợp lý, phòng ấm áp giữa đêm lạnh vùng cao. Chủ nhà hướng dẫn đi thuyền trên sông Nho Quế và chụp ảnh ở bãi cát. Mọi thứ đều ổn, sẽ giới thiệu cho bạn bè đi Hà Giang."
+ },
+ {
+  "id": 254,
+  "booking_id": 188,
+  "rating": 2,
+  "comment": "Nhà sàn đẹp nhưng bếp củi đặt ngay trong nhà, khói bay lên gác ngủ cay mắt cả buổi tối. Chăn gối có mùi khói và hơi ẩm, phòng tắm nước nóng yếu. Mình nghĩ cần tách bếp ra khỏi khu ngủ."
+ },
+ {
+  "id": 255,
+  "booking_id": 211,
+  "rating": 4,
+  "comment": "Bữa tối có lạp sườn gác bếp, cơm lam và canh rau cải mèo, ngon hơn cả nhà hàng. Chủ nhà người Hà Nhì thân thiện. Chỉ hơi xa đường chính một chút."
+ },
+ {
+  "id": 256,
+  "booking_id": 340,
+  "rating": 5,
+  "comment": "Thung lũng Lũng Cẩm đẹp như tranh, sáng ra là thấy ruộng bậc thang và hàng rào đá bao quanh bản. Gần nhà của Pao nên tiện ghé thăm. Rất đáng để ở lại."
+ },
+ {
+  "id": 257,
+  "booking_id": 472,
+  "rating": 5,
+  "comment": "Giá cực kỳ dễ chịu, phòng sạch, chăn dày ấm. Tối được ngồi bên bếp lửa nghe chủ nhà kể chuyện bản và uống chén rượu ngô. Trải nghiệm vùng cao đúng nghĩa."
+ },
+ {
+  "id": 258,
+  "booking_id": 37,
+  "rating": 5,
+  "comment": "Nhà sàn nằm sát rạch, buổi sáng nghe tiếng chim và tiếng thuyền máy chạy ngang rất bình yên. Chủ nhà là cô chú người Phú Quốc rất dễ thương, còn chở mình đi chợ Dương Đông mua hải sản. Rất đáng để quay lại!"
+ },
+ {
+  "id": 259,
+  "booking_id": 331,
+  "rating": 4,
+  "comment": "Phòng rộng, sạch sẽ, gỗ thơm mùi tự nhiên. Hồ bơi tuy nhỏ nhưng nước trong, chiều nào cũng có người ngâm mình. Đường vào hơi nhỏ, xe ô tô phải đỗ ngoài đầu hẻm rồi đi bộ một đoạn ngắn."
+ },
+ {
+  "id": 260,
+  "booking_id": 360,
+  "rating": 5,
+  "comment": "Bữa sáng ngon bất ngờ, hôm thì bún kèn, hôm thì gỏi cá trích cuốn bánh tráng, đúng món đặc sản. Tối nhóm mình tự nướng ở sân sau, chủ nhà cho mượn bếp than và vỉ miễn phí. Năm sao xứng đáng."
+ },
+ {
+  "id": 261,
+  "booking_id": 415,
+  "rating": 3,
+  "comment": "Không gian nhà sàn đẹp, chụp ảnh rất có hồn. Nhưng buổi tối muỗi khá nhiều vì sát rạch nước, phải xin thêm nhang muỗi. Máy lạnh phòng mình chạy hơi yếu, trưa nóng thì hơi khó ngủ. Giá vậy thì tạm chấp nhận."
+ },
+ {
+  "id": 262,
+  "booking_id": 431,
+  "rating": 4,
+  "comment": "Mình mang theo chó cưng và homestay rất thoải mái, còn chuẩn bị sẵn bát nước cho bé. Từ đây chạy xe ra bãi Trường cũng không xa. Wifi ổn định, làm việc online được. Nhìn chung hài lòng."
+ },
+ {
+  "id": 263,
+  "booking_id": 48,
+  "rating": 2,
+  "comment": "Nhà sàn ở tận Rạch Vẹm, đường vào gập ghềnh và xa, mình đi taxi mất gần một tiếng từ sân bay. Phòng nóng, quạt kêu to suốt đêm. Gần đó gần như không có quán ăn, phải ăn tại homestay với giá khá cao."
+ },
+ {
+  "id": 264,
+  "booking_id": 271,
+  "rating": 1,
+  "comment": "Tệ nhất chuyến đi. Phòng tắm bị tắc, nước tràn ra sàn gỗ, báo chủ nhà mà đến sáng hôm sau mới có người sửa. Đêm chó nhà hàng xóm sủa liên tục. Mình đã rời đi sớm một ngày."
+ },
+ {
+  "id": 265,
+  "booking_id": 524,
+  "rating": 2,
+  "comment": "Bãi sao biển gần đó đẹp, nhưng homestay thì chưa được chăm chút. Chăn có mùi ẩm, rèm cửa rách, nhiều muỗi. Chủ nhà nhiệt tình nhưng không giải quyết được vấn đề, mong sẽ cải thiện."
+ },
+ {
+  "id": 266,
+  "booking_id": 539,
+  "rating": 5,
+  "comment": "Thích nhất là được ngắm sao biển ngay trước nhà sàn, nước trong vắt, cát mịn. Chủ nhà là ngư dân, tối mời ăn gỏi cá trích và nhum nướng mỡ hành tươi rói. Không gian hoang sơ, yên bình đúng như mình mong muốn."
+ },
+ {
+  "id": 267,
+  "booking_id": 54,
+  "rating": 3,
+  "comment": "Nhà gỗ đẹp, ngồi ban công ngắm hoàng hôn ở Gành Dầu rất đã. Nhưng phòng tập thể sáu người chỉ có một nhà tắm, sáng ra phải chờ khá lâu. Ở một hai đêm thì được."
+ },
+ {
+  "id": 268,
+  "booking_id": 82,
+  "rating": 5,
+  "comment": "Chủ nhà siêu dễ thương, chở mình ra chợ đêm Dương Đông và chỉ chỗ ăn gỏi cá trích ngon rẻ. Phòng sạch, thơm mùi gỗ. Một kỳ nghỉ đáng nhớ."
+ },
+ {
+  "id": 269,
+  "booking_id": 233,
+  "rating": 4,
+  "comment": "Bữa tiệc nướng tối thứ bảy rất vui, hải sản tươi, chủ nhà nướng giúp luôn. Phòng ổn, điều hòa mát. Trừ một sao vì đường vào hơi tối, không có đèn."
+ },
+ {
+  "id": 270,
+  "booking_id": 325,
+  "rating": 5,
+  "comment": "Mang theo bé cún đi cùng mà chủ nhà vẫn vui vẻ đón tiếp, còn chuẩn bị sẵn bát nước cho bé. Sân rộng để cún chạy nhảy. Quá hài lòng."
+ },
+ {
+  "id": 271,
+  "booking_id": 372,
+  "rating": 5,
+  "comment": "Vị trí yên tĩnh, xa khu đông đúc nhưng đi xe máy ra bãi Dài hay Vinpearl Safari đều gần, ngoài mũi Gành Dầu còn nhìn thấy cả bờ biển Campuchia. Hồ bơi sạch, nước trong. Giá quá hợp lý cho nhóm bạn."
+ },
+ {
+  "id": 272,
+  "booking_id": 573,
+  "rating": 2,
+  "comment": "Phòng có nhiều kiến và muỗi, buổi tối bị đốt sưng hết chân. Wifi thì chập chờn, gần như không dùng được. Báo chủ nhà thì chỉ được đưa thêm cây nhang muỗi, không xử lý gì thêm."
+ },
+ {
+  "id": 273,
+  "booking_id": 98,
+  "rating": 2,
+  "comment": "Nhà sàn tre nhìn ảnh thì thơ mộng nhưng ở thực tế khá bất tiện. Sàn kêu cót két, phòng bên cạnh đi lại là nghe rõ mồn một. Đêm gió to còn lọt mưa vào góc giường, chăn bị ướt một mảng."
+ },
+ {
+  "id": 274,
+  "booking_id": 167,
+  "rating": 2,
+  "comment": "Phòng không có điều hòa nên trưa nắng nóng hầm hập, chiếc quạt nhỏ không đủ mát. Muỗi rất nhiều, mùng thì bị rách. Mình hỏi chủ nhà xin thêm bình xịt muỗi mà đợi gần một tiếng mới có."
+ },
+ {
+  "id": 275,
+  "booking_id": 287,
+  "rating": 2,
+  "comment": "Vị trí xa trung tâm, đường vào toàn đất đá, trời mưa lầy lội. Gọi xe về chợ đêm Dương Đông rất khó và tốn kém. Bữa sáng chỉ có mì gói và trứng chiên, không xứng với giá tiền mình bỏ ra."
+ },
+ {
+  "id": 276,
+  "booking_id": 420,
+  "rating": 4,
+  "comment": "Ở đây đúng kiểu gần gũi thiên nhiên, sáng dậy nghe tiếng chim và tiếng nước sông Cửa Cạn chảy. Chủ nhà cho thuê thuyền kayak để chèo qua rừng ngập mặn, trải nghiệm rất thú vị."
+ },
+ {
+  "id": 277,
+  "booking_id": 421,
+  "rating": 4,
+  "comment": "Phòng gọn gàng, khăn trải giường sạch sẽ, có mùi tre mới dễ chịu. Anh chủ nướng cá trích và ghẹ cho bữa tối, giá phải chăng. Nên mang theo kem chống muỗi là ổn."
+ },
+ {
+  "id": 278,
+  "booking_id": 557,
+  "rating": 5,
+  "comment": "Rất thích sự yên bình nơi này, khác hẳn những khu nghỉ dưỡng đông đúc ở Bãi Trường. Hoàng hôn trên sông đẹp nao lòng. Chủ nhà dễ thương, chở mình ra bãi Ông Lang tắm biển miễn phí. Chắc chắn sẽ quay lại."
+ },
+ {
+  "id": 279,
+  "booking_id": 12,
+  "rating": 4,
+  "comment": "Căn nhà kính nằm giữa rừng nhỏ gần làng chài Hàm Ninh, sáng dậy nghe chim hót, mở cửa là thấy cây xanh bạt ngàn. Phòng sạch, có máy lạnh mát rượi. Chiều ra làng chài ăn ghẹ hấp rất tiện."
+ },
+ {
+  "id": 280,
+  "booking_id": 405,
+  "rating": 4,
+  "comment": "Chủ nhà chu đáo, gửi hướng dẫn đường đi rất rõ và đón mình tận đầu đường mòn lúc trời tối. Giá hợp lý cho trải nghiệm ngủ giữa rừng. Ban ngày hơi nóng vì kính, nhưng tối thì mát và rất yên tĩnh."
+ },
+ {
+  "id": 281,
+  "booking_id": 78,
+  "rating": 4,
+  "comment": "Chòi gỗ nằm giữa rừng, gần suối Tranh nên sáng nào cũng đi bộ ra suối được. Phòng sạch sẽ, có mùng chống muỗi cẩn thận. Chủ nhà dễ mến, chỉ chỗ ăn bún quậy ngon gần đó."
+ },
+ {
+  "id": 282,
+  "booking_id": 129,
+  "rating": 5,
+  "comment": "Chuyến đi tuyệt nhất năm nay. Đêm nằm trong chòi gỗ nghe tiếng suối chảy, tiếng côn trùng rả rích, ngủ ngon lạ thường. Bữa sáng có gỏi cá trích và cà phê phin. Giá rất hợp lý cho trải nghiệm như vậy."
+ },
+ {
+  "id": 283,
+  "booking_id": 234,
+  "rating": 1,
+  "comment": "Rất thất vọng. Mình đặt chòi có điều hòa nhưng tới nơi điều hòa hỏng, chủ nhà bảo đợi thợ mà ba ngày không ai sửa. Nhà vệ sinh có kiến và gián, khăn tắm ố vàng. Yêu cầu đổi chòi thì không còn chỗ."
+ },
+ {
+  "id": 284,
+  "booking_id": 292,
+  "rating": 2,
+  "comment": "Đường vào chòi rất tối, không có đèn, tối về phải soi đèn điện thoại. Mưa xuống thì mái dột nhẹ. Wifi gần như không dùng được. Mình nghĩ giá như vậy thì cần chỉn chu hơn."
+ },
+ {
+  "id": 285,
+  "booking_id": 416,
+  "rating": 4,
+  "comment": "Không gian xanh mát, nhiều cây cối, hợp để trốn khỏi phố xá ồn ào. Chủ nhà cho mượn xe máy đi chợ đêm Dương Đông, chỉ mất mười lăm phút. Mình sẽ giới thiệu cho bạn bè."
+ },
+ {
+  "id": 286,
+  "booking_id": 507,
+  "rating": 5,
+  "comment": "Cặp đôi tụi mình rất thích sự riêng tư ở đây, mỗi chòi cách nhau khá xa nên yên tĩnh tuyệt đối. Anh chủ còn tổ chức nướng hải sản tối cuối cùng, ghẹ Hàm Ninh tươi rói. Chắc chắn sẽ quay lại Phú Quốc và ở đây."
+ },
+ {
+  "id": 287,
+  "booking_id": 13,
+  "rating": 5,
+  "comment": "Nằm giữa vườn tiêu xanh mướt, không khí thơm mùi đất và lá. Cô Mén hướng dẫn tụi mình cách hái tiêu, phơi tiêu, trải nghiệm rất mới lạ. Phòng sạch, giường êm, giá phải chăng. Sẽ quay lại."
+ },
+ {
+  "id": 288,
+  "booking_id": 124,
+  "rating": 3,
+  "comment": "Vườn đẹp, yên tĩnh, chủ nhà dễ thương. Nhưng phòng hơi nhỏ so với ảnh, nhà tắm thoát nước chậm. Đi ra biển phải chạy xe gần hai mươi phút, không tiện lắm cho ai không có xe."
+ },
+ {
+  "id": 289,
+  "booking_id": 356,
+  "rating": 4,
+  "comment": "Bữa sáng có bánh canh ghẹ và cà phê sữa, ngon và đầy đặn. Phòng thoáng, cửa sổ nhìn ra vườn tiêu xanh. Chủ nhà còn tặng mỗi khách một túi tiêu sọ mang về làm quà."
+ },
+ {
+  "id": 290,
+  "booking_id": 495,
+  "rating": 3,
+  "comment": "Không gian vườn rất thích, nhưng buổi tối côn trùng bay vào phòng khá nhiều vì cửa lưới bị hở. Wifi chập chờn. Bù lại chủ nhà dễ tính, cho trả phòng muộn mà không tính thêm."
+ },
+ {
+  "id": 291,
+  "booking_id": 578,
+  "rating": 4,
+  "comment": "Vị trí thuận tiện đi Suối Tranh và Hàm Ninh. Phòng sạch sẽ, có điều hòa mát. Ban đêm cực kỳ yên tĩnh, ngủ rất sâu. Một lựa chọn tốt cho ai muốn tránh khu đông đúc."
+ },
+ {
+  "id": 292,
+  "booking_id": 25,
+  "rating": 3,
+  "comment": "Bungalow sát biển Ông Lang, cát trắng mịn, nước trong. Tuy nhiên phòng hơi nóng vì điều hòa yếu, buổi trưa gần như không ngủ được. Ăn sáng khá đơn điệu."
+ },
+ {
+  "id": 293,
+  "booking_id": 73,
+  "rating": 5,
+  "comment": "Bãi biển trước bungalow vắng và sạch, chiều nào cũng ngắm hoàng hôn đỏ rực. Nhân viên thân thiện, dọn phòng mỗi ngày. Kỳ nghỉ trăng mật hoàn hảo của vợ chồng mình."
+ },
+ {
+  "id": 294,
+  "booking_id": 79,
+  "rating": 1,
+  "comment": "Tệ nhất chuyến đi. Bungalow dột khi mưa, nước chảy ướt cả vali. Báo lễ tân thì được bảo chờ, hai tiếng sau mới có người ra lau. Không đổi phòng, không xin lỗi."
+ },
+ {
+  "id": 295,
+  "booking_id": 189,
+  "rating": 2,
+  "comment": "Ảnh trên mạng thì đẹp nhưng thực tế bungalow đã xuống cấp, cửa gỗ mục, khóa cửa phải giật mạnh mới mở. Nhà tắm có kiến bò khắp nơi. Giá như vậy là quá cao."
+ },
+ {
+  "id": 296,
+  "booking_id": 288,
+  "rating": 1,
+  "comment": "Đêm nào cũng có tiếng nhạc lớn từ quán bar bên cạnh tới tận hai giờ sáng. Phòng không cách âm, con nhỏ khóc suốt. Đã phản ánh nhưng chủ nhà nói không làm gì được."
+ },
+ {
+  "id": 297,
+  "booking_id": 293,
+  "rating": 5,
+  "comment": "Đồ ăn ở nhà hàng của bungalow ngon bất ngờ, gỏi cá trích và ghẹ hấp tươi rói. Tối nằm võng nghe sóng biển, ngủ lúc nào không hay. Nhất định sẽ quay lại."
+ },
+ {
+  "id": 298,
+  "booking_id": 386,
+  "rating": 4,
+  "comment": "Vị trí đẹp, gần các quán ăn và chỉ cách sân bay khoảng hai mươi phút. Phòng sạch, giường rộng. Chỉ hơi tiếc là wifi ở bungalow sát biển khá yếu."
+ },
+ {
+  "id": 299,
+  "booking_id": 422,
+  "rating": 4,
+  "comment": "Chủ nhà nhiệt tình cho thuê xe máy và hướng dẫn đi Hòn Thơm, Bãi Sao. Bungalow ổn, có hiên ngồi nhìn ra biển. Đáng tiền."
+ },
+ {
+  "id": 300,
+  "booking_id": 525,
+  "rating": 5,
+  "comment": "Khu vườn dừa xanh mát, bungalow cách nhau đủ xa nên rất riêng tư. Phòng thơm mùi gỗ, khăn tắm trắng tinh. Đi cùng bố mẹ, ai cũng khen ở đây thoải mái."
+ },
+ {
+  "id": 301,
+  "booking_id": 67,
+  "rating": 2,
+  "comment": "Ảnh đăng là studio sáng sủa, nhưng phòng thực tế ở tầng trệt, cửa sổ nhìn thẳng vào tường nhà bên, cả ngày phải bật đèn. Máy lạnh có mùi ẩm, ga giường không được thay trong suốt ba ngày ở."
+ },
+ {
+  "id": 302,
+  "booking_id": 361,
+  "rating": 4,
+  "comment": "Vị trí rất tiện, đi bộ ra chợ đêm Dương Đông và Dinh Cậu chỉ mười phút. Phòng gọn gàng, bếp nhỏ đủ dụng cụ. Chủ nhà phản hồi nhanh. Chỉ thiếu chỗ phơi đồ bơi."
+ },
+ {
+  "id": 303,
+  "booking_id": 500,
+  "rating": 2,
+  "comment": "Phòng ngay mặt đường chính, xe tải chạy cả đêm, rung cả kính cửa sổ. Wifi chập chờn, gần như không làm việc được. Báo chủ nhà thì được hứa đổi phòng nhưng cuối cùng không có phòng trống."
+ },
+ {
+  "id": 304,
+  "booking_id": 565,
+  "rating": 3,
+  "comment": "Giá rẻ so với khu trung tâm, nhân viên dọn phòng mỗi ngày khá sạch. Nhưng nước nóng yếu, tắm phải chờ lâu, và bãi giữ xe máy rất chật, mỗi lần lấy xe phải nhờ dời mấy chiếc khác."
+ },
+ {
+  "id": 305,
+  "booking_id": 302,
+  "rating": 5,
+  "comment": "Nhà gỗ nằm giữa rừng tràm, sáng nghe chim hót, chiều ra mũi Gành Dầu ngắm hoàng hôn. Phòng sạch, nệm êm, chủ nhà chu đáo. Quá tuyệt cho một chuyến nghỉ ngơi thật sự."
+ },
+ {
+  "id": 306,
+  "booking_id": 357,
+  "rating": 4,
+  "comment": "Giá rất hợp lý so với khu bắc đảo. Phòng rộng, có điều hòa và tủ lạnh nhỏ. Chỉ hơi xa chợ đêm Dương Đông, đi xe máy khoảng bốn mươi phút."
+ },
+ {
+  "id": 307,
+  "booking_id": 449,
+  "rating": 4,
+  "comment": "Bữa sáng có bánh canh chả cá và cà phê sữa đá, ăn rất ổn. Không gian yên tĩnh, ngủ ngon. Trừ một sao vì nhà tắm thoát nước hơi chậm."
+ },
+ {
+  "id": 308,
+  "booking_id": 547,
+  "rating": 1,
+  "comment": "Đặt phòng hai người nhưng tới nơi phòng chưa dọn, rác vẫn còn trong thùng. Đêm mất điện mấy lần, điều hòa tắt, nóng không ngủ được. Chủ nhà không có mặt, gọi mãi mới có người ra mở cửa."
+ },
+ {
+  "id": 309,
+  "booking_id": 3,
+  "rating": 4,
+  "comment": "Nhà sàn gỗ nằm gần cầu tàu Hàm Ninh, chiều ra đó ngắm hoàng hôn rồi ăn ghẹ hấp ngon ngất ngây. Phòng thoáng mát, sạch sẽ. Chỉ là cách Dương Đông hơi xa, phải thuê xe máy."
+ },
+ {
+  "id": 310,
+  "booking_id": 195,
+  "rating": 5,
+  "comment": "Chủ nhà là người làng chài, sáng sớm rủ đi xem bà con kéo lưới và bắt ốc lúc nước ròng. Bữa tối có nhum nướng mỡ hành và gỏi cá trích, tươi rói. Trải nghiệm rất thật."
+ },
+ {
+  "id": 311,
+  "booking_id": 474,
+  "rating": 4,
+  "comment": "Giá hợp lý, không gian yên tĩnh, đêm chỉ nghe tiếng sóng và gió. Giường có màn chống muỗi chu đáo. Trừ một sao vì nhà tắm khá nhỏ và nước hơi yếu buổi tối."
+ },
+ {
+  "id": 312,
+  "booking_id": 183,
+  "rating": 4,
+  "comment": "Lán gỗ nằm dưới rừng dương, gió biển thổi mát rượi cả ngày. Phòng sạch, có hồ bơi nhỏ để bọn trẻ chơi. Gần làng chài Hàm Ninh, tối ra ăn ghẹ hấp rất tiện."
+ },
+ {
+  "id": 313,
+  "booking_id": 322,
+  "rating": 3,
+  "comment": "Không gian đẹp, view biển bình minh tuyệt vời. Nhưng phòng không có điều hòa, buổi trưa khá nóng, quạt không đủ mát. Muỗi cũng nhiều, phải xin thêm nhang muỗi."
+ },
+ {
+  "id": 314,
+  "booking_id": 496,
+  "rating": 3,
+  "comment": "Chủ nhà thân thiện, giá ổn. Tuy nhiên đồ ăn sáng hơi đơn giản, lặp lại mấy hôm liền. Đường vào lán có đoạn cát lún, đi xe máy phải cẩn thận."
+ },
+ {
+  "id": 315,
+  "booking_id": 515,
+  "rating": 5,
+  "comment": "Đúng nơi để trốn phố! Đêm nằm nghe tiếng sóng và gió rừng dương, sáng dậy ngắm mặt trời mọc trên biển Hàm Ninh. Bữa nướng ghẹ, nhum tối cuối rất đáng nhớ. Cảm ơn anh chị chủ nhà nhiều."
+ },
+ {
+  "id": 316,
+  "booking_id": 71,
+  "rating": 5,
+  "comment": "Con mình mê nhất là được cho dê, cho gà ăn và tự tay nhổ rau ngoài vườn. Bữa tối nấu từ chính rau vườn nhà, ăn ngọt và sạch. Đúng trải nghiệm nông trại mà cả nhà mong muốn."
+ },
+ {
+  "id": 317,
+  "booking_id": 136,
+  "rating": 4,
+  "comment": "Phòng nhìn ra dãy núi đá Hoa Lư, sáng sớm mây vờn quanh đỉnh núi rất đẹp. Phòng sạch, giường êm. Chỉ có nước nóng phải chờ một lúc mới lên."
+ },
+ {
+  "id": 318,
+  "booking_id": 163,
+  "rating": 4,
+  "comment": "Chủ nhà là hai vợ chồng trẻ rất nhiệt tình, kể chuyện làm nông trại cho bọn mình nghe cả buổi tối. Hồ bơi nhỏ nhưng sạch sẽ. Sẽ giới thiệu cho bạn bè."
+ },
+ {
+  "id": 319,
+  "booking_id": 373,
+  "rating": 3,
+  "comment": "Không gian xanh mát và đồ ăn ngon. Tuy nhiên sáng sớm gà gáy, vịt kêu inh ỏi, ai quen ngủ nướng sẽ khá khó chịu. Phòng cũng hơi xa khu nhà ăn."
+ },
+ {
+  "id": 320,
+  "booking_id": 391,
+  "rating": 4,
+  "comment": "Vị trí thuận tiện, chạy xe mười lăm phút là tới cố đô Hoa Lư và Tràng An. Có chỗ đậu ô tô rộng rãi. Giá hợp lý cho một gia đình bốn người."
+ },
+ {
+  "id": 321,
+  "booking_id": 424,
+  "rating": 4,
+  "comment": "Bữa sáng có bánh đa cua và trứng gà ta luộc, ăn rất ngon. Tối được nướng thịt ngoài sân, trời mát. Chỉ tiếc là muỗi hơi nhiều, nên mang theo kem chống muỗi."
+ },
+ {
+  "id": 322,
+  "booking_id": 453,
+  "rating": 5,
+  "comment": "Lần đầu đi farmstay và mình hoàn toàn bị chinh phục. Phòng ốc sạch sẽ, mộc mạc, mùi rơm rạ và đất ruộng làm mình nhớ quê ngoại. Rất muốn quay lại vào mùa lúa chín."
+ },
+ {
+  "id": 323,
+  "booking_id": 4,
+  "rating": 2,
+  "comment": "Ảnh trên mạng đẹp nhưng thực tế phòng khá cũ, tường bong tróc, chăn có mùi ẩm. Hồ bơi nước đục, lá rụng không ai vớt. Nhân viên lễ tân phải gọi mấy lần mới ra. Không đáng với giá tiền."
+ },
+ {
+  "id": 324,
+  "booking_id": 14,
+  "rating": 4,
+  "comment": "Villa nằm giữa cánh đồng lúa, mở cửa sổ ra là núi đá vôi Tam Cốc trùng điệp. Phòng rộng, giường êm. Đạp xe ra bến thuyền chỉ năm phút. Trừ một sao vì bữa sáng hơi đơn điệu."
+ },
+ {
+  "id": 325,
+  "booking_id": 59,
+  "rating": 3,
+  "comment": "Vị trí đẹp và view tuyệt vời, nhưng cuối tuần đông khách nên khu hồ bơi khá ồn đến tận khuya. Phòng sạch nhưng cách âm kém, nghe rõ tiếng phòng bên. Nhân viên thì nhiệt tình."
+ },
+ {
+  "id": 326,
+  "booking_id": 184,
+  "rating": 5,
+  "comment": "Tuyệt vời từ đầu đến cuối. Chủ nhà gợi ý lịch trình đi Hang Múa lúc sáng sớm để tránh nắng và đông người, đúng chuẩn. Tối được ăn dê núi và cơm cháy ngay tại villa, ngon hết sảy."
+ },
+ {
+  "id": 327,
+  "booking_id": 257,
+  "rating": 5,
+  "comment": "Cả nhà sáu người ở trọn căn villa, có hồ bơi riêng, bọn trẻ mê tít. Mọi thứ sạch sẽ, đồ dùng đầy đủ. Giá chia ra mỗi người rất hợp lý. Mùa lúa chín về đây thì đẹp vô cùng."
+ },
+ {
+  "id": 328,
+  "booking_id": 38,
+  "rating": 5,
+  "comment": "Chỗ nghỉ chân lý tưởng cho dân ba lô. Phòng sạch, giường êm, giá mềm. Anh chủ nhiệt tình chỉ đường đạp xe quanh Tam Cốc và cho mượn xe đạp miễn phí. Mười điểm."
+ },
+ {
+  "id": 329,
+  "booking_id": 225,
+  "rating": 4,
+  "comment": "Không khí vui vẻ, tối nào cũng có tiệc nướng giao lưu với khách từ khắp nơi. Wifi mạnh, có máy giặt rất tiện. Chỉ là phòng tắm hơi nhỏ một chút."
+ },
+ {
+  "id": 330,
+  "booking_id": 406,
+  "rating": 5,
+  "comment": "Bữa sáng ngon và đầy đủ, có cả bánh cuốn và trứng. Từ ban công nhìn ra hồ bơi và ruộng lúa, buổi sáng thư thái vô cùng. Rất xứng đáng với giá tiền."
+ },
+ {
+  "id": 331,
+  "booking_id": 452,
+  "rating": 5,
+  "comment": "Nhóm tám đứa tụi mình thuê căn lớn, có bếp riêng nên tự nấu lẩu cá rất vui. Chủ nhà còn chuẩn bị thêm chăn gối khi tụi mình xin. Kỳ nghỉ đáng nhớ."
+ },
+ {
+  "id": 332,
+  "booking_id": 545,
+  "rating": 4,
+  "comment": "Vị trí gần bến thuyền Tam Cốc, đi bộ chỉ vài phút. Đêm khá yên tĩnh, ngủ ngon. Mình mang theo chú chó nhỏ mà chủ nhà vẫn vui vẻ đón, rất cảm kích."
+ },
+ {
+  "id": 333,
+  "booking_id": 49,
+  "rating": 4,
+  "comment": "Trại nhỏ nằm giữa cánh đồng chiêm, sáng ra mở cửa thấy cò trắng bay đầy ruộng. Phòng sạch, có điều hòa. Chủ nhà hướng dẫn đường đi Vân Long rất kỹ."
+ },
+ {
+  "id": 334,
+  "booking_id": 56,
+  "rating": 4,
+  "comment": "Đồ ăn ngon và nhiều, đặc biệt là món cá kho làng và rau muống xào tỏi. Giá phải chăng hơn mình nghĩ. Tối hơi nhiều ếch nhái kêu nhưng nghe quen rồi lại thấy vui tai."
+ },
+ {
+  "id": 335,
+  "booking_id": 127,
+  "rating": 5,
+  "comment": "Chủ trại vui tính, dạy bọn trẻ nhà mình cách cấy lúa và bắt cá đồng. Cả nhà được một trải nghiệm làm nông thực thụ, các con nói muốn quay lại vào hè năm sau. Không gì để chê."
+ },
+ {
+  "id": 336,
+  "booking_id": 173,
+  "rating": 5,
+  "comment": "Phòng ốc mới, gỗ thơm, giường rộng và chăn ga sạch tinh. Ban công nhìn ra núi đá vôi xa xa, hoàng hôn rất đẹp. Vị trí yên tĩnh nhưng chạy xe mười lăm phút là tới Tràng An."
+ },
+ {
+  "id": 337,
+  "booking_id": 497,
+  "rating": 1,
+  "comment": "Mình rất thất vọng. Đến nơi lúc tối thì không ai ra đón, gọi mãi mới có người. Phòng có mùi thuốc lá, ga giường có vết bẩn. Bữa sáng như đã hứa cũng không có, chỉ có ấm nước sôi."
+ },
+ {
+  "id": 338,
+  "booking_id": 594,
+  "rating": 5,
+  "comment": "Kỳ nghỉ ba ngày rất thư giãn. Wifi mạnh, mình vẫn làm việc được mà ngoài cửa sổ là đồng lúa xanh mướt. Chủ nhà chu đáo, còn đưa ra tận bến xe lúc về. Cực kỳ khuyến khích mọi người."
+ },
+ {
+  "id": 339,
+  "booking_id": 179,
+  "rating": 4,
+  "comment": "Villa nằm sát cánh đồng sen, sáng sớm đi dạo hái sen chụp ảnh rất thích. Phòng sạch, bữa sáng có bánh mì trứng và nước sen ướp. Chỉ hơi tiếc là phòng tắm hơi chật."
+ },
+ {
+  "id": 340,
+  "booking_id": 204,
+  "rating": 3,
+  "comment": "View đồng sen và núi đá đẹp thật, nhưng phòng mình ở tầng một khá ẩm, mở điều hòa cả đêm mới đỡ. Chủ nhà thân thiện, nói chung ở tạm ổn."
+ },
+ {
+  "id": 341,
+  "booking_id": 219,
+  "rating": 3,
+  "comment": "Vị trí thuận tiện, đi bộ ra bến thuyền Tam Cốc chỉ mười phút. Tuy vậy giá hơi cao so với chất lượng nội thất, đồ đạc trong phòng đã cũ."
+ },
+ {
+  "id": 342,
+  "booking_id": 229,
+  "rating": 3,
+  "comment": "Đồ ăn tối ngon, đặc biệt là món cơm cháy chà bông và ốc núi xào sả. Có điều phục vụ khá chậm, gọi món xong phải chờ gần một tiếng."
+ },
+ {
+  "id": 343,
+  "booking_id": 258,
+  "rating": 2,
+  "comment": "Đêm đầu tiên muỗi rất nhiều, phòng không có màn mà bình xịt cũng hết. Bên cạnh lại có quán karaoke hát tới gần mười hai giờ đêm. Bọn mình gần như không ngủ được, sáng ra ai cũng mệt."
+ },
+ {
+  "id": 344,
+  "booking_id": 354,
+  "rating": 3,
+  "comment": "Hồ bơi nhỏ nhưng sạch, bọn trẻ thích lắm. Chỉ là wifi rất yếu, vào phòng gần như mất sóng, mình phải ra sảnh mới làm việc được."
+ },
+ {
+  "id": 345,
+  "booking_id": 407,
+  "rating": 3,
+  "comment": "Chủ nhà nhiệt tình, cho mượn xe đạp miễn phí để đạp quanh làng. Nhưng giường hơi cứng và gối thấp, ngủ dậy mỏi cổ. Được cái giá tương đối mềm."
+ },
+ {
+  "id": 346,
+  "booking_id": 450,
+  "rating": 5,
+  "comment": "Kỳ nghỉ tuyệt vời! Ban công phòng mình nhìn thẳng ra đồng sen hồng rực, chiều ngồi uống trà ngắm hoàng hôn sau dãy núi đá. Không gian yên bình đúng như mong đợi."
+ },
+ {
+  "id": 347,
+  "booking_id": 516,
+  "rating": 5,
+  "comment": "Phòng gia đình rộng, sạch bóng, khăn tắm thơm. Bé nhà mình được chủ nhà tặng bó sen to để chụp ảnh. Cả nhà ai cũng vui, nhất định sẽ quay lại."
+ },
+ {
+  "id": 348,
+  "booking_id": 598,
+  "rating": 5,
+  "comment": "Giá rất xứng đáng với trải nghiệm. Nhân viên chu đáo, tư vấn lịch trình đi Hang Múa, Bích Động rất hợp lý. Buổi tối yên tĩnh, chỉ nghe tiếng ếch kêu ngoài đồng."
+ },
+ {
+  "id": 349,
+  "booking_id": 28,
+  "rating": 5,
+  "comment": "Căn hộ mới, sạch bong, nội thất hiện đại. Từ ban công nhìn ra sông Vân, tối lên đèn rất lung linh. Chị chủ hướng dẫn chi tiết chỗ ăn dê núi và cơm cháy ngon ở trung tâm. Cả nhà mình đều hài lòng, sẽ quay lại."
+ },
+ {
+  "id": 350,
+  "booking_id": 35,
+  "rating": 4,
+  "comment": "Vị trí ngay trung tâm thành phố Ninh Bình, đi Tràng An hay Bái Đính đều gần. Căn hộ đầy đủ bếp, tủ lạnh, nấu ăn tiện lợi cho gia đình có con nhỏ."
+ },
+ {
+  "id": 351,
+  "booking_id": 143,
+  "rating": 4,
+  "comment": "Phòng rộng rãi, giường êm, điều hòa mát nhanh. Nhận phòng tự động bằng mã khóa rất tiện cho nhóm mình tới muộn. Chỉ hơi tiếc là không có bữa sáng kèm theo."
+ },
+ {
+  "id": 352,
+  "booking_id": 387,
+  "rating": 4,
+  "comment": "Giá hợp lý so với tiện nghi, có máy giặt nên đi dài ngày rất thoải mái. Chủ nhà trả lời tin nhắn nhanh, hỗ trợ gọi xe đi Hang Múa giúp mình."
+ },
+ {
+  "id": 353,
+  "booking_id": 501,
+  "rating": 4,
+  "comment": "Căn hộ yên tĩnh dù ở giữa phố, cách âm tốt. Khăn tắm, dầu gội được chuẩn bị chu đáo. Buổi sáng đi bộ dọc bờ sông tập thể dục rất dễ chịu."
+ },
+ {
+  "id": 354,
+  "booking_id": 549,
+  "rating": 3,
+  "comment": "Căn hộ đẹp, view sông ổn, nhưng thang máy hay phải chờ lâu và chỗ để xe máy khá chật. Wifi chập chờn vào buổi tối. Nói chung ở một hai đêm thì được, không quá xuất sắc."
+ },
+ {
+  "id": 355,
+  "booking_id": 144,
+  "rating": 4,
+  "comment": "Vườn hoa trước nhà rất nhiều loại, hoa hồng, cúc, dạ yến thảo nở rực rỡ. Phòng sạch, chăn ga trắng tinh. Bà chủ hiền hậu, sáng nào cũng hỏi han khách ngủ có ngon không."
+ },
+ {
+  "id": 356,
+  "booking_id": 174,
+  "rating": 5,
+  "comment": "Đúng cảm giác về nhà ngoại. Bữa tối bà nấu canh cua rau đay, cà pháo và thịt kho, ăn hết ba bát cơm. Nhà ở gần Hoa Lư, đạp xe một lúc là tới. Giá rẻ mà chất lượng hơn hẳn nhiều khách sạn."
+ },
+ {
+  "id": 357,
+  "booking_id": 249,
+  "rating": 4,
+  "comment": "Không gian yên tĩnh, buổi tối không có tiếng xe cộ, chỉ nghe tiếng dế. Phòng rộng, có điều hòa và wifi ổn định. Mình chỉ mong có thêm rèm dày vì sáng sớm nắng chiếu vào hơi chói."
+ },
+ {
+  "id": 358,
+  "booking_id": 579,
+  "rating": 4,
+  "comment": "Vị trí thuận tiện, cách bến thuyền Tràng An chừng mười phút đi xe. Chủ nhà cho thuê xe máy giá hợp lý, chỉ đường đi chùa Bái Đính rất kỹ. Mình và bạn đều thấy đáng tiền."
+ },
+ {
+  "id": 359,
+  "booking_id": 250,
+  "rating": 1,
+  "comment": "Rất thất vọng. Phòng có mùi ẩm mốc, ga giường còn dính tóc của khách trước. Điều hòa kêu rè rè cả đêm, báo chủ nhà thì chỉ hứa mai sửa rồi thôi. Ảnh chụp đầm sen trên mạng đẹp nhưng thực tế sen đã tàn gần hết mà không ai báo trước."
+ },
+ {
+  "id": 360,
+  "booking_id": 561,
+  "rating": 5,
+  "comment": "Đúng mùa sen nở, sáng mở cửa là thấy cả đầm sen hồng, phía sau là núi đá vôi Tam Cốc. Gia đình chủ nhà nấu dê núi và cơm cháy rất ngon, còn cho mượn xe đạp đi Hang Múa. Ở đây ba đêm mà vẫn tiếc."
+ },
+ {
+  "id": 361,
+  "booking_id": 105,
+  "rating": 3,
+  "comment": "Phòng sạch, ao hoa súng trước nhà chụp ảnh rất đẹp. Có điều đường vào nhỏ và tối, ô tô không vào tận nơi được, phải kéo vali một đoạn khá xa. Muỗi buổi tối cũng nhiều, nên mang theo kem chống muỗi."
+ },
+ {
+  "id": 362,
+  "booking_id": 120,
+  "rating": 4,
+  "comment": "Chủ nhà là chú Hưng rất nhiệt tình, chỉ đường đi Tam Cốc và cho mượn xe đạp miễn phí. Phòng thoáng, giường êm, mình ngủ một mạch tới sáng. Chỉ tiếc là bữa sáng hơi ít món."
+ },
+ {
+  "id": 363,
+  "booking_id": 150,
+  "rating": 3,
+  "comment": "Vị trí đẹp, gần Tràng An đi lại thuận tiện. Tuy nhiên nước nóng lúc có lúc không, tắm tối hơi khổ. Phòng tắm nhỏ, không có chỗ treo đồ. Bù lại giá khá mềm nên mình vẫn thấy chấp nhận được."
+ },
+ {
+  "id": 364,
+  "booking_id": 192,
+  "rating": 5,
+  "comment": "Tuyệt vời! Sáng mở cửa sổ là thấy cả đầm hoa súng tím nở rộ, núi đá vôi phía sau. Cô chủ nấu dê núi và cơm cháy ngon xuất sắc. Cả nhà mình đều mê, nhất định sẽ quay lại vào mùa lúa chín."
+ },
+ {
+  "id": 365,
+  "booking_id": 212,
+  "rating": 4,
+  "comment": "Không gian yên tĩnh, đêm chỉ nghe tiếng ếch nhái, rất hợp để nghỉ ngơi. Phòng được dọn sạch mỗi ngày, khăn tắm thơm. Đồ ăn ở đây giá phải chăng hơn ngoài khu du lịch."
+ },
+ {
+  "id": 366,
+  "booking_id": 220,
+  "rating": 5,
+  "comment": "Homestay đáng tiền nhất chuyến đi Ninh Bình của mình. Phòng mới, nội thất gỗ đẹp, ban công nhìn ra cánh đồng. Chủ nhà còn đặt giúp vé thuyền Tràng An nên không phải xếp hàng lâu. Mười điểm không có nhưng."
+ },
+ {
+  "id": 367,
+  "booking_id": 315,
+  "rating": 4,
+  "comment": "Mình đi cùng nhóm bạn năm người, được bố trí hai phòng cạnh nhau rất tiện. Wifi mạnh, làm việc online buổi tối không vấn đề gì. Có góc võng ngoài vườn để nằm đọc sách buổi trưa."
+ },
+ {
+  "id": 368,
+  "booking_id": 388,
+  "rating": 4,
+  "comment": "Giá hợp lý, phòng rộng hơn mình tưởng. Chủ nhà hướng dẫn đạp xe vòng quanh làng ra Hang Múa lúc hoàng hôn, cảnh đẹp mê. Điểm trừ nhỏ là gà nhà hàng xóm gáy hơi sớm."
+ },
+ {
+  "id": 369,
+  "booking_id": 550,
+  "rating": 5,
+  "comment": "Bố mẹ mình rất thích chỗ này vì yên bình và sạch sẽ. Cô chủ chu đáo, buổi sáng pha sẵn trà gừng nóng cho cả nhà. Bữa tối có cá rô kho tộ và rau lang luộc, đúng vị quê."
+ },
+ {
+  "id": 370,
+  "booking_id": 574,
+  "rating": 5,
+  "comment": "Không chê vào đâu được. Từ lúc nhận phòng đến khi trả phòng đều nhanh gọn, chủ nhà niềm nở. Chiều ngồi bên ao uống trà ngắm hoa súng đổi màu theo nắng, thấy cả mệt mỏi tan biến. Rất đáng để giới thiệu cho bạn bè."
+ },
+ {
+  "id": 371,
+  "booking_id": 68,
+  "rating": 2,
+  "comment": "Nhà cổ đẹp nhưng xuống cấp nhiều, cửa gỗ đóng không khít, đêm gió lùa lạnh buốt. Nhà vệ sinh xây tạm phía sau, phải đi qua sân mới tới, trời mưa rất bất tiện. Giá như vậy thì mình mong được chăm chút hơn."
+ },
+ {
+  "id": 372,
+  "booking_id": 74,
+  "rating": 5,
+  "comment": "Ngôi nhà ba gian hơn trăm năm tuổi, cột gỗ lim, mái ngói vảy cá, ở đây như được sống lại thời ông bà. Cụ chủ nhà kể chuyện về cố đô Hoa Lư say sưa cả buổi tối. Trải nghiệm rất đặc biệt."
+ },
+ {
+  "id": 373,
+  "booking_id": 93,
+  "rating": 5,
+  "comment": "Phòng sạch sẽ dù là nhà cổ, chăn đệm mới, có màn tuyn cẩn thận. Bữa cơm tối có cá rô đồng, canh rau cải và cà muối, ngon như cơm nhà. Cả nhà mình đều rất ưng."
+ },
+ {
+  "id": 374,
+  "booking_id": 294,
+  "rating": 5,
+  "comment": "Vị trí đắc địa, đạp xe năm phút là tới đền vua Đinh, vua Lê. Buổi sáng sân gạch rêu phong, sương mờ trên ao sen trước nhà, chụp ảnh đẹp mê. Nhất định sẽ quay lại."
+ },
+ {
+  "id": 375,
+  "booking_id": 471,
+  "rating": 3,
+  "comment": "Không gian cổ kính rất có hồn, chủ nhà thân thiện. Có điều nhà gần đường làng, sáng sớm xe công nông chạy qua khá ồn. Phòng không có điều hòa, mùa hè hơi nóng."
+ },
+ {
+  "id": 376,
+  "booking_id": 506,
+  "rating": 3,
+  "comment": "Đồ ăn ngon, giá cả phải chăng, nhưng wifi rất yếu và chỉ có một nhà tắm dùng chung cho cả nhà nên buổi tối phải xếp hàng. Ở một đêm trải nghiệm thì ổn, ở lâu hơi bất tiện."
+ },
+ {
+  "id": 377,
+  "booking_id": 9,
+  "rating": 5,
+  "comment": "Biệt thự nằm ngay dưới chân núi đá, sáng mở cửa ra là thấy sương phủ trên đầm Vân Long, đẹp như tranh. Phòng rộng, sạch, chăn ga thơm. Chắc chắn sẽ quay lại vào mùa lúa chín."
+ },
+ {
+  "id": 378,
+  "booking_id": 106,
+  "rating": 4,
+  "comment": "Chủ nhà dễ thương, hướng dẫn tận tình đường đi chèo thuyền ở Vân Long và còn cho mượn xe đạp. Phòng ổn, chỉ có nước nóng hơi yếu vào buổi tối."
+ },
+ {
+  "id": 379,
+  "booking_id": 164,
+  "rating": 5,
+  "comment": "Đồ ăn ở đây quá ngon, nhất là món dê núi tái chanh và cơm cháy chủ nhà tự làm. Cả nhà mình ăn no nê mà giá rất hợp lý. Rất đáng tiền."
+ },
+ {
+  "id": 380,
+  "booking_id": 223,
+  "rating": 5,
+  "comment": "Không gian cực kỳ yên tĩnh, tối nằm chỉ nghe tiếng ếch nhái và côn trùng, ngủ một giấc tới sáng. Đúng kiểu nghỉ dưỡng mình cần sau mấy tháng làm việc căng thẳng ở Hà Nội."
+ },
+ {
+  "id": 381,
+  "booking_id": 236,
+  "rating": 4,
+  "comment": "Vị trí thuận tiện, chạy xe khoảng hai mươi phút là tới Tràng An và Bái Đính. Phòng sạch sẽ, có ban công nhỏ. Trừ một sao vì đường vào hơi hẹp, buổi tối khó tìm."
+ },
+ {
+  "id": 382,
+  "booking_id": 396,
+  "rating": 5,
+  "comment": "Kiến trúc đá ong rất đẹp, chụp ảnh góc nào cũng ưng. Hồ bơi nhìn thẳng ra núi, nước sạch. Nhân viên phục vụ nhanh và lịch sự. Mười điểm cho kỳ nghỉ cuối tuần."
+ },
+ {
+  "id": 383,
+  "booking_id": 439,
+  "rating": 2,
+  "comment": "Phòng mình bị ẩm, tường có mùi mốc và điều hòa kêu to cả đêm. Báo lễ tân thì được hứa đổi phòng nhưng cuối cùng không ai lên kiểm tra. Bữa sáng cũng nguội, khá thất vọng so với hình đăng."
+ },
+ {
+  "id": 384,
+  "booking_id": 555,
+  "rating": 4,
+  "comment": "Giá hơi cao so với mặt bằng ở Ninh Bình nhưng bù lại phòng rộng, nội thất mới và view núi rất đã. Bữa sáng có phở và trứng ốp, đủ no."
+ },
+ {
+  "id": 385,
+  "booking_id": 575,
+  "rating": 4,
+  "comment": "Đi cùng bố mẹ lớn tuổi nên mình rất ưng việc phòng ở tầng trệt, lối đi bằng phẳng. Chủ nhà còn nấu cháo riêng cho bà khi bà mệt. Chỉ tiếc wifi hơi chập chờn."
+ },
+ {
+  "id": 386,
+  "booking_id": 595,
+  "rating": 5,
+  "comment": "Buổi tối chủ nhà tổ chức nướng ngoài sân, cả đoàn ngồi ngắm sao giữa thung lũng, vui cực kỳ. Phòng gia đình rộng, trẻ con chạy nhảy thoải mái. Rất đáng để ở lại hai đêm."
+ },
+ {
+  "id": 387,
+  "booking_id": 326,
+  "rating": 4,
+  "comment": "Phòng kính nhìn thẳng ra Hang Múa, nằm trên giường cũng thấy được con đường bậc đá lên đỉnh. Phòng sạch, chăn ga thơm. Chỉ hơi nắng vào buổi chiều, may mà có rèm dày."
+ },
+ {
+  "id": 388,
+  "booking_id": 590,
+  "rating": 5,
+  "comment": "Trải nghiệm tuyệt vời. Anh chủ nhà nướng thịt mời cả nhóm và hướng dẫn giờ leo Hang Múa để tránh đông. Đêm ngắm sao qua mái kính lãng mạn vô cùng. Nhất định sẽ quay lại vào mùa lúa chín."
+ },
+ {
+  "id": 389,
+  "booking_id": 61,
+  "rating": 5,
+  "comment": "Nhà sàn cổ của người Thái giữ gần như nguyên vẹn, cột gỗ to, mái lá cọ. Tối được ăn cơm lam, cá suối nướng và uống rượu ngô với gia chủ. Cảm giác như được sống trong bản thật sự."
+ },
+ {
+  "id": 390,
+  "booking_id": 137,
+  "rating": 5,
+  "comment": "Bản Mòn yên bình lắm, sáng sớm sương phủ trắng thung lũng, đứng trên sàn nhà nhìn xuống đẹp mê hồn. Chăn gối sạch thơm, nệm dày ấm. Chủ nhà chu đáo, chuẩn bị cả nước nóng ngâm chân."
+ },
+ {
+  "id": 391,
+  "booking_id": 151,
+  "rating": 2,
+  "comment": "Không hài lòng lắm. Nhà vệ sinh ở dưới đất, đêm phải xuống cầu thang tối om, không có đèn. Nước nóng lúc có lúc không. Tối có nhóm khách khác uống rượu hát hò đến gần một giờ sáng, chủ nhà không nhắc nhở."
+ },
+ {
+  "id": 392,
+  "booking_id": 242,
+  "rating": 4,
+  "comment": "Vị trí hơi xa thị trấn Mộc Châu, đi xe máy mất khoảng hai mươi phút, nhưng bù lại không khí trong lành và yên tĩnh. Chủ nhà chỉ đường đi thác Dải Yếm rất kỹ. Giá phải chăng."
+ },
+ {
+  "id": 393,
+  "booking_id": 295,
+  "rating": 4,
+  "comment": "Mình đi nhóm mười người, ngủ chung trên sàn gỗ rộng rãi, vui như hội trại. Chủ nhà nấu lẩu gà đen ngon và nhiều. Chỉ tiếc là wifi hơi chập chờn, nhưng lên bản thì cũng nên rời điện thoại một chút."
+ },
+ {
+  "id": 394,
+  "booking_id": 296,
+  "rating": 5,
+  "comment": "Bọn trẻ nhà mình lần đầu được xem dệt thổ cẩm và cho lợn gà ăn, thích không muốn về. Nhà sạch sẽ, gọn gàng, chủ nhà hiền và thân thiện. Năm sao không chút đắn đo."
+ },
+ {
+  "id": 395,
+  "booking_id": 484,
+  "rating": 4,
+  "comment": "Mùa mận chín về đây đúng thời điểm, chủ nhà dẫn ra vườn hái mận ăn thỏa thích. Phòng thoáng, có quạt sưởi đầy đủ. Bữa sáng xôi ngũ sắc ăn rất lạ miệng."
+ },
+ {
+  "id": 396,
+  "booking_id": 586,
+  "rating": 5,
+  "comment": "Chuyến đi đáng nhớ nhất năm của mình. Đêm có buổi múa xòe quanh lửa trại, cả khách lẫn chủ nắm tay nhau múa. Sáng dậy nghe tiếng suối chảy ngay sau nhà. Sẽ giới thiệu cho bạn bè."
+ },
+ {
+  "id": 397,
+  "booking_id": 39,
+  "rating": 5,
+  "comment": "Nhà sàn gỗ đúng chất bản Thái, chủ nhà là bác người Thái hiền lành, tối còn hướng dẫn cả đoàn múa xòe quanh bếp lửa. Bữa tối có cá suối nướng, xôi nếp nương, ăn mãi không chán. Tuyệt vời!"
+ },
+ {
+  "id": 398,
+  "booking_id": 99,
+  "rating": 4,
+  "comment": "Vị trí ngay gần rừng thông Bản Áng nên sáng sớm đi dạo rất thích, không khí mát lạnh và trong lành. Phòng sạch, chăn nệm đủ ấm. Chỉ có điều nhà vệ sinh chung hơi xa chỗ ngủ."
+ },
+ {
+  "id": 399,
+  "booking_id": 121,
+  "rating": 4,
+  "comment": "Giá cả hợp lý so với vị trí đẹp như vậy, nhóm mình tám người chia ra mỗi người rất ít tiền. Chủ nhà cho mượn xe đạp đi quanh hồ. Đêm hơi ồn vì có đoàn khác hát karaoke nhưng tới mười giờ là tắt."
+ },
+ {
+  "id": 400,
+  "booking_id": 122,
+  "rating": 5,
+  "comment": "Lần thứ hai mình quay lại đây và vẫn rất hài lòng. Sàn gỗ lau bóng, gối chăn thơm tho, nước nóng đầy đủ. Ngồi trên hiên nhà sàn nhìn ra đồi thông lúc hoàng hôn là khoảnh khắc mình thích nhất."
+ },
+ {
+  "id": 401,
+  "booking_id": 323,
+  "rating": 5,
+  "comment": "Đi cùng bố mẹ lớn tuổi nên mình lo cầu thang nhà sàn, nhưng chủ nhà đã sắp xếp cho ở phòng gần lối lên nhất và còn giúp xách đồ. Món gà đồi luộc chấm muối mắc khén rất đậm vị. Cả nhà đều khen."
+ },
+ {
+  "id": 402,
+  "booking_id": 84,
+  "rating": 5,
+  "comment": "Bungalow nằm sát mép hồ, sáng sớm mở cửa ra là thấy sương bảng lảng trên mặt nước, đẹp không tả nổi. Phòng sạch, chăn ấm, hoàn toàn xứng đáng với chuyến đi."
+ },
+ {
+  "id": 403,
+  "booking_id": 185,
+  "rating": 5,
+  "comment": "Chủ nhà người Thái rất mến khách, tối mời cả nhóm ăn cơm lam, gà nướng và uống rượu men lá. Cảm giác như được về bản chơi chứ không phải ở homestay."
+ },
+ {
+  "id": 404,
+  "booking_id": 282,
+  "rating": 5,
+  "comment": "Mình đi đúng mùa hoa mận trắng, từ bungalow nhìn ra đồi mận nở trắng xóa bên hồ. Chụp ảnh đẹp lung linh. Giá lại rất hợp lý."
+ },
+ {
+  "id": 405,
+  "booking_id": 316,
+  "rating": 4,
+  "comment": "Phòng gọn gàng, giường êm, nhà tắm có nước nóng mạnh. Vị trí hơi xa trung tâm thị trấn, đi lại cần xe máy nhưng bù lại rất yên tĩnh."
+ },
+ {
+  "id": 406,
+  "booking_id": 362,
+  "rating": 5,
+  "comment": "Buổi chiều thuê thuyền kayak chèo một vòng quanh hồ, tối về được nướng cá suối bên bờ hồ. Không khí trong lành, đúng chỗ để xả hơi cuối tuần."
+ },
+ {
+  "id": 407,
+  "booking_id": 383,
+  "rating": 5,
+  "comment": "Đi cùng bố mẹ và hai bé, ai cũng thích. Bữa sáng có phở, bánh cuốn và sữa tươi Mộc Châu. Nhân viên phục vụ nhanh nhẹn, lịch sự."
+ },
+ {
+  "id": 408,
+  "booking_id": 408,
+  "rating": 3,
+  "comment": "Cảnh đẹp, mặt hồ yên ả. Nhưng bungalow cách âm kém, nhà bên cạnh hát karaoke tới khuya. Wifi cũng yếu, chỉ dùng được ở khu nhà chung."
+ },
+ {
+  "id": 409,
+  "booking_id": 425,
+  "rating": 4,
+  "comment": "Mình rất thích cái ban công gỗ nhìn ra hồ, tối ngồi ngắm trăng uống trà Shan tuyết. Phòng sạch nhưng hơi nhỏ so với ảnh. Vẫn sẽ quay lại."
+ },
+ {
+  "id": 410,
+  "booking_id": 459,
+  "rating": 5,
+  "comment": "Lần thứ ba mình quay lại đây. Chủ nhà còn nhớ tên và chuẩn bị sẵn bếp than sưởi vì biết mình sợ lạnh. Dịch vụ tận tâm thật sự."
+ },
+ {
+  "id": 411,
+  "booking_id": 477,
+  "rating": 1,
+  "comment": "Đặt bungalow ven hồ nhưng tới nơi lại bị xếp vào phòng phía sau, không nhìn thấy hồ. Phòng có mùi ẩm, chăn có vết bẩn. Đòi đổi thì chủ nhà nói hết phòng và không giảm giá gì cả."
+ },
+ {
+  "id": 412,
+  "booking_id": 18,
+  "rating": 5,
+  "comment": "Vườn mận trắng quanh nhà đẹp như tranh, đi vào tháng một đúng mùa hoa nở rộ. Bé nhà mình chạy khắp vườn nhặt cánh hoa, chụp được bao nhiêu ảnh đẹp."
+ },
+ {
+  "id": 413,
+  "booking_id": 100,
+  "rating": 5,
+  "comment": "Chủ nhà cực kỳ chu đáo, biết nhà có bé nhỏ nên chuẩn bị sẵn nệm, chăn dày và cả bình nước nóng pha sữa. Cảm động vì sự tận tình này."
+ },
+ {
+  "id": 414,
+  "booking_id": 115,
+  "rating": 5,
+  "comment": "Bữa sáng có xôi nếp nương, trứng gà ta và sữa tươi Mộc Châu, ăn xong lại muốn ăn thêm. Tối còn được thưởng thức món bê chao nóng hổi do chủ nhà nấu."
+ },
+ {
+  "id": 415,
+  "booking_id": 275,
+  "rating": 5,
+  "comment": "Nhà mang theo con chó cưng mà không bị làm khó gì, còn có góc vườn riêng cho nó chạy. Phòng sạch tinh tươm, không có mùi lạ. Rất hiếm chỗ nào được như vậy."
+ },
+ {
+  "id": 416,
+  "booking_id": 342,
+  "rating": 5,
+  "comment": "Vị trí thuận tiện, chạy xe vài phút là tới đồi chè trái tim và thác Dải Yếm. Đêm yên tĩnh, ngủ say tới sáng. Giá hợp lý, chắc chắn quay lại vào mùa hoa cải."
+ },
+ {
+  "id": 417,
+  "booking_id": 168,
+  "rating": 5,
+  "comment": "Nằm trong nhà kính mà ngắm trọn thung lũng mận Nà Ka, sáng dậy thấy mây bồng bềnh ngay dưới chân. Phòng sạch bong, chăn nệm thơm. Đây là chỗ ở đẹp nhất mình từng ở Mộc Châu."
+ },
+ {
+  "id": 418,
+  "booking_id": 251,
+  "rating": 4,
+  "comment": "Chủ nhà nhiệt tình, chỉ đường đi thác Dải Yếm và đồi chè trái tim rất chi tiết. Phòng đẹp, chỉ có điều trưa nắng thì hơi nóng vì toàn kính."
+ },
+ {
+  "id": 419,
+  "booking_id": 367,
+  "rating": 4,
+  "comment": "Bữa tối có lợn bản nướng, cá suối chiên và rau cải luộc chấm trứng, ăn rất đưa cơm. Giá phòng hơi cao một chút nhưng chấp nhận được vì view quá đẹp."
+ },
+ {
+  "id": 420,
+  "booking_id": 520,
+  "rating": 3,
+  "comment": "View đẹp, thiết kế ấn tượng. Tuy nhiên đường lên dốc đá khá xấu, xe ô tô gầm thấp không lên được, phải gửi xe dưới chân đồi rồi đi bộ kéo vali. Đêm cũng hơi lạnh dù đã có chăn điện."
+ },
+ {
+  "id": 421,
+  "booking_id": 130,
+  "rating": 5,
+  "comment": "Đến đúng mùa hoa mận Nà Ka, cả quả đồi trắng xóa ngay trước cửa villa. Chụp ảnh không cần đi đâu xa. Villa rộng, sạch, đủ chỗ cho cả đại gia đình mười người."
+ },
+ {
+  "id": 422,
+  "booking_id": 205,
+  "rating": 5,
+  "comment": "Chủ nhà chuẩn bị sẵn lò sưởi và trà nóng khi cả nhà đến lúc tối muộn. Còn hướng dẫn đường đi thác Dải Yếm và đồi chè rất chi tiết. Cảm giác được chăm sóc như người nhà."
+ },
+ {
+  "id": 423,
+  "booking_id": 369,
+  "rating": 5,
+  "comment": "Bếp đầy đủ đồ, cả nhóm tự nấu lẩu bê chao, cá hồi mua ở chợ thị trấn. Sân vườn rộng cho bọn trẻ chạy chơi thoải mái. Giá chia đầu người rất hợp lý."
+ },
+ {
+  "id": 424,
+  "booking_id": 469,
+  "rating": 4,
+  "comment": "Không gian yên tĩnh, đêm ngủ rất ngon, sáng thức dậy nghe chim hót. Trừ một sao vì đường từ quốc lộ vào villa có đoạn dốc đất, xe gầm thấp đi hơi vất vả."
+ },
+ {
+  "id": 425,
+  "booking_id": 243,
+  "rating": 5,
+  "comment": "Dậy lúc năm giờ sáng ra hiên là thấy biển mây trôi lững lờ dưới chân, đúng như tên homestay. Cả nhóm la hét vì quá đẹp. Đáng để dậy sớm."
+ },
+ {
+  "id": 426,
+  "booking_id": 283,
+  "rating": 5,
+  "comment": "Anh chủ người Thái nhiệt tình, chở cả nhóm đi rừng thông Bản Áng và bày cách nướng cơm lam. Bữa tối có gà bản, rau cải mèo và măng đắng, ngon hết nấc."
+ },
+ {
+  "id": 427,
+  "booking_id": 349,
+  "rating": 5,
+  "comment": "Phòng gỗ thơm mùi thông, chăn đệm sạch sẽ, nhà tắm nước nóng mạnh. Vị trí trên cao, xa đường lớn nên không ồn. Giá rất xứng đáng, lần sau sẽ rủ thêm bạn bè."
+ },
+ {
+  "id": 428,
+  "booking_id": 20,
+  "rating": 4,
+  "comment": "Phòng hộp kính nhìn thẳng ra đồi chè, sáng sớm mở rèm thấy sương phủ trắng cả thung lũng, đẹp lắm. Giường êm, chăn dày nên đêm lạnh vẫn ngủ ngon. Chỉ tiếc là nhà vệ sinh hơi chật, còn lại rất ổn."
+ },
+ {
+  "id": 429,
+  "booking_id": 57,
+  "rating": 1,
+  "comment": "Thất vọng thật sự. Đêm đó trời mưa, nước dột xuống ngay góc giường, báo chủ nhà thì chỉ mang cái chậu ra hứng. Máy sưởi kêu rè rè suốt đêm, sáng ra nước nóng lại không có. Với mức giá này tôi không chấp nhận được."
+ },
+ {
+  "id": 430,
+  "booking_id": 147,
+  "rating": 3,
+  "comment": "View đồi chè thì đúng như ảnh, ngồi uống trà buổi chiều rất thích. Nhưng đường vào homestay là đường đất, hôm mưa xe máy lầy lội khá vất vả. Bữa sáng đơn giản, chỉ có bánh mì trứng, ăn hai hôm thấy hơi chán."
+ },
+ {
+  "id": 431,
+  "booking_id": 466,
+  "rating": 4,
+  "comment": "Chủ nhà là anh chị người Mộc Châu rất nhiệt tình, chỉ cho bọn mình chỗ hái dâu và quán bê chao ngon gần đó. Phòng sạch sẽ, khăn tắm thơm. Buổi tối yên tĩnh, chỉ nghe tiếng côn trùng."
+ },
+ {
+  "id": 432,
+  "booking_id": 475,
+  "rating": 4,
+  "comment": "Mình đi cùng người yêu dịp cuối tuần, ở hộp kính nằm giữa nương chè nên rất riêng tư. Đêm nằm ngắm sao qua mái kính là trải nghiệm khó quên. Giá hơi cao so với mặt bằng chung nhưng xứng đáng."
+ },
+ {
+  "id": 433,
+  "booking_id": 490,
+  "rating": 5,
+  "comment": "Tuyệt vời từ lúc nhận phòng đến lúc trả phòng. Lẩu gà đen chủ nhà nấu tối hôm đầu ngon xuất sắc, rau cải mèo hái ngay trong vườn. Phòng có máy sưởi, đệm điện đầy đủ. Chắc chắn sẽ quay lại vào mùa hoa mận."
+ },
+ {
+  "id": 434,
+  "booking_id": 567,
+  "rating": 5,
+  "comment": "Cả nhà bốn người ở hai đêm, bọn trẻ mê nhất là chạy chơi trên đồi chè và chụp ảnh. Vị trí cách thị trấn chỉ khoảng mười phút đi xe, tiện đi Thác Dải Yếm. Mọi thứ đều sạch sẽ, gọn gàng. Rất đáng tiền."
+ },
+ {
+  "id": 435,
+  "booking_id": 577,
+  "rating": 4,
+  "comment": "Homestay xinh, đúng kiểu nghỉ dưỡng giữa thiên nhiên. Nhận phòng nhanh, chủ nhà còn pha sẵn ấm trà Mộc Châu mời khách. Wifi hơi yếu ở hộp kính phía cuối đồi nhưng bù lại không khí trong lành, rất thư giãn."
+ },
+ {
+  "id": 436,
+  "booking_id": 148,
+  "rating": 2,
+  "comment": "Phòng tập thể quá chật, giường kê sát nhau, đêm có người ngáy cả phòng không ngủ được. Chăn mỏng trong khi Mộc Châu về đêm lạnh buốt, xin thêm chăn thì được báo là hết. Nhà tắm nước nóng lúc có lúc không."
+ },
+ {
+  "id": 437,
+  "booking_id": 267,
+  "rating": 4,
+  "comment": "Đúng chất ổ phượt, giá rẻ mà view đồi chè xanh ngắt ngay trước cửa. Tối anh chủ đốt lửa trại, cả đám ngồi nướng ngô hát hò rất vui. Phòng đơn giản nhưng sạch."
+ },
+ {
+  "id": 438,
+  "booking_id": 111,
+  "rating": 5,
+  "comment": "Nhà sàn nằm ngay cạnh rừng thông Bản Áng, sáng sớm sương phủ mờ mặt hồ, đẹp như tranh. Chủ nhà người Thái nấu cá suối nướng và xôi ngũ sắc rất ngon. Phòng sạch, chăn ấm, đêm yên tĩnh tuyệt đối."
+ },
+ {
+  "id": 439,
+  "booking_id": 197,
+  "rating": 4,
+  "comment": "Bungalow sát mép hồ, chiều tà mặt nước chuyển màu tím hồng đúng như tên gọi, ngồi hiên uống trà rất thư thái. Phòng sạch, chăn dày ấm. Chỉ có đường vào là đường đất, hôm mưa hơi lầy."
+ },
+ {
+  "id": 440,
+  "booking_id": 317,
+  "rating": 4,
+  "comment": "Chủ nhà dễ thương, tối nướng cá suối và bê chao cho cả nhóm, còn chở đi đồi chè trái tim lúc sáng sớm. Giá hợp lý so với dịch vụ. Hơi tiếc là nhà tắm nhỏ, nước nóng hơi lâu mới lên."
+ },
+ {
+  "id": 441,
+  "booking_id": 384,
+  "rating": 4,
+  "comment": "Lán gỗ nằm giữa đồi thông, sáng ra hít thở mùi nhựa thông rất dễ chịu. Phòng sạch, giường êm. Chỉ hơi tiếc là sóng điện thoại trong lán khá yếu."
+ },
+ {
+  "id": 442,
+  "booking_id": 427,
+  "rating": 5,
+  "comment": "Cả nhóm đốt lửa trại, nướng gà và khoai ngay trước lán, chủ nhà còn mang ra cả đàn ghi ta. Đêm Chiềng Đi lạnh nhưng chăn rất ấm. Một chuyến đi đáng nhớ."
+ },
+ {
+  "id": 443,
+  "booking_id": 460,
+  "rating": 4,
+  "comment": "Chủ nhà thân thiện, hướng dẫn đường đi rừng thông Bản Áng và chợ thị trấn rất rõ. Giá hợp lý cho cuối tuần. Trừ một sao vì nhà vệ sinh chung hơi xa lán."
+ },
+ {
+  "id": 444,
+  "booking_id": 576,
+  "rating": 4,
+  "comment": "Không gian yên tĩnh tuyệt đối, chỉ có tiếng gió qua rừng thông, rất hợp để nghỉ ngơi sau tuần làm việc. Bữa sáng phở bò đơn giản nhưng ngon. Đường vào hơi dốc, nên đi xe gầm cao."
+ },
+ {
+  "id": 445,
+  "booking_id": 152,
+  "rating": 3,
+  "comment": "Vườn có hàng dạ lý hương thơm dịu buổi tối, ngồi ngoài hiên rất thích. Nhưng phòng hơi nhỏ, nhà tắm không có vách ngăn nên nước văng khắp nơi. Chủ nhà dễ thương, giá ở mức trung bình."
+ },
+ {
+  "id": 446,
+  "booking_id": 238,
+  "rating": 5,
+  "comment": "Phòng sạch bong từ sàn tới nhà tắm, ga gối trắng thơm như khách sạn. Mình đi cùng mẹ, mẹ rất ưng vì không gian yên tĩnh và có vườn cây để đi dạo buổi sáng."
+ },
+ {
+  "id": 447,
+  "booking_id": 265,
+  "rating": 5,
+  "comment": "Chị chủ nhà nhiệt tình hết mức, chỉ cho tụi mình quán bánh khọt và lẩu cá đuối ngon mà giá bình dân. Còn cho mượn mũ bảo hiểm và áo mưa khi trời đổ mưa bất chợt."
+ },
+ {
+  "id": 448,
+  "booking_id": 273,
+  "rating": 5,
+  "comment": "Vị trí lý tưởng, đi bộ ra Bãi Sau chỉ năm phút mà vẫn yên tĩnh vì nằm trong hẻm. Đêm ngủ không nghe tiếng xe, sáng dậy nghe chim hót trong vườn. Rất đáng tiền."
+ },
+ {
+  "id": 449,
+  "booking_id": 454,
+  "rating": 5,
+  "comment": "Bữa sáng tự làm của chủ nhà quá ngon, hôm thì bánh mì chảo, hôm thì hủ tiếu. Cà phê pha phin đậm đà. Cả nhóm năm đứa mình đều muốn ở thêm vài ngày nữa."
+ },
+ {
+  "id": 450,
+  "booking_id": 562,
+  "rating": 5,
+  "comment": "Giá rất hợp lý so với chất lượng. Phòng thoáng, có ban công trồng đầy hoa, điều hòa êm, wifi mạnh. Đây là lần thứ hai mình quay lại và chắc chắn sẽ còn quay lại nữa."
+ },
+ {
+  "id": 451,
+  "booking_id": 21,
+  "rating": 2,
+  "comment": "Ảnh trên mạng đẹp hơn thực tế khá nhiều. Phòng có mùi ẩm, chăn gối không được thơm, nhà vệ sinh còn tóc của khách trước. Đêm thứ bảy bên cạnh có đoàn hát karaoke tới gần nửa đêm nên ngủ không được. Chủ nhà có xin lỗi nhưng không xử lý gì thêm."
+ },
+ {
+  "id": 452,
+  "booking_id": 350,
+  "rating": 4,
+  "comment": "Trang trại rộng, nhiều cây ăn trái, bọn trẻ nhà mình được tự tay hái xoài và cho gà ăn nên thích lắm. Phòng sạch sẽ, giường êm. Chỉ hơi xa biển một chút, phải chạy xe khoảng mười phút mới tới bãi tắm Long Hải."
+ },
+ {
+  "id": 453,
+  "booking_id": 551,
+  "rating": 5,
+  "comment": "Kỳ nghỉ cuối tuần rất trọn vẹn. Cô chủ nấu canh chua cá đuối và gỏi cuốn cực ngon, nguyên liệu lấy ngay trong vườn. Buổi sáng uống cà phê nghe chim hót, không khí trong lành. Giá cả hợp lý so với chất lượng, chắc chắn sẽ quay lại cùng bố mẹ."
+ },
+ {
+  "id": 454,
+  "booking_id": 94,
+  "rating": 5,
+  "comment": "Phòng lồng kính nằm trên triền Núi Lớn, tối nằm trên giường nhìn xuống cả thành phố lên đèn, đẹp hơn cả mong đợi. Chồng tôi tổ chức sinh nhật cho tôi ở đây, rất đáng nhớ."
+ },
+ {
+  "id": 455,
+  "booking_id": 198,
+  "rating": 5,
+  "comment": "Chủ nhà chu đáo vô cùng, biết nhóm mình đi xe máy nên ra tận chân dốc dẫn đường lên. Sáng còn mời cà phê phin và bánh mì chảo. Chắc chắn sẽ giới thiệu cho bạn bè."
+ },
+ {
+  "id": 456,
+  "booking_id": 221,
+  "rating": 3,
+  "comment": "View thì không chê được, nhìn ra Bãi Trước rất thoáng. Nhưng ban ngày lồng kính hấp nắng, điều hòa chạy hết công suất vẫn hơi nóng, đến chiều mới dễ chịu. Đường lên dốc gắt, xe tay ga chở hai người khá vất vả."
+ },
+ {
+  "id": 457,
+  "booking_id": 308,
+  "rating": 4,
+  "comment": "Phòng sạch, ga gối trắng tinh, nhà tắm có bồn rất thích. Không gian yên tĩnh, chỉ nghe tiếng gió và chim. Trừ một sao vì đi xuống trung tâm ăn uống hơi xa, phải gọi xe."
+ },
+ {
+  "id": 458,
+  "booking_id": 327,
+  "rating": 3,
+  "comment": "Giá hơi cao so với diện tích phòng khá nhỏ. Bù lại hoàng hôn đẹp xuất sắc và chủ nhà vui vẻ. Đêm có vài con muỗi lọt vào, nhà nên thêm vợt muỗi hoặc tinh dầu."
+ },
+ {
+  "id": 459,
+  "booking_id": 402,
+  "rating": 5,
+  "comment": "Bữa sáng được mang lên tận phòng, có bánh khọt nóng và nước cam ép. Ăn sáng ngắm biển qua vách kính, cảm giác như đang ở nơi nào đó rất xa thành phố."
+ },
+ {
+  "id": 460,
+  "booking_id": 403,
+  "rating": 5,
+  "comment": "Đi cặp đôi thì không còn chỗ nào hợp hơn. Nhà trang trí đèn dây, nến thơm rất lãng mạn. Mọi thứ sạch sẽ, đồ dùng phòng tắm đầy đủ, khăn bông mềm."
+ },
+ {
+  "id": 461,
+  "booking_id": 418,
+  "rating": 5,
+  "comment": "Mình làm việc từ xa ba ngày ở đây, wifi mạnh, có bàn làm việc đặt sát kính nhìn ra biển. Làm xong đi bộ vài phút lên khu cáp treo dạo chơi, quá tuyệt."
+ },
+ {
+  "id": 462,
+  "booking_id": 451,
+  "rating": 5,
+  "comment": "Đưa bố mẹ đi nghỉ cuối tuần, ông bà rất thích không khí mát và yên tĩnh trên núi. Chủ nhà hỗ trợ đặt xe đưa đón từ bến tàu cánh ngầm. Dịch vụ tận tâm, giá xứng đáng."
+ },
+ {
+  "id": 463,
+  "booking_id": 60,
+  "rating": 4,
+  "comment": "Ngôi nhà cổ giữ được nét xưa với cột gỗ, ngói âm dương và bộ ván gõ đen bóng. Ở đây cảm giác như về nhà ông bà. Chỉ hơi xa biển, phải chạy xe khoảng hai mươi phút."
+ },
+ {
+  "id": 464,
+  "booking_id": 112,
+  "rating": 5,
+  "comment": "Cô chủ nhà nấu ăn quá ngon, sáng nào cũng có bánh hỏi lòng heo hoặc cháo cá. Cô còn kể chuyện Bà Rịa ngày xưa rất thú vị. Cả nhà mình đều thích."
+ },
+ {
+  "id": 465,
+  "booking_id": 116,
+  "rating": 5,
+  "comment": "Phòng sạch sẽ, yên tĩnh, buổi tối mát rượi nhờ hàng cây xoài trước sân, không cần bật điều hòa. Giá quá mềm cho một nơi đẹp như vậy. Chắc chắn sẽ quay lại."
+ },
+ {
+  "id": 466,
+  "booking_id": 169,
+  "rating": 1,
+  "comment": "Phòng nồng mùi ẩm mốc, nệm cũ và lún, nằm đau lưng cả đêm. Nhà vệ sinh bị tắc, báo nhưng tới sáng hôm sau mới có người sửa. Hình đăng lên đẹp hơn thực tế rất nhiều."
+ },
+ {
+  "id": 467,
+  "booking_id": 22,
+  "rating": 4,
+  "comment": "Căn hộ nhỏ nhưng bố trí khéo, cửa sổ nhìn ra ngọn hải đăng trên núi Nhỏ rất thơ. Đi bộ ra Bãi Trước chỉ vài phút. Bếp có đủ dụng cụ để nấu hải sản mua ở chợ."
+ },
+ {
+  "id": 468,
+  "booking_id": 244,
+  "rating": 1,
+  "comment": "Rất thất vọng. Khi nhận phòng sàn còn cát, khăn tắm có vết ố, điều hòa nhỏ nước xuống giường. Nhắn chủ nhà mãi tới tối mới trả lời và không có hướng giải quyết. Không quay lại nữa."
+ },
+ {
+  "id": 469,
+  "booking_id": 392,
+  "rating": 5,
+  "comment": "Chủ nhà cực kỳ dễ thương, đón mình tận nơi, còn gợi ý quán bánh khọt ngon gần đó. Phòng sạch tinh tươm, giường êm. Cuối tuần sau mình sẽ dẫn cả nhà quay lại."
+ },
+ {
+  "id": 470,
+  "booking_id": 428,
+  "rating": 5,
+  "comment": "Ban công đón gió biển mát rượi, sáng sớm ngồi nhâm nhi cà phê ngắm tàu thuyền ra vào. Giá rất hợp lý cho vị trí gần biển như vậy. Mười điểm."
+ },
+ {
+  "id": 471,
+  "booking_id": 543,
+  "rating": 4,
+  "comment": "Khu căn hộ yên tĩnh dù gần trung tâm, ngủ không bị ồn. Wifi mạnh, mình làm việc online thoải mái. Chỉ có thang máy hơi chậm vào giờ cao điểm."
+ },
+ {
+  "id": 472,
+  "booking_id": 113,
+  "rating": 5,
+  "comment": "Nhà vườn đẹp như trong tranh, hoa giấy phủ kín cổng và ban công, chụp ảnh góc nào cũng xinh. Bé Na và bố mẹ rất hiếu khách, còn tặng cả nhà mình hộp bánh bông lan trứng muối lúc về. Phòng sạch thơm, sẽ quay lại."
+ },
+ {
+  "id": 473,
+  "booking_id": 378,
+  "rating": 3,
+  "comment": "Không gian vườn đẹp và yên tĩnh, nhưng hơi xa biển, đi bộ không nổi, phải thuê xe máy. Phòng ổn nhưng nệm hơi cứng và nước nóng yếu. Giá như vậy thì tạm chấp nhận được."
+ },
+ {
+  "id": 474,
+  "booking_id": 587,
+  "rating": 4,
+  "comment": "Chủ nhà nhiệt tình, hướng dẫn chỗ ăn bánh khọt Gốc Vú Sữa và lẩu cá đuối rất chuẩn. Phòng rộng, có máy lạnh mát. Buổi tối khá yên, ngủ ngon, cả gia đình đều hài lòng."
+ },
+ {
+  "id": 475,
+  "booking_id": 33,
+  "rating": 3,
+  "comment": "Không gian trang trại vui, bọn trẻ được cho vịt ăn và chạy nhảy thoải mái. Nhưng phòng hơi nóng, máy lạnh yếu, và mùi chuồng trại bay vào khi gió đổi chiều. Đồ ăn ngon, giá cũng vừa phải."
+ },
+ {
+  "id": 476,
+  "booking_id": 230,
+  "rating": 5,
+  "comment": "Món vịt nấu chao và cháo vịt của cô chủ ngon hết chỗ chê, ăn một lần là nhớ. Trang trại nằm giữa vùng Long Sơn yên bình, chiều đi dạo xem bè nuôi hàu trên sông rất thú vị. Năm sao xứng đáng."
+ },
+ {
+  "id": 477,
+  "booking_id": 485,
+  "rating": 4,
+  "comment": "Cách trung tâm Vũng Tàu hơi xa, đi xe khoảng nửa tiếng, nhưng bù lại không khí trong lành, xa xe cộ. Phòng sạch sẽ, nệm êm. Có điều đường vào nhỏ, ô tô lớn hơi khó quay đầu."
+ },
+ {
+  "id": 478,
+  "booking_id": 498,
+  "rating": 4,
+  "comment": "Giá rất hợp lý cho gia đình bốn người, có cả bữa sáng. Chủ nhà dẫn đi tham quan nhà lớn Long Sơn và chỉ chỗ ăn hải sản tươi. Chỉ hơi nhiều muỗi lúc chiều tối."
+ },
+ {
+  "id": 479,
+  "booking_id": 521,
+  "rating": 5,
+  "comment": "Đêm ở đây yên tĩnh tuyệt đối, chỉ nghe tiếng ếch nhái và gió đồng. Sáng ra nhặt trứng vịt cùng chủ nhà, bọn trẻ thích lắm. Phòng gọn gàng, khăn tắm sạch thơm. Lần sau nhất định quay lại."
+ },
+ {
+  "id": 480,
+  "booking_id": 36,
+  "rating": 3,
+  "comment": "Vị trí đẹp, đi bộ vài bước là ra Bãi Trước, tối ra công viên hóng gió rất thích. Có điều phòng studio hơi nhỏ so với ảnh, tủ đồ chật, vali để dưới sàn khá vướng."
+ },
+ {
+  "id": 481,
+  "booking_id": 44,
+  "rating": 4,
+  "comment": "Phòng sạch sẽ, mùi thơm nhẹ, khăn tắm thay mỗi ngày. Chủ nhà trả lời tin nhắn nhanh, còn gợi ý quán bánh khọt gần đó rất ngon. Chỉ tiếc chỗ để xe máy hơi chật."
+ },
+ {
+  "id": 482,
+  "booking_id": 114,
+  "rating": 5,
+  "comment": "Ở hai đêm mà không muốn về. Ban công nhìn thẳng ra biển, chiều ngồi xem tàu thuyền ra vào, tối thấy đèn Tượng Chúa trên núi. Giường êm, nội thất trang nhã, rất đáng tiền."
+ },
+ {
+  "id": 483,
+  "booking_id": 299,
+  "rating": 3,
+  "comment": "Giá hợp lý cho khu trung tâm, phòng có bếp nhỏ tiện nấu nướng. Nhưng phòng gần đường lớn nên tối cuối tuần khá ồn tiếng xe và nhạc từ quán bên cạnh, nên mang nút bịt tai."
+ },
+ {
+  "id": 484,
+  "booking_id": 347,
+  "rating": 4,
+  "comment": "Check-in tự động, hướng dẫn rõ ràng nên đến muộn cũng không lo. Nước nóng mạnh, điều hòa mát. Mình trừ một sao vì wifi hơi chập chờn vào buổi tối."
+ },
+ {
+  "id": 485,
+  "booking_id": 455,
+  "rating": 5,
+  "comment": "Đi cùng mẹ và bé nhỏ, chủ nhà chuẩn bị sẵn thêm gối, chăn mỏng và cả ghế ăn cho bé. Gần chợ hải sản nên sáng đi chợ mua ghẹ về nhờ quán hấp. Cả nhà rất hài lòng."
+ },
+ {
+  "id": 486,
+  "booking_id": 85,
+  "rating": 5,
+  "comment": "Nhà sàn gỗ lộng gió, nằm gần bãi biển Long Hải, tối nằm nghe sóng vỗ rất thư thái. Chủ nhà mua giúp ghẹ, mực ở chợ Long Hải rồi nướng cho cả nhóm, tươi và ngon."
+ },
+ {
+  "id": 487,
+  "booking_id": 217,
+  "rating": 3,
+  "comment": "Không khí yên tĩnh, biển gần, giá mềm hơn khu trung tâm Vũng Tàu. Nhưng sàn gỗ đi lại kêu cót két, phòng bên cạnh đi vệ sinh ban đêm là nghe rõ. Nhà tắm cũng hơi chật."
+ },
+ {
+  "id": 488,
+  "booking_id": 397,
+  "rating": 4,
+  "comment": "Phòng sạch sẽ, ga gối thơm, khăn tắm đầy đủ. Từ đây đi Dinh Cô và Minh Đạm rất tiện. Trừ một sao vì quạt trần hơi ồn, đêm nóng phải bật suốt."
+ },
+ {
+  "id": 489,
+  "booking_id": 409,
+  "rating": 4,
+  "comment": "Đi gia đình có hai bé, chủ nhà cho mượn phao và xẻng xúc cát để các con chơi biển. Sân rộng, có võng nằm hóng mát. Hơi tiếc là gần quán nhậu nên tối cuối tuần có chút ồn."
+ },
+ {
+  "id": 490,
+  "booking_id": 63,
+  "rating": 4,
+  "comment": "Nhà rường gỗ cổ kính, vào cứ như lạc về miền Trung xưa giữa lòng Vũng Tàu. Gần chợ Xóm Lưới nên sáng đi mua hải sản rất tiện. Phòng mát, chỉ hơi tối vì cửa sổ nhỏ."
+ },
+ {
+  "id": 491,
+  "booking_id": 142,
+  "rating": 2,
+  "comment": "Ấn tượng ban đầu đẹp nhưng ở thì không thoải mái. Máy giặt hỏng, hỏi chủ nhà thì bảo đợi thợ. Gỗ lâu năm nên có mùi ẩm, trong tủ có cả gián. Thời gian dọn phòng cũng rất chậm."
+ },
+ {
+  "id": 492,
+  "booking_id": 465,
+  "rating": 1,
+  "comment": "Trải nghiệm tệ nhất chuyến đi. Đến nơi thì không có ai đón, gọi mãi gần một tiếng mới có người mở cửa. Phòng chưa được dọn, khăn tắm còn ướt của khách trước. Rất không chuyên nghiệp."
+ },
+ {
+  "id": 493,
+  "booking_id": 511,
+  "rating": 4,
+  "comment": "Cô chủ hiếu khách, kể nhiều chuyện về căn nhà rường được chở từ Huế vào dựng lại. Phòng sạch, wifi mạnh. Trừ một sao vì hẻm vào nhà hơi hẹp, ô tô không vào được."
+ },
+ {
+  "id": 494,
+  "booking_id": 596,
+  "rating": 3,
+  "comment": "Kiến trúc đẹp, chụp ảnh rất ưng, giá cũng vừa phải. Nhưng nhà gần chợ nên từ bốn giờ sáng đã ồn tiếng xe chở cá và người mua bán. Ai khó ngủ nên cân nhắc."
+ },
+ {
+  "id": 495,
+  "booking_id": 53,
+  "rating": 5,
+  "comment": "Chỗ ở hợp túi tiền cho dân phượt, giường tầng sạch, có rèm riêng và tủ khóa. Anh chủ vui tính, tối rủ cả nhóm ra Bãi Sau ngồi hóng gió, quen thêm được mấy bạn mới."
+ },
+ {
+  "id": 496,
+  "booking_id": 145,
+  "rating": 5,
+  "comment": "Đi một mình nên rất thích không khí ở đây. Khu sinh hoạt chung rộng, có bếp nấu mì, cà phê miễn phí buổi sáng. Từ nhà đi bộ ra biển chưa tới năm phút, quá tiện."
+ },
+ {
+  "id": 497,
+  "booking_id": 467,
+  "rating": 4,
+  "comment": "Giá rẻ mà phòng tắm sạch sẽ, nước nóng ổn. Chủ nhà cho thuê xe máy giá hợp lý để chạy lên Hải đăng. Trừ một sao vì máy lạnh phòng tập thể hơi yếu vào buổi trưa."
+ },
+ {
+  "id": 498,
+  "booking_id": 544,
+  "rating": 2,
+  "comment": "Không ổn lắm. Phòng tập thể tám người mà chỉ có một nhà tắm, sáng phải xếp hàng rất lâu. Nhóm khách khác nói chuyện, mở nhạc đến hơn một giờ sáng mà không ai nhắc nhở, cả đêm gần như không ngủ được."
+ }
+]

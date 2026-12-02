@@ -1,0 +1,10 @@
+{
+  "docs": 1174,
+  "chunks": 1183,
+  "seconds": 1161.5,
+  "embedder": "bge-m3",
+  "collection": "homestay_kb",
+  "points": 1183,
+  "chunk_size": 512,
+  "chunk_overlap": 64
+}

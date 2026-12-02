@@ -1,0 +1,6 @@
+[
+ {"id": 1, "name": "Quản trị viên", "email": "admin@homestay.local", "phone": null, "role": "admin"},
+ {"id": 2, "name": "Trần Minh Sơn", "email": "host1@homestay.local", "phone": "0912345678", "role": "host"},
+ {"id": 3, "name": "Lê Thu Hà", "email": "guest1@homestay.local", "phone": "0987654321", "role": "guest"},
+ {"id": 4, "name": "Phạm Quốc Nam", "email": "guest2@homestay.local", "phone": "0901112233", "role": "guest"}
+]

@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "title": "So sánh chiến lược chunking (bge-m3, dense)",
+    "questions": 119,
+    "docs": 1174,
+    "note": "recall@5 và MRR tính ở mức tài liệu."
+  },
+  "rows": [
+    {
+      "config": "fixed-512/64",
+      "recall@5": 0.958,
+      "mrr": 0.886,
+      "n_chunks": 1183,
+      "index_seconds": 1013.7
+    },
+    {
+      "config": "recursive-256/32",
+      "recall@5": 0.9496,
+      "mrr": 0.888,
+      "n_chunks": 1705,
+      "index_seconds": 1024.0
+    },
+    {
+      "config": "recursive-512/64",
+      "recall@5": 0.958,
+      "mrr": 0.886,
+      "n_chunks": 1183,
+      "index_seconds": 981.7
+    },
+    {
+      "config": "recursive-1024/128",
+      "recall@5": 0.958,
+      "mrr": 0.8804,
+      "n_chunks": 1174,
+      "index_seconds": 1022.6
+    },
+    {
+      "config": "heading",
+      "recall@5": 0.9496,
+      "mrr": 0.9009,
+      "n_chunks": 2321,
+      "index_seconds": 1115.2
+    },
+    {
+      "config": "semantic",
+      "recall@5": 0.9496,
+      "mrr": 0.9013,
+      "n_chunks": 2354,
+      "index_seconds": 4414.8
+    }
+  ]
+}

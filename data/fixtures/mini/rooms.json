@@ -1,0 +1,5 @@
+[
+ {"id": 1, "homestay_id": 1, "name": "Phòng Kính Thung Lũng", "room_type": "double", "capacity": 2, "price_per_night": 650000, "weekend_price": 800000, "area_m2": 26.0, "description": "Phòng đôi vách kính nhìn thẳng ra thung lũng, có ban công.", "amenity_codes": ["balcony", "mountain_view", "wifi"]},
+ {"id": 2, "homestay_id": 1, "name": "Phòng Gia Đình Đồi Thông", "room_type": "family", "capacity": 4, "price_per_night": 1200000, "weekend_price": null, "area_m2": 40.0, "description": "Phòng gia đình hai giường đôi, bếp nhỏ, view đồi thông.", "amenity_codes": ["kitchen", "wifi"]},
+ {"id": 3, "homestay_id": 2, "name": "Bungalow Hướng Biển", "room_type": "double", "capacity": 2, "price_per_night": 900000, "weekend_price": 1150000, "area_m2": 24.0, "description": "Bungalow mái lá nhìn ra biển, có hiên riêng và võng.", "amenity_codes": ["air_conditioning", "sea_view", "wifi"]}
+]

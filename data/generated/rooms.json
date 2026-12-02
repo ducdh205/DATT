@@ -1,0 +1,5249 @@
+[
+ {
+  "id": 1,
+  "homestay_id": 1,
+  "name": "Phòng Đôi Vách Kính Bình Minh",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 550000,
+  "weekend_price": 700000,
+  "area_m2": 30.0,
+  "description": "Phòng đôi vách kính rộng 30 mét vuông cho hai khách, giường đặt sát kính để nằm ngắm sương giăng trên thung lũng. Góc bếp nhỏ đủ dụng cụ nấu nướng, có máy giặt dùng riêng. Ngay trước phòng là bể bơi nước ấm và khu nướng ngoài trời cho buổi tối se lạnh. Mạng không dây miễn phí, chăn lông ấm và rèm dày che sáng.",
+  "amenity_codes": [
+   "bbq",
+   "kitchen",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 2,
+  "homestay_id": 1,
+  "name": "Phòng Ba Người Thung Lũng Hoa",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 550000,
+  "weekend_price": 650000,
+  "area_m2": 46.0,
+  "description": "Phòng ba người rộng 46 mét vuông, một giường đôi và một giường đơn, vách kính lớn nhìn xuống những mái nhà kính trồng rau hoa và rặng thông xa xa. Bếp riêng tiện nấu bữa nhỏ, máy giặt để giặt đồ sau ngày dạo chơi. Thú cưng được phép ở cùng chủ, mạng không dây ổn định suốt ngày đêm.",
+  "amenity_codes": [
+   "kitchen",
+   "mountain_view",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 3,
+  "homestay_id": 1,
+  "name": "Phòng Ba Người Ga Trại Mát",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1500000,
+  "weekend_price": null,
+  "area_m2": 42.0,
+  "description": "Phòng ba người 42 mét vuông nằm gần lối xuống ga Trại Mát, gồm giường đôi và giường đơn, chăn lông dày và bộ pha trà cà phê. Phòng có điều hòa hai chiều giữ nhiệt độ dễ chịu, bếp riêng đầy đủ nồi chảo và tủ lạnh nhỏ. Mạng không dây miễn phí, thích hợp cho nhóm bạn hoặc gia đình nhỏ.",
+  "amenity_codes": [
+   "air_conditioning",
+   "kitchen",
+   "wifi"
+  ]
+ },
+ {
+  "id": 4,
+  "homestay_id": 1,
+  "name": "Phòng Đôi Ánh Đèn Vườn Ươm",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 700000,
+  "weekend_price": 950000,
+  "area_m2": 35.0,
+  "description": "Phòng đôi rộng 35 mét vuông cho hai khách, về đêm nhìn qua kính thấy ánh đèn các vườn ươm lung linh dưới thung lũng. Phòng có điều hòa hai chiều, mạng không dây, chỗ đỗ xe riêng ngay trên sườn đồi. Khách được dùng bể bơi nước ấm và bếp nướng ngoài sân để tổ chức bữa tối lãng mạn.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "parking",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 5,
+  "homestay_id": 2,
+  "name": "Phòng Tập Thể Chuồng Dê",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1750000,
+  "weekend_price": 2050000,
+  "area_m2": 52.0,
+  "description": "Phòng tập thể rộng 52 mét vuông cho tối đa sáu khách, ba giường tầng gỗ thông, nằm gần khu chuồng dê và thỏ để các bé tiện ra chơi. Phòng có điều hòa hai chiều, bếp nhỏ để tự nấu rau vườn, mạng không dây miễn phí. Có chỗ đỗ xe trong trang trại, thú cưng được chào đón.",
+  "amenity_codes": [
+   "air_conditioning",
+   "kitchen",
+   "parking",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 6,
+  "homestay_id": 2,
+  "name": "Phòng Đôi Hiên Dâu Tây",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 750000,
+  "weekend_price": 1000000,
+  "area_m2": 42.0,
+  "description": "Phòng đôi rộng 42 mét vuông cho hai khách, ban công nhìn ra luống dâu tây và đồi chè Cầu Đất xa xa. Phòng có điều hòa hai chiều, mạng không dây ổn định. Buổi tối khách có thể dùng bếp nướng ngoài hiên, nướng rau củ vừa hái cùng thịt gà ta của trang trại.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "bbq",
+   "mountain_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 7,
+  "homestay_id": 2,
+  "name": "Phòng Tập Thể Vườn Rau",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1450000,
+  "weekend_price": 1850000,
+  "area_m2": 64.0,
+  "description": "Phòng tập thể 64 mét vuông dành cho tối đa sáu khách, giường tầng rộng có rèm che, cửa sổ trông ra vườn xà lách và cà rốt. Mỗi sáng có bữa sáng với trứng gà vừa nhặt và sữa bò tươi. Phòng có điều hòa hai chiều, máy giặt chung và mạng không dây miễn phí.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 8,
+  "homestay_id": 2,
+  "name": "Phòng Tập Thể Đồi Thông",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1500000,
+  "weekend_price": 1750000,
+  "area_m2": 50.0,
+  "description": "Phòng tập thể rộng 50 mét vuông cho tối đa sáu khách, cửa sổ lớn nhìn ra rừng thông và núi đồi phía đông. Ngay cạnh là hồ bơi nhỏ nước ấm giữa trang trại cho cả nhóm thư giãn. Mạng không dây miễn phí, thú cưng được phép ở cùng, rất hợp với gia đình đông người.",
+  "amenity_codes": [
+   "mountain_view",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 9,
+  "homestay_id": 3,
+  "name": "Phòng Ba Người Rừng Thông",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 750000,
+  "weekend_price": 950000,
+  "area_m2": 45.0,
+  "description": "Phòng ba người rộng 45 mét vuông trong căn nhà gỗ, gồm giường đôi và giường đơn, ban công nhìn thẳng vào rừng thông ba lá và đồi núi phía xa. Bếp riêng đủ dụng cụ, máy giặt tiện lợi, mạng không dây miễn phí. Ngay dưới đồi có hồ bơi nước ấm, thú cưng được phép đi cùng.",
+  "amenity_codes": [
+   "balcony",
+   "kitchen",
+   "mountain_view",
+   "pet_friendly",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 10,
+  "homestay_id": 3,
+  "name": "Phòng Đôi Lò Sưởi Đa Phú",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 700000,
+  "weekend_price": null,
+  "area_m2": 36.0,
+  "description": "Phòng đôi 36 mét vuông dành cho hai khách, giường đôi chăn bông dày, lò sưởi ấm áp và cửa sổ lớn nhìn ra đồi thông Đa Phú mờ sương. Góc bếp nhỏ để pha trà, nấu món đơn giản. Mạng không dây ổn định, có chỗ đỗ xe ngay cạnh nhà.",
+  "amenity_codes": [
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 11,
+  "homestay_id": 4,
+  "name": "Phòng Đôi Ban Công Mặt Hồ",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 750000,
+  "weekend_price": null,
+  "area_m2": 26.0,
+  "description": "Phòng đôi nhỏ xinh rộng 26 mét vuông cho hai khách, ban công nhìn ra mặt hồ Tuyền Lâm và núi Phượng Hoàng phía xa. Góc bếp nhỏ đủ để pha cà phê, nấu bữa nhẹ. Giường êm, chăn lông ấm, mạng không dây miễn phí, sáng sớm có thể ngắm sương bốc lên từ mặt nước.",
+  "amenity_codes": [
+   "balcony",
+   "kitchen",
+   "mountain_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 12,
+  "homestay_id": 4,
+  "name": "Phòng Biệt Thự Tuyền Lâm",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 2950000,
+  "weekend_price": null,
+  "area_m2": 74.0,
+  "description": "Không gian rộng 74 mét vuông dành cho tối đa tám khách, gồm ba phòng ngủ, phòng khách lớn và ban công dài hướng ra hồ, đồi thông bao quanh. Có máy giặt tiện lợi cho cả đoàn, mạng không dây tốc độ cao. Thú cưng được chào đón, sân cỏ rộng để các bé và cún chạy nhảy.",
+  "amenity_codes": [
+   "balcony",
+   "mountain_view",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 13,
+  "homestay_id": 4,
+  "name": "Phòng Tập Thể Hồ Bơi",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1000000,
+  "weekend_price": 1250000,
+  "area_m2": 65.0,
+  "description": "Phòng tập thể rộng 65 mét vuông cho tối đa sáu khách, giường tầng gỗ có rèm che, ban công nhìn xuống hồ bơi nước ấm của biệt thự. Phòng có điều hòa hai chiều, máy giặt chung, mạng không dây miễn phí. Mỗi sáng có bữa sáng với bánh mì, trứng và cà phê Đà Lạt.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "breakfast",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 14,
+  "homestay_id": 5,
+  "name": "Phòng Đôi Cẩm Tú Cầu",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 400000,
+  "weekend_price": 550000,
+  "area_m2": 28.0,
+  "description": "Phòng đôi rộng 28 mét vuông cho hai khách, cửa sổ nhìn ra vườn cẩm tú cầu xanh tím và đồi núi Trạm Hành phía xa. Góc bếp nhỏ để tự nấu, máy giặt tiện lợi, mạng không dây miễn phí. Có chỗ đỗ xe trong sân, rất hợp cặp đôi muốn nghỉ ngơi yên bình.",
+  "amenity_codes": [
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 15,
+  "homestay_id": 5,
+  "name": "Phòng Gia Đình Vườn Hoa",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 850000,
+  "weekend_price": 1150000,
+  "area_m2": 54.0,
+  "description": "Phòng gia đình rộng 54 mét vuông cho tối đa bốn khách, gồm giường đôi và hai giường đơn, mở ra khoảng sân trồng đầy cẩm tú cầu. Bếp riêng đầy đủ để cả nhà tự nấu bữa tối. Mạng không dây ổn định, chỗ đỗ ô tô ngay cạnh phòng và thú cưng được chào đón.",
+  "amenity_codes": [
+   "kitchen",
+   "parking",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 16,
+  "homestay_id": 5,
+  "name": "Phòng Đôi Hiên Nướng",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 550000,
+  "weekend_price": 700000,
+  "area_m2": 36.0,
+  "description": "Phòng đôi 36 mét vuông cho hai khách, cửa kính lớn nhìn ra núi đồi và thung lũng hoa. Mỗi sáng có bữa sáng nóng, tối có thể dùng bếp nướng ngoài hiên. Khách được bơi ở hồ nước ấm trong vườn, phòng có máy giặt và mạng không dây miễn phí.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "mountain_view",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 17,
+  "homestay_id": 5,
+  "name": "Phòng Tập Thể Trạm Hành",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 2350000,
+  "weekend_price": 3000000,
+  "area_m2": 54.0,
+  "description": "Phòng tập thể rộng 54 mét vuông cho tối đa sáu khách, giường tầng có rèm che, cửa sổ nhìn ra đồi núi và vườn hoa. Bếp chung để cả nhóm tự nấu lẩu đêm lạnh, mạng không dây miễn phí. Thú cưng được phép đi cùng, phù hợp đại gia đình hoặc nhóm bạn đông.",
+  "amenity_codes": [
+   "kitchen",
+   "mountain_view",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 18,
+  "homestay_id": 6,
+  "name": "Phòng Gia Đình Cạnh Hồ Bơi",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1350000,
+  "weekend_price": null,
+  "area_m2": 41.0,
+  "description": "Phòng gia đình rộng 41 mét vuông cho tối đa bốn khách, gồm hai giường đôi, cửa mở thẳng ra hồ bơi nước ấm của biệt thự. Phòng có điều hòa hai chiều giữ nhiệt độ dễ chịu cả ngày lẫn đêm, mạng không dây miễn phí. Rất hợp với gia đình có trẻ nhỏ thích bơi lội.",
+  "amenity_codes": [
+   "air_conditioning",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 19,
+  "homestay_id": 6,
+  "name": "Phòng Biệt Thự Đồi Rô Bin",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 1150000,
+  "weekend_price": 1350000,
+  "area_m2": 72.0,
+  "description": "Không gian rộng 72 mét vuông dành cho tối đa tám khách, gồm ba phòng ngủ thông nhau và phòng khách chung. Ban công dài nhìn ra đồi Rô Bin, hồ Tuyền Lâm và núi rừng xanh thẳm. Có điều hòa hai chiều, mạng không dây tốc độ cao, hồ bơi riêng ngay dưới sân cho cả đoàn.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "mountain_view",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 20,
+  "homestay_id": 6,
+  "name": "Phòng Đôi Bếp Gỗ",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 900000,
+  "weekend_price": 1150000,
+  "area_m2": 27.0,
+  "description": "Phòng đôi gọn gàng rộng 27 mét vuông cho hai khách, giường lớn, chăn lông ấm và cửa sổ trông ra vườn thông. Góc bếp gỗ có bếp điện, tủ lạnh nhỏ và bộ nồi chảo để tự nấu ăn. Có máy giặt riêng và mạng không dây miễn phí, phù hợp cặp đôi ở dài ngày.",
+  "amenity_codes": [
+   "kitchen",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 21,
+  "homestay_id": 6,
+  "name": "Phòng Đơn Ngắm Núi",
+  "room_type": "single",
+  "capacity": 1,
+  "price_per_night": 750000,
+  "weekend_price": 900000,
+  "area_m2": 24.0,
+  "description": "Phòng đơn rộng 24 mét vuông cho một khách, cửa sổ lớn nhìn ra núi đồi và cáp treo Rô Bin xa xa. Mỗi sáng có bữa sáng nóng, chiều có thể xuống hồ bơi nước ấm. Phòng có điều hòa hai chiều, máy giặt, mạng không dây và chỗ đỗ xe miễn phí.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "mountain_view",
+   "parking",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 22,
+  "homestay_id": 7,
+  "name": "Phòng Tập Thể Lau Sậy",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1050000,
+  "weekend_price": 1250000,
+  "area_m2": 50.0,
+  "description": "Phòng tập thể rộng 50 mét vuông cho tối đa sáu khách, mái lá, giường tầng gỗ và hiên vươn ra sát mép hồ Than Thở. Mỗi sáng có bữa sáng nóng, tối cả nhóm có thể nướng cá câu được bên hồ. Có bếp chung, máy giặt, mạng không dây miễn phí và thú cưng được chào đón.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "kitchen",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 23,
+  "homestay_id": 7,
+  "name": "Phòng Đôi Hiên Võng Mặt Hồ",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1150000,
+  "weekend_price": null,
+  "area_m2": 27.0,
+  "description": "Phòng đôi rộng 27 mét vuông cho hai khách, cửa kính lớn nhìn ra mặt hồ và đồi thông hai lá. Hiên gỗ có võng và ghế tựa để ngắm sương sớm. Phòng có điều hòa hai chiều, góc bếp nhỏ, bữa sáng mỗi ngày, mạng không dây, chỗ đỗ xe và cho phép mang thú cưng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 24,
+  "homestay_id": 8,
+  "name": "Phòng Đôi Studio Ánh Đèn Phố",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 900000,
+  "weekend_price": 1100000,
+  "area_m2": 38.0,
+  "description": "Căn studio ba mươi tám mét vuông dành cho hai khách, nội thất hiện đại tông trắng gỗ với giường đôi êm, bàn làm việc và cửa sổ lớn nhìn ra những mái nhà lô xô trên đồi. Phòng có máy điều hòa hai chiều, cách âm tốt nên dù gần chợ vẫn ngủ ngon. Mỗi sáng có bữa sáng đơn giản với bánh mì, trứng và cà phê. Wifi tốc độ cao, phù hợp với cặp đôi hoặc khách công tác.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "wifi"
+  ]
+ },
+ {
+  "id": 25,
+  "homestay_id": 8,
+  "name": "Phòng Gia Đình Sân Thượng Hướng Đồi",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1650000,
+  "weekend_price": 1900000,
+  "area_m2": 49.0,
+  "description": "Căn hộ gia đình bốn mươi chín mét vuông cho tối đa bốn khách, gồm hai giường đôi và góc sinh hoạt chung. Cửa kính lớn nhìn ra đồi núi phía xa, tối ngắm ánh đèn phố lung linh. Phòng có máy điều hòa hai chiều, máy giặt riêng và wifi mạnh. Khách được dùng khu nướng trên sân thượng để tổ chức tiệc nhỏ. Tòa nhà có chỗ giữ xe máy và ô tô, thuận tiện đi lại.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "mountain_view",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 26,
+  "homestay_id": 9,
+  "name": "Phòng Đôi Mái Tranh Bờ Cỏ",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 400000,
+  "weekend_price": 500000,
+  "area_m2": 36.0,
+  "description": "Căn bungalow đôi ba mươi sáu mét vuông dành cho hai khách, khung gỗ mái tranh nằm ngay trên bãi cỏ thoai thoải dẫn xuống mép hồ. Bên trong có giường đôi rèm vải thô, phòng tắm riêng và hiên rộng mắc võng. Mỗi sáng khách được phục vụ bữa sáng với bánh mì, cà phê vườn nhà. Khu nghỉ có máy giặt dùng chung, wifi ổn định và bãi đậu xe rộng ngay đầu lối vào.",
+  "amenity_codes": [
+   "breakfast",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 27,
+  "homestay_id": 9,
+  "name": "Phòng Ba Người Hiên Đồi Cà Phê",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1150000,
+  "weekend_price": 1600000,
+  "area_m2": 36.0,
+  "description": "Bungalow ba mươi sáu mét vuông cho tối đa ba khách, gồm một giường đôi và một giường đơn. Ban công gỗ nhìn ra đồi cà phê và rặng núi xa, sáng sớm sương phủ bảng lảng trên mặt hồ. Bữa sáng được mang tận hiên. Phòng chào đón thú cưng, có bãi cỏ rộng cho chó chạy nhảy. Máy giặt và wifi miễn phí giúp nhóm bạn hay gia đình nhỏ ở lâu thoải mái.",
+  "amenity_codes": [
+   "balcony",
+   "breakfast",
+   "mountain_view",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 28,
+  "homestay_id": 9,
+  "name": "Phòng Đôi Cạnh Bể Bơi Nước Ấm",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 900000,
+  "weekend_price": 1200000,
+  "area_m2": 35.0,
+  "description": "Phòng đôi ba mươi lăm mét vuông dành cho hai khách, nằm sát bể bơi nước ấm của khu nghỉ, chỉ vài bước chân là có thể ngâm mình ngắm rừng thông bên hồ. Phòng có máy điều hòa hai chiều giữ ấm những đêm se lạnh, giường đôi chăn dày và phòng tắm nước nóng. Wifi mạnh, có máy giặt dùng chung tiện cho kỳ nghỉ dài ngày.",
+  "amenity_codes": [
+   "air_conditioning",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 29,
+  "homestay_id": 9,
+  "name": "Phòng Đôi Ban Công Hướng Núi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 700000,
+  "weekend_price": 900000,
+  "area_m2": 31.0,
+  "description": "Phòng đôi ba mươi mốt mét vuông cho hai khách, có ban công nhìn ra đồi núi và mặt hồ Mê Linh lấp lánh. Góc bếp nhỏ đủ nồi niêu để nấu món cá hồ câu được trong ngày. Phòng trang bị máy điều hòa hai chiều, wifi ổn định, gần bể bơi nước ấm. Bữa sáng được phục vụ mỗi ngày, rất hợp với cặp đôi muốn nghỉ ngơi yên tĩnh giữa thiên nhiên.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "breakfast",
+   "kitchen",
+   "mountain_view",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 30,
+  "homestay_id": 10,
+  "name": "Phòng Đôi Ban Công Hoa Hồng",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1050000,
+  "weekend_price": 1200000,
+  "area_m2": 38.0,
+  "description": "Phòng đôi rộng 38 mét vuông cho hai khách, ban công nhìn xuống vườn hồng cổ và những đồi thông bao quanh thung lũng làng hoa. Phòng có điều hòa hai chiều, góc bếp nhỏ, mạng không dây miễn phí. Mỗi sáng chủ nhà phục vụ bữa sáng với rau và trứng nhà trồng, thú cưng nhỏ được phép ở cùng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "breakfast",
+   "kitchen",
+   "mountain_view",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 31,
+  "homestay_id": 10,
+  "name": "Phòng Ba Người Nhà Kính",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 700000,
+  "weekend_price": 800000,
+  "area_m2": 48.0,
+  "description": "Phòng ba người 48 mét vuông với một giường đôi và một giường đơn, cửa sổ rộng nhìn bao quát những dãy nhà kính trồng hồng, cúc, đồng tiền và đồi núi phía xa. Có máy giặt riêng tiện cho gia đình đi chơi dài ngày, mạng không dây ổn định và chào đón cả thú cưng đi cùng.",
+  "amenity_codes": [
+   "mountain_view",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 32,
+  "homestay_id": 10,
+  "name": "Phòng Đôi Sân Vườn Cúc",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 850000,
+  "weekend_price": null,
+  "area_m2": 42.0,
+  "description": "Phòng đôi rộng 42 mét vuông dành cho hai khách, ban công hướng ra khu vườn cúc trước nhà, sáng sớm thoang thoảng hương hoa. Buổi tối khách có thể dùng bếp nướng ngoài sân, cùng gia đình chủ nhà nướng thịt, ngô khoai. Phòng có mạng không dây miễn phí, giường lớn và chăn ấm cho đêm se lạnh.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "wifi"
+  ]
+ },
+ {
+  "id": 33,
+  "homestay_id": 10,
+  "name": "Phòng Gia Đình Lớn Vạn Thành",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 2200000,
+  "weekend_price": null,
+  "area_m2": 77.0,
+  "description": "Không gian rộng 77 mét vuông cho tối đa tám khách, gồm hai phòng ngủ thông nhau, phòng khách riêng và ban công dài nhìn ra thung lũng làng hoa. Có điều hòa hai chiều, máy giặt, mạng không dây, thú cưng được chào đón. Hồ bơi nước ấm nhỏ trong khuôn viên là nơi các bé thích nhất mỗi chiều.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "pet_friendly",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 34,
+  "homestay_id": 11,
+  "name": "Phòng Đơn Hướng Đồi Thông",
+  "room_type": "single",
+  "capacity": 1,
+  "price_per_night": 450000,
+  "weekend_price": 550000,
+  "area_m2": 24.0,
+  "description": "Phòng đơn hai mươi bốn mét vuông dành cho một khách, thiết kế gọn gàng với giường đơn rộng, bàn làm việc gỗ sồi sáng và cửa sổ lớn nhìn ra đồi thông phía sau nhà ga cổ. Wifi tốc độ cao rất hợp cho người làm việc tự do. Khách được dùng bể bơi nước ấm trên sân thượng và khu nướng chung để cùng bạn bè tổ chức bữa tối nhỏ cuối tuần.",
+  "amenity_codes": [
+   "bbq",
+   "mountain_view",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 35,
+  "homestay_id": 11,
+  "name": "Phòng Gia Đình Ban Công Mai Anh Đào",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 600000,
+  "weekend_price": 750000,
+  "area_m2": 38.0,
+  "description": "Căn hộ gia đình ba mươi tám mét vuông cho tối đa bốn khách, gồm giường đôi và sofa giường rộng. Ban công nhỏ nhìn ra hàng mai anh đào trước nhà ga, sáng nghe tiếng còi tàu cổ khởi hành. Mỗi sáng có bữa sáng với bánh mì xíu mại và sữa đậu nành. Phòng có máy giặt riêng, wifi mạnh, cho phép mang thú cưng và có chỗ đậu xe ngay trước tòa nhà.",
+  "amenity_codes": [
+   "balcony",
+   "breakfast",
+   "parking",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 36,
+  "homestay_id": 11,
+  "name": "Phòng Tập Thể Sân Ga",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 2050000,
+  "weekend_price": 2350000,
+  "area_m2": 57.0,
+  "description": "Phòng tập thể năm mươi bảy mét vuông với sáu giường đơn có rèm che, phù hợp cho nhóm bạn hoặc khách đi phượt. Ban công dài nhìn ra đồi núi và mái nhà ga ba mái nhọn đặc trưng. Phòng có máy điều hòa hai chiều, máy giặt dùng chung và wifi phủ khắp. Thú cưng được chào đón, chỉ cần báo trước để chủ nhà chuẩn bị chỗ nằm riêng cho các bé.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "mountain_view",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 37,
+  "homestay_id": 12,
+  "name": "Phòng Gia Đình Mai Anh Đào",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1500000,
+  "weekend_price": null,
+  "area_m2": 38.0,
+  "description": "Phòng gia đình rộng 38 mét vuông cho tối đa bốn khách, gồm giường đôi và giường tầng nhỏ cho các bé. Cửa sổ nhìn ra hàng mai anh đào dọc dốc Hùng Vương và đồi thông phía xa. Hồ bơi nước ấm trong vườn là chỗ trẻ con thích nhất. Có chỗ đỗ xe, mạng không dây và chào đón thú cưng.",
+  "amenity_codes": [
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 38,
+  "homestay_id": 12,
+  "name": "Phòng Đôi Dốc Hùng Vương",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 700000,
+  "weekend_price": null,
+  "area_m2": 40.0,
+  "description": "Phòng đôi rộng 40 mét vuông cho hai khách, giường lớn đặt cạnh khung cửa kính nhìn ra núi đồi và những tán mai anh đào nở hồng vào mùa xuân. Phòng có điều hòa hai chiều, mạng không dây ổn định, chỗ đỗ xe ngay trong sân. Thú cưng nhỏ được phép ở cùng chủ.",
+  "amenity_codes": [
+   "air_conditioning",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 39,
+  "homestay_id": 12,
+  "name": "Phòng Đôi Bếp Xinh Hồ Bơi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1000000,
+  "weekend_price": 1350000,
+  "area_m2": 37.0,
+  "description": "Phòng đôi 37 mét vuông dành cho hai khách, có góc bếp nhỏ đủ dụng cụ để tự nấu bữa tối. Cửa sổ hướng ra đồi thông, chỉ vài bước là tới hồ bơi nước ấm giữa vườn hoa. Phòng có điều hòa hai chiều, mạng không dây, chỗ đỗ xe miễn phí và cho phép mang thú cưng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 40,
+  "homestay_id": 12,
+  "name": "Phòng Đôi Nhỏ Hoa Hồng Ngoại",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 400000,
+  "weekend_price": null,
+  "area_m2": 26.0,
+  "description": "Phòng đôi gọn xinh rộng 26 mét vuông cho hai khách, cửa sổ nhỏ trông ra vườn hồng ngoại và dãy núi xa mờ sương. Giường êm, chăn ấm, mạng không dây miễn phí. Có chỗ đỗ xe trong khuôn viên và thú cưng được chào đón, phù hợp cặp đôi muốn nghỉ ngơi yên tĩnh.",
+  "amenity_codes": [
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 41,
+  "homestay_id": 13,
+  "name": "Phòng Đôi Gác Mái Nhà Thờ",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 550000,
+  "weekend_price": 700000,
+  "area_m2": 26.0,
+  "description": "Phòng đôi trên gác mái rộng 26 mét vuông cho hai khách, cửa sổ nhỏ nhìn ra tháp chuông Nhà Thờ Đá và dãy núi phía sau. Phòng có điều hòa hai chiều giữ ấm mùa đông, mạng không dây miễn phí. Tối cuối tuần khách có thể tham gia tiệc nướng trên sân thượng, thưởng thức thịt lợn bản và cơm lam.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "mountain_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 42,
+  "homestay_id": 13,
+  "name": "Phòng Tập Thể Phố Núi",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1700000,
+  "weekend_price": null,
+  "area_m2": 59.0,
+  "description": "Phòng tập thể rộng 59 mét vuông cho tối đa sáu khách, giường tầng có rèm che, cửa sổ lớn nhìn ra núi đồi Sa Pa. Có điều hòa hai chiều, bếp chung để tự nấu, máy giặt và mạng không dây. Chỗ đỗ xe máy ngay tầng trệt, thú cưng ngoan được phép đi cùng nhóm.",
+  "amenity_codes": [
+   "air_conditioning",
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 43,
+  "homestay_id": 14,
+  "name": "Phòng Gia Đình Hiên Kính",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 600000,
+  "weekend_price": 700000,
+  "area_m2": 51.0,
+  "description": "Phòng gia đình rộng 51 mét vuông cho tối đa bốn khách, gồm giường đôi và hai giường đơn, vách kính và ban công rộng hướng về thung lũng. Bếp riêng đầy đủ để nấu ăn, máy giặt tiện cho chuyến đi dài. Buổi tối có bếp nướng ngoài hiên, mạng không dây miễn phí, thú cưng được chào đón.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "kitchen",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 44,
+  "homestay_id": 14,
+  "name": "Phòng Đôi Đèo Ô Quy Hồ",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 800000,
+  "weekend_price": 1050000,
+  "area_m2": 33.0,
+  "description": "Phòng đôi 33 mét vuông cho hai khách, ban công kính nhìn thẳng ra đèo Ô Quy Hồ và biển mây cuồn cuộn mỗi sáng. Phòng có điều hòa hai chiều, máy giặt, mạng không dây. Bữa sáng nóng phục vụ tận phòng, buổi chiều có thể ngâm mình trong bể bơi nước ấm có mái che.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "breakfast",
+   "mountain_view",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 45,
+  "homestay_id": 14,
+  "name": "Phòng Tập Thể Biển Mây",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 850000,
+  "weekend_price": null,
+  "area_m2": 60.0,
+  "description": "Phòng tập thể rộng 60 mét vuông cho tối đa sáu khách, giường tầng có rèm che, ban công dài nhìn ra núi rừng Hoàng Liên. Nhóm bạn có thể tổ chức tiệc nướng trên hiên kính vào buổi tối. Có máy giặt chung, mạng không dây miễn phí, rất hợp cho dân leo núi và săn mây.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "mountain_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 46,
+  "homestay_id": 15,
+  "name": "Phòng Tập Thể Hàm Rồng",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1700000,
+  "weekend_price": 2050000,
+  "area_m2": 65.0,
+  "description": "Phòng tập thể rộng 65 mét vuông dành cho tối đa sáu khách, kê ba giường tầng gỗ có rèm che riêng và đèn đọc sách. Ban công dài nhìn xuống con phố dốc dẫn lên núi Hàm Rồng, rất hợp để ngồi uống trà buổi sớm. Phòng có điều hòa hai chiều, mạng không dây mạnh và máy giặt dùng chung để nhóm bạn giặt đồ sau những chuyến đi bộ dài.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 47,
+  "homestay_id": 15,
+  "name": "Phòng Gia Đình Mây Núi",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1150000,
+  "weekend_price": null,
+  "area_m2": 45.0,
+  "description": "Căn phòng gia đình rộng 45 mét vuông cho tối đa bốn khách, gồm một giường đôi và một giường đơn lớn cùng góc sofa nhỏ. Cửa sổ kính lớn hướng về dãy núi Hoàng Liên, buổi sáng mây trôi ngang tầm mắt. Phòng có điều hòa hai chiều giữ ấm mùa đông, mạng không dây ổn định và chào đón cả thú cưng nhỏ đi cùng gia đình.",
+  "amenity_codes": [
+   "air_conditioning",
+   "mountain_view",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 48,
+  "homestay_id": 15,
+  "name": "Phòng Đôi Ban Công Sương Sớm",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 850000,
+  "weekend_price": 1100000,
+  "area_m2": 34.0,
+  "description": "Phòng đôi 34 mét vuông dành cho hai khách, giường lớn đặt sát ban công nhìn thẳng ra núi rừng phía sau trung tâm. Bữa sáng nóng được phục vụ mỗi ngày, buổi tối khách có thể dùng khu nướng chung trên sân thượng. Tòa nhà có bể bơi nước ấm trong nhà, mạng không dây miễn phí và cho phép mang theo thú cưng ngoan.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "breakfast",
+   "mountain_view",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 49,
+  "homestay_id": 15,
+  "name": "Phòng Đôi Cửa Kính Phan Xi Păng",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 950000,
+  "weekend_price": 1250000,
+  "area_m2": 42.0,
+  "description": "Phòng đôi rộng 42 mét vuông cho hai khách, nội thất gỗ sáng, giường êm cùng ô cửa kính lớn nhìn về phía đỉnh Phan Xi Păng những ngày trời quang. Mỗi sáng có bữa sáng với món địa phương, chiều có thể xuống bể bơi nước ấm trong nhà thư giãn. Phòng có mạng không dây tốc độ cao và chấp nhận thú cưng nhỏ.",
+  "amenity_codes": [
+   "breakfast",
+   "mountain_view",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 50,
+  "homestay_id": 16,
+  "name": "Phòng Gia Đình Ban Công Đồi Mận",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 700000,
+  "weekend_price": 800000,
+  "area_m2": 53.0,
+  "description": "Phòng gia đình năm mươi ba mét vuông cho tối đa bốn khách, gồm hai giường đôi êm ái và góc ngồi bên cửa sổ. Ban công rộng nhìn ra những quả đồi xanh và vườn đào, mận phủ sương mỗi sáng. Khách được dùng khu nướng ngoài sân để tổ chức bữa tối với thịt lợn bản. Phòng có máy giặt, wifi ổn định và bãi đậu xe ô tô ngay trong khuôn viên biệt phủ.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "mountain_view",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 51,
+  "homestay_id": 16,
+  "name": "Phòng Đôi Bếp Nhỏ Hướng Suối",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 650000,
+  "weekend_price": null,
+  "area_m2": 28.0,
+  "description": "Phòng đôi hai mươi tám mét vuông dành cho hai khách, ban công nhỏ nhìn ra núi đồi và dòng suối Mường Hoa uốn quanh thung lũng. Góc bếp riêng với bếp điện, ấm đun và bát đĩa giúp khách tự nấu bữa nhẹ hay pha trà nóng. Phòng có máy giặt, wifi miễn phí và chỗ đậu xe. Không gian ấm cúng với đá xanh và gỗ, rất hợp cặp đôi muốn nghỉ dưỡng yên tĩnh.",
+  "amenity_codes": [
+   "balcony",
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 52,
+  "homestay_id": 17,
+  "name": "Phòng Nguyên Căn Gỗ Pơ Mu",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 1150000,
+  "weekend_price": null,
+  "area_m2": 71.0,
+  "description": "Căn nhà gỗ pơ mu nguyên căn rộng bảy mươi mốt mét vuông, dành cho đoàn tối đa tám khách với bốn giường đôi, chăn bông dày và lò sưởi củi ấm áp. Mùi gỗ thơm dịu và tiếng gió lùa qua tán rừng sa mu tạo cảm giác như trong truyện cổ tích. Căn có máy giặt riêng, wifi ổn định, khách được dùng bể ngâm nước ấm giữa rừng. Thú cưng được chào đón.",
+  "amenity_codes": [
+   "pet_friendly",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 53,
+  "homestay_id": 17,
+  "name": "Phòng Tập Thể Tán Rừng Sa Mu",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 2450000,
+  "weekend_price": 3000000,
+  "area_m2": 52.0,
+  "description": "Phòng tập thể năm mươi hai mét vuông với sáu giường đơn có rèm che, phù hợp cho nhóm bạn mê đi bộ đường dài. Cửa sổ lớn nhìn xuống thung lũng Mường Hoa và ruộng bậc thang trải dài. Sau chặng đường mòn sang Tả Van, khách có thể thư giãn trong bể ngâm nước ấm của khu nhà. Wifi miễn phí, cho phép mang thú cưng, buổi tối quây quần bên bếp lửa chung.",
+  "amenity_codes": [
+   "mountain_view",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 54,
+  "homestay_id": 18,
+  "name": "Phòng Đôi Bếp Lửa Gác Gỗ",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 350000,
+  "weekend_price": 450000,
+  "area_m2": 32.0,
+  "description": "Gian phòng đôi ba mươi hai mét vuông ngăn bằng vách gỗ, dành cho hai khách với đệm dày, chăn ấm và máy điều hòa hai chiều để sưởi những đêm lạnh. Khách có thể dùng gian bếp lửa của nhà để nấu nướng, buổi tối cùng chủ nhà nướng thịt bên sân. Bữa sáng có cơm lam, trứng và trà nóng. Phòng chào đón thú cưng nhỏ, wifi phủ sóng ổn định.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "breakfast",
+   "kitchen",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 55,
+  "homestay_id": 18,
+  "name": "Phòng Đôi Bên Suối Mường Hoa",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 800000,
+  "weekend_price": 1100000,
+  "area_m2": 35.0,
+  "description": "Phòng đôi ba mươi lăm mét vuông cho hai khách, cửa sổ gỗ mở ra phía suối Mường Hoa. Khách được dùng bếp chung để tự nấu món ăn yêu thích, gần nhà có bể ngâm nước suối ấm để thư giãn sau một ngày đi bộ. Phòng có wifi, chăn dày và màn mới. Có chỗ đậu xe máy và ô tô ngay đầu cầu treo, thuận tiện cho khách tự lái.",
+  "amenity_codes": [
+   "kitchen",
+   "parking",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 56,
+  "homestay_id": 18,
+  "name": "Phòng Đôi Ban Công Ruộng Bậc Thang",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 750000,
+  "weekend_price": 950000,
+  "area_m2": 39.0,
+  "description": "Phòng đôi rộng ba mươi chín mét vuông dành cho hai khách, có ban công gỗ nhìn thẳng ra ruộng bậc thang hai bên bờ suối và dãy núi phía xa. Mùa lúa chín, cả thung lũng vàng rực ngay trước mắt. Khách được dùng bể ngâm nước suối ấm, có chỗ đậu xe và wifi miễn phí. Phòng cho phép mang thú cưng, rất hợp với cặp đôi yêu thiên nhiên.",
+  "amenity_codes": [
+   "balcony",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 57,
+  "homestay_id": 18,
+  "name": "Phòng Gia Đình Nhà Sàn Giáy",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1300000,
+  "weekend_price": 1550000,
+  "area_m2": 43.0,
+  "description": "Phòng gia đình bốn mươi ba mét vuông cho tối đa bốn khách, gồm hai đệm đôi trải trên sàn gỗ rộng, chăn ấm và màn mới. Phòng có máy điều hòa hai chiều giữ ấm khi trời rét, wifi ổn định để gia đình liên lạc. Khách được tham gia giã gạo, nhuộm chàm cùng chủ nhà. Bãi đậu xe ngay dưới chân nhà sàn, tiện cho gia đình đi ô tô.",
+  "amenity_codes": [
+   "air_conditioning",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 58,
+  "homestay_id": 19,
+  "name": "Phòng Tập Thể Lớn Cầu Mây",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 1900000,
+  "weekend_price": 2350000,
+  "area_m2": 77.0,
+  "description": "Không gian rộng 77 mét vuông cho tối đa tám khách, bốn giường tầng có rèm che, ổ cắm và đèn đọc sách riêng, rất hợp với đoàn phượt đi chung. Cửa sổ lớn nhìn ra dãy núi phía tây và thung lũng Mường Hoa. Mỗi sáng có bữa sáng đơn giản, tối có thể cùng nhau nướng thịt trên sân thượng. Mạng không dây miễn phí.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "mountain_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 59,
+  "homestay_id": 19,
+  "name": "Phòng Đôi Bếp Nhỏ Lao Chải",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1150000,
+  "weekend_price": null,
+  "area_m2": 36.0,
+  "description": "Phòng đôi rộng 36 mét vuông dành cho hai khách muốn riêng tư sau ngày leo núi. Giường đôi chăn bông dày, ban công nhỏ nhìn thẳng ra núi đồi Sa Pa. Góc bếp nhỏ có bếp điện và ấm siêu tốc để tự nấu mì hay pha trà gừng nóng. Mạng không dây ổn định để khách lên kế hoạch cho cung đường hôm sau.",
+  "amenity_codes": [
+   "balcony",
+   "kitchen",
+   "mountain_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 60,
+  "homestay_id": 19,
+  "name": "Phòng Đôi Ban Công Tả Van",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1000000,
+  "weekend_price": null,
+  "area_m2": 32.0,
+  "description": "Phòng đôi 32 mét vuông cho hai khách, gọn gàng và ấm áp với giường đôi, giá để giày leo núi và chỗ phơi đồ. Ban công hướng về cung đường xuống Tả Van, sáng sớm mây phủ trắng núi. Khách được dùng bể bơi nước ấm trong nhà của khu nhà bên cạnh để thư giãn chân, mạng không dây miễn phí.",
+  "amenity_codes": [
+   "balcony",
+   "mountain_view",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 61,
+  "homestay_id": 20,
+  "name": "Phòng Ba Người Hầu Thào",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1450000,
+  "weekend_price": 1900000,
+  "area_m2": 41.0,
+  "description": "Phòng ba người rộng 41 mét vuông với một giường đôi và một giường đơn, vách kính lớn trông ra những thửa ruộng bậc thang bản Hầu Thào. Chăn bông dày, sàn gỗ ấm, mạng không dây miễn phí. Có chỗ đỗ xe máy và ô tô trong sân, thú cưng ngoan được phép ở cùng chủ.",
+  "amenity_codes": [
+   "parking",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 62,
+  "homestay_id": 20,
+  "name": "Phòng Ba Người Ban Công Lúa",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1050000,
+  "weekend_price": 1450000,
+  "area_m2": 36.0,
+  "description": "Phòng ba người 36 mét vuông gồm ba giường đơn kê cạnh nhau, ban công nhỏ nhìn xuống ruộng lúa xanh mướt mùa hè và vàng óng mùa thu. Góc bếp riêng có bếp điện, ấm đun nước và bát đĩa để tự nấu bữa nhẹ. Mạng không dây ổn định, hợp nhóm bạn trẻ.",
+  "amenity_codes": [
+   "balcony",
+   "kitchen",
+   "wifi"
+  ]
+ },
+ {
+  "id": 63,
+  "homestay_id": 20,
+  "name": "Phòng Ba Người Kính Toàn Cảnh",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1200000,
+  "weekend_price": 1450000,
+  "area_m2": 48.0,
+  "description": "Phòng ba người rộng 48 mét vuông, ban công kính nhìn toàn cảnh thung lũng và núi rừng Hoàng Liên. Có điều hòa hai chiều, bếp riêng đầy đủ, mạng không dây tốc độ cao. Khách được dùng bể bơi nước ấm có mái che của khu nhà, thú cưng cũng được chào đón.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "kitchen",
+   "mountain_view",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 64,
+  "homestay_id": 21,
+  "name": "Phòng Nguyên Gian Nhà Sàn Bên Suối",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 2000000,
+  "weekend_price": null,
+  "area_m2": 77.0,
+  "description": "Không gian nguyên gian nhà sàn rộng bảy mươi bảy mét vuông, dành cho đoàn tối đa tám khách với đệm dày, màn mới và chăn ấm trải trên sàn gỗ. Ban công dài nhìn ra thung lũng, núi rừng và dòng suối trong vắt. Gian riêng có máy điều hòa hai chiều giữ ấm mùa đông, bếp để cả nhóm tự nấu, máy giặt và wifi. Rất hợp với đại gia đình hoặc nhóm bạn đông người.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "kitchen",
+   "mountain_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 65,
+  "homestay_id": 21,
+  "name": "Phòng Đôi Ban Công Nương Thảo Quả",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 800000,
+  "weekend_price": 1000000,
+  "area_m2": 39.0,
+  "description": "Phòng đôi ba mươi chín mét vuông cho hai khách, có ban công gỗ nhìn ra núi rừng và nương thảo quả xanh mướt. Phòng trang bị máy điều hòa hai chiều, chăn ấm và wifi. Ngay dưới nhà là bể ngâm dẫn nước suối, khách có thể thư giãn sau một ngày đi rừng. Thú cưng được chào đón, có sân cỏ rộng phía trước để các bé chạy chơi.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "mountain_view",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 66,
+  "homestay_id": 21,
+  "name": "Phòng Đơn Góc Vườn Ao Cá",
+  "room_type": "single",
+  "capacity": 1,
+  "price_per_night": 750000,
+  "weekend_price": null,
+  "area_m2": 30.0,
+  "description": "Phòng đơn ba mươi mét vuông dành cho một khách, cửa sổ nhìn ra vườn rau, ao cá và núi xa. Khách được dùng bếp riêng, buổi tối có thể nướng cá suối ngoài sân cùng chủ nhà. Phòng có máy giặt, wifi và chỗ đậu xe máy ngay chân nhà sàn. Cho phép mang theo thú cưng, rất hợp với người đi một mình muốn trải nghiệm đời sống bản địa.",
+  "amenity_codes": [
+   "bbq",
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 67,
+  "homestay_id": 22,
+  "name": "Phòng Đôi Dân Phượt",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 900000,
+  "weekend_price": 1150000,
+  "area_m2": 38.0,
+  "description": "Phòng đôi 38 m² gọn gàng cho hai người, đúng chất nghỉ chân sau một ngày leo đèo. Sáng ra có bữa sáng đơn giản với bánh mì, trứng và cà phê nóng. Khách được dùng hồ bơi nước ấm trong khuôn viên, máy giặt để giặt quần áo dính bùn sau chuyến trekking Mường Hoa. Có wifi và chỗ để xe máy có mái che an toàn.",
+  "amenity_codes": [
+   "breakfast",
+   "parking",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 68,
+  "homestay_id": 22,
+  "name": "Căn Nhà Nhóm Tám Người",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 2250000,
+  "weekend_price": null,
+  "area_m2": 71.0,
+  "description": "Căn rộng 71 m² cho nhóm tối đa tám người, phù hợp đoàn bạn đi phượt muốn ở chung cho vui. Bếp đầy đủ dụng cụ để tự nấu lẩu cá hồi, ban công nhìn ra ruộng bậc thang. Phòng có điều hòa hai chiều, wifi, chỗ đậu xe và được dùng hồ bơi nước ấm của homestay sau buổi chiều lạnh.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "kitchen",
+   "parking",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 69,
+  "homestay_id": 23,
+  "name": "Phòng Đôi Ngắm Đỉnh Hoàng Liên",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 950000,
+  "weekend_price": null,
+  "area_m2": 37.0,
+  "description": "Phòng đôi 37 m² trên tầng cao nhất của biệt thự, cửa kính lớn nhìn thẳng ra dãy Hoàng Liên Sơn, ngày trời quang có thể thấy mây vờn quanh các đỉnh núi. Giường đôi rộng, chăn lông dày giữ ấm trong những đêm sương lạnh của Sa Pa. Bữa sáng được phục vụ tại phòng ăn chung với món phở, bánh mì và trà nóng. Có chỗ đỗ xe trong khuôn viên và wifi ổn định.",
+  "amenity_codes": [
+   "breakfast",
+   "mountain_view",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 70,
+  "homestay_id": 23,
+  "name": "Phòng Đôi Bên Hồ Bơi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 550000,
+  "weekend_price": 750000,
+  "area_m2": 38.0,
+  "description": "Phòng đôi 38 m² ở tầng trệt, mở cửa ra là hồ bơi riêng của biệt thự, nước được làm ấm để khách có thể bơi cả những ngày se lạnh. Buổi tối khách có thể dùng khu nướng ngoài trời cạnh hồ, nướng thịt lợn bản và rau rừng mua ở chợ Sa Pa. Phòng có giường đôi êm, wifi mạnh, bãi đỗ xe ngay trong sân, thích hợp cho cặp đôi muốn kỳ nghỉ riêng tư.",
+  "amenity_codes": [
+   "bbq",
+   "parking",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 71,
+  "homestay_id": 24,
+  "name": "Phòng Đôi Ban Công Mường Hoa",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 900000,
+  "weekend_price": null,
+  "area_m2": 35.0,
+  "description": "Phòng đôi rộng 35 mét vuông dành cho hai khách, giường lớn, sàn gỗ ấm và ban công nhỏ nhìn ra phố. Phòng có điều hòa hai chiều, mạng không dây ổn định, thú cưng nhỏ được chào đón. Buổi tối khách có thể dùng khu nướng chung ở sân sau, xe máy hoặc ô tô được gửi miễn phí ngay tầng trệt tòa nhà.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "bbq",
+   "parking",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 72,
+  "homestay_id": 24,
+  "name": "Phòng Gia Đình Nóc Nhà Đông Dương",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1100000,
+  "weekend_price": 1500000,
+  "area_m2": 49.0,
+  "description": "Căn phòng gia đình 49 mét vuông cho tối đa bốn khách, gồm giường đôi và sofa giường rộng. Ban công hướng thẳng về đỉnh Phan Xi Păng, ngày trời trong thấy rõ cả đường cáp treo vắt qua thung lũng. Phòng có máy giặt riêng rất tiện cho gia đình có trẻ nhỏ, mạng không dây mạnh và chỗ đỗ xe ngay dưới tòa nhà.",
+  "amenity_codes": [
+   "balcony",
+   "mountain_view",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 73,
+  "homestay_id": 24,
+  "name": "Phòng Ba Người Sương Mây",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1500000,
+  "weekend_price": 2100000,
+  "area_m2": 47.0,
+  "description": "Phòng ba người rộng 47 mét vuông với một giường đôi và một giường đơn, phù hợp nhóm bạn nhỏ. Ban công thoáng, điều hòa hai chiều giữ ấm những đêm lạnh. Mỗi sáng có bữa sáng tại quán cà phê tầng trệt, chiều có thể bơi ở bể nước ấm trong nhà. Mạng không dây miễn phí và có chỗ gửi xe an toàn.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "breakfast",
+   "parking",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 74,
+  "homestay_id": 25,
+  "name": "Phòng ba người Hoa Giấy",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1150000,
+  "weekend_price": null,
+  "area_m2": 33.0,
+  "description": "Phòng dành cho ba khách với một giường đôi và một giường đơn, nằm giữa khu vườn hoa sứ và hoa giấy rực rỡ. Bếp nhỏ để gia đình tự nấu bữa trưa hoặc pha sữa cho bé. Tối có thể nướng thịt, nướng cá ngoài sân vườn. Có chỗ đậu xe ô tô, wifi ổn định. Từ đây đạp xe vào phố cổ Hội An chỉ mất khoảng mười phút.",
+  "amenity_codes": [
+   "bbq",
+   "kitchen",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 75,
+  "homestay_id": 25,
+  "name": "Phòng ba người Hướng Biển",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1250000,
+  "weekend_price": 1550000,
+  "area_m2": 40.0,
+  "description": "Phòng rộng bốn mươi mét vuông cho ba người, có điều hòa và cửa kính nhìn qua những rặng dừa về phía biển Cửa Đại xa xa. Ngay trước phòng là hồ bơi nhỏ giữa vườn hoa. Bếp riêng và khu nướng ngoài trời tiện cho gia đình tự nấu ăn. Khách được mang theo thú cưng, wifi phủ sóng khắp khuôn viên.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "kitchen",
+   "pet_friendly",
+   "pool",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 76,
+  "homestay_id": 26,
+  "name": "Phòng Đôi Sân Gốm",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 400000,
+  "weekend_price": null,
+  "area_m2": 26.0,
+  "description": "Phòng đôi nhỏ xinh rộng 26 mét vuông dành cho hai khách, cửa sổ mở ra khoảng sân trồng hoa giấy và kệ bày gốm Thanh Hà mộc mạc. Mỗi sáng có bữa sáng với mì Quảng hoặc bánh mì nóng. Phòng có máy giặt dùng chung, mạng không dây miễn phí, chỗ để xe trong sân an toàn cho gia đình đi xe máy.",
+  "amenity_codes": [
+   "breakfast",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 77,
+  "homestay_id": 26,
+  "name": "Phòng Đôi Ban Công Sông Thu Bồn",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 450000,
+  "weekend_price": 600000,
+  "area_m2": 26.0,
+  "description": "Phòng đôi rộng 26 mét vuông cho hai khách, ban công nhỏ nhìn ra dòng Thu Bồn chảy về phía biển Cửa Đại, chiều tà gió sông thổi mát rượi. Bữa sáng được phục vụ ngay trong vườn hoa. Có máy giặt, mạng không dây ổn định và chỗ gửi xe miễn phí, tiện đạp xe vào phố cổ chỉ vài phút.",
+  "amenity_codes": [
+   "balcony",
+   "breakfast",
+   "parking",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 78,
+  "homestay_id": 27,
+  "name": "Phòng Tập Thể Ngó Cửa Đại",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1250000,
+  "weekend_price": 1500000,
+  "area_m2": 57.0,
+  "description": "Phòng tập thể trên tầng hai cho sáu khách, ba giường tầng gỗ có rèm riêng và đèn đọc sách. Ban công rộng nhìn ra sông Thu Bồn, xa xa thấy dải biển ở cửa biển Cửa Đại lấp lánh buổi chiều. Phòng có điều hòa mát, wifi mạnh. Sáng sớm đứng ngoài ban công nghe gà tre gáy khắp trại và ngắm thuyền đánh cá về bến rất yên bình.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 79,
+  "homestay_id": 27,
+  "name": "Phòng Tập Thể Chuồng Gà Tre",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 950000,
+  "weekend_price": 1250000,
+  "area_m2": 58.0,
+  "description": "Phòng tập thể dưới tầng trệt dành cho sáu khách, sáu giường đơn kê thoáng, cửa mở thẳng ra vườn rau và khu nuôi gà tre. Khách được dùng máy giặt, có chỗ đỗ xe máy và xe đạp. Buổi sáng nhà phục vụ bữa sáng với bánh mì và rau vườn, tối có thể nướng thịt ngoài sân. Thú cưng được chào đón, rất hợp nhóm bạn đi cùng chó cưng.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "parking",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 80,
+  "homestay_id": 27,
+  "name": "Phòng Đơn Gác Dừa",
+  "room_type": "single",
+  "capacity": 1,
+  "price_per_night": 500000,
+  "weekend_price": 700000,
+  "area_m2": 32.0,
+  "description": "Phòng đơn riêng tư cho một khách, giường đơn rộng, bàn làm việc đặt cạnh cửa sổ. Ban công nhỏ nhìn ra rặng dừa nước và hướng cửa biển phía xa. Phòng có điều hòa, góc bếp riêng để tự nấu bữa tối với rau hái trong vườn trại, bữa sáng được chuẩn bị mỗi ngày. Wifi ổn định, thích hợp cho người đi một mình hoặc làm việc từ xa.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "breakfast",
+   "kitchen",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 81,
+  "homestay_id": 28,
+  "name": "Phòng Gia Đình Lớn Sông Hoài",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 1000000,
+  "weekend_price": 1400000,
+  "area_m2": 69.0,
+  "description": "Không gian rộng 69 mét vuông cho tối đa tám khách, gồm hai giường đôi, hai giường đơn và phòng sinh hoạt chung. Cửa sổ lớn nhìn ra dòng sông Hoài và xa hơn là hướng biển Cửa Đại. Phòng có điều hòa, bếp đầy đủ để cả đoàn nấu ăn, mạng không dây miễn phí và chào đón thú cưng đi cùng gia đình.",
+  "amenity_codes": [
+   "air_conditioning",
+   "kitchen",
+   "pet_friendly",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 82,
+  "homestay_id": 28,
+  "name": "Phòng Đôi Mái Ngói Âm Dương",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 450000,
+  "weekend_price": null,
+  "area_m2": 34.0,
+  "description": "Phòng đôi 34 mét vuông dành cho hai khách, trần gỗ lim và tường vàng đặc trưng phố Hội. Giường lớn, điều hòa mát, mạng không dây ổn định. Buổi tối khách có thể dùng khu nướng bên hồ bơi, vừa thưởng thức hải sản nướng vừa ngắm hoàng hôn buông trên mặt sông.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "wifi"
+  ]
+ },
+ {
+  "id": 83,
+  "homestay_id": 28,
+  "name": "Phòng Gia Đình Vườn Dừa",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 650000,
+  "weekend_price": null,
+  "area_m2": 48.0,
+  "description": "Phòng gia đình rộng 48 mét vuông cho tối đa bốn khách, một giường đôi và hai giường đơn, cửa sổ nhìn ra vườn dừa, chuối và khóm hoa giấy. Mỗi sáng có bữa sáng với cao lầu hoặc bánh mì Hội An. Có máy giặt tiện cho gia đình có trẻ nhỏ, chỗ đỗ xe trong sân và mạng không dây miễn phí.",
+  "amenity_codes": [
+   "breakfast",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 84,
+  "homestay_id": 28,
+  "name": "Phòng Đơn Ban Công Bến Đò",
+  "room_type": "single",
+  "capacity": 1,
+  "price_per_night": 400000,
+  "weekend_price": 500000,
+  "area_m2": 31.0,
+  "description": "Phòng đơn rộng 31 mét vuông dành cho một khách, ban công riêng nhìn ra bến đò Cẩm Nam và dòng sông chảy về hướng biển. Góc bếp nhỏ để pha cà phê, nấu món đơn giản. Mạng không dây tốc độ cao, bàn làm việc cạnh cửa sổ, rất hợp cho người đi một mình muốn yên tĩnh.",
+  "amenity_codes": [
+   "balcony",
+   "kitchen",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 85,
+  "homestay_id": 29,
+  "name": "Phòng Gia Đình Ban Công Phi Lao",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1650000,
+  "weekend_price": 2100000,
+  "area_m2": 51.0,
+  "description": "Phòng gia đình rộng năm mươi mốt mét vuông, phù hợp cho tối đa bốn khách với một giường đôi lớn và một giường đôi nhỏ. Ban công riêng nhìn ra rặng phi lao xanh rì, buổi chiều đón gió biển mát rượi. Sàn gạch bông, trần cao và cửa gỗ lớn mang phong cách nhiệt đới. Wifi ổn định khắp phòng, biệt thự có chỗ đậu xe ô tô ngay trong sân, rất tiện cho gia đình tự lái xe đến nghỉ.",
+  "amenity_codes": [
+   "balcony",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 86,
+  "homestay_id": 29,
+  "name": "Phòng Gia Đình Bếp Nhỏ Cửa Đại",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1150000,
+  "weekend_price": null,
+  "area_m2": 40.0,
+  "description": "Căn phòng gia đình bốn mươi mét vuông dành cho tối đa bốn khách, gồm hai giường đôi và góc bếp riêng với bếp điện, tủ lạnh, nồi chảo đầy đủ để hâm sữa cho bé hay nấu món hải sản mua từ chợ cá. Mỗi sáng có bữa sáng với bánh mì, mì Quảng hoặc cháo tùy ngày. Wifi mạnh, phòng mát mẻ nhờ nhiều cây xanh, rất hợp với gia đình có con nhỏ.",
+  "amenity_codes": [
+   "breakfast",
+   "kitchen",
+   "wifi"
+  ]
+ },
+ {
+  "id": 87,
+  "homestay_id": 29,
+  "name": "Phòng Đôi Hướng Biển Bên Hồ Bơi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 900000,
+  "weekend_price": 1200000,
+  "area_m2": 29.0,
+  "description": "Phòng đôi hai mươi chín mét vuông cho hai khách, có ban công tầng trên nhìn thấp thoáng ra biển Cửa Đại và ngay phía dưới là hồ bơi riêng của biệt thự. Phòng trang bị máy lạnh, giường đôi êm và wifi tốc độ cao. Bữa sáng được phục vụ tại hiên nhà. Phòng chào đón thú cưng nhỏ, cặp đôi có thể mang theo bạn bốn chân cùng tận hưởng kỳ nghỉ biển.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "breakfast",
+   "pet_friendly",
+   "pool",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 88,
+  "homestay_id": 29,
+  "name": "Phòng Tập Thể Gió Biển",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1850000,
+  "weekend_price": null,
+  "area_m2": 64.0,
+  "description": "Phòng tập thể rộng sáu mươi bốn mét vuông với sáu giường đơn, lý tưởng cho nhóm bạn đi nghỉ hè. Ban công dài hướng ra biển, sáng sớm có thể ngắm bình minh trên bãi cát trắng. Phòng có bếp chung để cả nhóm tự nấu hải sản, máy giặt tiện giặt đồ bơi sau mỗi lần tắm biển, cùng wifi phủ sóng khắp nơi. Không gian rộng rãi, thoáng gió, giường kê thưa đủ chỗ để hành lý.",
+  "amenity_codes": [
+   "balcony",
+   "kitchen",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 89,
+  "homestay_id": 30,
+  "name": "Phòng Gia Đình Bên Hồ Bơi",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1150000,
+  "weekend_price": 1350000,
+  "area_m2": 48.0,
+  "description": "Phòng gia đình 48 m² cho bốn người, mở cửa ra hồ bơi riêng của villa, xa xa là biển An Bàng xanh ngắt. Phòng có điều hòa, wifi, máy giặt và bếp đầy đủ để bố mẹ tự nấu cháo, luộc hải sản cho các con. Bữa sáng mỗi ngày gồm mì Quảng, bánh mì hoặc cao lầu. Đi bộ vài phút là ra bãi biển.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "kitchen",
+   "pool",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 90,
+  "homestay_id": 30,
+  "name": "Phòng Gia Đình Ban Công Biển",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1050000,
+  "weekend_price": null,
+  "area_m2": 54.0,
+  "description": "Phòng rộng 54 m² cho gia đình bốn người, ban công lớn nhìn thẳng ra biển An Bàng, sáng sớm ngắm bình minh, chiều tối ngắm thuyền đánh cá ra khơi. Phòng có điều hòa, wifi, bữa sáng mỗi ngày và chỗ đậu ô tô. Buổi tối cả nhà có thể nướng hải sản tại khu nướng ngoài sân villa, rất ấm cúng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "bbq",
+   "breakfast",
+   "parking",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 91,
+  "homestay_id": 31,
+  "name": "Phòng Gia Đình Đèn Lồng",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1300000,
+  "weekend_price": null,
+  "area_m2": 47.0,
+  "description": "Phòng gia đình rộng 47 mét vuông dành cho tối đa bốn khách, gồm hai giường đôi và trần treo những chiếc đèn lồng lụa do chủ nhà tự làm. Cửa sổ tầng hai nhìn về phía cánh đồng và dải biển Cửa Đại xa xa những hôm trời trong. Phòng có điều hòa mát, mạng không dây miễn phí, chỗ để xe máy trong sân rất tiện cho dân phượt.",
+  "amenity_codes": [
+   "air_conditioning",
+   "parking",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 92,
+  "homestay_id": 31,
+  "name": "Phòng Tập Thể Phố Hội",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1300000,
+  "weekend_price": 1550000,
+  "area_m2": 66.0,
+  "description": "Phòng tập thể rộng 66 mét vuông cho tối đa sáu khách, giường tầng gỗ có rèm che, ổ cắm và tủ khóa riêng. Sân thượng nhìn về phía biển Cửa Đại, tối cuối tuần thường có tiệc nướng chung. Khách được dùng bếp tự nấu, máy giặt, có bữa sáng bánh mì đơn giản, mạng không dây và chỗ gửi xe máy miễn phí.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "kitchen",
+   "parking",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 93,
+  "homestay_id": 32,
+  "name": "Gian Gia Đình Nhà Rường",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1250000,
+  "weekend_price": 1450000,
+  "area_m2": 51.0,
+  "description": "Gian phòng gia đình 51 m² trong ngôi nhà gỗ cổ được phục dựng, mái ngói âm dương, cột kèo chạm trổ tinh tế. Có hai giường lớn cho bốn khách, từ gác trên nhìn được về phía biển Cửa Đại xa xa. Gian bếp riêng để cả nhà tự nấu, sân sau có khu nướng ngoài trời. Có chỗ đỗ xe, wifi ổn định, rất hợp với gia đình muốn sống chậm kiểu Hội An xưa.",
+  "amenity_codes": [
+   "bbq",
+   "kitchen",
+   "parking",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 94,
+  "homestay_id": 32,
+  "name": "Phòng Ba Người Gác Gỗ",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 900000,
+  "weekend_price": 1200000,
+  "area_m2": 47.0,
+  "description": "Phòng ba người 47 m² trên gác gỗ, gồm một giường đôi và một giường đơn, khung cửa sổ hướng về phía biển. Sàn gỗ bóng, đồ nội thất mây tre đậm chất phố Hội. Mỗi sáng khách được phục vụ bữa sáng với cao lầu hoặc bánh mì, khu chung có máy giặt. Wifi ổn định, phù hợp với nhóm bạn hoặc gia đình nhỏ khám phá phố cổ.",
+  "amenity_codes": [
+   "breakfast",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 95,
+  "homestay_id": 32,
+  "name": "Phòng Ba Người Sân Giếng",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 750000,
+  "weekend_price": 1050000,
+  "area_m2": 38.0,
+  "description": "Phòng ba người 38 m² nằm cạnh sân giếng xưa, có một giường đôi và một giường đơn, cửa sổ phía trên nhìn ra hướng biển. Khách mang theo thú cưng được chào đón, sân có chỗ đỗ xe máy và ô tô. Wifi phủ khắp phòng. Không gian yên tĩnh, tường vàng rêu phong, rất hợp cho những ai yêu thích kiến trúc cổ và muốn chụp ảnh đẹp.",
+  "amenity_codes": [
+   "parking",
+   "pet_friendly",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 96,
+  "homestay_id": 33,
+  "name": "Phòng đôi Hoa Sứ",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 650000,
+  "weekend_price": null,
+  "area_m2": 26.0,
+  "description": "Phòng đôi xinh xắn dành cho hai người, nằm trên tầng hai và nhìn xuống khu vườn hoa sứ trắng. Từ ban công có thể thấy dải biển An Bàng xa xa sau cánh đồng rau Trà Quế. Phòng có bếp nhỏ để tự nấu món đơn giản, máy giặt dùng tiện lợi và wifi ổn định. Buổi sáng chủ nhà mang lên bữa sáng với cao lầu hoặc bánh mì Hội An.",
+  "amenity_codes": [
+   "balcony",
+   "breakfast",
+   "kitchen",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 97,
+  "homestay_id": 33,
+  "name": "Phòng đôi Bên Hồ Bơi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 400000,
+  "weekend_price": 500000,
+  "area_m2": 31.0,
+  "description": "Căn phòng đôi rộng rãi ở tầng trệt, mở cửa là ra ngay hồ bơi nhỏ giữa vườn. Phòng có điều hòa, giường lớn trải ga trắng và góc ngồi đọc sách. Nhà có chỗ đậu xe ô tô và xe máy, cho phép mang theo thú cưng nên rất hợp với các cặp đôi đi cùng cún nhỏ. Máy giặt và wifi miễn phí, đạp xe ra phố cổ chỉ mất khoảng mười lăm phút.",
+  "amenity_codes": [
+   "air_conditioning",
+   "parking",
+   "pet_friendly",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 98,
+  "homestay_id": 33,
+  "name": "Phòng gia đình Vườn Rau",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1350000,
+  "weekend_price": null,
+  "area_m2": 50.0,
+  "description": "Phòng gia đình cho bốn người với một giường đôi và hai giường đơn, không gian thoáng và nhiều ánh sáng tự nhiên. Ban công dài nhìn ra vườn hoa và thấp thoáng phía biển. Bếp riêng đầy đủ nồi niêu để cả nhà nấu với rau sạch hái từ làng Trà Quế. Có máy giặt, wifi và chỗ đậu xe rộng, rất tiện cho gia đình đi du lịch bằng ô tô.",
+  "amenity_codes": [
+   "balcony",
+   "kitchen",
+   "parking",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 99,
+  "homestay_id": 34,
+  "name": "Phòng Đơn Gác Thương Hội",
+  "room_type": "single",
+  "capacity": 1,
+  "price_per_night": 650000,
+  "weekend_price": 800000,
+  "area_m2": 26.0,
+  "description": "Phòng đơn dành cho một khách, nằm trên gác ngôi nhà cổ được phục dựng với xà gỗ chạm khắc và mái ngói âm dương. Giường đơn rộng, bàn viết kê cạnh cửa sổ chấn song. Từ sân thượng nhìn được dòng sông xuôi về phía cửa biển, chiều có gió mát. Khách được dùng bếp chung, bữa sáng phục vụ mỗi ngày, tối có thể nướng cá ở sân sau. Có chỗ gửi xe, wifi ổn định.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "kitchen",
+   "parking",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 100,
+  "homestay_id": 34,
+  "name": "Phòng Đôi Hiên Đèn Lồng",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 450000,
+  "weekend_price": null,
+  "area_m2": 40.0,
+  "description": "Phòng đôi rộng rãi với giường gỗ lớn, rèm lụa và những chiếc đèn lồng Hội An treo dọc hiên. Ban công gỗ nhìn ra mái ngói phố cổ, xa xa là dòng sông chảy về hướng biển, buổi tối đèn lồng thả sông lung linh. Khách có thể đặt bữa nướng nhỏ ở sân sau. Wifi phủ sóng tốt, phòng yên tĩnh dù chỉ cách khu phố đi bộ vài bước.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 101,
+  "homestay_id": 35,
+  "name": "Phòng kính đôi Ban Công Rau",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 600000,
+  "weekend_price": 700000,
+  "area_m2": 27.0,
+  "description": "Phòng kính dành cho hai người với ban công nhỏ nhìn ra làng rau Trà Quế xanh mướt, xa xa là dải biển An Bàng. Phòng có điều hòa nên trưa nắng vẫn mát mẻ, rèm dày che sáng khi cần. Giường đôi êm, ga trắng sạch sẽ, wifi ổn định. Buổi sáng mở cửa là nghe mùi rau húng, rau quế thơm lừng cả không gian.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 102,
+  "homestay_id": 35,
+  "name": "Phòng kính đôi Hồ Bơi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 600000,
+  "weekend_price": 850000,
+  "area_m2": 27.0,
+  "description": "Phòng kính đôi nằm sát hồ bơi giữa vườn, chỉ cần bước vài bước là có thể ngâm mình. Từ phòng nhìn qua cánh đồng rau về phía biển, hoàng hôn buông xuống rất đẹp. Máy giặt tiện lợi cho những ngày đi biển, wifi phủ sóng tốt. Không gian riêng tư, thích hợp cho cặp đôi muốn nghỉ ngơi ngoài phố cổ.",
+  "amenity_codes": [
+   "pool",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 103,
+  "homestay_id": 35,
+  "name": "Phòng kính đôi Sân Vườn",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1050000,
+  "weekend_price": 1300000,
+  "area_m2": 36.0,
+  "description": "Phòng đôi rộng nhất trong khu nhà kính, có sân vườn riêng để tối nướng thịt, nướng cá. Khách được mang theo thú cưng, có chỗ đậu xe ô tô trong khuôn viên. Hồ bơi chung ngay cạnh, máy giặt và wifi đầy đủ. Đạp xe vào phố cổ Hội An hoặc ra biển An Bàng đều chỉ mất khoảng mười lăm phút.",
+  "amenity_codes": [
+   "bbq",
+   "parking",
+   "pet_friendly",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 104,
+  "homestay_id": 36,
+  "name": "Phòng Ba Người Ban Công Rừng Dừa",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1100000,
+  "weekend_price": 1500000,
+  "area_m2": 42.0,
+  "description": "Phòng 42 m² cho ba khách, ban công nhìn ra rặng dừa nước Cẩm Thanh xanh mướt và hồ bơi riêng của biệt thự. Phòng có điều hòa, wifi, máy giặt tiện cho chuyến đi dài ngày. Mỗi sáng có bữa sáng với cao lầu hoặc mì Quảng. Có chỗ đậu xe, từ đây đạp xe vào phố cổ Hội An chỉ khoảng hai mươi phút.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "breakfast",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 105,
+  "homestay_id": 36,
+  "name": "Phòng Đơn Bếp Nhỏ",
+  "room_type": "single",
+  "capacity": 1,
+  "price_per_night": 300000,
+  "weekend_price": 350000,
+  "area_m2": 31.0,
+  "description": "Phòng đơn 31 m² ấm cúng cho người đi một mình, đặc biệt hợp với ai muốn ở lâu để làm việc từ xa. Phòng có điều hòa, wifi mạnh và bếp nhỏ để tự nấu món đơn giản. Bữa sáng được phục vụ mỗi ngày bên hồ bơi. Buổi chiều có thể đi bộ ra rừng dừa xem người dân chèo thuyền thúng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "kitchen",
+   "wifi"
+  ]
+ },
+ {
+  "id": 106,
+  "homestay_id": 36,
+  "name": "Phòng Đôi Lá Dừa",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 900000,
+  "weekend_price": 1050000,
+  "area_m2": 36.0,
+  "description": "Phòng đôi 36 m² cho cặp đôi, trang trí mộc mạc với mái lá dừa, đèn tre và chiếu cói. Phòng có điều hòa, wifi và máy giặt dùng riêng. Ngay bên ngoài là hồ bơi của biệt thự, buổi trưa nóng có thể ngâm mình thư giãn. Không gian yên tĩnh, cách xa tiếng ồn của khu phố cổ.",
+  "amenity_codes": [
+   "air_conditioning",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 107,
+  "homestay_id": 37,
+  "name": "Phòng Đôi Vườn Ngô",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 500000,
+  "weekend_price": 700000,
+  "area_m2": 29.0,
+  "description": "Phòng đôi 29 m² trong căn nhà đất trình tường, cửa sổ nhìn ra những nương ngô bám vách đá và núi non Mậu Duệ. Phòng có góc bếp nhỏ để khách tự nấu rau hái trong vườn, khu chung có máy giặt. Thú cưng được chào đón, sân có chỗ đỗ xe, hồ bơi nhỏ trong vườn cho những ngày hè nắng. Wifi ổn định, hợp với cặp đôi thích cuộc sống nông trại.",
+  "amenity_codes": [
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 108,
+  "homestay_id": 37,
+  "name": "Phòng Ba Người Chuồng Ngựa",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1000000,
+  "weekend_price": null,
+  "area_m2": 36.0,
+  "description": "Phòng ba người 36 m² với một giường đôi và một giường đơn, nằm gần khu nuôi ngựa và gà đen của gia đình. Cửa sổ nhìn ra núi đá và thung lũng. Mỗi sáng có bữa sáng với mèn mén, trứng gà vườn và trà nóng. Buổi tối có thể nướng thịt ở sân. Wifi ổn định, rất hợp cho gia đình nhỏ muốn cho trẻ con trải nghiệm đời sống nông trại vùng cao.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "mountain_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 109,
+  "homestay_id": 38,
+  "name": "Phòng Gia Đình Thung Lũng Lùng Khúy",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1800000,
+  "weekend_price": 2400000,
+  "area_m2": 52.0,
+  "description": "Phòng gia đình 52 m² mái kính, hai giường đôi, ban công rộng nhìn ra thung lũng và những dãy núi đá xám của Quản Bạ. Phòng có bếp riêng để cả nhà tự nấu, ngoài sân có khu nướng và hồ bơi nhỏ cho mùa hè. Thú cưng được chào đón. Wifi ổn định, phù hợp cho gia đình muốn nghỉ vài ngày gần hang Lùng Khúy.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "kitchen",
+   "mountain_view",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 110,
+  "homestay_id": 38,
+  "name": "Phòng Đôi Núi Đá",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 600000,
+  "weekend_price": 750000,
+  "area_m2": 41.0,
+  "description": "Phòng đôi 41 m² nằm sát triền núi, vách kính lớn nhìn thẳng ra núi đá tai mèo và ruộng bậc thang. Khách đi cùng chó mèo cứ yên tâm vì homestay chào đón thú cưng. Buổi tối có thể đăng ký nướng thịt ngoài sân, khu chung có máy giặt tiện cho dân phượt sau nhiều ngày rong ruổi. Wifi tốt, chăn bông dày cho những đêm lạnh.",
+  "amenity_codes": [
+   "bbq",
+   "mountain_view",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 111,
+  "homestay_id": 38,
+  "name": "Phòng Tập Thể Dân Phượt",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1700000,
+  "weekend_price": 2300000,
+  "area_m2": 58.0,
+  "description": "Phòng tập thể 58 m² với sáu giường tầng, mỗi giường có rèm che, ổ cắm và đèn đọc sách. Phòng có điều hòa hai chiều, sưởi ấm tốt trong những đêm mùa đông giá rét trên cao nguyên. Gian bếp chung đầy đủ nồi niêu để cả nhóm tự nấu mì, nấu lẩu. Wifi phủ khắp phòng, rất hợp cho nhóm bạn đi xe máy chinh phục cung đường Hà Giang.",
+  "amenity_codes": [
+   "air_conditioning",
+   "kitchen",
+   "wifi"
+  ]
+ },
+ {
+  "id": 112,
+  "homestay_id": 38,
+  "name": "Phòng Đôi Ban Công Nhỏ",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 800000,
+  "weekend_price": null,
+  "area_m2": 26.0,
+  "description": "Phòng đôi nhỏ xinh 26 m², giường đôi kê sát vách kính, ban công nhỏ đủ đặt hai chiếc ghế để ngồi uống trà ngắm mây trôi qua thung lũng. Phòng chào đón thú cưng, có wifi ổn định. Không gian gọn gàng, ấm áp, hợp với cặp đôi hoặc người đi một mình muốn nghỉ một đêm yên tĩnh trước khi tiếp tục hành trình lên Đồng Văn.",
+  "amenity_codes": [
+   "balcony",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 113,
+  "homestay_id": 39,
+  "name": "Phòng Đơn Gác Ngô",
+  "room_type": "single",
+  "capacity": 1,
+  "price_per_night": 850000,
+  "weekend_price": null,
+  "area_m2": 35.0,
+  "description": "Phòng đơn rộng rãi nằm trên gác của ngôi nhà trình tường được phục dựng, tường đất dày giữ ấm vào mùa đông và mát vào mùa hè. Giường gỗ đơn trải chăn bông thổ cẩm, góc bàn nhỏ để viết nhật ký hành trình. Ban công gỗ nhìn ra thung lũng Sủng Là và hàng rào đá. Tối có thể xuống sân nướng thịt cùng chủ nhà, ban ngày ngâm mình ở bể bơi nhỏ trong vườn. Có chỗ đỗ xe máy, wifi ổn định.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "parking",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 114,
+  "homestay_id": 39,
+  "name": "Phòng Gia Đình Sân Đá",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 700000,
+  "weekend_price": null,
+  "area_m2": 54.0,
+  "description": "Căn phòng lớn cho gia đình bốn người với hai giường đôi, sàn gỗ, mái ngói âm dương và cửa gỗ chạm hoa văn truyền thống của người Mông. Ban công rộng nhìn ra núi đá và nương hoa theo mùa. Phòng có bếp riêng để tự nấu nướng, sân lát đá có khu nướng ngoài trời và bể bơi nhỏ cho trẻ em. Chỗ đỗ ô tô trong sân, wifi phủ khắp nhà.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "kitchen",
+   "parking",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 115,
+  "homestay_id": 40,
+  "name": "Phòng Gia Đình Hoa Tam Giác Mạch",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1100000,
+  "weekend_price": 1500000,
+  "area_m2": 47.0,
+  "description": "Căn phòng rộng rãi dành cho gia đình bốn người, kê một giường đôi lớn và một giường đơn bằng gỗ thông, chăn bông dày ấm áp cho những đêm lạnh trên cao nguyên đá. Cửa phòng mở thẳng ra vườn hoa và bể bơi nhỏ trong khuôn viên, trẻ nhỏ có chỗ chạy nhảy thoải mái. Nhà cho phép mang theo thú cưng, sóng wifi ổn định khắp phòng để cả nhà tiện liên lạc.",
+  "amenity_codes": [
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 116,
+  "homestay_id": 40,
+  "name": "Phòng Đôi Sườn Núi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 900000,
+  "weekend_price": 1150000,
+  "area_m2": 42.0,
+  "description": "Phòng đôi ấm cúng với giường lớn trải ga trắng, cửa kính rộng nhìn thẳng ra những dãy núi đá tai mèo và thung lũng mờ sương mỗi sáng. Nội thất đơn giản bằng gỗ, thêm tấm thổ cẩm treo tường mang chút hồn vùng cao. Mỗi sáng nhà phục vụ bữa sáng với bánh cuốn trứng hoặc cháo ấu tẩu. Khách có thể ra bể bơi trong vườn hoa thư giãn, wifi mạnh để làm việc.",
+  "amenity_codes": [
+   "breakfast",
+   "mountain_view",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 117,
+  "homestay_id": 40,
+  "name": "Phòng Ba Người Ban Công Đá",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1300000,
+  "weekend_price": 1500000,
+  "area_m2": 34.0,
+  "description": "Phòng có một giường đôi và một giường đơn, phù hợp nhóm bạn hoặc gia đình nhỏ ba người. Ban công rộng nhìn ra núi, chiều tối ngồi uống trà ngắm hoàng hôn rất dễ chịu. Sân vườn có khu nướng ngoài trời để cả nhóm tự tổ chức tiệc thịt nướng, ngay cạnh bể bơi. Phòng có máy giặt dùng chung tiện cho chuyến đi dài ngày, chỗ đỗ xe máy và ô tô rộng rãi, wifi phủ khắp.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "mountain_view",
+   "parking",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 118,
+  "homestay_id": 40,
+  "name": "Phòng Đôi Mây Ngàn",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1000000,
+  "weekend_price": 1350000,
+  "area_m2": 31.0,
+  "description": "Phòng đôi gọn gàng, giường lớn êm, có điều hòa hai chiều giúp phòng luôn dễ chịu dù trời Hà Giang se lạnh hay nắng gắt giữa trưa. Cửa sổ hướng ra núi, buổi sáng mây trôi ngang lưng đồi. Khách được dùng khu nướng ngoài trời và bể bơi trong khuôn viên, xe được đỗ ngay trong sân có người trông. Wifi ổn định, thích hợp cho cặp đôi muốn nghỉ ngơi yên tĩnh sau những cung đường đèo.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "mountain_view",
+   "parking",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 119,
+  "homestay_id": 41,
+  "name": "Phòng Gia Đình Đá Xám",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1100000,
+  "weekend_price": 1300000,
+  "area_m2": 53.0,
+  "description": "Phòng gia đình rộng 53 m² với hai giường đôi, tường đá xếp kiểu nhà trình tường của người Mông, giữ ấm tốt vào những đêm lạnh trên cao nguyên. Cửa sổ lớn nhìn thẳng ra núi đá tai mèo. Bãi đỗ xe máy và ô tô ngay trước cửa, rất tiện cho dân phượt. Sáng có bữa sáng nóng, tối cả nhà có thể nướng thịt ở sân sau. Wifi đủ mạnh để gọi video về nhà.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "mountain_view",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 120,
+  "homestay_id": 41,
+  "name": "Phòng Đôi Mây Núi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1000000,
+  "weekend_price": 1250000,
+  "area_m2": 37.0,
+  "description": "Phòng đôi 37 m² gọn gàng, một giường lớn chăn dày, có máy điều hòa hai chiều để làm ấm khi trời rét hoặc làm mát vào trưa hè. Cửa sổ hướng ra dãy núi phía xa, buổi sáng thường thấy mây trôi qua thung lũng. Bữa sáng gồm phở hoặc bánh cuốn kèm trà nóng. Wifi ổn định, phù hợp với cặp đôi muốn nghỉ ngơi sau một ngày dài chạy xe đèo dốc.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "mountain_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 121,
+  "homestay_id": 41,
+  "name": "Phòng Đôi Ban Công Hoa Tam Giác Mạch",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 700000,
+  "weekend_price": 950000,
+  "area_m2": 42.0,
+  "description": "Phòng đôi rộng 42 m² có ban công gỗ nhìn ra thung lũng và núi đá, mùa thu có thể thấy những ruộng hoa tam giác mạch phía dưới. Phòng chào đón thú cưng nên khách đi cùng chó nhỏ cứ yên tâm. Bữa sáng được phục vụ mỗi ngày, buổi tối có thể đăng ký nướng thịt lợn bản quanh bếp than ngoài sân. Wifi phủ đến tận ban công.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "breakfast",
+   "mountain_view",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 122,
+  "homestay_id": 41,
+  "name": "Phòng Đôi Bên Hồ Bơi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 400000,
+  "weekend_price": 500000,
+  "area_m2": 36.0,
+  "description": "Phòng đôi 36 m² nằm ở tầng trệt, bước ra cửa là tới hồ bơi nhỏ ngoài trời, hợp nhất vào những ngày hè nắng gắt ở Hà Giang. Phòng có điều hòa, giường đôi rộng và cửa sổ nhìn ra núi. Buổi tối khách có thể dùng khu nướng chung cạnh hồ bơi để quây quần cùng bạn bè. Wifi mạnh, phòng yên tĩnh, thích hợp nghỉ lại một hai đêm trước khi đi tiếp cung đường Mã Pí Lèng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "mountain_view",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 123,
+  "homestay_id": 42,
+  "name": "Phòng Đôi Hoa Đào",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 350000,
+  "weekend_price": null,
+  "area_m2": 38.0,
+  "description": "Phòng đôi 38 m² trong ngôi nhà trình tường của người Dao, cửa sổ nhìn ra vườn đào và núi đá phía sau thôn Nậm Đăm. Phòng có điều hòa hai chiều, chăn bông dày cho những đêm đông giá rét. Mỗi sáng có bữa sáng nóng, khu chung có máy giặt, bãi đỗ xe ngay trong sân. Wifi ổn định, phù hợp với cặp đôi muốn tìm hiểu văn hóa bản làng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "mountain_view",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 124,
+  "homestay_id": 42,
+  "name": "Phòng Đôi Ban Công Có Bếp",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1050000,
+  "weekend_price": 1450000,
+  "area_m2": 37.0,
+  "description": "Phòng đôi 37 m² có ban công gỗ nhìn ra thung lũng và những ruộng ngô trên sườn núi. Góc bếp nhỏ đủ dụng cụ để khách tự nấu bữa tối hoặc pha trà nóng. Sân có chỗ đỗ xe máy và ô tô, wifi phủ tới ban công. Mùa xuân hoa đào nở quanh nhà, ngồi ban công uống trà là đủ thấy thư thái sau chặng đường dài.",
+  "amenity_codes": [
+   "balcony",
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 125,
+  "homestay_id": 42,
+  "name": "Phòng Đôi Vườn Hoa Cạnh Hồ Bơi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1150000,
+  "weekend_price": 1350000,
+  "area_m2": 37.0,
+  "description": "Phòng đôi 37 m² tầng trệt, mở cửa ra là vườn hoa và hồ bơi nhỏ, thích hợp cho những ngày hè nắng. Phòng có điều hòa, giường đôi rộng, cửa sổ nhìn ra núi. Khách mang theo thú cưng được chào đón. Bữa sáng phục vụ mỗi ngày, có bãi đỗ xe và wifi ổn định, tiện cho gia đình nhỏ tự lái xe lên Quản Bạ.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 126,
+  "homestay_id": 43,
+  "name": "Phòng Đôi Hoa Cải Vàng",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 850000,
+  "weekend_price": 1050000,
+  "area_m2": 28.0,
+  "description": "Phòng đôi 28 m² nhỏ xinh, cửa sổ nhìn ra vườn hoa cải vàng và núi đá Lùng Tám. Phòng có điều hòa hai chiều, góc bếp nhỏ để tự pha trà, nấu mì. Bữa sáng được phục vụ mỗi ngày, ban ngày khách có thể thư giãn ở hồ bơi nhỏ trong vườn. Thú cưng được chào đón, wifi ổn định, rất hợp cho cặp đôi đi cùng chó nhỏ.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "kitchen",
+   "mountain_view",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 127,
+  "homestay_id": 43,
+  "name": "Phòng Đôi Làng Lanh",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1150000,
+  "weekend_price": 1350000,
+  "area_m2": 35.0,
+  "description": "Phòng đôi 35 m² trang trí bằng vải lanh nhuộm chàm của làng dệt Lùng Tám, mang nét văn hóa người Mông. Cửa sổ lớn nhìn ra núi và dòng sông Nho Quế phía xa. Phòng có điều hòa, bếp nhỏ, bữa sáng hằng ngày và máy giặt ở khu chung. Wifi tốt, phù hợp cho cặp đôi muốn ở vài ngày để tìm hiểu nghề dệt lanh truyền thống.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "kitchen",
+   "mountain_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 128,
+  "homestay_id": 43,
+  "name": "Phòng Tập Thể Gia Đình Đông Người",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1950000,
+  "weekend_price": null,
+  "area_m2": 54.0,
+  "description": "Phòng tập thể 54 m² với sáu chỗ ngủ, chăn đệm dày dặn cho những đêm lạnh trên cao nguyên. Phù hợp cho đại gia đình hoặc nhóm bạn đi xe máy, có bãi đỗ xe rộng ngay trước sân. Mỗi sáng có bữa sáng nóng cho cả nhóm, thú cưng cũng được chào đón. Wifi phủ khắp phòng, nhà vệ sinh sạch sẽ có nước nóng.",
+  "amenity_codes": [
+   "breakfast",
+   "parking",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 129,
+  "homestay_id": 43,
+  "name": "Phòng Đôi Bên Hồ Bơi Nhìn Núi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 750000,
+  "weekend_price": 950000,
+  "area_m2": 41.0,
+  "description": "Phòng đôi 41 m² rộng rãi ở tầng trệt, nhìn thẳng ra dãy núi đá và vườn hoa, bước vài bước là tới hồ bơi. Phòng có điều hòa, giường lớn, bữa sáng mỗi ngày. Buổi tối khách có thể nướng thịt lợn bản, xúc xích ở khu nướng ngoài sân. Có chỗ đỗ ô tô, wifi mạnh, tiện cho gia đình nhỏ tự lái xe lên Hà Giang.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "breakfast",
+   "mountain_view",
+   "parking",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 130,
+  "homestay_id": 44,
+  "name": "Phòng Đôi Bờ Rào Đá",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 800000,
+  "weekend_price": 1100000,
+  "area_m2": 27.0,
+  "description": "Phòng đôi ấm cúng trong ngôi nhà trình tường hơn trăm năm tuổi ở Phố Cáo, tường đất vàng nâu, xà gỗ nguyên bản được giữ lại sau khi phục dựng. Giường đôi gỗ thông, chăn thổ cẩm dày. Phòng có điều hòa hai chiều, máy giặt dùng chung tiện cho người đi dài ngày. Tối có thể ra sân nướng thịt bên bờ rào đá. Wifi ổn định để gọi về nhà.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 131,
+  "homestay_id": 44,
+  "name": "Phòng Tập Thể Gác Lanh",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1600000,
+  "weekend_price": 1900000,
+  "area_m2": 56.0,
+  "description": "Phòng tập thể rộng dành cho sáu khách với ba giường tầng gỗ chắc chắn, mỗi giường có rèm vải lanh và đèn đọc sách. Cửa sổ lớn nhìn ra những ngọn núi đá vây quanh thung lũng Phố Cáo. Phòng có điều hòa, máy giặt, wifi tốt, mỗi sáng nhà dọn bữa sáng với bánh tam giác mạch và mèn mén. Rất hợp với nhóm bạn đi xe máy cung đường cực Bắc.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "mountain_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 132,
+  "homestay_id": 44,
+  "name": "Phòng Gia Đình Nương Ngô",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1250000,
+  "weekend_price": 1550000,
+  "area_m2": 42.0,
+  "description": "Phòng gia đình cho bốn người với hai giường đôi, sàn gỗ, cửa sổ hướng ra núi và những nương ngô xanh trên sườn đá. Khuôn viên có bể bơi nhỏ cho trẻ con vào những trưa hè nắng ấm, sân sau có bếp nướng để cả nhà quây quần buổi tối. Nội thất giữ nét truyền thống người Mông với khung dệt cũ và đồ đan tre. Wifi phủ khắp phòng.",
+  "amenity_codes": [
+   "bbq",
+   "mountain_view",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 133,
+  "homestay_id": 45,
+  "name": "Phòng Kính Đơn Ngắm Đèo",
+  "room_type": "single",
+  "capacity": 1,
+  "price_per_night": 650000,
+  "weekend_price": 850000,
+  "area_m2": 29.0,
+  "description": "Phòng kính 29 m² dành riêng cho một khách, hợp với người đi phượt một mình muốn ngắm trọn đèo Mã Pí Lèng. Ban công nhỏ để ngồi nhìn sông Nho Quế uốn lượn dưới vực sâu. Phòng có điều hòa, wifi, bữa sáng nóng hổi với phở hoặc bánh cuốn. Tối có khu nướng chung để giao lưu với khách khác, xe máy được để trong sân có mái che.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "bbq",
+   "breakfast",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 134,
+  "homestay_id": 45,
+  "name": "Phòng Kính Ba Người Thung Lũng",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1300000,
+  "weekend_price": 1600000,
+  "area_m2": 47.0,
+  "description": "Phòng 47 m² cho ba khách với vách kính lớn nhìn ra thung lũng và những dãy núi đá trùng điệp. Nằm trên giường cũng thấy được mây trôi qua đỉnh núi lúc bình minh. Phòng có wifi, chỗ đậu xe và khu nướng ngoài trời để nhóm bạn nướng thịt, ngô vào buổi tối se lạnh. Phù hợp với nhóm ba người đi chung một chuyến cung đường Hà Giang.",
+  "amenity_codes": [
+   "bbq",
+   "mountain_view",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 135,
+  "homestay_id": 46,
+  "name": "Bungalow Lớn Bến Sông",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 1150000,
+  "weekend_price": 1500000,
+  "area_m2": 66.0,
+  "description": "Căn bungalow lớn 66 m² cho tối đa tám khách, nằm sát bờ sông Lô, ban công rộng nhìn ra dòng sông và núi rừng phía bên kia. Có khu nướng ngoài trời để cả nhóm quây quần buổi tối, bãi đỗ xe rộng cho ô tô và xe máy. Thú cưng được chào đón. Wifi ổn định, rất hợp cho đại gia đình hoặc nhóm bạn đi chơi dài ngày ở thành phố Hà Giang.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 136,
+  "homestay_id": 46,
+  "name": "Bungalow Đôi Gió Sông",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 600000,
+  "weekend_price": 800000,
+  "area_m2": 32.0,
+  "description": "Bungalow đôi 32 m² gọn gàng, có điều hòa, giường lớn và cửa sổ đón gió sông mát lành. Mỗi sáng khách được phục vụ bữa sáng với phở chua hoặc bánh cuốn trứng. Buổi tối có thể đăng ký nướng cá sông ở khu nướng chung bên bờ. Wifi mạnh, phù hợp cho cặp đôi dừng chân một đêm trước khi bắt đầu cung đường lên cao nguyên đá.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "breakfast",
+   "wifi"
+  ]
+ },
+ {
+  "id": 137,
+  "homestay_id": 46,
+  "name": "Bungalow Gia Đình Bên Hồ Bơi",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1200000,
+  "weekend_price": 1550000,
+  "area_m2": 45.0,
+  "description": "Bungalow gia đình 45 m² với hai giường đôi, ban công nhìn ra núi và sông Lô, ngay cạnh hồ bơi trong khuôn viên. Thú cưng được chào đón, có chỗ đỗ xe ngay trước cửa. Wifi ổn định. Ban ngày trẻ con bơi lội, chiều tối cả nhà ngồi ban công ngắm hoàng hôn buông trên sông, rất phù hợp cho gia đình bốn người.",
+  "amenity_codes": [
+   "balcony",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 138,
+  "homestay_id": 47,
+  "name": "Bungalow Gia Đình Ngắm Núi",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 900000,
+  "weekend_price": 1050000,
+  "area_m2": 39.0,
+  "description": "Bungalow 39 m² cho gia đình bốn người, nằm trên bãi cát ven sông Nho Quế, cửa sổ nhìn ra vách núi dựng đứng. Phòng có điều hòa hai chiều giữ ấm những đêm lạnh, wifi và máy giặt. Sáng được phục vụ bữa sáng nóng với cháo ngô, bánh cuốn hoặc mì trứng. Một góc nghỉ yên bình giữa cao nguyên đá.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "mountain_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 139,
+  "homestay_id": 47,
+  "name": "Bungalow Đôi Hiên Sông",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 850000,
+  "weekend_price": 1100000,
+  "area_m2": 34.0,
+  "description": "Bungalow đôi 34 m² có ban công nhỏ hướng ra dòng sông xanh ngọc, hợp với cặp đôi muốn tận hưởng khoảng lặng giữa núi rừng. Phòng có wifi và máy giặt. Không có điều hòa nhưng chăn bông dày đủ ấm cho những đêm sương xuống. Buổi sáng ngồi ở hiên uống trà nhìn sương tan trên mặt sông rất thư thái.",
+  "amenity_codes": [
+   "balcony",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 140,
+  "homestay_id": 47,
+  "name": "Bungalow Gia Đình Bãi Cát",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1350000,
+  "weekend_price": 1600000,
+  "area_m2": 48.0,
+  "description": "Căn bungalow 48 m² rộng rãi cho bốn khách, bước ra cửa là bãi cát mịn ven sông. Bên trong bố trí hai giường lớn, chăn ấm, có wifi và máy giặt dùng riêng. Mỗi sáng có bữa sáng với đặc sản vùng cao. Trẻ nhỏ thích nhất là được chơi cát và xem thuyền chở khách qua lại hẻm Tu Sản.",
+  "amenity_codes": [
+   "breakfast",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 141,
+  "homestay_id": 47,
+  "name": "Bungalow Ba Người Hồ Bơi",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 850000,
+  "weekend_price": 1100000,
+  "area_m2": 47.0,
+  "description": "Bungalow 47 m² cho ba khách, có ban công, bếp nhỏ để tự nấu ăn và chỗ đậu xe máy ngay cạnh. Khách được dùng hồ bơi nhỏ của homestay vào những ngày nắng ấm. Có máy giặt, wifi, hợp với nhóm bạn đi cung đường Hà Giang muốn dừng chân vài hôm.",
+  "amenity_codes": [
+   "balcony",
+   "kitchen",
+   "parking",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 142,
+  "homestay_id": 48,
+  "name": "Gian Nhà Sàn Lớn Bếp Lửa",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 2500000,
+  "weekend_price": 3000000,
+  "area_m2": 65.0,
+  "description": "Gian nhà sàn gỗ rộng 65 m² dành cho nhóm tối đa tám người, sàn lát gỗ pơ mu thơm nhẹ. Ban công nhìn xuống thung lũng Lũng Cẩm, sáng sớm mây phủ trắng các nương ngô. Gian có điều hòa hai chiều cho mùa đông lạnh, wifi, máy giặt và khu nướng ngoài sân để nhóm quây quần nướng thịt trâu gác bếp. Có chỗ đậu xe ngay dưới chân nhà.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "bbq",
+   "mountain_view",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 143,
+  "homestay_id": 48,
+  "name": "Gian Nhà Sàn Hiên Rộng",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 2150000,
+  "weekend_price": null,
+  "area_m2": 69.0,
+  "description": "Căn nhà sàn 69 m² cho tối đa tám khách, bố trí đệm nằm kiểu truyền thống trải dài trên sàn gỗ, chăn bông dày ấm. Hiên ban công rộng là chỗ lý tưởng để cả nhóm ngồi uống trà, chơi đàn hát đến khuya. Phòng có điều hòa giữ ấm vào những đêm sương xuống và wifi ổn định để liên lạc với gia đình.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "wifi"
+  ]
+ },
+ {
+  "id": 144,
+  "homestay_id": 48,
+  "name": "Phòng Gia Đình Cửa Sổ Núi",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1300000,
+  "weekend_price": 1700000,
+  "area_m2": 52.0,
+  "description": "Phòng 52 m² cho gia đình bốn người với cửa sổ lớn nhìn thẳng ra dãy núi đá tai mèo. Thú cưng được phép ở cùng, có sân đất phía sau cho chúng chạy nhảy. Phòng có điều hòa, máy giặt, wifi, góc nướng riêng ngoài sân và chỗ để xe máy hoặc ô tô. Tối đến cả nhà có thể ngồi quanh bếp than nghe chủ nhà kể chuyện bản làng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 145,
+  "homestay_id": 49,
+  "name": "Phòng Tập Thể Gió Biển",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 2250000,
+  "weekend_price": null,
+  "area_m2": 65.0,
+  "description": "Phòng ngủ tập thể rộng 65 m² trên tầng sàn gỗ, bố trí sáu giường tầng chắc chắn, mỗi giường có rèm che và đèn đọc sách riêng. Từ hiên phòng nhìn ra biển phía xa, chiều tối gió mát thổi vào rất dễ chịu. Wifi phủ khắp nhà, sân sau có khu nướng ngoài trời cho cả nhóm quây quần. Homestay chào đón cả thú cưng, phù hợp nhóm bạn trẻ hoặc gia đình đi phượt cùng chó mèo.",
+  "amenity_codes": [
+   "bbq",
+   "pet_friendly",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 146,
+  "homestay_id": 49,
+  "name": "Phòng Ba Người Ban Công Rạch Tràm",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 750000,
+  "weekend_price": 1050000,
+  "area_m2": 40.0,
+  "description": "Phòng ba người rộng 40 m², sàn và vách gỗ mộc mạc đúng chất nhà sàn miền Tây. Có một giường đôi và một giường đơn, ban công nhỏ nhìn ra vườn dừa và rạch nước phía sau. Mỗi sáng khách được phục vụ bữa sáng tại nhà, sau đó có thể ra hồ bơi chung thư giãn. Phòng có wifi, khu vực chung có máy giặt rất tiện cho khách ở dài ngày.",
+  "amenity_codes": [
+   "balcony",
+   "breakfast",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 147,
+  "homestay_id": 49,
+  "name": "Phòng Ba Người Hướng Biển",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 650000,
+  "weekend_price": 850000,
+  "area_m2": 47.0,
+  "description": "Căn phòng rộng 47 m² dành cho tối đa ba khách, gồm một giường đôi lớn và một giường đơn kê sát cửa sổ hướng biển. Phòng có máy lạnh, rèm dày giúp ngủ ngon cả buổi trưa nắng gắt. Bữa sáng gồm các món quen thuộc như bún kèn, bánh canh hoặc bánh mì. Ban ngày khách có thể bơi ở hồ bơi chung, tối ngồi hiên ngắm hoàng hôn, wifi ổn định suốt ngày.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "pool",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 148,
+  "homestay_id": 49,
+  "name": "Phòng Đôi Hoàng Hôn",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 650000,
+  "weekend_price": null,
+  "area_m2": 38.0,
+  "description": "Phòng đôi 38 m² ấm cúng dành cho cặp đôi, giường lớn đặt cạnh khung cửa sổ gỗ nhìn ra biển. Phòng có máy lạnh, wifi và một góc bếp nhỏ để tự nấu món đơn giản hoặc pha cà phê buổi sáng. Bữa sáng vẫn được phục vụ mỗi ngày nếu khách không muốn nấu. Chỉ vài bước chân là tới hồ bơi chung, rất hợp cho kỳ nghỉ trăng mật nhẹ nhàng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "kitchen",
+   "pool",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 149,
+  "homestay_id": 50,
+  "name": "Phòng tập thể Sao Biển",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1850000,
+  "weekend_price": null,
+  "area_m2": 54.0,
+  "description": "Phòng tập thể rộng trên nhà sàn gỗ cho sáu người, có điều hòa mát và ban công dài đón gió biển Rạch Vẹm. Mỗi giường có rèm và ổ cắm riêng. Khách được mang theo chó mèo, sân cát trước nhà rộng để thú cưng chạy nhảy. Wifi ổn định. Đi bộ vài phút là tới bãi biển nổi tiếng với những chú sao biển đỏ nằm trên cát.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 150,
+  "homestay_id": 50,
+  "name": "Phòng đôi Hoàng Hôn Rạch Vẹm",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1000000,
+  "weekend_price": 1150000,
+  "area_m2": 41.0,
+  "description": "Phòng đôi rộng rãi hướng thẳng ra biển, ban công gỗ là chỗ lý tưởng ngắm hoàng hôn buông xuống mặt nước phía tây bắc đảo. Nội thất mộc mạc, giường lớn với màn trắng. Khách được mang theo thú cưng, có chỗ đậu xe ngay dưới nhà sàn. Wifi phủ sóng tốt, không gian yên tĩnh hợp cho cặp đôi.",
+  "amenity_codes": [
+   "balcony",
+   "parking",
+   "pet_friendly",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 151,
+  "homestay_id": 50,
+  "name": "Phòng đôi Hiên Dừa",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1000000,
+  "weekend_price": 1300000,
+  "area_m2": 35.0,
+  "description": "Phòng đôi ấm cúng nằm phía sau nhà sàn, ban công nhỏ nhìn ra hàng dừa xanh và vườn cây. Có máy giặt tiện cho khách ở dài ngày, wifi ổn định để làm việc từ xa. Khách có thể mang theo thú cưng. Không gian thoáng mát, buổi tối nghe tiếng sóng vỗ xa xa, rất dễ ngủ.",
+  "amenity_codes": [
+   "balcony",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 152,
+  "homestay_id": 51,
+  "name": "Phòng tập thể Gió Gành",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 750000,
+  "weekend_price": null,
+  "area_m2": 59.0,
+  "description": "Phòng tập thể rộng rãi với sáu giường tầng bằng gỗ thông, phù hợp cho nhóm bạn đi phượt Phú Quốc. Cửa sổ lớn nhìn thẳng ra biển Gành Dầu, chiều nào cũng ngắm được hoàng hôn. Sáng có bữa sáng đơn giản, tối có thể đặt tiệc nướng ngoài sân. Nhà có chỗ đậu xe máy, máy giặt dùng chung và wifi ổn định. Thú cưng nhỏ được chào đón nếu báo trước với chủ nhà.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "parking",
+   "pet_friendly",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 153,
+  "homestay_id": 51,
+  "name": "Phòng tập thể Ban Công Thông",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 700000,
+  "weekend_price": 800000,
+  "area_m2": 54.0,
+  "description": "Căn phòng tập thể dành cho sáu khách, sàn gỗ ấm áp và có điều hòa mát lạnh cho những trưa nắng gắt ở đảo. Ban công rộng nhìn ra biển, buổi sáng ngồi uống cà phê nghe tiếng gió lùa qua hàng cây rất dễ chịu. Bữa sáng được phục vụ mỗi ngày. Khách có thể xuống hồ bơi của nhà để ngâm mình sau một ngày đi chơi, wifi phủ khắp phòng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "breakfast",
+   "pool",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 154,
+  "homestay_id": 51,
+  "name": "Phòng tập thể Hoàng Hôn",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1500000,
+  "weekend_price": 1750000,
+  "area_m2": 60.0,
+  "description": "Phòng rộng sáu mươi mét vuông, bố trí sáu chỗ ngủ riêng có rèm che, mỗi giường đều có đèn đọc sách và ổ cắm. Điều hòa chạy êm, ban công hướng tây nên ngắm hoàng hôn trên biển rất đẹp. Bữa sáng gồm bánh mì, trái cây và cà phê. Phòng hợp với nhóm bạn hoặc khách đi một mình muốn làm quen thêm người mới, wifi mạnh để làm việc từ xa.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "breakfast",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 155,
+  "homestay_id": 51,
+  "name": "Phòng gia đình Nhà Gỗ",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1250000,
+  "weekend_price": null,
+  "area_m2": 50.0,
+  "description": "Phòng gia đình dành cho bốn người, gồm một giường đôi lớn và một giường tầng cho các bé. Nội thất gỗ mộc mạc, có điều hòa và cửa kính nhìn ra biển xanh. Ngay gần phòng là hồ bơi để trẻ con vui chơi, bố mẹ có thể ngồi trông từ hiên. Máy giặt riêng giúp cả nhà tiện giặt đồ đi biển, wifi ổn định để xem phim buổi tối.",
+  "amenity_codes": [
+   "air_conditioning",
+   "pool",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 156,
+  "homestay_id": 52,
+  "name": "Phòng đôi Mái Tre",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 750000,
+  "weekend_price": 900000,
+  "area_m2": 27.0,
+  "description": "Phòng đôi gọn gàng trong ngôi nhà sàn tre, mái lợp lá dừa nước theo kiểu xưa của vùng Cửa Cạn. Bên trong có điều hòa mát lạnh, giường đôi êm và màn tuyn trắng. Buổi sáng chủ nhà dọn bữa sáng với bánh canh ghẹ hoặc bánh mì, kèm ly cà phê sữa đá. Wifi ổn định, phòng hợp với cặp đôi muốn tìm nơi yên tĩnh xa khu trung tâm.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "wifi"
+  ]
+ },
+ {
+  "id": 157,
+  "homestay_id": 52,
+  "name": "Phòng gia đình Cửa Sông",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1150000,
+  "weekend_price": 1500000,
+  "area_m2": 42.0,
+  "description": "Phòng gia đình cho bốn người, gồm một giường đôi và một giường tầng, có điều hòa và wifi. Ban công gỗ rộng nhìn ra phía biển nơi sông Cửa Cạn đổ ra, chiều ngồi ngắm thuyền đánh cá về bến rất thú vị. Phòng có bếp nhỏ để nấu cháo cho các bé, tối cả nhà có thể nướng hải sản ngay dưới sân nhà sàn.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "bbq",
+   "kitchen",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 158,
+  "homestay_id": 52,
+  "name": "Phòng đôi Hiên Hồ Bơi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 750000,
+  "weekend_price": null,
+  "area_m2": 32.0,
+  "description": "Phòng đôi rộng rãi ở góc nhà sàn, ban công hướng xuống hồ bơi nhỏ nằm giữa vườn dừa. Phòng có điều hòa, máy giặt riêng tiện cho khách ở dài ngày, wifi mạnh để làm việc. Nội thất tre nứa mộc mạc nhưng sạch sẽ, đèn vàng ấm áp. Buổi trưa nắng có thể ngâm mình dưới hồ, tối ra hiên nghe tiếng ếch nhái và côn trùng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 159,
+  "homestay_id": 53,
+  "name": "Tổ kính tập thể Rừng Xanh",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 900000,
+  "weekend_price": null,
+  "area_m2": 66.0,
+  "description": "Căn phòng tập thể bằng kính dành cho sáu người, nằm trên sườn đồi phía đông đảo. Nằm trên giường có thể nhìn xuyên qua tán rừng xuống làng chài Hàm Ninh và mặt biển lấp lánh. Có bếp chung để cả nhóm tự nấu, tối đốt than nướng hải sản ngoài sân. Hồ bơi nhỏ giữa rừng cây, wifi ổn định, rất hợp với nhóm bạn trẻ.",
+  "amenity_codes": [
+   "bbq",
+   "kitchen",
+   "pool",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 160,
+  "homestay_id": 53,
+  "name": "Tổ kính đôi Ban Công Biển",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 950000,
+  "weekend_price": null,
+  "area_m2": 39.0,
+  "description": "Phòng đôi vách kính với ban công gỗ nhô ra giữa tán cây, đón bình minh trên biển Hàm Ninh mỗi sáng. Bếp nhỏ và máy giặt riêng tiện cho kỳ nghỉ dài. Khách được mang theo thú cưng, có chỗ đậu xe máy và ô tô ngay dưới chân đồi. Wifi mạnh, không gian riêng tư, phù hợp cho cặp đôi tìm sự yên tĩnh.",
+  "amenity_codes": [
+   "balcony",
+   "kitchen",
+   "parking",
+   "pet_friendly",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 161,
+  "homestay_id": 54,
+  "name": "Chòi Gỗ Đôi Bên Hồ Bơi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 350000,
+  "weekend_price": 400000,
+  "area_m2": 41.0,
+  "description": "Chòi gỗ 41 m² cho hai người, nép mình giữa tán rừng xanh gần suối Tranh. Bên trong có điều hòa, wifi và bếp nhỏ để tự nấu bữa tối nhẹ nhàng. Mỗi sáng có bữa sáng với bánh mì, trứng và cà phê phin. Hồ bơi chung chỉ cách vài bước chân, chỗ đậu xe ngay trước cửa chòi, rất tiện cho cặp đôi thuê xe khám phá đảo.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "kitchen",
+   "parking",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 162,
+  "homestay_id": 54,
+  "name": "Chòi Đơn Ban Công Ngắm Biển",
+  "room_type": "single",
+  "capacity": 1,
+  "price_per_night": 500000,
+  "weekend_price": null,
+  "area_m2": 24.0,
+  "description": "Chòi gỗ nhỏ 24 m² cho một khách, ban công nhìn qua ngọn cây ra phía biển xa xa. Phòng có wifi, máy giặt dùng chung, bữa sáng mỗi ngày và được dùng hồ bơi của homestay. Thú cưng có thể ở cùng, thích hợp cho người đi một mình cùng bạn bốn chân muốn sống chậm vài ngày giữa thiên nhiên.",
+  "amenity_codes": [
+   "balcony",
+   "breakfast",
+   "pet_friendly",
+   "pool",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 163,
+  "homestay_id": 54,
+  "name": "Chòi Gia Đình Hướng Biển",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1000000,
+  "weekend_price": 1300000,
+  "area_m2": 47.0,
+  "description": "Chòi gỗ rộng 47 m² cho gia đình bốn người, có hai giường lớn và khung cửa sổ hướng ra biển. Phòng có wifi, máy giặt, chỗ đậu xe ô tô trong khuôn viên. Chủ nhà chào đón thú cưng nên cả nhà có thể mang theo chó mèo. Không gian rừng cây xanh mát, trẻ nhỏ được chạy nhảy thoải mái quanh sân.",
+  "amenity_codes": [
+   "parking",
+   "pet_friendly",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 164,
+  "homestay_id": 55,
+  "name": "Phòng Đôi Giàn Tiêu",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 600000,
+  "weekend_price": null,
+  "area_m2": 26.0,
+  "description": "Phòng đôi nhỏ xinh nằm sát vườn tiêu, giường gỗ lớn với màn tuyn trắng, sàn gạch mát chân. Cửa sổ nhìn ra những trụ tiêu xanh và vạt rau thơm do chủ nhà tự trồng. Sáng sớm nghe gà gáy, chiều có thể theo chủ nhà đi cho dê ăn. Nhà có máy giặt dùng chung, chỗ đỗ xe máy trong sân và wifi ổn định để khách liên lạc.",
+  "amenity_codes": [
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 165,
+  "homestay_id": 55,
+  "name": "Phòng Đôi Ngó Biển",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 400000,
+  "weekend_price": 500000,
+  "area_m2": 33.0,
+  "description": "Phòng đôi rộng rãi trên tầng hai của nhà vườn, giường lớn đặt cạnh cửa kính, từ xa nhìn thấy dải biển xanh phía sau hàng dừa. Nội thất mộc mạc bằng gỗ và mây tre, rèm vải lanh màu be. Nhà chào đón thú cưng nên khách có thể mang chó theo, sân vườn rộng cho chúng chạy nhảy. Có chỗ để xe ô tô và xe máy, wifi mạnh khắp phòng.",
+  "amenity_codes": [
+   "parking",
+   "pet_friendly",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 166,
+  "homestay_id": 55,
+  "name": "Phòng Ba Người Bên Hồ Bơi",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1250000,
+  "weekend_price": null,
+  "area_m2": 42.0,
+  "description": "Phòng dành cho ba khách với một giường đôi và một giường đơn, cửa mở ra ngay hồ bơi nhỏ giữa vườn cây ăn trái. Phòng có điều hòa mát, góc bếp riêng với bếp điện, tủ lạnh và đủ nồi chảo để nấu rau vừa hái hay cá mua ở chợ Dương Đông. Buổi chiều bơi xong ngồi hiên ngắm vườn rất thư thái. Wifi phủ sóng tốt, hợp với gia đình nhỏ.",
+  "amenity_codes": [
+   "air_conditioning",
+   "kitchen",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 167,
+  "homestay_id": 56,
+  "name": "Bungalow Đôi Gió Biển",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 600000,
+  "weekend_price": 850000,
+  "area_m2": 38.0,
+  "description": "Căn bungalow mái lá dành cho hai người, rộng 38 m², nằm cách bãi cát chỉ vài bước chân. Ban công nhỏ phía trước đặt hai chiếc ghế mây để ngồi nghe sóng vỗ buổi sáng. Phòng có wifi ổn định, máy giặt dùng chung ngay cạnh để giặt đồ bơi sau khi tắm biển. Khách đi xe máy hoặc ô tô đều có chỗ đậu xe rộng rãi trong khuôn viên.",
+  "amenity_codes": [
+   "balcony",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 168,
+  "homestay_id": 56,
+  "name": "Bungalow Gia Đình Hồ Bơi",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 950000,
+  "weekend_price": 1150000,
+  "area_m2": 42.0,
+  "description": "Bungalow 42 m² cho gia đình tối đa bốn người, quay mặt ra hồ bơi chung giữa vườn dừa. Bên trong có bếp nhỏ đủ nồi niêu để tự nấu cháo cho bé hay luộc hải sản mua ở chợ Dương Đông. Buổi tối cả nhà có thể nướng cá, mực ngay khu nướng ngoài hiên. Ban công thoáng, có máy giặt và wifi miễn phí, rất tiện cho kỳ nghỉ dài ngày.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "kitchen",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 169,
+  "homestay_id": 56,
+  "name": "Bungalow Hướng Biển Thú Cưng",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1750000,
+  "weekend_price": 2450000,
+  "area_m2": 40.0,
+  "description": "Căn bungalow 40 m² cho bốn khách với cửa kính lớn nhìn thẳng ra biển, chiều chiều ngắm hoàng hôn đỏ rực ngay trên giường. Chủ nhà chào đón cả chó mèo, thú cưng thoải mái chạy trên bãi cát trước cửa. Góc nướng ngoài trời thích hợp cho bữa tối gia đình, có máy giặt và wifi dùng thoải mái suốt thời gian lưu trú.",
+  "amenity_codes": [
+   "bbq",
+   "pet_friendly",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 170,
+  "homestay_id": 56,
+  "name": "Phòng Tập Thể Sáu Giường",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 2200000,
+  "weekend_price": 2950000,
+  "area_m2": 51.0,
+  "description": "Phòng tập thể rộng 51 m² với sáu giường đơn, hợp cho nhóm bạn đi phượt hoặc khách lẻ muốn tiết kiệm. Phòng có điều hòa mát lạnh, mỗi giường kèm ổ cắm và đèn đọc sách riêng. Wifi phủ khắp phòng, có chỗ để xe máy ngay cổng. Nhóm nào mang theo thú cưng cũng được chào đón, miễn giữ vệ sinh chung cho mọi người.",
+  "amenity_codes": [
+   "air_conditioning",
+   "parking",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 171,
+  "homestay_id": 57,
+  "name": "Căn Hộ Lớn Ban Công Dương Đông",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 900000,
+  "weekend_price": null,
+  "area_m2": 68.0,
+  "description": "Căn hộ lớn 68 m² cho tối đa tám khách, gồm nhiều giường và phòng khách rộng, thiết kế hiện đại tông trắng gỗ sáng. Ban công dài nhìn xuống phố Dương Đông nhộn nhịp, đi bộ vài phút là tới chợ đêm. Homestay chào đón thú cưng, wifi mạnh phủ khắp căn hộ. Phù hợp với đại gia đình hoặc nhóm bạn đông người muốn ở trung tâm thuận tiện đi lại.",
+  "amenity_codes": [
+   "balcony",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 172,
+  "homestay_id": 57,
+  "name": "Studio Đôi Hướng Biển",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 550000,
+  "weekend_price": 650000,
+  "area_m2": 41.0,
+  "description": "Studio đôi 41 m² có ban công nhìn ra biển, chiều tối ngắm hoàng hôn trên bãi Trường rất đẹp. Mỗi sáng khách được phục vụ bữa sáng, ban ngày có thể bơi ở hồ bơi trên sân thượng. Khu chung có máy giặt và khu nướng ngoài trời. Nội thất hiện đại, giường lớn êm, wifi ổn định, rất hợp cho cặp đôi hoặc người làm việc từ xa.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "breakfast",
+   "pool",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 173,
+  "homestay_id": 57,
+  "name": "Studio Nắng Mai",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1050000,
+  "weekend_price": null,
+  "area_m2": 33.0,
+  "description": "Studio đôi 33 m² nhỏ xinh, cửa sổ hướng biển đón nắng sớm. Khách có thể mang theo thú cưng, bữa sáng được phục vụ hằng ngày. Hồ bơi chung và khu nướng trên sân thượng là chỗ lý tưởng để thư giãn buổi tối. Wifi mạnh, vị trí gần trung tâm Dương Đông nên tiện ghé dinh Cậu, chợ đêm và các quán hải sản.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "pet_friendly",
+   "pool",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 174,
+  "homestay_id": 58,
+  "name": "Phòng Đôi Ban Công Rừng Tràm",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 500000,
+  "weekend_price": 650000,
+  "area_m2": 41.0,
+  "description": "Phòng đôi 41 m² làm hoàn toàn bằng gỗ, mùi gỗ thơm nhẹ và cảm giác ấm cúng. Ban công rộng nhìn ra rừng tràm xanh mát, sáng sớm nghe chim hót ríu rít. Bữa sáng được phục vụ mỗi ngày, tối có thể nướng cá, mực ở khu nướng ngoài vườn. Phòng không có máy lạnh nhưng nhờ bóng cây và gió rừng nên khá mát, wifi phủ ổn định.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "breakfast",
+   "wifi"
+  ]
+ },
+ {
+  "id": 175,
+  "homestay_id": 58,
+  "name": "Biệt Thự Gỗ Gành Dầu",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 2300000,
+  "weekend_price": 2750000,
+  "area_m2": 63.0,
+  "description": "Căn biệt thự gỗ rộng 63 m² dành cho nhóm tối đa tám khách, gồm các phòng ngủ có máy lạnh và phòng sinh hoạt chung rộng rãi. Từ hiên nhìn ra biển Gành Dầu, chiều chiều ngắm hoàng hôn rất đẹp. Biệt thự có hồ bơi, khu nướng ngoài trời và bữa sáng cho cả nhóm. Wifi mạnh, thích hợp cho đại gia đình hoặc nhóm bạn tổ chức chuyến đi dài ngày.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "breakfast",
+   "pool",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 176,
+  "homestay_id": 58,
+  "name": "Phòng Ba Người Gió Biển",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1350000,
+  "weekend_price": 1850000,
+  "area_m2": 39.0,
+  "description": "Phòng ba người 39 m² với một giường đôi và một giường đơn, cửa sổ nhìn ra phía biển xa xa qua những hàng tràm. Phòng mát nhờ gió biển, có wifi, khu vực chung có máy giặt để khách giặt đồ bơi sau mỗi chuyến tắm biển. Sân có chỗ đỗ xe máy và ô tô. Phù hợp với gia đình nhỏ hoặc nhóm bạn ba người muốn khám phá phía bắc đảo.",
+  "amenity_codes": [
+   "parking",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 177,
+  "homestay_id": 59,
+  "name": "Phòng gia đình Làng Chài",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1750000,
+  "weekend_price": null,
+  "area_m2": 54.0,
+  "description": "Phòng gia đình bốn người trên nhà sàn gỗ, cửa sổ lớn nhìn ra biển Hàm Ninh và những cọc gỗ dẫn ra cầu tàu. Phòng có điều hòa, máy giặt và wifi. Ngay dưới nhà là hồ bơi nhỏ cho trẻ con vẫy vùng. Chủ nhà cho phép mang theo thú cưng, có chỗ đậu xe rộng nên gia đình đi ô tô tự lái rất thuận tiện.",
+  "amenity_codes": [
+   "air_conditioning",
+   "parking",
+   "pet_friendly",
+   "pool",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 178,
+  "homestay_id": 59,
+  "name": "Phòng gia đình Ghẹ Nướng",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1250000,
+  "weekend_price": 1600000,
+  "area_m2": 54.0,
+  "description": "Phòng gia đình dành cho bốn khách với ban công gỗ nhìn ra vịnh, sáng sớm thấy ngư dân kéo lưới ngoài xa. Phòng có điều hòa, bếp nhỏ đủ nồi chảo, wifi ổn định. Buổi tối cả nhà có thể mua ghẹ Hàm Ninh ở chợ làng rồi nướng ngay ngoài sân. Có chỗ đậu xe ô tô và xe máy trong khuôn viên.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "bbq",
+   "kitchen",
+   "parking",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 179,
+  "homestay_id": 59,
+  "name": "Phòng đôi Hiên Biển",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 650000,
+  "weekend_price": null,
+  "area_m2": 33.0,
+  "description": "Phòng đôi nhỏ xinh dành cho hai người, sàn gỗ bóng và cửa sổ nhìn thẳng ra mặt biển phẳng lặng phía đông đảo. Sáng ra mặt trời mọc ngay trước mắt, rất hợp cho các cặp đôi. Bữa sáng gồm bún kèn hoặc bánh mì, ăn ngay hiên nhà. Máy giặt dùng chung tiện lợi, wifi phủ sóng đầy đủ trong phòng.",
+  "amenity_codes": [
+   "breakfast",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 180,
+  "homestay_id": 59,
+  "name": "Nhà sàn nguyên căn Hàm Ninh",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 1350000,
+  "weekend_price": 1850000,
+  "area_m2": 77.0,
+  "description": "Nguyên căn nhà sàn rộng rãi dành cho nhóm tối đa tám người, gồm nhiều góc ngủ và một gian sinh hoạt chung lớn. Ban công dài chạy quanh nhà, đứng đâu cũng thấy biển. Bếp đầy đủ để cả nhóm tự nấu hải sản tươi mua từ làng chài, có máy giặt và wifi mạnh. Phù hợp cho đại gia đình hoặc nhóm bạn muốn ở chung không gian riêng tư.",
+  "amenity_codes": [
+   "kitchen",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 181,
+  "homestay_id": 60,
+  "name": "Lán Gỗ Ba Người Cạnh Hồ Bơi",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1350000,
+  "weekend_price": 1750000,
+  "area_m2": 47.0,
+  "description": "Lán gỗ 47 m² cho ba khách, nằm dưới tán rừng dương rì rào gió biển Hàm Ninh. Ngay trước cửa là hồ bơi chung, trưa nắng có thể nhảy xuống ngâm mình. Phòng có wifi, chủ nhà chào đón thú cưng nên bạn có thể mang theo chó mèo. Không gian mộc mạc, thoáng mát, thích hợp nhóm bạn nhỏ thích sự giản dị.",
+  "amenity_codes": [
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 182,
+  "homestay_id": 60,
+  "name": "Lán Đôi Ngắm Biển Hàm Ninh",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1150000,
+  "weekend_price": 1400000,
+  "area_m2": 32.0,
+  "description": "Lán gỗ 32 m² cho cặp đôi, cửa sổ nhìn ra biển Hàm Ninh với những cọc gỗ của làng chài. Mỗi sáng có bữa sáng với bánh mì, cà phê, tối có khu nướng để tự nướng ghẹ, nhum mua từ làng chài ngay gần đó. Có wifi miễn phí, đêm ngủ nghe tiếng gió thổi qua rừng dương.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 183,
+  "homestay_id": 60,
+  "name": "Lán Gỗ Ba Người Ban Công Biển",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1250000,
+  "weekend_price": null,
+  "area_m2": 44.0,
+  "description": "Lán gỗ 44 m² cho ba khách, đầy đủ tiện nghi nhất trong homestay. Ban công hướng biển để ngắm bình minh, phòng có điều hòa, bếp riêng, máy giặt và wifi. Hồ bơi chung chỉ cách vài bước chân. Phù hợp gia đình nhỏ hoặc nhóm bạn muốn ở dài ngày, tự nấu ăn và khám phá phía đông đảo.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "kitchen",
+   "pool",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 184,
+  "homestay_id": 61,
+  "name": "Phòng gia đình Vườn Rau",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1200000,
+  "weekend_price": null,
+  "area_m2": 40.0,
+  "description": "Phòng gia đình cho bốn người nằm ngay cạnh vườn rau hữu cơ của nông trại. Cửa sổ nhìn ra dãy núi đá vôi Hoa Lư, sáng sớm mây trắng vắt ngang đỉnh núi. Phòng có bếp nhỏ để cả nhà tự nấu với rau vừa hái, máy giặt tiện lợi và wifi ổn định. Các bé có thể ra chuồng cho gà, cho dê ăn mỗi chiều.",
+  "amenity_codes": [
+   "kitchen",
+   "mountain_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 185,
+  "homestay_id": 61,
+  "name": "Phòng đôi Chuồng Dê",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1000000,
+  "weekend_price": null,
+  "area_m2": 37.0,
+  "description": "Phòng đôi ấm cúng dành cho hai người, ô cửa lớn nhìn ra núi và bãi cỏ nơi đàn dê thả rông. Buổi sáng có bữa sáng với trứng gà ta và xôi nếp. Tối có thể nướng thịt ngoài sân, ngày nắng xuống hồ bơi thư giãn. Khách được mang theo thú cưng, có chỗ đậu xe trong khuôn viên và wifi miễn phí.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 186,
+  "homestay_id": 61,
+  "name": "Phòng ba người Ruộng Lúa",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 850000,
+  "weekend_price": 1100000,
+  "area_m2": 36.0,
+  "description": "Phòng dành cho ba khách với một giường đôi và một giường đơn, có điều hòa mát lạnh. Ban ngày nhìn ra ruộng lúa và núi đá, chiều xuống hồ bơi ngắm hoàng hôn. Bếp riêng và máy giặt rất tiện cho nhóm ở dài ngày. Có chỗ đậu xe ô tô, wifi phủ sóng mạnh, phù hợp nhóm bạn hoặc gia đình nhỏ.",
+  "amenity_codes": [
+   "air_conditioning",
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 187,
+  "homestay_id": 61,
+  "name": "Phòng đôi Bếp Củi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1050000,
+  "weekend_price": 1300000,
+  "area_m2": 34.0,
+  "description": "Phòng đôi mộc mạc với tường đất và mái ngói, mang hơi thở làng quê Bắc Bộ. Có bếp nhỏ để hai bạn tự nấu, tối có thể đặt bếp nướng ngoài hiên ngắm núi. Hồ bơi của nông trại cách vài bước chân. Có chỗ đậu xe và wifi đầy đủ, rất hợp cho cặp đôi muốn trải nghiệm cuộc sống nông trại.",
+  "amenity_codes": [
+   "bbq",
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 188,
+  "homestay_id": 62,
+  "name": "Phòng đôi Vách Đá",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 400000,
+  "weekend_price": 500000,
+  "area_m2": 28.0,
+  "description": "Phòng đôi ấm cúng nằm sát chân núi đá vôi, mở cửa sổ là thấy những vách đá phủ dây leo xanh mướt. Phòng phù hợp cho cặp đôi đi cùng thú cưng, có chỗ đậu xe ngay cạnh. Khu nướng ngoài sân dùng chung để tối quây quần nướng thịt dê. Máy giặt và wifi đầy đủ, đạp xe ra bến thuyền Tam Cốc chỉ khoảng năm phút.",
+  "amenity_codes": [
+   "bbq",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 189,
+  "homestay_id": 62,
+  "name": "Phòng gia đình Hồ Bơi Núi",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1250000,
+  "weekend_price": null,
+  "area_m2": 42.0,
+  "description": "Phòng gia đình rộng cho bốn người, cửa kính mở thẳng ra hồ bơi riêng của villa với nền là dãy núi đá vôi trùng điệp. Buổi sáng cả nhà dùng bữa sáng với bánh cuốn hoặc phở bò ngay cạnh hồ. Chiều tối có thể nướng thịt ngoài sân, trẻ con vừa bơi vừa ngắm núi. Wifi ổn định trong phòng và khu sân vườn.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "mountain_view",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 190,
+  "homestay_id": 62,
+  "name": "Phòng đôi Đồng Lúa",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 550000,
+  "weekend_price": 650000,
+  "area_m2": 33.0,
+  "description": "Phòng đôi rộng rãi, có điều hòa mát, giường lớn và góc đọc sách bên cửa sổ nhìn ra đồng lúa và núi đá Tam Cốc. Khách được mang theo chó mèo nhỏ, có chỗ đậu xe ô tô ngay trong sân. Máy giặt tiện cho chuyến đi dài ngày, wifi mạnh. Buổi sáng mở rèm, sương mỏng vắt ngang lưng núi rất đẹp.",
+  "amenity_codes": [
+   "air_conditioning",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 191,
+  "homestay_id": 63,
+  "name": "Phòng Đôi Ban Công Hồ Bơi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 900000,
+  "weekend_price": null,
+  "area_m2": 30.0,
+  "description": "Phòng đôi 30 m² cho hai bạn phượt, ban công nhìn xuống hồ bơi nhỏ và cánh đồng lúa Tam Cốc. Sáng có bữa sáng với bánh mì, trứng và cà phê. Có wifi miễn phí, thú cưng đi cùng vẫn được chào đón. Chủ nhà cho mượn xe đạp để dạo quanh làng, đạp ra bến thuyền Tam Cốc chỉ mất vài phút.",
+  "amenity_codes": [
+   "balcony",
+   "breakfast",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 192,
+  "homestay_id": 63,
+  "name": "Phòng Đôi Rộng Góc Nướng",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 850000,
+  "weekend_price": 1100000,
+  "area_m2": 41.0,
+  "description": "Phòng đôi rộng 41 m², thoáng đãng, hợp với cặp đôi muốn có thêm không gian để đồ đạc, ba lô. Buổi tối khách có thể tham gia tiệc nướng ngoài sân cùng các bạn phượt khác, nướng thịt dê và cơm cháy. Có bữa sáng, wifi và máy giặt dùng chung để giặt đồ sau những ngày leo Hang Múa.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 193,
+  "homestay_id": 63,
+  "name": "Căn Nhóm Tám Người",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 2600000,
+  "weekend_price": 3000000,
+  "area_m2": 67.0,
+  "description": "Căn lớn 67 m² cho nhóm tối đa tám người, có ban công rộng nhìn ra núi đá và bếp riêng để cả nhóm tự nấu ăn. Phòng có điều hòa, wifi, máy giặt, sáng được phục vụ bữa sáng. Phù hợp đoàn bạn bè hoặc lớp học đi dã ngoại muốn ở chung cho vui mà vẫn tiết kiệm chi phí.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "breakfast",
+   "kitchen",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 194,
+  "homestay_id": 64,
+  "name": "Phòng Gia Đình Vườn Rau",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1600000,
+  "weekend_price": 2200000,
+  "area_m2": 42.0,
+  "description": "Phòng gia đình 42 m² với hai giường đôi, ban công nhìn ra vườn rau sạch và dãy núi đá vôi phía xa. Phòng có bếp riêng, khách có thể hái rau trong vườn về tự nấu. Bữa sáng được phục vụ mỗi ngày, buổi tối cả nhà nướng thịt ở sân, ban ngày bọn trẻ bơi ở hồ bơi chung hoặc cho gà, vịt ăn. Wifi ổn định khắp khuôn viên.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "breakfast",
+   "kitchen",
+   "mountain_view",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 195,
+  "homestay_id": 64,
+  "name": "Phòng Gia Đình Chuồng Dê",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1550000,
+  "weekend_price": 2150000,
+  "area_m2": 40.0,
+  "description": "Phòng gia đình 40 m² cho tối đa bốn khách, nằm gần khu nuôi dê và thỏ nên trẻ con rất thích. Phòng có điều hòa, hai giường đôi êm ái. Khách được dùng máy giặt, khu nướng ngoài trời và hồ bơi chung của trang trại. Bãi đỗ ô tô rộng ngay cạnh phòng, wifi mạnh, tiện cho gia đình tự lái xe từ Hà Nội về nghỉ cuối tuần.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "parking",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 196,
+  "homestay_id": 64,
+  "name": "Phòng Đôi Đồng Chiêm",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 550000,
+  "weekend_price": 650000,
+  "area_m2": 39.0,
+  "description": "Phòng đôi 39 m² mộc mạc với tường gạch mộc và mái ngói, cửa sổ nhìn ra cánh đồng chiêm trũng xanh mướt. Mỗi sáng khách dùng bữa sáng làm từ trứng gà, rau trong vườn của trang trại. Khu chung có máy giặt, wifi ổn định. Phù hợp với cặp đôi muốn sống chậm, sáng đạp xe ra đồng, chiều ngắm hoàng hôn trên ruộng lúa.",
+  "amenity_codes": [
+   "breakfast",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 197,
+  "homestay_id": 65,
+  "name": "Phòng Gia Đình Núi Đá",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 800000,
+  "weekend_price": 1000000,
+  "area_m2": 51.0,
+  "description": "Phòng gia đình 51 m² cho bốn người, cửa sổ lớn nhìn thẳng ra dãy núi đá vôi Tam Cốc xanh rì. Mỗi sáng cả nhà được phục vụ bữa sáng với bún, phở hoặc bánh mì trứng. Thú cưng được ở cùng, sân vườn rộng cho các bé chạy nhảy. Có wifi miễn phí và bãi đậu ô tô ngay trong khuôn viên villa, rất tiện cho gia đình tự lái.",
+  "amenity_codes": [
+   "breakfast",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 198,
+  "homestay_id": 65,
+  "name": "Phòng Tập Thể Sáu Giường Hướng Núi",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 850000,
+  "weekend_price": null,
+  "area_m2": 56.0,
+  "description": "Phòng tập thể 56 m² với sáu giường, phù hợp nhóm bạn hoặc đoàn sinh viên đi Ninh Bình. Phòng có điều hòa, wifi, cửa sổ nhìn ra núi đá và cánh đồng lúa. Sáng có bữa sáng đơn giản, tối cả nhóm có thể đăng ký tiệc nướng ngoài sân với thịt dê, ngô và khoai nướng thơm lừng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "breakfast",
+   "mountain_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 199,
+  "homestay_id": 65,
+  "name": "Phòng Ba Người Cạnh Hồ Bơi",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 800000,
+  "weekend_price": 1050000,
+  "area_m2": 42.0,
+  "description": "Phòng 42 m² cho ba khách, nằm ngay cạnh hồ bơi của villa, mở cửa là bước xuống nước được. Bếp nhỏ đầy đủ dụng cụ để tự nấu bữa tối, góc nướng riêng ngoài hiên. Từ phòng nhìn ra núi đá và hồ sen hồng mùa hè. Có bữa sáng, wifi và chỗ đậu xe, hợp với nhóm ba người bạn hoặc vợ chồng có một bé.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 200,
+  "homestay_id": 65,
+  "name": "Phòng Gia Đình Sen Hồng",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1400000,
+  "weekend_price": 1950000,
+  "area_m2": 51.0,
+  "description": "Phòng gia đình rộng 51 m² cho bốn khách, trang trí tông hồng nhẹ theo mùa sen Tam Cốc. Phòng có điều hòa, wifi, cửa kính nhìn ra núi và hồ bơi chung của villa ngay phía trước. Chiều tối cả nhà có thể nướng thịt bên hồ bơi, ngắm hoàng hôn buông xuống sau các ngọn núi đá vôi.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "mountain_view",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 201,
+  "homestay_id": 66,
+  "name": "Studio đôi Sông Vân",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1000000,
+  "weekend_price": null,
+  "area_m2": 28.0,
+  "description": "Căn studio hiện đại dành cho hai người, thiết kế tối giản với tông trắng gỗ sáng. Cửa sổ lớn nhìn về phía dãy núi đá vôi ngoại ô thành phố Ninh Bình. Có bếp nhỏ, máy giặt riêng và wifi tốc độ cao. Bữa sáng được phục vụ ở sảnh tầng một, khách có thể xuống hồ bơi chung trên tầng thượng. Tòa nhà có chỗ đậu xe ô tô.",
+  "amenity_codes": [
+   "breakfast",
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 202,
+  "homestay_id": 66,
+  "name": "Căn ba người Ban Công",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1300000,
+  "weekend_price": 1600000,
+  "area_m2": 47.0,
+  "description": "Căn hộ rộng gần năm mươi mét vuông cho ba khách, gồm một giường đôi và một giường đơn. Ban công rộng nhìn xuống dòng sông Vân hiền hòa chảy qua trung tâm. Bếp đầy đủ tiện nghi để tự nấu ăn, cuối tuần có thể đặt bếp nướng ngoài ban công. Wifi mạnh, đi bộ ra quảng trường và chợ Rồng chỉ vài phút.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "kitchen",
+   "wifi"
+  ]
+ },
+ {
+  "id": 203,
+  "homestay_id": 66,
+  "name": "Studio ba người Hồ Bơi",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1150000,
+  "weekend_price": 1500000,
+  "area_m2": 37.0,
+  "description": "Studio gọn gàng dành cho ba người, bố trí một giường đôi và một giường đơn kê cạnh cửa sổ. Bữa sáng gồm bánh mì, trứng, trái cây và cà phê được phục vụ mỗi ngày. Khách được sử dụng hồ bơi của tòa nhà để thư giãn sau những chuyến đi Tràng An, Bái Đính. Wifi ổn định, phù hợp nhóm bạn nhỏ hoặc gia đình có một con.",
+  "amenity_codes": [
+   "breakfast",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 204,
+  "homestay_id": 67,
+  "name": "Phòng Đôi Hoa Hồng",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 650000,
+  "weekend_price": 800000,
+  "area_m2": 31.0,
+  "description": "Phòng đôi 31 m² trong khu vườn hoa hồng của bà ngoại, cửa sổ nhìn ra dãy núi đá vôi xanh thẫm. Phòng có bếp nhỏ để vợ chồng tự nấu bữa tối, máy giặt và wifi miễn phí. Ngay cạnh vườn là hồ bơi chung, chiều nắng có thể ngâm mình thư giãn rồi đi dạo giữa những luống hoa thơm ngát.",
+  "amenity_codes": [
+   "kitchen",
+   "mountain_view",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 205,
+  "homestay_id": 67,
+  "name": "Phòng Ba Người Vườn Cúc",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 950000,
+  "weekend_price": 1150000,
+  "area_m2": 44.0,
+  "description": "Phòng 44 m² cho ba khách, rộng rãi và sáng sủa, trước cửa là thảm cúc vàng và dạ yến thảo. Mỗi sáng được phục vụ bữa sáng do bà nấu, có bếp riêng để tự nấu thêm món cho trẻ. Phòng nhìn ra núi, có wifi, chỗ đậu xe và hồ bơi chung. Thú cưng được ở cùng, thoải mái chạy trong vườn.",
+  "amenity_codes": [
+   "breakfast",
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 206,
+  "homestay_id": 67,
+  "name": "Nhà Vườn Nguyên Căn Tám Người",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 2000000,
+  "weekend_price": 2650000,
+  "area_m2": 69.0,
+  "description": "Căn nhà vườn 69 m² cho đại gia đình tối đa tám người, có ban công lớn nhìn ra núi đá và cả khu vườn hoa phía dưới. Bếp đầy đủ để cả nhà cùng nấu bữa cơm sum họp. Các phòng đều có điều hòa, wifi mạnh, chỗ đậu ô tô rộng. Hồ bơi ngay sân trước là nơi lũ trẻ thích nhất mỗi buổi chiều.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 207,
+  "homestay_id": 68,
+  "name": "Phòng gia đình Sen Hồng",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1550000,
+  "weekend_price": 1850000,
+  "area_m2": 39.0,
+  "description": "Phòng gia đình cho bốn người với một giường đôi và hai giường đơn, có điều hòa mát lạnh. Cửa sổ nhìn ra vườn sen và dãy núi đá vôi Tam Cốc, mùa hè hoa sen nở thơm ngát cả phòng. Mỗi sáng cả nhà được phục vụ bữa sáng với bánh cuốn hoặc cơm rang. Wifi ổn định để các bé xem phim hoạt hình buổi tối.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "mountain_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 208,
+  "homestay_id": 68,
+  "name": "Phòng gia đình Núi Đá",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1100000,
+  "weekend_price": 1400000,
+  "area_m2": 40.0,
+  "description": "Phòng gia đình rộng rãi cho bốn khách, nội thất gỗ sáng màu và điều hòa hai chiều. Từ phòng nhìn ra núi đá vôi sừng sững phía sau vườn hoa. Gia đình có thể mang theo chó mèo nhỏ, sân vườn rộng cho thú cưng chạy chơi. Có chỗ đậu ô tô trong khuôn viên, wifi miễn phí, rất tiện cho chuyến đi tự lái.",
+  "amenity_codes": [
+   "air_conditioning",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 209,
+  "homestay_id": 68,
+  "name": "Phòng đôi Hiên Hoa",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1200000,
+  "weekend_price": null,
+  "area_m2": 39.0,
+  "description": "Phòng đôi rộng gần bốn mươi mét vuông, mở cửa ra hiên đầy chậu hoa giấy và hoa mười giờ. Khách được mang theo thú cưng, có máy giặt dùng tiện lợi cho chuyến đi dài ngày. Bữa sáng được phục vụ ngay hiên nhà, thường có phở bò hoặc bánh mì trứng. Wifi phủ khắp phòng, không gian yên tĩnh thích hợp nghỉ ngơi.",
+  "amenity_codes": [
+   "breakfast",
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 210,
+  "homestay_id": 68,
+  "name": "Phòng đôi Ngắm Núi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 450000,
+  "weekend_price": 550000,
+  "area_m2": 31.0,
+  "description": "Phòng đôi nhỏ xinh có điều hòa và giường lớn trải ga trắng, ô cửa sổ đóng khung trọn vẹn dãy núi đá Tam Cốc. Sáng sớm có sương mỏng giăng ngang lưng núi rất nên thơ. Bữa sáng nhẹ nhàng với trà sen và bánh ngọt nhà làm. Wifi mạnh, phù hợp cho cặp đôi tìm nơi yên bình giữa vùng quê Ninh Bình.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "mountain_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 211,
+  "homestay_id": 69,
+  "name": "Phòng Gia Đình Đầm Súng",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 700000,
+  "weekend_price": null,
+  "area_m2": 42.0,
+  "description": "Phòng gia đình rộng rãi cho bốn người với hai giường đôi, cửa sổ nhìn ra đầm hoa súng tím và những dãy núi đá vôi Gia Hưng. Phòng có điều hòa, góc bếp nhỏ để hâm cháo, pha sữa cho bé, máy giặt riêng tiện cho gia đình ở dài ngày. Mỗi sáng nhà dọn bữa sáng với bún riêu hoặc xôi xéo. Ô tô đỗ ngay trong sân, wifi mạnh khắp nhà.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "kitchen",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 212,
+  "homestay_id": 69,
+  "name": "Phòng Đôi Ban Công Hoa Giấy",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 950000,
+  "weekend_price": null,
+  "area_m2": 38.0,
+  "description": "Phòng đôi thoáng đãng với giường lớn, ban công phủ đầy hoa giấy hồng nhìn xuống bể bơi và vườn hoa. Phòng có điều hòa, ga gối trắng tinh, bàn trà nhỏ để ngồi ngắm núi buổi chiều. Bữa sáng được phục vụ mỗi ngày, tối cặp đôi có thể đặt nướng ngoài vườn. Sau một ngày đạp xe quanh đồng lúa, ngâm mình ở bể bơi là thư giãn nhất. Wifi ổn định.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "bbq",
+   "breakfast",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 213,
+  "homestay_id": 69,
+  "name": "Phòng Đôi Sen Trắng",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 900000,
+  "weekend_price": null,
+  "area_m2": 37.0,
+  "description": "Phòng đôi yên tĩnh nằm cuối dãy nhà, giường đôi êm, nội thất gỗ mộc trang nhã, tường treo tranh hoa sen. Phòng có điều hòa mát, máy giặt dùng riêng, rất tiện cho khách ở nhiều ngày hoặc đi chơi nhiều nắng gió. Cửa sổ mở ra lối đi trong vườn trồng hoa sen và cúc. Wifi phủ sóng tốt, thích hợp cho cặp đôi muốn nghỉ ngơi xa thành phố.",
+  "amenity_codes": [
+   "air_conditioning",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 214,
+  "homestay_id": 69,
+  "name": "Phòng Đôi Ruộng Lúa",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 750000,
+  "weekend_price": 1050000,
+  "area_m2": 38.0,
+  "description": "Phòng đôi trên tầng hai với giường lớn và ban công nhìn ra cánh đồng lúa trải dài tới chân núi đá. Sáng sớm ra ban công uống trà, nghe tiếng chim và ngắm sương tan trên ruộng. Bữa sáng gồm cơm rang, trứng và trái cây vườn nhà được mang lên tận phòng. Không có điều hòa nhưng phòng thoáng gió, có quạt trần. Wifi ổn định.",
+  "amenity_codes": [
+   "balcony",
+   "breakfast",
+   "wifi"
+  ]
+ },
+ {
+  "id": 215,
+  "homestay_id": 70,
+  "name": "Phòng Ba Người Gian Giữa",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 550000,
+  "weekend_price": null,
+  "area_m2": 46.0,
+  "description": "Phòng ba người 46 m² ở gian giữa ngôi nhà cổ ba gian, cột lim, mái ngói mũi hài và sân gạch đỏ đúng kiểu nhà Bắc Bộ xưa. Có một giường đôi và một giường đơn, ban công nhỏ nhìn ra vườn cau và ao sen. Bữa sáng được phục vụ mỗi ngày, ban ngày có thể bơi ở hồ bơi trong vườn. Có chỗ đỗ xe, wifi ổn định.",
+  "amenity_codes": [
+   "balcony",
+   "breakfast",
+   "parking",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 216,
+  "homestay_id": 70,
+  "name": "Phòng Đơn Gian Chái",
+  "room_type": "single",
+  "capacity": 1,
+  "price_per_night": 850000,
+  "weekend_price": 1050000,
+  "area_m2": 28.0,
+  "description": "Phòng đơn 28 m² ở gian chái yên tĩnh, có ban công nhỏ và góc bếp riêng để tự nấu nướng. Khách đi một mình mang theo thú cưng được chào đón. Mỗi sáng có bữa sáng, buổi tối có thể nướng thịt ở sân cùng các khách khác. Wifi mạnh, rất hợp cho người đi du lịch một mình hoặc làm việc từ xa vài ngày ở cố đô Hoa Lư.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "breakfast",
+   "kitchen",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 217,
+  "homestay_id": 70,
+  "name": "Phòng Đôi Nhìn Núi Cố Đô",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 650000,
+  "weekend_price": 850000,
+  "area_m2": 33.0,
+  "description": "Phòng đôi 33 m², cửa sổ gỗ mở ra là những ngọn núi đá vôi bao quanh cố đô Hoa Lư. Giường đôi bằng gỗ, chăn ga trắng sạch sẽ. Mỗi sáng khách được dùng bữa sáng, khu chung có máy giặt và bãi đỗ xe. Wifi ổn định, vị trí thuận tiện đi đền vua Đinh, vua Lê, Tràng An và Hang Múa.",
+  "amenity_codes": [
+   "breakfast",
+   "mountain_view",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 218,
+  "homestay_id": 71,
+  "name": "Phòng Đôi Ngắm Núi Vân Long",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 950000,
+  "weekend_price": 1250000,
+  "area_m2": 33.0,
+  "description": "Phòng đôi 33 m² xây bằng đá ong, cửa sổ lớn nhìn ra những ngọn núi đá vôi bao quanh đầm Vân Long. Sáng sớm sương mù phủ trên mặt đầm tạo cảnh đẹp như tranh thủy mặc. Phòng có wifi, khu vực chung có máy giặt, buổi tối khách có thể nướng thịt ở sân vườn. Không gian yên tĩnh, hợp cho cặp đôi muốn nghỉ ngơi xa thành phố.",
+  "amenity_codes": [
+   "bbq",
+   "mountain_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 219,
+  "homestay_id": 71,
+  "name": "Phòng Đôi Ban Công Có Bếp",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1000000,
+  "weekend_price": 1250000,
+  "area_m2": 30.0,
+  "description": "Phòng đôi 30 m² có ban công nhỏ nhìn ra vườn cây, đặt sẵn bàn ghế mây để ngồi uống trà. Góc bếp riêng đủ nồi, chảo, bát đĩa cho khách tự nấu món dê núi hay cơm cháy mua ở chợ gần đó. Khách có thể dùng máy giặt chung và khu nướng ngoài trời. Wifi ổn định, phù hợp với cặp đôi ở dài ngày khám phá Ninh Bình.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "kitchen",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 220,
+  "homestay_id": 71,
+  "name": "Phòng Đơn Cạnh Hồ Bơi",
+  "room_type": "single",
+  "capacity": 1,
+  "price_per_night": 600000,
+  "weekend_price": 700000,
+  "area_m2": 26.0,
+  "description": "Phòng đơn 26 m² gọn gàng cho một khách, nằm ngay cạnh hồ bơi riêng của biệt thự. Phòng có điều hòa, giường đơn rộng và bàn làm việc nhỏ, wifi đủ mạnh để làm việc từ xa. Homestay chào đón thú cưng nên bạn có thể mang theo chó mèo. Buổi tối có thể tham gia nướng thịt cùng các khách khác ở khu nướng chung.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 221,
+  "homestay_id": 71,
+  "name": "Phòng Đôi Hồ Bơi Và Núi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 450000,
+  "weekend_price": null,
+  "area_m2": 28.0,
+  "description": "Phòng đôi 28 m² ấm cúng, cửa sổ nhìn ra núi đá vôi, bước vài bước là tới hồ bơi riêng của biệt thự. Mỗi sáng có bữa sáng, phòng có góc bếp nhỏ để tự nấu thêm khi cần. Khu chung có máy giặt và khu nướng ngoài trời. Wifi mạnh, thích hợp cho cặp đôi vừa muốn thư giãn bên hồ bơi vừa tiện đi Tràng An, Bái Đính.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "kitchen",
+   "mountain_view",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 222,
+  "homestay_id": 72,
+  "name": "Phòng Kính Đôi Ban Công Hang Múa",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 850000,
+  "weekend_price": 1050000,
+  "area_m2": 33.0,
+  "description": "Phòng kính 33 m² cho hai người, ban công nhìn thẳng về phía núi Hang Múa và con đường bậc đá uốn lượn. Buổi sáng sương mỏng phủ trên những cánh đồng lúa, ngồi uống trà ở ban công rất thư thái. Phòng có wifi miễn phí, chủ nhà vui vẻ đón cả thú cưng đi cùng. Hợp với cặp đôi thích không gian yên tĩnh giữa thiên nhiên.",
+  "amenity_codes": [
+   "balcony",
+   "mountain_view",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 223,
+  "homestay_id": 72,
+  "name": "Phòng Kính Ba Người Góc Nướng",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1100000,
+  "weekend_price": 1550000,
+  "area_m2": 37.0,
+  "description": "Phòng 37 m² cho ba khách với vách kính lớn hướng ra thung lũng núi đá vôi. Phòng có điều hòa, wifi và bữa sáng mỗi ngày. Buổi tối khách có thể dùng khu nướng ngoài trời để nướng thịt, ngô ngắm trăng lên trên núi. Thú cưng được phép ở cùng, sân cỏ phía trước đủ rộng để chúng chạy nhảy.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "breakfast",
+   "mountain_view",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 224,
+  "homestay_id": 72,
+  "name": "Phòng Kính Gia Đình Có Bếp",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1800000,
+  "weekend_price": null,
+  "area_m2": 39.0,
+  "description": "Phòng gia đình 39 m² dành cho bốn người, có bếp riêng để tự nấu những món đơn giản như cháo, mì hay luộc rau mua ở chợ quê. Từ giường nhìn qua vách kính là núi non trùng điệp. Có wifi và chỗ đậu ô tô trong khuôn viên, thuận tiện cho gia đình tự lái xe từ Hà Nội về.",
+  "amenity_codes": [
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 225,
+  "homestay_id": 73,
+  "name": "Phòng Gia Đình Sàn Gỗ Bản Mòn",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 600000,
+  "weekend_price": 800000,
+  "area_m2": 42.0,
+  "description": "Phòng gia đình 42 m² trong ngôi nhà sàn cổ được phục dựng, sàn gỗ lim bóng, mái lá cọ. Có hai giường đôi, điều hòa hai chiều giữ ấm những đêm đông lạnh. Ban công nhìn ra vườn mận và cánh đồng của bản. Gian bếp riêng để cả nhà tự nấu, có chỗ đỗ xe ngay dưới sàn nhà. Wifi ổn định, phù hợp cho gia đình bốn người.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "kitchen",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 226,
+  "homestay_id": 73,
+  "name": "Phòng Ba Người Khung Cửa Gỗ",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 850000,
+  "weekend_price": 1150000,
+  "area_m2": 39.0,
+  "description": "Phòng ba người 39 m² với một giường đôi và một giường đơn, vách gỗ và rèm thổ cẩm do người Thái trong bản tự dệt. Phòng có điều hòa hai chiều, wifi mạnh, khu chung có máy giặt rất tiện cho nhóm bạn đi dài ngày. Không gian ấm cúng, gọn gàng, phù hợp với gia đình nhỏ hoặc ba người bạn muốn trải nghiệm nếp sống bản làng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 227,
+  "homestay_id": 73,
+  "name": "Phòng Đơn Ngắm Núi",
+  "room_type": "single",
+  "capacity": 1,
+  "price_per_night": 300000,
+  "weekend_price": 400000,
+  "area_m2": 24.0,
+  "description": "Phòng đơn 24 m² nhỏ gọn, cửa sổ nhìn ra dãy núi và thung lũng sương mù của Mộc Châu. Phòng có điều hòa hai chiều, giường đơn êm, chăn dày. Buổi tối khách có thể tham gia nướng thịt, nướng cá suối ở sân cùng chủ nhà và các khách khác. Wifi ổn định, rất hợp cho người đi du lịch một mình muốn tìm sự yên tĩnh.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "mountain_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 228,
+  "homestay_id": 74,
+  "name": "Phòng đôi Bếp Lửa",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 650000,
+  "weekend_price": null,
+  "area_m2": 28.0,
+  "description": "Phòng đôi nhỏ trong nhà sàn gỗ của người Thái bản Áng, sàn tre mát chân và cửa sổ nhìn ra rừng thông với dãy núi phía xa. Có bếp nhỏ để hai bạn tự nấu, tối nướng thịt lợn bản ngoài sân. Khách được mang theo thú cưng, có chỗ để xe máy và ô tô dưới gầm sàn. Wifi ổn định, buổi sáng chỉ nghe tiếng gà gáy và tiếng suối.",
+  "amenity_codes": [
+   "bbq",
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 229,
+  "homestay_id": 74,
+  "name": "Phòng đôi Hiên Sàn",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1200000,
+  "weekend_price": 1550000,
+  "area_m2": 31.0,
+  "description": "Phòng đôi rộng rãi, có điều hòa hai chiều giữ ấm vào mùa đông Mộc Châu. Ban công gỗ nhìn ra núi đồi và hồ nước bản Áng, sáng sớm sương phủ trắng mờ. Máy giặt tiện lợi cho chuyến đi dài, có chỗ đậu xe trong khuôn viên. Wifi mạnh, nội thất thổ cẩm mộc mạc mang đậm nét văn hóa người Thái.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "mountain_view",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 230,
+  "homestay_id": 74,
+  "name": "Phòng đôi Bên Hồ Bơi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 450000,
+  "weekend_price": 600000,
+  "area_m2": 26.0,
+  "description": "Phòng đôi nhỏ gọn cho hai người, ban công hướng xuống hồ bơi được xây cạnh nhà sàn. Những ngày nắng đẹp có thể bơi giữa không khí mát lạnh của cao nguyên, rồi lên ban công phơi nắng uống trà. Chăn đệm dày, sạch sẽ. Có chỗ đậu xe máy và ô tô, wifi phủ khắp phòng.",
+  "amenity_codes": [
+   "balcony",
+   "parking",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 231,
+  "homestay_id": 74,
+  "name": "Phòng đôi Rừng Thông",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 750000,
+  "weekend_price": 900000,
+  "area_m2": 33.0,
+  "description": "Phòng đôi rộng nhất trong nhà sàn, cửa sổ lớn nhìn ra rừng thông bản Áng và những ngọn núi xanh thẫm. Hồ bơi chung chỉ cách vài bước chân, máy giặt riêng rất tiện cho khách ở lâu. Wifi ổn định để làm việc. Tối nằm nghe gió thổi qua rừng thông rì rào, ngủ một giấc thật sâu.",
+  "amenity_codes": [
+   "mountain_view",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 232,
+  "homestay_id": 75,
+  "name": "Phòng Tập Thể Ven Hồ",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1000000,
+  "weekend_price": null,
+  "area_m2": 59.0,
+  "description": "Phòng tập thể rộng 59 m² gồm sáu giường, nằm sát mép hồ Chiềng Khoa yên ả. Nhóm bạn có thể dùng bếp chung để tự nấu lẩu bê chao hay luộc rau cải mèo mua ở chợ. Có máy giặt và wifi miễn phí. Không gian đơn giản, gọn gàng, hợp với những đoàn trẻ thích đi đông và tiết kiệm chi phí.",
+  "amenity_codes": [
+   "kitchen",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 233,
+  "homestay_id": 75,
+  "name": "Bungalow Gia Đình Đồi Chè",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 950000,
+  "weekend_price": 1200000,
+  "area_m2": 45.0,
+  "description": "Bungalow 45 m² cho gia đình bốn người, ban công nhìn xuống mặt hồ và những luống chè xanh. Phòng có điều hòa, wifi, khu nướng trước hiên để cả nhà nướng gà đồi, xúc xích buổi tối. Thú cưng được phép ở cùng, có bãi cỏ rộng cho chúng chạy nhảy thoải mái.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "bbq",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 234,
+  "homestay_id": 75,
+  "name": "Bungalow Đôi Hồ Bơi Núi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 850000,
+  "weekend_price": 1150000,
+  "area_m2": 39.0,
+  "description": "Căn bungalow 39 m² cho hai người, cửa sổ hướng ra núi đồi Mộc Châu mờ sương mỗi sáng. Ngay cạnh là hồ bơi nhỏ, chiều nắng có thể ngâm mình thư giãn. Bếp mini để tự pha trà, nấu mì; có wifi và chủ nhà vui vẻ đón cả thú cưng đi cùng.",
+  "amenity_codes": [
+   "kitchen",
+   "mountain_view",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 235,
+  "homestay_id": 75,
+  "name": "Phòng Đơn Bên Hồ",
+  "room_type": "single",
+  "capacity": 1,
+  "price_per_night": 600000,
+  "weekend_price": 800000,
+  "area_m2": 32.0,
+  "description": "Phòng đơn 32 m² dành cho một khách, ấm cúng và yên tĩnh, hợp người muốn nghỉ ngơi hoặc làm việc vài ngày giữa cao nguyên. Buổi sáng có bữa sáng với xôi nếp nương và sữa tươi Mộc Châu. Phòng có wifi, chỗ đậu xe ngay trong khuôn viên, đi bộ vài bước là ra bờ hồ.",
+  "amenity_codes": [
+   "breakfast",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 236,
+  "homestay_id": 76,
+  "name": "Biệt Thự Vườn Mận",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 3000000,
+  "weekend_price": null,
+  "area_m2": 73.0,
+  "description": "Căn biệt thự nhỏ nằm giữa vườn mận, đủ chỗ cho tám khách với ba phòng ngủ: hai phòng giường đôi và một phòng hai giường tầng. Phòng khách rộng lát sàn gỗ, có bộ bàn ghế mây và lò sưởi trang trí cho những tối se lạnh. Nhà có máy giặt riêng, wifi phủ khắp các phòng, và chào đón khách mang theo chó mèo. Mùa xuân mở cửa ra là thấy cả rừng hoa mận trắng.",
+  "amenity_codes": [
+   "pet_friendly",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 237,
+  "homestay_id": 76,
+  "name": "Phòng Đôi Đồi Chè",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1000000,
+  "weekend_price": 1300000,
+  "area_m2": 34.0,
+  "description": "Phòng đôi xinh xắn với giường lớn, cửa sổ nhìn ra đồi chè xanh mướt và dãy núi xa. Phòng có góc bếp nhỏ để pha trà, nấu mì hay hâm sữa cho bé. Buổi sáng nhà phục vụ bữa sáng với xôi nếp nương và sữa Mộc Châu. Khách có thể bơi ở bể bơi ngoài trời trong vườn vào những ngày nắng ấm, có chỗ đỗ xe, wifi tốt và thú cưng được ở cùng.",
+  "amenity_codes": [
+   "breakfast",
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 238,
+  "homestay_id": 76,
+  "name": "Phòng Tập Thể Hoa Cải",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 2350000,
+  "weekend_price": 3000000,
+  "area_m2": 56.0,
+  "description": "Phòng tập thể rộng với ba giường tầng chắc chắn, phù hợp nhóm bạn sáu người đi phượt. Mỗi giường có rèm riêng, đèn đọc sách và ổ cắm. Ban công dài nhìn thẳng ra núi, tối đến cả nhóm có thể đốt than nướng thịt ngay dưới sân. Nhà có bếp chung đầy đủ nồi niêu, bữa sáng được chuẩn bị sẵn mỗi ngày, wifi ổn định để cả nhóm chia sẻ ảnh.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "breakfast",
+   "kitchen",
+   "mountain_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 239,
+  "homestay_id": 77,
+  "name": "Phòng Kính Ban Công Mận",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 800000,
+  "weekend_price": null,
+  "area_m2": 29.0,
+  "description": "Phòng đôi với vách kính lớn nhìn xuống thung lũng Nà Ka, mùa xuân hoa mận trắng phủ kín sườn đồi trước mặt. Giường đôi êm đặt sát kính để nằm ngắm sao đêm. Ban công nhỏ có hai ghế gỗ cho buổi sáng uống trà. Phòng có điều hòa hai chiều giữ ấm khi trời lạnh, wifi ổn định, chào đón khách mang theo thú cưng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "mountain_view",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 240,
+  "homestay_id": 77,
+  "name": "Phòng Kính Sương Mai",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1050000,
+  "weekend_price": 1400000,
+  "area_m2": 33.0,
+  "description": "Phòng đôi rộng hơn với trần kính một phần, sáng sớm nằm trên giường thấy sương bảng lảng trên đồi núi. Nội thất gỗ thông, thảm len và chăn dày ấm. Mỗi sáng nhà mang lên bữa sáng với xôi nếp nương, sữa tươi Mộc Châu và trái cây theo mùa. Thú cưng được ở cùng chủ, wifi mạnh. Rất hợp cho cặp đôi muốn trốn phố vài ngày.",
+  "amenity_codes": [
+   "breakfast",
+   "mountain_view",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 241,
+  "homestay_id": 77,
+  "name": "Biệt Thự Kính Thung Lũng",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 1750000,
+  "weekend_price": 2150000,
+  "area_m2": 69.0,
+  "description": "Căn biệt thự cho tám khách gồm ba phòng ngủ và phòng khách kính rộng nhìn trọn thung lũng Nà Ka. Ban công dài chạy quanh nhà, buổi tối cả nhóm ngồi ngắm đèn bản làng phía xa. Nhà có máy giặt, chỗ đỗ ô tô ngay trong khuôn viên và wifi phủ khắp các tầng. Thích hợp đại gia đình hoặc nhóm bạn đi nghỉ cuối tuần.",
+  "amenity_codes": [
+   "balcony",
+   "mountain_view",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 242,
+  "homestay_id": 78,
+  "name": "Phòng đôi Hoa Mận",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1050000,
+  "weekend_price": 1350000,
+  "area_m2": 28.0,
+  "description": "Phòng đôi xinh xắn trong khuôn viên villa, cửa sổ nhìn thẳng ra đồi mận Nà Ka. Mùa xuân hoa mận nở trắng cả sườn đồi, mùa hè thì trĩu quả chín đỏ. Phòng có điều hòa hai chiều, ấm áp vào những đêm lạnh. Bếp nhỏ đủ để hai bạn nấu bữa tối đơn giản, wifi ổn định. Hồ bơi chung của villa chỉ cách vài bước chân.",
+  "amenity_codes": [
+   "air_conditioning",
+   "kitchen",
+   "mountain_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 243,
+  "homestay_id": 78,
+  "name": "Phòng đôi Thung Lũng",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 900000,
+  "weekend_price": null,
+  "area_m2": 40.0,
+  "description": "Phòng đôi rộng bốn mươi mét vuông với tầm nhìn bao quát núi đồi và thung lũng Nà Ka. Không gian thoáng, nội thất gỗ ấm cúng, có góc ngồi uống trà cạnh cửa kính lớn. Mỗi sáng có bữa sáng với bánh cuốn hoặc xôi kèm sữa tươi Mộc Châu. Bếp riêng tiện cho những ai muốn tự nấu, wifi đủ mạnh để làm việc.",
+  "amenity_codes": [
+   "breakfast",
+   "kitchen",
+   "mountain_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 244,
+  "homestay_id": 79,
+  "name": "Phòng Đôi Ban Công Mây Sớm",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 650000,
+  "weekend_price": null,
+  "area_m2": 33.0,
+  "description": "Phòng đôi 33 m² vách kính, ban công nhỏ đặt hai ghế mây để ngồi đón mây buổi sáng trên bản Pa Phách. Phòng có điều hòa hai chiều giữ ấm khi trời rét, góc bếp nhỏ để tự pha trà hay nấu món đơn giản. Bãi đỗ xe ngay cạnh lối vào, wifi ổn định. Thích hợp cho cặp đôi muốn tìm chỗ nghỉ riêng tư giữa núi rừng Mộc Châu.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "kitchen",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 245,
+  "homestay_id": 79,
+  "name": "Phòng Gia Đình Thung Lũng Pa Phách",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1200000,
+  "weekend_price": null,
+  "area_m2": 54.0,
+  "description": "Phòng gia đình 54 m² với hai giường đôi, vách kính lớn và ban công rộng nhìn thẳng ra thung lũng và núi xa. Phòng có bếp riêng để cả nhà nấu nướng, buổi tối nướng thịt ở sân. Thú cưng được chào đón, có chỗ đỗ ô tô. Wifi mạnh, không gian rộng rãi, phù hợp với gia đình có con nhỏ muốn ở vài ngày ngắm mây và hái mận.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 246,
+  "homestay_id": 79,
+  "name": "Phòng Đôi Bếp Lửa Ngoài Hiên",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1200000,
+  "weekend_price": 1400000,
+  "area_m2": 42.0,
+  "description": "Phòng đôi 42 m² rộng rãi, có điều hòa và ban công thoáng, buổi tối có thể đăng ký nướng thịt ở khu nướng ngoài hiên. Mỗi sáng có bữa sáng với xôi, bánh cuốn hoặc phở. Khách mang theo thú cưng được chào đón. Wifi ổn định, giường lớn, chăn ấm, thích hợp cho cặp đôi muốn kết hợp nghỉ ngơi và thưởng thức đặc sản núi rừng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "bbq",
+   "breakfast",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 247,
+  "homestay_id": 79,
+  "name": "Phòng Đôi Yên Tĩnh Cuối Đồi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 550000,
+  "weekend_price": 700000,
+  "area_m2": 41.0,
+  "description": "Phòng đôi 41 m² nằm cuối dãy nhà kính, tách biệt nên rất yên tĩnh. Phòng có điều hòa, giường rộng, rèm dày để ngủ ngon khi ánh sáng chiếu qua vách kính. Bãi đỗ xe nằm ngay cạnh, wifi ổn định. Phù hợp với cặp đôi hoặc người đi công tác muốn nghỉ ngơi trọn vẹn, không cần quá nhiều tiện ích nhưng cần sự riêng tư.",
+  "amenity_codes": [
+   "air_conditioning",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 248,
+  "homestay_id": 80,
+  "name": "Hộp kính ba người Chè Non",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 1300000,
+  "weekend_price": null,
+  "area_m2": 37.0,
+  "description": "Căn hộp kính dành cho ba khách với một giường đôi và một giường đơn, nằm giữa những luống chè xanh mướt. Sáng có bữa sáng với bánh cuốn nóng và sữa tươi Mộc Châu. Khách có thể ra hồ bơi của homestay thư giãn trong những ngày nắng ấm. Máy giặt dùng tiện lợi, wifi ổn định, phù hợp nhóm bạn nhỏ hoặc gia đình có một con.",
+  "amenity_codes": [
+   "breakfast",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 249,
+  "homestay_id": 80,
+  "name": "Hộp kính đôi Thung Lũng",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 850000,
+  "weekend_price": null,
+  "area_m2": 32.0,
+  "description": "Hộp kính dành cho hai người, ba mặt nhìn ra thung lũng và đồi chè ngút ngàn. Phòng có điều hòa hai chiều nên mùa đông ấm, mùa hè mát. Bữa sáng được mang tận phòng, vừa ăn vừa ngắm mây trôi. Có chỗ đậu ô tô gần phòng, máy giặt và wifi đầy đủ, rất hợp cho cặp đôi đi trăng mật.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "mountain_view",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 250,
+  "homestay_id": 80,
+  "name": "Hộp kính tập thể Đồi Chè",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 2150000,
+  "weekend_price": null,
+  "area_m2": 57.0,
+  "description": "Phòng tập thể rộng gần sáu mươi mét vuông cho sáu khách, giường tầng gỗ thông chắc chắn. Ban công lớn nhìn ra núi đồi Mộc Châu, buổi tối cả nhóm có thể nướng thịt ngay bên dưới. Có chỗ đậu xe, máy giặt chung và wifi mạnh. Thích hợp cho nhóm bạn đi phượt muốn ngủ giữa đồi chè mà vẫn đủ tiện nghi.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "mountain_view",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 251,
+  "homestay_id": 81,
+  "name": "Phòng Đôi Dân Phượt",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 500000,
+  "weekend_price": null,
+  "area_m2": 30.0,
+  "description": "Phòng đôi 30 m² đơn giản nhưng sạch sẽ, có điều hòa hai chiều để sưởi ấm những đêm Mộc Châu lạnh buốt. Gian bếp chung cho khách tự nấu mì, pha cà phê. Bãi đỗ xe máy có mái che, thuận tiện cho dân đi phượt. Ban ngày mùa hè có thể ngâm mình ở hồ bơi nhỏ trong sân. Wifi mạnh, hợp với cặp đôi cần chỗ nghỉ chân gọn nhẹ.",
+  "amenity_codes": [
+   "air_conditioning",
+   "kitchen",
+   "parking",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 252,
+  "homestay_id": 81,
+  "name": "Phòng Gia Đình Nhìn Đồi Chè",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1650000,
+  "weekend_price": null,
+  "area_m2": 48.0,
+  "description": "Phòng gia đình 48 m² với hai giường đôi, cửa sổ lớn nhìn ra đồi chè xanh trải dài và núi phía xa. Sáng nào cũng có bữa sáng nóng như phở, xôi hoặc bánh cuốn. Khu chung có máy giặt, tiện cho nhóm bạn sau nhiều ngày đi xe. Wifi ổn định, phòng rộng rãi, rất hợp cho gia đình nhỏ hoặc nhóm bốn người muốn tiết kiệm chi phí.",
+  "amenity_codes": [
+   "breakfast",
+   "mountain_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 253,
+  "homestay_id": 82,
+  "name": "Phòng Gia Đình Sàn Gỗ Bản Áng",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 750000,
+  "weekend_price": null,
+  "area_m2": 47.0,
+  "description": "Phòng gia đình 47 m² trên sàn gỗ truyền thống của người Thái, trải đệm và chăn gối thổ cẩm cho bốn người. Ban công gỗ nhìn xuống vườn và hồ bơi nhỏ phía dưới nhà sàn. Thú cưng được chào đón, buổi tối cả nhà có thể nướng gà, nướng cá suối ở sân. Wifi ổn định, rất hợp cho gia đình có trẻ nhỏ muốn trải nghiệm nếp sống bản làng.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 254,
+  "homestay_id": 82,
+  "name": "Phòng Đôi Ban Công Sương Sớm",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1000000,
+  "weekend_price": null,
+  "area_m2": 29.0,
+  "description": "Phòng đôi 29 m² nhỏ gọn, có điều hòa hai chiều giữ ấm những đêm Mộc Châu se lạnh. Ban công nhìn ra đồi thông và núi xa, sáng sớm sương giăng mờ ảo đúng như tên gọi. Khách được dùng khu nướng chung, máy giặt và bãi đỗ xe ngay dưới chân nhà sàn. Wifi mạnh, phù hợp với cặp đôi muốn nghỉ ngơi gần rừng thông Bản Áng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "bbq",
+   "mountain_view",
+   "parking",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 255,
+  "homestay_id": 82,
+  "name": "Nhà Sàn Nguyên Căn Cho Nhóm",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 1200000,
+  "weekend_price": null,
+  "area_m2": 64.0,
+  "description": "Nhà sàn nguyên căn rộng 64 m², sức chứa tối đa tám khách, gian chính lát sàn gỗ rộng rãi trải đệm thành hàng như cách người Thái vẫn tiếp khách. Có gian bếp riêng đầy đủ dụng cụ để nhóm tự nấu lẩu, mỗi sáng còn được phục vụ bữa sáng. Hồ bơi ngay trong khuôn viên, wifi phủ khắp nhà, lý tưởng cho đại gia đình hoặc nhóm bạn đông người.",
+  "amenity_codes": [
+   "breakfast",
+   "kitchen",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 256,
+  "homestay_id": 83,
+  "name": "Bungalow đôi Chiều Tím",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1050000,
+  "weekend_price": null,
+  "area_m2": 31.0,
+  "description": "Căn bungalow gỗ dành cho hai người, nằm ngay mép hồ nước giữa thung lũng Mộc Châu. Ban công nhỏ hướng ra mặt hồ, chiều chiều ánh hoàng hôn nhuộm tím cả mặt nước, đúng như tên gọi của căn nhà. Bên trong bài trí đơn giản, giường đôi ấm áp với chăn dày. Có máy giặt dùng chung và wifi ổn định để cặp đôi lưu lại những ngày thư thả.",
+  "amenity_codes": [
+   "balcony",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 257,
+  "homestay_id": 83,
+  "name": "Bungalow tập thể Bên Hồ",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1550000,
+  "weekend_price": 2000000,
+  "area_m2": 52.0,
+  "description": "Bungalow tập thể rộng rãi với sáu chỗ ngủ, rất hợp cho nhóm bạn đi phượt Mộc Châu. Ban công dài nhìn ra mặt hồ phẳng lặng và những đồi núi xanh trùng điệp phía xa. Nhóm có thể mang theo chó mèo đi cùng, sân cỏ rộng để thú cưng chạy chơi. Wifi phủ sóng đầy đủ, tối ngồi ngoài hiên nghe tiếng gió hồ rất thư giãn.",
+  "amenity_codes": [
+   "balcony",
+   "mountain_view",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 258,
+  "homestay_id": 84,
+  "name": "Phòng đôi Ban Công Thông",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1100000,
+  "weekend_price": 1300000,
+  "area_m2": 39.0,
+  "description": "Phòng đôi ấm cúng dựng hoàn toàn bằng gỗ thông, dành cho hai người muốn trốn phố về Mộc Châu. Ban công nhỏ nhô ra giữa rừng thông Chiềng Đi, sáng sớm sương mù phủ kín, ngồi nhâm nhi trà nóng rất thư thái. Bữa sáng gồm xôi nếp nương, trứng và sữa Mộc Châu. Giường có chăn lông dày cho những đêm se lạnh, wifi đủ mạnh để gọi video.",
+  "amenity_codes": [
+   "balcony",
+   "breakfast",
+   "wifi"
+  ]
+ },
+ {
+  "id": 259,
+  "homestay_id": 84,
+  "name": "Căn nhà gỗ Đồi Thông",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 1250000,
+  "weekend_price": null,
+  "area_m2": 68.0,
+  "description": "Căn nhà gỗ riêng biệt dành cho nhóm tối đa tám người, rộng rãi với phòng khách chung và nhiều chỗ ngủ. Cửa kính lớn nhìn ra đồi chè và núi rừng Mộc Châu. Bếp đầy đủ dụng cụ để cả nhóm tự nấu, tối có thể đốt lửa nướng thịt ngoài sân. Có chỗ đậu ô tô ngay trước cửa, wifi phủ khắp nhà, rất hợp cho đại gia đình hoặc nhóm bạn đi dã ngoại.",
+  "amenity_codes": [
+   "bbq",
+   "kitchen",
+   "mountain_view",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 260,
+  "homestay_id": 85,
+  "name": "Phòng đôi Vườn Rau Biển",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 800000,
+  "weekend_price": 950000,
+  "area_m2": 41.0,
+  "description": "Phòng đôi rộng rãi trong khu nông trại, cửa sổ nhìn qua vườn rau và hàng phi lao ra tới biển xa xa. Phòng có bếp nhỏ để hai bạn tự nấu với rau sạch hái trong vườn và hải sản mua ở chợ gần đó. Máy giặt tiện lợi, wifi ổn định. Sáng sớm có thể theo chủ nhà đi cho gà, nhặt trứng và tưới rau.",
+  "amenity_codes": [
+   "kitchen",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 261,
+  "homestay_id": 85,
+  "name": "Phòng đôi Ban Công Đầm",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 350000,
+  "weekend_price": 450000,
+  "area_m2": 38.0,
+  "description": "Phòng đôi xinh xắn với ban công gỗ nhìn ra đầm nước và dải biển phía chân trời. Chiều tối ngồi ban công đón gió mát, ngắm đàn vịt về chuồng rất yên bình. Bếp nhỏ đủ nồi chảo để tự nấu bữa tối giản dị. Wifi phủ sóng đầy đủ, không gian thoáng đãng, thích hợp cho cặp đôi muốn tránh xa phố thị.",
+  "amenity_codes": [
+   "balcony",
+   "kitchen",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 262,
+  "homestay_id": 86,
+  "name": "Phòng Đôi Dạ Lý",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 750000,
+  "weekend_price": 950000,
+  "area_m2": 29.0,
+  "description": "Phòng đôi nhỏ gọn mở cửa ra lối đi rợp hoa dạ lý hương, tối đến mùi hương thoang thoảng khắp phòng. Giường đôi êm, nội thất gỗ sáng màu, rèm cửa vải mỏng. Phòng có điều hòa, góc bếp riêng với bếp từ và tủ lạnh nhỏ để tự nấu hải sản mua ở chợ Xóm Lưới. Có chỗ đỗ xe máy, ô tô trong sân, wifi ổn định.",
+  "amenity_codes": [
+   "air_conditioning",
+   "kitchen",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 263,
+  "homestay_id": 86,
+  "name": "Phòng Đôi Ngắm Biển",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 650000,
+  "weekend_price": 900000,
+  "area_m2": 42.0,
+  "description": "Phòng đôi rộng nhất nhà, nằm ở tầng trên với giường lớn đặt cạnh cửa kính nhìn ra biển. Buổi sáng có thể ngắm tàu thuyền ngoài khơi, chiều xuống bể bơi trong vườn hoa tắm mát. Phòng có máy giặt riêng, tiện giặt đồ bơi sau những buổi ra biển. Có chỗ đỗ xe, wifi mạnh, thích hợp cho cặp đôi đi nghỉ dài ngày.",
+  "amenity_codes": [
+   "parking",
+   "pool",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 264,
+  "homestay_id": 86,
+  "name": "Phòng Đôi Ban Công Hồ Bơi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 800000,
+  "weekend_price": null,
+  "area_m2": 27.0,
+  "description": "Phòng đôi xinh xắn với ban công nhỏ nhìn xuống bể bơi và giàn hoa trong vườn. Giường đôi trải ga trắng, góc ngồi với hai ghế mây. Nhà chào đón thú cưng, khách có thể mang chó mèo theo. Buổi tối dùng khu nướng ngoài trời cạnh bể bơi để tổ chức bữa tối nhỏ. Có chỗ đỗ xe, wifi phủ khắp.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "parking",
+   "pet_friendly",
+   "pool",
+   "wifi"
+  ]
+ },
+ {
+  "id": 265,
+  "homestay_id": 87,
+  "name": "Biệt thự vườn Long Hải",
+  "room_type": "villa",
+  "capacity": 8,
+  "price_per_night": 2700000,
+  "weekend_price": 3000000,
+  "area_m2": 64.0,
+  "description": "Căn biệt thự trong trang trại dành cho nhóm tối đa tám người, có điều hòa ở các phòng ngủ và phòng khách rộng. Ban công tầng hai nhìn ra biển Long Hải, sáng sớm thấy thuyền thúng ra khơi. Sân vườn rộng để nướng hải sản, các bạn nhỏ có thể theo chủ nhà cho gà, cho thỏ ăn. Khách được mang theo thú cưng, có máy giặt và wifi mạnh.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "bbq",
+   "pet_friendly",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 266,
+  "homestay_id": 87,
+  "name": "Phòng đôi Vườn Mơ",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 850000,
+  "weekend_price": 1150000,
+  "area_m2": 29.0,
+  "description": "Phòng đôi ấm cúng nằm cuối vườn rau, cửa sổ nhìn qua rặng dương ra biển xanh. Có bếp nhỏ để tự nấu, hồ bơi của trang trại ngay gần phòng. Khách được mang theo chó mèo nhỏ, có chỗ đậu ô tô và máy giặt tiện lợi. Wifi ổn định, buổi tối yên tĩnh chỉ nghe tiếng sóng và tiếng côn trùng.",
+  "amenity_codes": [
+   "kitchen",
+   "parking",
+   "pet_friendly",
+   "pool",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 267,
+  "homestay_id": 88,
+  "name": "Phòng Đôi Lồng Kính Rừng Cây",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 900000,
+  "weekend_price": 1150000,
+  "area_m2": 38.0,
+  "description": "Phòng đôi 38 m² vách kính bao quanh, nằm lưng chừng sườn Núi Lớn giữa những tán cây xanh. Phòng có máy lạnh nên trưa nắng vẫn mát, giường đôi rộng kê sát vách kính để nằm ngắm trời. Góc bếp nhỏ đủ dụng cụ cho khách tự nấu, khu vực chung có máy giặt tiện cho ai ở dài ngày. Wifi ổn định, rất hợp cho cặp đôi muốn tách khỏi phố xá ồn ào.",
+  "amenity_codes": [
+   "air_conditioning",
+   "kitchen",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 268,
+  "homestay_id": 88,
+  "name": "Phòng Đơn Ban Công Ngắm Biển",
+  "room_type": "single",
+  "capacity": 1,
+  "price_per_night": 850000,
+  "weekend_price": 1050000,
+  "area_m2": 35.0,
+  "description": "Phòng đơn 35 m² rộng rãi cho một người, có ban công nhìn xuống thành phố và vịnh biển Vũng Tàu, tối đến đèn tàu thuyền lấp lánh rất đẹp. Phòng có máy lạnh, wifi, mỗi sáng được phục vụ bữa sáng. Buổi chiều khách có thể tham gia nướng thịt cùng các vị khách khác trên sân thượng. Bãi đỗ xe trong khuôn viên, thuận tiện cho người đi công tác hoặc đi một mình.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "bbq",
+   "breakfast",
+   "parking",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 269,
+  "homestay_id": 88,
+  "name": "Phòng Tập Thể Hướng Biển",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 1900000,
+  "weekend_price": null,
+  "area_m2": 60.0,
+  "description": "Phòng tập thể 60 m² với sáu giường tầng, mỗi giường có rèm riêng, ổ cắm và đèn ngủ. Vách kính lớn hướng ra biển, sáng sớm có thể ngắm bình minh trên vịnh. Phòng có máy lạnh, wifi phủ khắp, giá đã gồm bữa sáng cho mỗi khách. Tối đến cả nhóm có thể nướng hải sản ở khu nướng ngoài trời, rất hợp cho nhóm bạn trẻ đi chơi cuối tuần từ Sài Gòn.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "breakfast",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 270,
+  "homestay_id": 89,
+  "name": "Gian Gia Đình Nhà Rường",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1500000,
+  "weekend_price": null,
+  "area_m2": 54.0,
+  "description": "Gian phòng gia đình 54 m² trong ngôi nhà rường cổ được phục dựng, cột kèo gỗ chạm khắc tinh xảo, sàn gạch tàu mát lạnh. Có hai giường lớn cho bốn khách, cửa sổ hướng ra biển xa. Sân sau có hồ bơi và khu nướng để cả nhà quây quần nướng hải sản buổi tối. Wifi ổn định, rất hợp cho gia đình muốn nghỉ dưỡng trong không gian xưa cũ.",
+  "amenity_codes": [
+   "bbq",
+   "pool",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 271,
+  "homestay_id": 89,
+  "name": "Phòng Đôi Hiên Gạch Tàu",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1000000,
+  "weekend_price": 1300000,
+  "area_m2": 27.0,
+  "description": "Phòng đôi 27 m² ấm cúng với giường gỗ kiểu xưa, cửa sổ chấn song gỗ nhìn ra biển. Ra khỏi phòng vài bước là hồ bơi nhỏ giữa vườn. Thú cưng được chào đón, khu chung có máy giặt tiện giặt đồ sau khi tắm biển. Wifi mạnh, không gian yên tĩnh, phù hợp với cặp đôi yêu thích nét kiến trúc cổ miền Nam.",
+  "amenity_codes": [
+   "pet_friendly",
+   "pool",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 272,
+  "homestay_id": 89,
+  "name": "Phòng Đôi Ban Công Mái Ngói",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1150000,
+  "weekend_price": null,
+  "area_m2": 29.0,
+  "description": "Phòng đôi 29 m² trên gác, có ban công nhỏ nhìn xuống sân vườn và mái ngói âm dương rêu phong. Phòng có máy lạnh, giường êm, mỗi sáng được phục vụ bữa sáng với bánh khọt hoặc bánh mì. Khách mang theo thú cưng đều được chào đón. Wifi ổn định, phù hợp với cặp đôi muốn nghỉ ngơi thư thả ở vùng đất Bà Rịa.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "breakfast",
+   "pet_friendly",
+   "wifi"
+  ]
+ },
+ {
+  "id": 273,
+  "homestay_id": 90,
+  "name": "Phòng Ba Người Hướng Biển",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 800000,
+  "weekend_price": 1100000,
+  "area_m2": 37.0,
+  "description": "Căn studio hiện đại cho ba khách với một giường đôi và một giường đơn, nội thất tông trắng xanh gọn gàng. Cửa kính lớn nhìn ra biển Bãi Trước, buổi tối thấy ngọn hải đăng sáng trên Núi Nhỏ. Phòng có điều hòa êm, wifi tốc độ cao và chỗ đỗ xe trong tầng hầm. Từ đây đi bộ ra trung tâm thành phố và công viên ven biển chỉ vài phút.",
+  "amenity_codes": [
+   "air_conditioning",
+   "parking",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 274,
+  "homestay_id": 90,
+  "name": "Phòng Tập Thể Sóng Xanh",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 2100000,
+  "weekend_price": 2550000,
+  "area_m2": 50.0,
+  "description": "Phòng tập thể sáng sủa cho sáu khách, gồm ba giường tầng có rèm riêng, ổ cắm và tủ khóa cá nhân. Cửa sổ lớn nhìn ra biển, gió mát lùa vào mỗi chiều. Phòng có điều hòa, wifi mạnh, mỗi sáng phục vụ bữa sáng nhẹ với bánh mì ốp la và cà phê. Nhà chào đón thú cưng nên nhóm bạn có thể mang theo chó nhỏ đi cùng.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "pet_friendly",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 275,
+  "homestay_id": 90,
+  "name": "Phòng Tập Thể Sân Thượng",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 2400000,
+  "weekend_price": 3000000,
+  "area_m2": 59.0,
+  "description": "Phòng tập thể rộng nhất căn hộ, sáu giường đơn kê thoáng, có lối ra sân thượng nhìn thẳng ra biển. Nhóm bạn có thể nướng hải sản trên sân thượng vào buổi tối, ngắm đèn tàu ngoài khơi. Phòng có bếp riêng với đủ dụng cụ nấu nướng, tủ lạnh lớn để trữ đồ mua ở chợ. Có chỗ đỗ xe, wifi ổn định, rất hợp cho nhóm bạn hoặc công ty nhỏ.",
+  "amenity_codes": [
+   "bbq",
+   "kitchen",
+   "parking",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 276,
+  "homestay_id": 91,
+  "name": "Phòng Đôi Hoa Giấy Hướng Biển",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 950000,
+  "weekend_price": null,
+  "area_m2": 35.0,
+  "description": "Phòng đôi 35 m² nằm trên tầng hai, cửa sổ phủ giàn hoa giấy đỏ tím và nhìn ra biển phía xa. Phòng có máy lạnh, wifi, cùng góc bếp nhỏ để tự nấu món đơn giản. Bữa sáng được chuẩn bị mỗi ngày, buổi chiều khách có thể nướng hải sản mua từ chợ Xóm Lưới ngay trong vườn. Sân rộng có chỗ đỗ ô tô, rất tiện cho gia đình đi xe riêng từ Sài Gòn xuống.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "breakfast",
+   "kitchen",
+   "parking",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 277,
+  "homestay_id": 91,
+  "name": "Phòng Đôi Vườn Bên Hồ Bơi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 450000,
+  "weekend_price": 650000,
+  "area_m2": 35.0,
+  "description": "Phòng đôi 35 m² ở tầng trệt, mở cửa ra là khu vườn hoa giấy và hồ bơi nhỏ trong khuôn viên nhà. Phòng có máy lạnh, giường lớn êm ái và wifi ổn định. Mỗi sáng khách dùng bữa sáng dưới tán hoa giấy, trưa có thể ngâm mình trong hồ bơi. Khu vực chung có máy giặt nên rất tiện cho khách ở dài ngày hoặc mang theo đồ bơi cần giặt sau buổi tắm biển.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 278,
+  "homestay_id": 92,
+  "name": "Phòng Đôi Bên Hồ Bơi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 600000,
+  "weekend_price": 700000,
+  "area_m2": 32.0,
+  "description": "Phòng đôi 32 m² nằm sát hồ bơi nhỏ giữa vườn rau, hợp với cặp đôi muốn thư giãn. Phòng có điều hòa, wifi, máy giặt dùng chung. Mỗi sáng khách được dùng bữa sáng với trứng vịt nhà nuôi và rau sạch hái tại vườn. Chủ nhà chào đón thú cưng, các bé có thể chơi cùng đàn vịt cỏ ngoài sân.",
+  "amenity_codes": [
+   "air_conditioning",
+   "breakfast",
+   "pet_friendly",
+   "pool",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 279,
+  "homestay_id": 92,
+  "name": "Phòng Đôi Nhìn Ra Đầm",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 950000,
+  "weekend_price": 1250000,
+  "area_m2": 29.0,
+  "description": "Căn phòng 29 m² cho hai người với ban công nhìn ra mặt nước phía cửa sông Long Sơn. Bếp nhỏ đủ để tự nấu nồi cháo hàu mua ở bè gần đó. Phòng có điều hòa, wifi và máy giặt, sáng có bữa sáng kiểu quê với xôi, trứng và rau luộc. Chiều ngồi ban công ngắm thuyền về bến rất bình yên.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "breakfast",
+   "kitchen",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 280,
+  "homestay_id": 92,
+  "name": "Phòng Đôi Hiên Gió",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1000000,
+  "weekend_price": null,
+  "area_m2": 35.0,
+  "description": "Phòng đôi rộng 35 m² có hiên ban công lộng gió, nhìn ra vùng nước lợ và những bè nuôi hàu. Không có điều hòa nhưng nhờ gió biển nên ban đêm vẫn mát. Khách được dùng bếp riêng, bữa sáng do chủ nhà chuẩn bị và wifi miễn phí. Thích hợp cho ai muốn sống chậm vài ngày giữa không khí làng chài.",
+  "amenity_codes": [
+   "balcony",
+   "breakfast",
+   "kitchen",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 281,
+  "homestay_id": 92,
+  "name": "Phòng Đôi Góc Vườn",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1100000,
+  "weekend_price": 1450000,
+  "area_m2": 28.0,
+  "description": "Phòng đôi 28 m² nhỏ xinh ở góc vườn rau, ban công hướng ra biển. Phòng có điều hòa, bếp mini, wifi và chỗ đậu xe ngay trước cửa, tiện cho khách đi ô tô từ Sài Gòn xuống. Bữa sáng gồm bánh mì, trứng ốp và ly cà phê sữa đá. Buổi chiều khách có thể theo chủ nhà đi cho gà, vịt ăn.",
+  "amenity_codes": [
+   "air_conditioning",
+   "balcony",
+   "breakfast",
+   "kitchen",
+   "parking",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 282,
+  "homestay_id": 93,
+  "name": "Căn tập thể Lam Bãi Trước",
+  "room_type": "dorm",
+  "capacity": 6,
+  "price_per_night": 950000,
+  "weekend_price": null,
+  "area_m2": 55.0,
+  "description": "Căn hộ tập thể hiện đại cho sáu người, bố trí giường tầng gọn gàng, mỗi giường có rèm riêng và đèn đọc sách. Ban công rộng có thể kê bếp nướng, tối cả nhóm quây quần nướng mực, nướng hàu mua ở chợ Xóm Lưới. Bếp chung đầy đủ dụng cụ, máy giặt để giặt đồ đi biển và wifi mạnh. Đi bộ ra Bãi Trước chỉ vài phút.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "kitchen",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 283,
+  "homestay_id": 93,
+  "name": "Căn gia đình Hướng Biển",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1150000,
+  "weekend_price": 1350000,
+  "area_m2": 43.0,
+  "description": "Căn hộ gia đình dành cho bốn người, gồm một phòng ngủ giường đôi và một sofa giường ở phòng khách. Ban công nhìn thẳng ra Bãi Trước, chiều tối ngắm thuyền neo đậu và ánh đèn dọc đường Quang Trung rất đẹp. Tòa nhà có chỗ đậu ô tô, wifi ổn định. Vị trí ngay trung tâm, gần tượng đài và các quán hải sản.",
+  "amenity_codes": [
+   "balcony",
+   "parking",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 284,
+  "homestay_id": 94,
+  "name": "Gian Sàn Đôi Rộng Rãi",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1200000,
+  "weekend_price": 1400000,
+  "area_m2": 42.0,
+  "description": "Gian nhà sàn 42 m² cho hai người, sàn gỗ cao ráo, không gian rộng thoáng đón gió biển Long Hải. Mỗi sáng có bữa sáng với bánh canh hoặc bánh mì và cà phê. Buổi tối khách có thể dùng khu nướng dưới gầm sàn để nướng mực, sò mua ở chợ Long Hải. Có wifi miễn phí và chỗ đậu xe ô tô trong sân.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "parking",
+   "wifi"
+  ]
+ },
+ {
+  "id": 285,
+  "homestay_id": 94,
+  "name": "Gian Sàn Đôi Hướng Biển",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 950000,
+  "weekend_price": 1150000,
+  "area_m2": 35.0,
+  "description": "Gian sàn 35 m² cho cặp đôi, cửa sổ lớn mở ra biển, có điều hòa mát cho những trưa hè oi bức. Khu nướng chung ngoài sân để tổ chức bữa tối hải sản. Có wifi và chỗ đậu xe ngay dưới chân nhà sàn. Thú cưng được chào đón, sáng sớm có thể dắt các bé ra bãi biển dạo chơi.",
+  "amenity_codes": [
+   "air_conditioning",
+   "bbq",
+   "parking",
+   "pet_friendly",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 286,
+  "homestay_id": 94,
+  "name": "Gian Sàn Đôi Ban Công Gió",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1050000,
+  "weekend_price": 1300000,
+  "area_m2": 32.0,
+  "description": "Gian sàn nhỏ xinh 32 m² với ban công hướng biển, đúng như cái tên, gió thổi lồng lộng suốt ngày đêm. Phòng có wifi, máy giặt để giặt đồ bơi, góc nướng dùng chung ngoài sân. Thú cưng được ở cùng. Hợp với cặp đôi thích nằm võng ngoài ban công nghe sóng và ngắm hoàng hôn trên biển.",
+  "amenity_codes": [
+   "balcony",
+   "bbq",
+   "pet_friendly",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 287,
+  "homestay_id": 95,
+  "name": "Gian Nhà Rường Cột Lim",
+  "room_type": "family",
+  "capacity": 4,
+  "price_per_night": 1300000,
+  "weekend_price": 1600000,
+  "area_m2": 39.0,
+  "description": "Gian phòng nằm trong căn nhà rường được phục dựng từ khung gỗ cũ, cột lim bóng loáng, trần chạm hoa văn tinh tế. Phòng kê hai giường đôi đủ cho gia đình bốn người, ga gối vải thô màu kem. Dù giữ nét cổ, phòng vẫn có điều hòa êm, máy giặt dùng riêng và wifi mạnh. Buổi tối nằm nghe gió biển lùa qua mái ngói âm dương, rất bình yên.",
+  "amenity_codes": [
+   "air_conditioning",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 288,
+  "homestay_id": 95,
+  "name": "Phòng Ba Người Gác Lưới",
+  "room_type": "triple",
+  "capacity": 3,
+  "price_per_night": 500000,
+  "weekend_price": 700000,
+  "area_m2": 35.0,
+  "description": "Phòng dành cho ba khách với một giường đôi và một giường đơn bằng gỗ mít, cửa sổ chấn song mở ra hướng biển, sáng sớm nhìn thấy thuyền thúng của bà con xóm lưới về bến. Góc bếp nhỏ có bếp từ, nồi chảo để khách tự nấu hải sản mua ở chợ sáng. Phòng có máy giặt tiện phơi đồ bơi, wifi ổn định để làm việc từ xa.",
+  "amenity_codes": [
+   "kitchen",
+   "sea_view",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 289,
+  "homestay_id": 96,
+  "name": "Phòng Đôi Ba Lô Tiết Kiệm",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 450000,
+  "weekend_price": 600000,
+  "area_m2": 29.0,
+  "description": "Phòng đôi 29 m² gọn gàng cho hai bạn trẻ đi phượt Vũng Tàu cuối tuần. Phòng có điều hòa mát, wifi mạnh và máy giặt để giặt đồ sau những buổi tắm biển Bãi Sau. Bếp chung đầy đủ nồi chảo, các bạn có thể mua ghẹ, mực ở chợ Xóm Lưới về tự nấu, vừa vui vừa tiết kiệm. Đi bộ vài phút là ra tới quán hải sản bình dân.",
+  "amenity_codes": [
+   "air_conditioning",
+   "kitchen",
+   "washing_machine",
+   "wifi"
+  ]
+ },
+ {
+  "id": 290,
+  "homestay_id": 96,
+  "name": "Phòng Đôi Hồ Bơi Nhìn Biển",
+  "room_type": "double",
+  "capacity": 2,
+  "price_per_night": 1050000,
+  "weekend_price": 1350000,
+  "area_m2": 31.0,
+  "description": "Phòng đôi rộng 31 m² có cửa sổ nhìn ra biển, buổi sáng thức dậy đã thấy những con thuyền đánh cá ngoài khơi. Khách được dùng bữa sáng bánh mì ốp la, bơi ở hồ bơi chung trên sân thượng và tham gia tiệc nướng buổi tối cùng các bạn phượt khác. Chủ nhà thân thiện với thú cưng, có wifi miễn phí.",
+  "amenity_codes": [
+   "bbq",
+   "breakfast",
+   "pet_friendly",
+   "pool",
+   "sea_view",
+   "wifi"
+  ]
+ },
+ {
+  "id": 291,
+  "homestay_id": 96,
+  "name": "Phòng Đơn Ban Công Biển",
+  "room_type": "single",
+  "capacity": 1,
+  "price_per_night": 550000,
+  "weekend_price": 750000,
+  "area_m2": 23.0,
+  "description": "Phòng đơn 23 m² cho người đi một mình, nhỏ mà ấm cúng. Ban công riêng nhìn ra biển là chỗ lý tưởng để ngồi uống cà phê, ngắm hoàng hôn trên mũi Nghinh Phong. Có bữa sáng, wifi và chỗ để xe máy an toàn cho ai chạy xe từ Sài Gòn xuống. Mang theo thú cưng cũng không sao, chủ nhà rất thoải mái.",
+  "amenity_codes": [
+   "balcony",
+   "breakfast",
+   "parking",
+   "pet_friendly",
+   "sea_view",
+   "wifi"
+  ]
+ }
+]
