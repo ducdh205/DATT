@@ -11,6 +11,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AnyMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.store.base import BaseStore
+from langsmith.run_helpers import get_current_run_tree
 from pydantic import SecretStr
 
 from app.agent.backend_client import BackendClient
@@ -22,7 +23,7 @@ from app.agent.tools.deps import ToolDeps
 from app.agent.tools.registry import WRITE_TOOLS, build_tools
 from app.cache import CachedAnswer
 from app.inference import run_model
-from app.prompts import AGENT_SYSTEM, CHITCHAT_SYSTEM, SYS_CANARY
+from app.prompts import AGENT_SYSTEM, CHITCHAT_SYSTEM, PROMPT_VERSION, SYS_CANARY
 from app.rag.answer import generate_answer, sources_from
 from app.rag.models import RetrievedChunk, RewrittenQuery, SearchFilters
 from app.rag.reranker import Reranker
@@ -72,8 +73,17 @@ def chat_config(thread_id: str, token: str | None = None, role: str | None = Non
             "token": SecretStr(token) if token else None,
             "role": role,
             "user_id": user_id,
-        }
+        },
+        # Trace metadata (LangSmith): only these labels, never the token or the user's email.
+        "metadata": {"prompt_version": PROMPT_VERSION, "user_role": role or "anonymous"},
     }
+
+
+def tag_current_run(**metadata: Any) -> None:
+    """Add metadata to the run being traced right now (no-op when tracing is off)."""
+    run = get_current_run_tree()
+    if run is not None:
+        run.add_metadata(metadata)
 
 
 def configurable(config: RunnableConfig) -> dict[str, Any]:
@@ -159,6 +169,7 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
 
     async def router(state: AgentState) -> dict:
         decision = await asyncio.to_thread(route, deps.fast_llm, state["messages"])
+        tag_current_run(intent=decision.intent)
         return {"intent": decision.intent}
 
     async def chitchat(state: AgentState) -> dict:

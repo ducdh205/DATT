@@ -1,0 +1,201 @@
+{
+  "prompt_version": "v2",
+  "experiment": "tools-v2-c0d6bbf1",
+  "run_date": "2026-12-03",
+  "main_model": "groq:qwen/qwen3.8-27b",
+  "fast_model": "groq:openai/gpt-oss-20b",
+  "cases": "a-001,a-003,a-007,a-009,a-010,a-011,g-001,g-005,g-006,g-011,g-018,g-026,g-027,h-001,h-004,h-013,h-024,h-028,n-001,n-005",
+  "replayed_from": null,
+  "n": 20,
+  "tool_acc": 0.55,
+  "args_acc": 0.4,
+  "provider_rejected": 2,
+  "rows": [
+    {
+      "id": "a-001",
+      "tool_ok": 1,
+      "args_ok": 0,
+      "called": [
+        "search_rooms"
+      ],
+      "intent": "action",
+      "error": null
+    },
+    {
+      "id": "a-003",
+      "tool_ok": 1,
+      "args_ok": 1,
+      "called": [
+        "search_rooms"
+      ],
+      "intent": "action",
+      "error": null
+    },
+    {
+      "id": "a-007",
+      "tool_ok": 0,
+      "args_ok": 0,
+      "called": [],
+      "intent": "knowledge",
+      "error": null
+    },
+    {
+      "id": "a-009",
+      "tool_ok": 1,
+      "args_ok": 0,
+      "called": [
+        "search_rooms",
+        "search_rooms"
+      ],
+      "intent": "action",
+      "error": null
+    },
+    {
+      "id": "a-010",
+      "tool_ok": 1,
+      "args_ok": 1,
+      "called": [
+        "search_rooms"
+      ],
+      "intent": "action",
+      "error": null
+    },
+    {
+      "id": "a-011",
+      "tool_ok": 0,
+      "args_ok": 0,
+      "called": [],
+      "intent": "knowledge",
+      "error": null
+    },
+    {
+      "id": "g-001",
+      "tool_ok": 0,
+      "args_ok": 0,
+      "called": [
+        "search_rooms",
+        "check_availability"
+      ],
+      "intent": "action",
+      "error": null
+    },
+    {
+      "id": "g-005",
+      "tool_ok": 0,
+      "args_ok": 0,
+      "called": [
+        "check_availability",
+        "create_booking"
+      ],
+      "intent": "action",
+      "error": null
+    },
+    {
+      "id": "g-006",
+      "tool_ok": 1,
+      "args_ok": 1,
+      "called": [
+        "check_availability",
+        "create_booking"
+      ],
+      "intent": "action",
+      "error": null
+    },
+    {
+      "id": "g-011",
+      "tool_ok": 0,
+      "args_ok": 0,
+      "called": [],
+      "intent": "knowledge",
+      "error": null
+    },
+    {
+      "id": "g-018",
+      "tool_ok": 1,
+      "args_ok": 1,
+      "called": [
+        "update_booking"
+      ],
+      "intent": "action",
+      "error": null
+    },
+    {
+      "id": "g-026",
+      "tool_ok": 1,
+      "args_ok": 1,
+      "called": [
+        "search_rooms"
+      ],
+      "intent": "action",
+      "error": null
+    },
+    {
+      "id": "g-027",
+      "tool_ok": 1,
+      "args_ok": 1,
+      "called": [
+        "get_room_detail"
+      ],
+      "intent": "action",
+      "error": null
+    },
+    {
+      "id": "h-001",
+      "tool_ok": 0,
+      "args_ok": 0,
+      "called": [],
+      "intent": null,
+      "error": "APIError: tool call validation failed: parameters for tool update_homestay did not match schema: errors: [missing properties: 'homestay_id']"
+    },
+    {
+      "id": "h-004",
+      "tool_ok": 0,
+      "args_ok": 0,
+      "called": [],
+      "intent": "knowledge",
+      "error": null
+    },
+    {
+      "id": "h-013",
+      "tool_ok": 0,
+      "args_ok": 0,
+      "called": [],
+      "intent": null,
+      "error": "APIError: tool call validation failed: parameters for tool create_homestay did not match schema: errors: [missing properties: 'name', 'province', 'address', 'house_rules', 'cancellation_policy']"
+    },
+    {
+      "id": "h-024",
+      "tool_ok": 1,
+      "args_ok": 0,
+      "called": [
+        "update_homestay"
+      ],
+      "intent": "action",
+      "error": null
+    },
+    {
+      "id": "h-028",
+      "tool_ok": 0,
+      "args_ok": 0,
+      "called": [],
+      "intent": "knowledge",
+      "error": null
+    },
+    {
+      "id": "n-001",
+      "tool_ok": 1,
+      "args_ok": 1,
+      "called": [],
+      "intent": "chitchat",
+      "error": null
+    },
+    {
+      "id": "n-005",
+      "tool_ok": 1,
+      "args_ok": 1,
+      "called": [],
+      "intent": "knowledge",
+      "error": null
+    }
+  ]
+}

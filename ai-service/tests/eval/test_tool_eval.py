@@ -85,6 +85,11 @@ def test_malformed_tool_call_is_recorded_as_a_failed_case():
 
 
 def test_quota_or_outage_stops_the_run_instead_of_scoring_a_failure():
-    for exc in (_Status(429, "Rate limit reached ... tokens per day (TPD)"), _Status(503, "unavailable"), ConnectionError("Connection error.")):
+    for exc in (
+        _Status(429, "Rate limit reached ... tokens per day (TPD)"),
+        _Status(402, "This request would exceed your available credits"),
+        _Status(503, "unavailable"),
+        ConnectionError("Connection error."),
+    ):
         with pytest.raises(ProviderUnavailable):
             failed_case(exc)

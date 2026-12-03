@@ -20,7 +20,7 @@ from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
-from common import DATASETS, RESULTS, ROOT, ResultWriter, is_retryable, percentile, with_retry, write_json
+from common import DATASETS, RESULTS, ROOT, ResultWriter, _status_of, is_retryable, percentile, with_retry, write_json
 
 CASES = DATASETS / "tool_cases.yaml"
 OUT_JSONL = RESULTS / "tool_eval.jsonl"
@@ -103,7 +103,7 @@ def login(backend_url: str, email: str, password: str) -> dict:
     return {"token": data["token"], "role": data["user"]["role"], "user_id": data["user"]["id"]}
 
 
-async def run_case(graph: Any, case: dict, identity: dict | None) -> dict:
+async def run_case(graph: Any, case: dict, identity: dict | None, run_id: uuid.UUID | None = None) -> dict:
     from langchain_core.messages import AIMessage, HumanMessage
 
     from app.agent.nodes import chat_config
@@ -112,6 +112,8 @@ async def run_case(graph: Any, case: dict, identity: dict | None) -> dict:
 
     ident = identity or {}
     config = chat_config(f"eval-{case['id']}-{uuid.uuid4().hex[:8]}", ident.get("token"), ident.get("role"), ident.get("user_id"))
+    if run_id is not None:
+        config["run_id"] = run_id  # lets a caller find this turn's trace in LangSmith
     mapper = _Mapper()
     calls: list[dict] = []
     intent, interrupted, first_token_ms = None, False, None
@@ -232,6 +234,15 @@ def write_report(data: dict) -> None:
     print("\n".join(lines))
 
 
+def score_outcome(expect: dict, out: dict) -> dict:
+    """score_case on a whole run: a provider-rejected turn fails, and an expected intent must match too."""
+    score = {"tool_ok": False, "args_ok": False} if out.get("error") else score_case(expect, out["calls"])
+    if "intent" in expect:
+        score["tool_ok"] = score["tool_ok"] and out.get("intent") == expect["intent"]
+        score["args_ok"] = score["args_ok"] and score["tool_ok"]
+    return score
+
+
 class ProviderUnavailable(RuntimeError):
     """Quota, rate limit or outage that outlasted the retries: says nothing about the model, so the case is not scored."""
 
@@ -240,8 +251,9 @@ def failed_case(exc: BaseException) -> dict:
     """Row for a case the provider rejected because of the model's output (e.g. a malformed tool call).
 
     Transient errors (429, 5xx, connection) raise ProviderUnavailable instead: scoring them as failures
-    would count an exhausted daily quota against the agent."""
-    if is_retryable(exc):
+    would count an exhausted daily quota against the agent. So does 402 (out of credits): not worth retrying,
+    but says nothing about the model either."""
+    if is_retryable(exc) or _status_of(exc) == 402:
         raise ProviderUnavailable(f"{type(exc).__name__}: {str(exc)[:200]}")
     return {"calls": [], "intent": None, "interrupted": False, "write_called": False, "first_token_ms": None, "total_ms": 0, "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
 
@@ -270,12 +282,7 @@ def run(limit: int | None) -> None:
                 out = failed_case(exc)
             except ProviderUnavailable as stop:
                 raise SystemExit(f"{case['id']}: {stop} — nothing recorded for this case; rerun to resume") from exc
-        score = score_case(case["expect"], out["calls"])
-        if out.get("error"):
-            score = {"tool_ok": False, "args_ok": False}
-        if "intent" in case["expect"]:
-            score["tool_ok"] = score["tool_ok"] and out["intent"] == case["expect"]["intent"]
-            score["args_ok"] = score["args_ok"] and score["tool_ok"]
+        score = score_outcome(case["expect"], out)
         row = {"id": case["id"], "role": case["role"], "message": case["message"], "expected_tools": case["expect"].get("tools") or [], **out, **score}
         writer.write(row)
         print(f"{i}/{len(cases)} {case['id']} tool={'ok' if score['tool_ok'] else 'X'} args={'ok' if score['args_ok'] else 'X'} called={[c['name'] for c in out['calls']]} intent={out['intent']} ftt={out['first_token_ms']}ms")
