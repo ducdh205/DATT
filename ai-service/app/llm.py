@@ -13,7 +13,12 @@ OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
 
 def build_model(model_str: str) -> BaseChatModel:
-    """'provider:model' → chat model (temperature 0). 'fake:<text>' → canned model for tests/load tests."""
+    """'provider:model' → chat model (temperature 0). 'fake:<text>' → canned model for tests;
+    'fake-stream:<ms>' → streaming fake with <ms> per token that can call search_rooms (k6 load tests)."""
+    from app.fake_llm import FAKE_STREAM_PREFIX, FakeStreamChatModel
+
+    if model_str.startswith(FAKE_STREAM_PREFIX):
+        return FakeStreamChatModel(delay_ms=int(model_str[len(FAKE_STREAM_PREFIX) :] or 5))
     if model_str.startswith(FAKE_PREFIX):
         return FakeListChatModel(responses=[model_str[len(FAKE_PREFIX) :]])
     if model_str.startswith(OPENROUTER_PREFIX):

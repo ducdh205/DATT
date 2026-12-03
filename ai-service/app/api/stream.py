@@ -207,4 +207,7 @@ async def stream_run(
             log_id = await on_finish(mapper.stats, mapper.answer)
         except Exception:  # noqa: BLE001
             log.exception("on_finish failed")
-    yield _ev("done", {"threadId": thread_id, "logId": log_id})
+    yield _ev(
+        "done",
+        {"threadId": thread_id, "logId": log_id, "firstTokenMs": mapper.stats.first_token_ms, "latencyMs": mapper.stats.latency_ms},
+    )
