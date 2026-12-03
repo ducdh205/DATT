@@ -14,16 +14,16 @@ from langgraph.store.base import BaseStore
 from pydantic import SecretStr
 
 from app.agent.backend_client import BackendClient
-from app.agent.guardrails import check_input, check_output
+from app.agent.guardrails import InputCheck, check_input, check_output
 from app.agent.memory import extract_profile, load_profile, save_profile
 from app.agent.router import route
-from app.agent.state import AgentState
+from app.agent.state import AgentState, as_model, as_models
 from app.agent.tools.deps import ToolDeps
 from app.agent.tools.registry import WRITE_TOOLS, build_tools
 from app.cache import CachedAnswer
 from app.prompts import AGENT_SYSTEM, CHITCHAT_SYSTEM, SYS_CANARY
 from app.rag.answer import generate_answer, sources_from
-from app.rag.models import SearchFilters
+from app.rag.models import RetrievedChunk, RewrittenQuery, SearchFilters
 from app.rag.reranker import Reranker
 from app.rag.retriever import HybridRetriever
 from app.rag.rewrite import rewrite_query
@@ -152,7 +152,8 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
         return update
 
     async def refuse(state: AgentState) -> dict:
-        category = state["guard"].category if state.get("guard") else "injection"
+        guard = as_model(state.get("guard"), InputCheck)
+        category = guard.category if guard else "injection"
         return {"messages": [AIMessage(REFUSE_REPLIES.get(category, REFUSE_REPLIES["injection"]))]}
 
     async def router(state: AgentState) -> dict:
@@ -172,7 +173,7 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
         return {"rewritten": await asyncio.to_thread(rewrite_query, deps.fast_llm, history, _question(state))}
 
     async def retrieve(state: AgentState) -> dict:
-        q = state["rewritten"]
+        q = as_model(state["rewritten"], RewrittenQuery)
         filters = SearchFilters(province=q.province, homestay_id=q.homestay_id)
         found = await asyncio.to_thread(deps.retriever.search, q.query, filters, RETRIEVE_K)
         top = await asyncio.to_thread(deps.reranker.rerank, q.query, found, RERANK_TOP_N)
@@ -182,7 +183,7 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
         if deps.cache is None:
             return {}
         try:
-            hit = await deps.cache.get(state["rewritten"].query)
+            hit = await deps.cache.get(as_model(state["rewritten"], RewrittenQuery).query)
         except Exception as e:  # noqa: BLE001 — a cache outage only costs a retrieval
             log.warning("answer cache get failed: %s", e)
             return {}
@@ -193,12 +194,12 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
     async def answer(state: AgentState) -> dict:
         msgs = state["messages"]
         history = _dialogue(recent_turns(msgs[: last_human_index(msgs)], 3))
-        chunks = state.get("retrieved") or []
+        chunks = as_models(state.get("retrieved"), RetrievedChunk)
         msg = await asyncio.to_thread(generate_answer, deps.main_llm, _question(state), chunks, history)
         reply, sources = _keep_id(msg), sources_from(chunks)
         if deps.cache is not None and sources and reply.content:
             try:
-                await deps.cache.put(state["rewritten"].query, CachedAnswer(answer=reply.content, sources=sources))
+                await deps.cache.put(as_model(state["rewritten"], RewrittenQuery).query, CachedAnswer(answer=reply.content, sources=sources))
             except Exception as e:  # noqa: BLE001
                 log.warning("answer cache put failed: %s", e)
         return {"messages": [reply], "sources": sources}
@@ -212,7 +213,7 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
             canary=SYS_CANARY, today=today_vn(), role=ROLE_LABELS.get(c.get("role"), "khách"), profile=profile_text(profile)
         )
         llm = deps.main_llm.bind_tools(tools_for(deps, config))
-        reply = await llm.ainvoke([SystemMessage(system), *recent_turns(state["messages"])])
+        reply = clean_tool_calls(await llm.ainvoke([SystemMessage(system), *recent_turns(state["messages"])]))
         if getattr(reply, "tool_calls", None) and state.get("tool_rounds", 0) >= MAX_TOOL_ROUNDS:
             # never store an AIMessage with unanswered tool calls: the next turn's LLM call would reject it
             return {"messages": [AIMessage(LIMIT_REPLY)], "profile": profile}
@@ -244,7 +245,7 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
             return {}
         turn = msgs[last_human_index(msgs) :]
         evidence = [str(m.content) for m in turn if isinstance(m, ToolMessage)]
-        evidence += [c.text for c in state.get("retrieved") or []]
+        evidence += [c.text for c in as_models(state.get("retrieved"), RetrievedChunk)]
         checked = check_output(str(last.content), evidence)
         update: dict[str, Any] = {"flags": [*(state.get("flags") or []), *checked.flags]}
         if checked.text != last.content:
@@ -253,7 +254,7 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
 
     async def memory_update(state: AgentState, config: RunnableConfig, *, store: BaseStore) -> dict:
         user_id = configurable(config).get("user_id")
-        guard = state.get("guard")
+        guard = as_model(state.get("guard"), InputCheck)
         if user_id is None or (guard is not None and not guard.allowed):
             return {}
         recent = _dialogue(state["messages"])[-MEMORY_WINDOW:]
@@ -278,6 +279,29 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
         "output_guard": output_guard,
         "memory_update": memory_update,
     }
+
+
+# Zero-width / BOM characters LLMs sometimes emit inside tool arguments (e.g. '​2026-12-20'),
+# which break date/number parsing and would be shown to the user on the confirm card.
+_INVISIBLE = dict.fromkeys(map(ord, "​‌‍⁠﻿­"))
+
+
+def _strip_invisible(v: Any) -> Any:
+    if isinstance(v, str):
+        return v.translate(_INVISIBLE).strip()
+    if isinstance(v, dict):
+        return {k: _strip_invisible(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_strip_invisible(x) for x in v]
+    return v
+
+
+def clean_tool_calls(reply: BaseMessage) -> BaseMessage:
+    """Remove invisible characters from tool-call arguments before they are confirmed or executed."""
+    calls = getattr(reply, "tool_calls", None)
+    if not calls:
+        return reply
+    return reply.model_copy(update={"tool_calls": [{**tc, "args": _strip_invisible(tc["args"])} for tc in calls]})
 
 
 def _keep_id(reply: BaseMessage) -> AIMessage:

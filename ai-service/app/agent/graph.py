@@ -7,7 +7,8 @@ from langgraph.store.base import BaseStore
 
 from app.agent.hitl import make_confirm_gate
 from app.agent.nodes import GraphDeps, make_nodes
-from app.agent.state import AgentState
+from app.agent.guardrails import InputCheck
+from app.agent.state import AgentState, as_model
 
 __all__ = ["GraphDeps", "build_graph"]
 
@@ -15,7 +16,8 @@ _BRANCH = {"chitchat": "chitchat", "knowledge": "rewrite", "action": "agent", "o
 
 
 def _after_guard(state: AgentState) -> str:
-    return "router" if state["guard"].allowed else "refuse"
+    guard = as_model(state.get("guard"), InputCheck)
+    return "router" if guard is not None and guard.allowed else "refuse"
 
 
 def _after_router(state: AgentState) -> str:

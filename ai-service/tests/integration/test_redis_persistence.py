@@ -2,10 +2,14 @@
 
 import uuid
 
+import httpx
 import pytest
-from langchain_core.messages import HumanMessage
+import respx
+from langchain_core.messages import AIMessage, HumanMessage
 
 from app.agent.graph import GraphDeps, build_graph
+from app.agent.hitl import resume_input
+from app.agent.memory import UserProfile
 from app.agent.nodes import OUT_OF_SCOPE_REPLY, chat_config
 from app.agent.persistence import close_persistence, make_checkpointer, make_store
 from app.agent.router import RouteDecision
@@ -61,3 +65,29 @@ async def test_store_roundtrip():
         for u in (uid, uid * 10 + 1):
             await st.adelete(("profiles", str(u)), "profile")
         await close_persistence(st)
+
+
+@respx.mock
+async def test_resume_after_redis_restore_with_logged_in_user_completes():
+    # Redis checkpoints come back as plain dicts (guard, rewritten, ...): resume must not trip over them
+    respx.get("http://backend/api/v1/rooms/12").mock(return_value=httpx.Response(200, json={"data": {"id": 12, "name": "Deluxe"}}))
+    delete = respx.delete("http://backend/api/v1/rooms/12").mock(return_value=httpx.Response(200, json={"data": {"id": 12}}))
+    url = get_settings().redis_url
+    cp, st = await make_checkpointer(url), await make_store(url)
+    call = AIMessage(content="", tool_calls=[{"name": "delete_room", "args": {"room_id": 12}, "id": "d1", "type": "tool_call"}])
+    deps = GraphDeps(
+        main_llm=ScriptedChatModel(responses=[call, AIMessage("Đã xóa phòng.")]),
+        fast_llm=ScriptedChatModel(responses=[RouteDecision(intent="action"), UserProfile()]),
+        retriever=FakeRetriever(),
+        reranker=IdentityReranker(),
+        backend_url="http://backend",
+    )
+    g = build_graph(deps, cp, st)
+    config = chat_config(f"it-{uuid.uuid4()}", token="host-jwt", role="host", user_id=int(uuid.uuid4().int % 1_000_000) + 5000)
+    try:
+        await g.ainvoke({"messages": [HumanMessage("xóa phòng 12")]}, config)
+        out = await g.ainvoke(resume_input(True), config)
+        assert delete.call_count == 1
+        assert out["messages"][-1].content == "Đã xóa phòng."
+    finally:
+        await close_persistence(cp, st)
