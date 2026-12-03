@@ -1,6 +1,7 @@
 from datetime import date
 
-from run_tool_eval import render_case, score_case
+import pytest
+from run_tool_eval import ProviderUnavailable, failed_case, render_case, score_case
 
 
 def call(name: str, **args) -> dict:
@@ -69,3 +70,21 @@ def test_self_resolution_counts_escalations_and_thumbs_down():
     approvals = [{"requestedBy": 11, "createdAt": "2026-12-03T10:00:06Z"}, {"requester": {"id": 11}, "createdAt": "2026-12-03T09:00:00Z"}]
     out = self_resolution(logs, approvals)
     assert out == {"turns": 4, "resolved": 2, "escalated": 1, "thumbs_down": 1, "rate": 0.5}
+
+
+class _Status(Exception):
+    def __init__(self, status_code: int, msg: str):
+        super().__init__(msg)
+        self.status_code = status_code
+
+
+def test_malformed_tool_call_is_recorded_as_a_failed_case():
+    out = failed_case(_Status(400, "tool call validation failed: attempted to call tool 'checkCollider'"))
+    assert out["calls"] == [] and out["intent"] is None
+    assert out["error"].startswith("_Status: tool call validation failed")
+
+
+def test_quota_or_outage_stops_the_run_instead_of_scoring_a_failure():
+    for exc in (_Status(429, "Rate limit reached ... tokens per day (TPD)"), _Status(503, "unavailable"), ConnectionError("Connection error.")):
+        with pytest.raises(ProviderUnavailable):
+            failed_case(exc)

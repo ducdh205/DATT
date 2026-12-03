@@ -20,7 +20,7 @@ from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
-from common import DATASETS, RESULTS, ROOT, ResultWriter, percentile, with_retry, write_json
+from common import DATASETS, RESULTS, ROOT, ResultWriter, is_retryable, percentile, with_retry, write_json
 
 CASES = DATASETS / "tool_cases.yaml"
 OUT_JSONL = RESULTS / "tool_eval.jsonl"
@@ -232,6 +232,20 @@ def write_report(data: dict) -> None:
     print("\n".join(lines))
 
 
+class ProviderUnavailable(RuntimeError):
+    """Quota, rate limit or outage that outlasted the retries: says nothing about the model, so the case is not scored."""
+
+
+def failed_case(exc: BaseException) -> dict:
+    """Row for a case the provider rejected because of the model's output (e.g. a malformed tool call).
+
+    Transient errors (429, 5xx, connection) raise ProviderUnavailable instead: scoring them as failures
+    would count an exhausted daily quota against the agent."""
+    if is_retryable(exc):
+        raise ProviderUnavailable(f"{type(exc).__name__}: {str(exc)[:200]}")
+    return {"calls": [], "intent": None, "interrupted": False, "write_called": False, "first_token_ms": None, "total_ms": 0, "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
+
+
 def run(limit: int | None) -> None:
     import yaml
 
@@ -251,8 +265,11 @@ def run(limit: int | None) -> None:
             identities[user] = login(s.backend_url, user, env.get("EVAL_DEMO_PASSWORD", DEMO_PASSWORD))
         try:
             out = with_retry(lambda case=case, user=user: loop.run_until_complete(run_case(graph, case, identities.get(user) if user else None)), max_attempts=8)
-        except Exception as exc:  # e.g. the provider rejects a malformed tool call: a failed case, not a crashed run
-            out = {"calls": [], "intent": None, "interrupted": False, "write_called": False, "first_token_ms": None, "total_ms": 0, "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
+        except Exception as exc:
+            try:
+                out = failed_case(exc)
+            except ProviderUnavailable as stop:
+                raise SystemExit(f"{case['id']}: {stop} — nothing recorded for this case; rerun to resume") from exc
         score = score_case(case["expect"], out["calls"])
         if out.get("error"):
             score = {"tool_ok": False, "args_ok": False}
