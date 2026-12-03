@@ -1,20 +1,20 @@
 """Chat endpoints: POST /chat and POST /chat/resume stream SSE; GET /threads/{id} restores a conversation."""
 
 import json
+import re
 import uuid
 from collections.abc import AsyncIterator
 from typing import Any
 
 from fastapi import APIRouter, Depends
 from langchain_core.messages import AIMessage, HumanMessage
-from pydantic import BaseModel, ConfigDict, Field
-from pydantic.alias_generators import to_camel
+from pydantic import Field
 from sse_starlette.sse import EventSourceResponse
 
 from app.agent.hitl import get_pending_confirm, resume_input
 from app.agent.nodes import chat_config
 from app.api.auth import Principal, current_principal, thread_key
-from app.api.deps import get_graph, get_http
+from app.api.deps import CamelModel, get_graph, get_http
 from app.api.stream import confirm_payload, stream_run
 from app.chatlog import RunStats, post_chat_log
 
@@ -24,16 +24,12 @@ THREAD_ID = r"^[A-Za-z0-9_-]{1,100}$"
 MAX_AUTO_REJECTS = 3  # a rejected action could, in theory, make the agent ask again
 
 
-class _Camel(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
-
-
-class ChatRequest(_Camel):
+class ChatRequest(CamelModel):
     thread_id: str | None = Field(default=None, pattern=THREAD_ID)
     message: str = Field(min_length=1, max_length=2000)
 
 
-class ResumeRequest(_Camel):
+class ResumeRequest(CamelModel):
     thread_id: str = Field(pattern=THREAD_ID)
     approved: bool
 
@@ -106,9 +102,8 @@ async def chat_resume(
 @router.get("/threads/{thread_id}")
 async def get_thread(thread_id: str, p: Principal = Depends(current_principal), graph: Any = Depends(get_graph)) -> dict:
     """Only the caller's own thread is ever read: the checkpoint key embeds the caller's identity."""
-    empty = {"messages": [], "pendingConfirm": None}
-    if not _valid_thread_id(thread_id):
-        return empty
+    if not re.match(THREAD_ID, thread_id):
+        return {"messages": [], "pendingConfirm": None}
     config = _config(p, thread_id)
     snapshot = await graph.aget_state(config)
     msgs = (snapshot.values or {}).get("messages", []) if snapshot else []
@@ -120,9 +115,3 @@ async def get_thread(thread_id: str, p: Principal = Depends(current_principal), 
             out.append({"role": "assistant", "content": str(m.content)})
     pending = await get_pending_confirm(graph, config)
     return {"messages": out, "pendingConfirm": confirm_payload(pending.model_dump()) if pending else None}
-
-
-def _valid_thread_id(thread_id: str) -> bool:
-    import re
-
-    return re.match(THREAD_ID, thread_id) is not None

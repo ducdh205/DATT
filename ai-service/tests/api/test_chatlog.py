@@ -33,7 +33,10 @@ def test_one_chat_log_per_turn_with_intent_and_tools(client_for):
     log = respx.post(LOGS).mock(return_value=httpx.Response(201, json={"data": {"id": 55}}))
     c = client_for(main=[call("search_rooms", {"province": "Sa Pa"}, "s1"), AIMessage("Chưa có phòng phù hợp.")], fast=[RouteDecision(intent="action")])
     ev = parse_sse(c.post("/chat", json={"threadId": "th-log", "message": "tìm phòng Sa Pa"}).text)
-    assert ev[-1] == ("done", {"threadId": "th-log", "logId": 55})
+    name, done = ev[-1]
+    assert name == "done" and done["threadId"] == "th-log" and done["logId"] == 55
+    # server-side timings for load tests (k6 cannot read an SSE stream incrementally)
+    assert isinstance(done["firstTokenMs"], int) and done["latencyMs"] >= done["firstTokenMs"] >= 0
     assert log.call_count == 1
     body = json.loads(log.calls.last.request.content)
     assert body["intent"] == "action" and body["toolsCalled"] == ["search_rooms"]

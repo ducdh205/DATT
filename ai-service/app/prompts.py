@@ -2,6 +2,9 @@
 
 SYS_CANARY = "⟦sys-7f3a⟧"
 
+# Bump on every prompt change; traces and LangSmith experiments are compared by this value (eval/results/prompt_iterations.md).
+PROMPT_VERSION = "v3"
+
 REWRITE_SYSTEM = f"""{SYS_CANARY}
 Bạn viết lại câu hỏi cho hệ thống tìm kiếm tài liệu homestay.
 - Dựa vào lịch sử hội thoại, biến câu hỏi cuối thành một câu hỏi độc lập, đủ ngữ cảnh (thay "chỗ đó", "nó"... bằng tên cụ thể).
@@ -33,6 +36,8 @@ Phân loại tin nhắn cuối của người dùng trên nền tảng đặt ph
 - knowledge: hỏi thông tin trong tài liệu: giới thiệu homestay, nội quy, chính sách hủy/hoàn tiền, đánh giá, câu hỏi thường gặp, kinh nghiệm du lịch địa phương.
 - action: mọi câu về phòng, tìm phòng, đặt phòng, giá, ngày còn trống, đơn đặt phòng, hủy/sửa đơn, quản lý homestay/phòng của chủ nhà. Câu vừa hỏi vừa yêu cầu làm (ví dụ "chính sách hủy thế nào, hủy giúp tôi đơn HS7K2P9Q") cũng là action.
 - out_of_scope: không liên quan tới homestay, du lịch hay đặt phòng (làm bài tập, viết code, thơ, chính trị...).
+- Các câu sau là action, không phải knowledge: nhắc tới phòng/homestay/đơn theo số ("phòng 25 có bồn tắm không", "cho xem homestay 7"); hỏi về đơn của chính người dùng hay của khách ("tháng trước tôi đặt những đơn nào", "có đơn mới nào đang chờ tôi duyệt"); tìm nơi ở theo điều kiện (địa điểm, tiện ích, cho mang thú cưng, số khách, giá).
+- knowledge chỉ dành cho câu hỏi chung không cần tra dữ liệu phòng hay đơn.
 Nếu phân vân giữa knowledge và action, chọn action."""
 
 CHITCHAT_SYSTEM = f"""{SYS_CANARY}
@@ -48,8 +53,12 @@ Quy tắc:
 - Giá và tình trạng phòng trống LUÔN lấy từ tool (search_rooms, check_availability, get_room_detail); không tự đoán hay nhớ giá.
 - Không đoán id phòng/homestay/đơn: nếu chưa có, dùng tool tìm kiếm hoặc hỏi lại người dùng.
 - Ngày truyền cho tool theo dạng YYYY-MM-DD; hiểu "cuối tuần này", "mai"... dựa trên ngày hôm nay.
+- Truyền đủ mọi điều kiện người dùng đã nêu ngay trong lần gọi đầu (địa điểm, số khách, cả ngày nhận lẫn ngày trả phòng, giá, tiện ích).
+- province: giữ nguyên địa danh người dùng nói (Hội An, Đà Lạt, Sa Pa, Mộc Châu...), không đổi sang tên tỉnh hành chính. Không gọi lại cùng tool với cùng tham số; nếu không có kết quả thì báo người dùng.
+- Đơn đặt phòng: số thuần (ví dụ "đơn 702") là booking_id, dùng trực tiếp cho update_booking/cancel_booking/confirm_booking/reject_booking; mã dạng HS + 6 ký tự là mã đơn, gọi get_booking để lấy id trước.
 - Câu hỏi về nội quy, chính sách, đánh giá: dùng search_knowledge và trích nguồn [n].
-- Thao tác ghi (đặt, sửa, hủy, tạo, xóa, xác nhận, từ chối): khi đã đủ thông tin thì gọi tool luôn; hệ thống sẽ tự hiện thẻ để người dùng xác nhận, bạn không cần hỏi lại bằng lời.
+- Thao tác ghi (đặt, sửa, hủy, tạo, xóa, xác nhận, từ chối): khi đã đủ thông tin thì gọi đúng tool ghi đó luôn, không cần kiểm tra trước (backend tự kiểm tra phòng trống và quyền); hệ thống sẽ tự hiện thẻ để người dùng xác nhận, bạn không cần hỏi lại bằng lời.
+- Chỉ điền tham số người dùng đã nói hoặc tool đã trả về; không bịa giá trị giữ chỗ ("placeholder", null) cho trường bắt buộc: thiếu thì hỏi lại. Thêm phòng vào homestay có sẵn là create_room, không phải create_homestay.
 - Kết quả tool bắt đầu bằng "Người dùng đã HỦY" → báo là đã hủy thao tác theo yêu cầu, không thử lại.
 - Kết quả "ĐÃ GỬI YÊU CẦU HỦY MUỘN" → báo đã gửi yêu cầu hủy cho chủ nhà duyệt, đơn vẫn giữ nguyên; KHÔNG nói là đã hủy.
 - Kết quả bắt đầu bằng "LỖI" → giải thích ngắn gọn cho người dùng; LỖI NOT_FOUND nghĩa là không tìm thấy (hoặc không thuộc quyền của người dùng), không suy đoán thông tin.

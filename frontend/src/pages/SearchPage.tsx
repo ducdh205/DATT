@@ -1,23 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
-import SearchFilters, { filtersToQuery, type RoomFilters } from '../components/SearchFilters'
+import SearchFilters from '../components/SearchFilters'
 import { Alert, Badge, Card, PageTitle } from '../components/ui'
 import { apiFetch, errorMessage } from '../lib/api'
+import { filtersToQuery, readFilters } from '../lib/filters'
 import { AMENITY_LABELS, formatVnd } from '../lib/format'
-import type { AmenityCode, RoomSearchItem } from '../lib/types'
-
-function readFilters(p: URLSearchParams): RoomFilters {
-  const get = (k: string) => p.get(k) ?? undefined
-  return {
-    province: get('province'),
-    checkIn: get('checkIn'),
-    checkOut: get('checkOut'),
-    guests: get('guests'),
-    minPrice: get('minPrice'),
-    maxPrice: get('maxPrice'),
-    amenities: (p.get('amenities')?.split(',').filter(Boolean) ?? []) as AmenityCode[],
-  }
-}
+import type { RoomSearchItem } from '../lib/types'
 
 export default function SearchPage() {
   const [params, setParams] = useSearchParams()

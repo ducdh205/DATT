@@ -48,7 +48,9 @@ async def test_tokens_tool_lifecycle_rooms_done_in_order():
     assert events[2]["data"] == {"tool": "search_rooms", "label": TOOL_LABELS["search_rooms"]}
     assert events[3]["data"] == {"tool": "search_rooms", "ok": True}
     assert events[4]["data"] == {"items": [{"id": 12, "name": "Deluxe"}]}
-    assert events[5]["data"] == {"threadId": "th-1", "logId": None}
+    done = events[5]["data"]
+    assert (done["threadId"], done["logId"]) == ("th-1", None)
+    assert isinstance(done["firstTokenMs"], int) and done["latencyMs"] >= done["firstTokenMs"]
 
 
 async def test_unstreamed_final_message_is_sent_as_one_token():

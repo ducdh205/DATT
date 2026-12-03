@@ -5,12 +5,8 @@ import { useAuth } from '../auth/AuthContext'
 import BookingForm from '../components/BookingForm'
 import { Alert, Badge, Button, Card } from '../components/ui'
 import { apiFetch, errorMessage } from '../lib/api'
-import { AMENITY_LABELS, POLICY_LABELS, formatVnd } from '../lib/format'
-import type { AmenityCode, Homestay, Room } from '../lib/types'
-
-function amenityCodes(r: Room): AmenityCode[] {
-  return (r.amenities ?? []).map((a) => (typeof a === 'string' ? a : a.code))
-}
+import { AMENITY_LABELS, POLICY_LABELS, formatVnd, roomAmenityCodes } from '../lib/format'
+import type { Homestay } from '../lib/types'
 
 export default function HomestayDetailPage() {
   const { id } = useParams()
@@ -52,7 +48,7 @@ export default function HomestayDetailPage() {
                       {r.roomType} · tối đa {r.capacity} khách{r.areaM2 ? ` · ${Number(r.areaM2)} m²` : ''}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1">
-                      {amenityCodes(r).map((a) => (
+                      {roomAmenityCodes(r).map((a) => (
                         <Badge key={a}>{AMENITY_LABELS[a] ?? a}</Badge>
                       ))}
                     </div>

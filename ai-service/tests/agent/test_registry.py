@@ -37,6 +37,7 @@ def test_write_tools_are_exactly_the_confirmed_list_and_all_reachable():
             "delete_room",
             "reject_booking",
             "confirm_booking",
+            "create_review",
         }
     )
     reachable = _names("guest") | _names("host")

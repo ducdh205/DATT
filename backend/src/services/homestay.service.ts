@@ -2,11 +2,11 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { homestayDetailInclude, serializeHomestayDetail } from '../models/homestay.model';
 import type { AuthUser } from '../models/user.model';
-import { HttpError, notFound } from '../utils/http-error';
-import { assertCanManage, canManage } from '../utils/ownership';
+import { notFound } from '../utils/http-error';
+import { assertNoFutureBookings } from '../utils/overlap';
+import { assertCanManage, canManage, managedHomestaysWhere } from '../utils/ownership';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import type { Notifier } from './notifier.service';
-import { activeFutureBookingsWhere } from './room.service';
 import type { CreateHomestayInput, ListHomestaysQuery, UpdateHomestayInput } from '../validators/homestay.validator';
 
 export async function listHomestays(q: ListHomestaysQuery) {
@@ -25,7 +25,7 @@ export async function listHomestays(q: ListHomestaysQuery) {
 /** A host's own homestays in every status, with rooms (admins: all homestays) — the host management page. */
 export async function listForHost(user: AuthUser) {
   const items = await prisma.homestay.findMany({
-    where: user.role === 'admin' ? {} : { hostId: user.id },
+    where: managedHomestaysWhere(user),
     include: homestayDetailInclude,
     orderBy: { id: 'asc' },
   });
@@ -39,16 +39,24 @@ export async function getHomestay(id: number, user?: AuthUser) {
   return serializeHomestayDetail(h);
 }
 
-async function findHomestay(id: number) {
+export async function findHomestay(id: number) {
   const h = await prisma.homestay.findUnique({ where: { id } });
   if (!h) throw notFound('Không tìm thấy homestay');
   return h;
 }
 
-export async function createHomestay(user: AuthUser, input: CreateHomestayInput, notifier: Notifier) {
-  const h = await prisma.homestay.create({ data: { ...input, hostId: user.id } });
-  notifier.syncHomestay(h.id);
-  return h;
+/**
+ * A new homestay starts in pending_review with a homestay_publish request for an admin; it is published
+ * (and indexed for the assistant) only when that request is approved — see approval.service.
+ */
+export async function createHomestay(user: AuthUser, input: CreateHomestayInput) {
+  return prisma.$transaction(async (tx) => {
+    const h = await tx.homestay.create({ data: { ...input, hostId: user.id, status: 'pending_review' } });
+    await tx.approvalRequest.create({
+      data: { type: 'homestay_publish', homestayId: h.id, requestedBy: user.id, payload: { homestayId: h.id, name: h.name } },
+    });
+    return h;
+  });
 }
 
 export async function updateHomestay(user: AuthUser, id: number, input: UpdateHomestayInput, notifier: Notifier) {
@@ -64,10 +72,7 @@ export async function updateHomestay(user: AuthUser, id: number, input: UpdateHo
  */
 export async function deleteHomestay(user: AuthUser, id: number, notifier: Notifier) {
   assertCanManage(user, await findHomestay(id));
-  const blocking = await prisma.booking.count({ where: { room: { homestayId: id }, ...activeFutureBookingsWhere() } });
-  if (blocking > 0) {
-    throw new HttpError(409, 'HOMESTAY_HAS_FUTURE_BOOKINGS', `Homestay còn ${blocking} đơn đặt sắp tới, không thể xóa`);
-  }
+  await assertNoFutureBookings({ room: { homestayId: id } }, 'HOMESTAY_HAS_FUTURE_BOOKINGS', 'Homestay');
   await prisma.$transaction([
     prisma.room.updateMany({ where: { homestayId: id, deletedAt: null }, data: { deletedAt: new Date() } }),
     prisma.homestay.update({ where: { id }, data: { status: 'hidden' } }),

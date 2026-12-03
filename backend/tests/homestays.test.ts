@@ -44,8 +44,8 @@ describe('homestays', () => {
       .set(auth(h.token))
       .send({ ...validHomestay, hostId: other.user.id });
     expect(r.status).toBe(201);
-    expect(r.body.data).toMatchObject({ hostId: h.user.id, checkInTime: '14:00', checkOutTime: '12:00', status: 'published' });
-    expect(notifier.calls).toContainEqual({ method: 'syncHomestay', homestayId: r.body.data.id });
+    expect(r.body.data).toMatchObject({ hostId: h.user.id, checkInTime: '14:00', checkOutTime: '12:00', status: 'pending_review' });
+    expect(notifier.calls).toEqual([]); // a pending_review homestay is indexed only once an admin publishes it
   });
 
   it('missing required field → 400', async () => {

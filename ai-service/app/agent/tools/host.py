@@ -6,8 +6,8 @@ from langchain_core.tools import BaseTool
 from pydantic import Field
 from pydantic.alias_generators import to_camel
 
-from app.agent.tools.common import AmenityCode
-from app.agent.tools.deps import API, ToolArgs, ToolDeps, make_tool, render
+from app.agent.tools.common import AmenityCode, RoomIdArgs
+from app.agent.tools.deps import API, NO_CHANGES, ToolArgs, ToolDeps, make_tool, render
 from app.agent.tools.guest import BookingStatus
 
 CancellationPolicy = Literal["flexible", "moderate", "strict"]
@@ -78,10 +78,6 @@ class UpdateRoomArgs(RoomFields):
     room_id: int = Field(description="Id phòng cần sửa")
 
 
-class RoomIdArgs(ToolArgs):
-    room_id: int = Field(description="Id phòng")
-
-
 class ListHostBookingsArgs(ToolArgs):
     status: BookingStatus | None = Field(default=None, description="Lọc theo trạng thái đơn")
 
@@ -104,7 +100,7 @@ def host_tools(deps: ToolDeps) -> list[BaseTool]:
     async def update_homestay(homestay_id: int, **fields: Any) -> str:
         body = _body(fields)
         if not body:
-            return "LỖI NO_CHANGES: Chưa có thông tin nào cần sửa."
+            return NO_CHANGES
         return render(await c.patch(f"{API}/homestays/{homestay_id}", json=body))
 
     async def create_room(homestay_id: int, **fields: Any) -> str:
@@ -113,7 +109,7 @@ def host_tools(deps: ToolDeps) -> list[BaseTool]:
     async def update_room(room_id: int, **fields: Any) -> str:
         body = _body(fields)
         if not body:
-            return "LỖI NO_CHANGES: Chưa có thông tin nào cần sửa."
+            return NO_CHANGES
         return render(await c.patch(f"{API}/rooms/{room_id}", json=body))
 
     async def delete_room(room_id: int) -> str:

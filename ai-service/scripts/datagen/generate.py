@@ -117,10 +117,11 @@ def _pick(items: list, i: int):
 
 def make_users(cfg: GenConfig, rng: random.Random) -> list[UserRec]:
     users = [UserRec(id=1, name="Quản trị viên", email="admin@homestay.local", role="admin")]
-    for i in range(1, cfg.hosts + 1):
-        users.append(UserRec(id=len(users) + 1, name=_name(rng), email=f"host{i}@homestay.local", phone=f"09{rng.randrange(10**8):08d}", role="host"))
-    for i in range(1, cfg.guests + 1):
-        users.append(UserRec(id=len(users) + 1, name=_name(rng), email=f"guest{i}@homestay.local", phone=f"09{rng.randrange(10**8):08d}", role="guest"))
+    for role, count in (("host", cfg.hosts), ("guest", cfg.guests)):
+        for i in range(1, count + 1):
+            name = _name(rng)  # name before phone: keeps the seeded RNG sequence (and the dataset) unchanged
+            phone = f"09{rng.randrange(10**8):08d}"
+            users.append(UserRec(id=len(users) + 1, name=name, email=f"{role}{i}@homestay.local", phone=phone, role=role))
     return users
 
 

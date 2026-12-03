@@ -13,6 +13,7 @@ import {
   updateBookingSchema,
 } from './validators/booking.validator';
 import { decisionSchema, listApprovalsQuery } from './validators/approval.validator';
+import { createReviewSchema, hostStatsRange } from './validators/review.validator';
 import {
   createKnowledgeDocSchema,
   listKnowledgeDocsQuery,
@@ -46,7 +47,7 @@ const endpoints: Endpoint[] = [
 
   { method: 'get', path: `${V1}/homestays`, tag: 'homestays', summary: 'Danh sách homestay đã công khai', auth: 'public', query: listHomestaysQuery },
   { method: 'get', path: `${V1}/homestays/{id}`, tag: 'homestays', summary: 'Chi tiết homestay kèm phòng', auth: 'optional', params: idParams },
-  { method: 'post', path: `${V1}/homestays`, tag: 'homestays', summary: 'Chủ nhà tạo homestay', auth: 'host', body: createHomestaySchema, status: 201 },
+  { method: 'post', path: `${V1}/homestays`, tag: 'homestays', summary: 'Chủ nhà tạo homestay (trạng thái pending_review, kèm yêu cầu duyệt homestay_publish cho admin)', auth: 'host', body: createHomestaySchema, status: 201 },
   { method: 'patch', path: `${V1}/homestays/{id}`, tag: 'homestays', summary: 'Sửa homestay (chủ sở hữu/admin)', auth: 'host|admin', params: idParams, body: updateHomestaySchema },
   { method: 'delete', path: `${V1}/homestays/{id}`, tag: 'homestays', summary: 'Ẩn homestay và xóa mềm phòng', auth: 'host|admin', params: idParams, errors: ['409 HOMESTAY_HAS_FUTURE_BOOKINGS'] },
   { method: 'post', path: `${V1}/homestays/{id}/rooms`, tag: 'rooms', summary: 'Thêm phòng', auth: 'host|admin', params: idParams, body: createRoomSchema, status: 201, errors: ['400 UNKNOWN_AMENITY'] },
@@ -70,6 +71,9 @@ const endpoints: Endpoint[] = [
   { method: 'get', path: `${V1}/approvals`, tag: 'approvals', summary: 'Hàng đợi duyệt (host: của mình, admin: tất cả)', auth: 'host|admin', query: listApprovalsQuery },
   { method: 'post', path: `${V1}/approvals/{id}/approve`, tag: 'approvals', summary: 'Duyệt yêu cầu', auth: 'host|admin', params: idParams, errors: ['409 APPROVAL_DECIDED'] },
   { method: 'post', path: `${V1}/approvals/{id}/reject`, tag: 'approvals', summary: 'Từ chối yêu cầu', auth: 'host|admin', params: idParams, body: decisionSchema, errors: ['409 APPROVAL_DECIDED'] },
+
+  { method: 'post', path: `${V1}/reviews`, tag: 'reviews', summary: 'Khách đánh giá đơn đã hoàn thành (mỗi đơn một lần)', auth: 'guest', body: createReviewSchema, status: 201, errors: ['400 BOOKING_NOT_COMPLETED', '409 REVIEW_EXISTS'] },
+  { method: 'get', path: `${V1}/stats/host`, tag: 'stats', summary: 'Doanh thu, số đơn, công suất phòng theo tháng (đơn confirmed + completed; tối đa 366 ngày)', auth: 'host|admin', query: hostStatsRange },
 
   { method: 'get', path: `${V1}/knowledge-docs`, tag: 'knowledge-docs', summary: 'Danh sách tài liệu tri thức', auth: 'admin', query: listKnowledgeDocsQuery },
   { method: 'get', path: `${V1}/knowledge-docs/{id}`, tag: 'knowledge-docs', summary: 'Chi tiết tài liệu', auth: 'admin', params: idParams },

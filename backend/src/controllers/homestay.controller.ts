@@ -20,7 +20,7 @@ export function homestayController(notifier: Notifier) {
     }),
 
     create: ah(async (req, res) => {
-      res.status(201).json({ data: await homestayService.createHomestay(req.user!, req.body, notifier) });
+      res.status(201).json({ data: await homestayService.createHomestay(req.user!, req.body) });
     }),
 
     update: ah(async (req, res) => {

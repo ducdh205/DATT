@@ -1,4 +1,9 @@
-import type { AmenityCode, BookingStatus } from './types'
+import type { AmenityCode, BookingStatus, KnowledgeDocType, Room } from './types'
+
+/** A room's amenities arrive either as codes or as `{ code, name }` objects; this always gives the codes. */
+export function roomAmenityCodes(room?: Room): AmenityCode[] {
+  return (room?.amenities ?? []).map((a) => (typeof a === 'string' ? a : a.code))
+}
 
 export function formatVnd(n: number | string | null | undefined): string {
   const v = Math.round(Number(n ?? 0))
@@ -67,4 +72,10 @@ export const POLICY_LABELS: Record<string, string> = {
   flexible: 'Linh hoạt — hủy miễn phí trước 1 ngày',
   moderate: 'Vừa phải — hủy miễn phí trước 5 ngày',
   strict: 'Nghiêm ngặt — hủy miễn phí trước 14 ngày',
+}
+
+export const DOC_TYPE_LABELS: Record<KnowledgeDocType, string> = {
+  faq: 'Câu hỏi thường gặp',
+  local_guide: 'Cẩm nang du lịch',
+  platform_policy: 'Chính sách nền tảng',
 }

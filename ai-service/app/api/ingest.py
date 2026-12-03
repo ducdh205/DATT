@@ -6,10 +6,9 @@ from typing import Any
 
 import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
-from pydantic import BaseModel, ConfigDict, model_validator
-from pydantic.alias_generators import to_camel
+from pydantic import model_validator
 
-from app.api.deps import get_cache
+from app.api.deps import CamelModel, get_cache
 from app.ingest.pipeline import Ingestor, IngestReport, build_ingestor
 from app.security import require_service_key
 
@@ -23,9 +22,7 @@ def get_ingestor() -> Ingestor:
     return build_ingestor()  # one embedder/model per process
 
 
-class SyncRequest(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
-
+class SyncRequest(CamelModel):
     homestay_id: int | None = None
     doc_ids: list[str] | None = None
     deleted: bool = False

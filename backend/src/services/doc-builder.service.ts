@@ -127,12 +127,13 @@ async function loadHomestays(ids?: number[]): Promise<HomestayForDocs[]> {
     select: { rating: true, comment: true, createdAt: true, booking: { select: { room: { select: { homestayId: true } } } } },
     orderBy: { createdAt: 'asc' },
   });
-  return homestays.map((h) => ({
-    ...h,
-    reviews: reviews
-      .filter((r) => r.booking.room.homestayId === h.id)
-      .map(({ rating, comment, createdAt }) => ({ rating, comment, createdAt })),
-  }));
+  const reviewsByHomestay = new Map<number, HomestayForDocs['reviews']>();
+  for (const { rating, comment, createdAt, booking } of reviews) {
+    const homestayId = booking.room.homestayId;
+    if (!reviewsByHomestay.has(homestayId)) reviewsByHomestay.set(homestayId, []);
+    reviewsByHomestay.get(homestayId)!.push({ rating, comment, createdAt });
+  }
+  return homestays.map((h) => ({ ...h, reviews: reviewsByHomestay.get(h.id) ?? [] }));
 }
 
 const DOC_ID = /^(?:homestay:(\d+):(?:overview|rules|policy|reviews)|room:(\d+)|kb:(\d+))$/;

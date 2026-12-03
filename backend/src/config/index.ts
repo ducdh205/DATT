@@ -24,5 +24,4 @@ export const config = {
     return process.env.AI_SERVICE_URL || 'http://localhost:8000';
   },
   jwtExpiresIn: '7d' as const,
-  timezone: 'Asia/Ho_Chi_Minh',
 };

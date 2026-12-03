@@ -1,4 +1,4 @@
-import { cx } from '../components/ui'
+import { cx } from '../lib/cx'
 
 export default function FeedbackButtons({ value, onRate }: { value?: 1 | -1; onRate: (rating: 1 | -1) => void }) {
   const btn = (rating: 1 | -1, label: string, icon: string) => (

@@ -3,10 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { Alert, Button, Card, Field, Input } from '../components/ui'
 import { errorMessage } from '../lib/api'
-
-export function homeFor(role: string): string {
-  return role === 'host' ? '/host/bookings' : role === 'admin' ? '/admin/approvals' : '/'
-}
+import { homeFor } from '../lib/routes'
 
 export default function LoginPage() {
   const { login } = useAuth()

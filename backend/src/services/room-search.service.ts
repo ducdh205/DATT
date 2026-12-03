@@ -10,11 +10,19 @@ import type { AuthUser } from '../models/user.model';
 import type { SearchRoomsQuery } from '../validators/room.validator';
 import { roomInclude, serializeRoom } from '../models/room.model';
 
-function stayFrom(q: { checkIn?: string; checkOut?: string }): { checkIn: string; checkOut: string } | null {
+type Stay = { checkIn: string; checkOut: string };
+
+function stayFrom(q: { checkIn?: string; checkOut?: string }): Stay | null {
   if (!q.checkIn && !q.checkOut) return null;
   if (!q.checkIn || !q.checkOut) throw new HttpError(400, 'INVALID_DATES', 'Cần cả ngày nhận và ngày trả phòng');
   assertValidStay(q.checkIn, q.checkOut, todayVN());
   return { checkIn: q.checkIn, checkOut: q.checkOut };
+}
+
+/** Nights and total price of `stay` in `room`, as the API returns them. */
+function priceFor(room: { pricePerNight: number; weekendPrice: number | null }, stay: Stay) {
+  const { nights, total } = calcTotalPrice(room, stay.checkIn, stay.checkOut);
+  return { nights, totalPrice: total };
 }
 
 export async function searchRooms(q: SearchRoomsQuery) {
@@ -24,9 +32,7 @@ export async function searchRooms(q: SearchRoomsQuery) {
     status: 'active',
     homestay: { status: 'published', ...(q.province ? { province: q.province } : {}) },
     ...(q.guests ? { capacity: { gte: q.guests } } : {}),
-    ...(q.minPrice != null || q.maxPrice != null
-      ? { pricePerNight: { ...(q.minPrice != null ? { gte: q.minPrice } : {}), ...(q.maxPrice != null ? { lte: q.maxPrice } : {}) } }
-      : {}),
+    pricePerNight: { gte: q.minPrice, lte: q.maxPrice }, // undefined bounds are ignored by Prisma
     AND: q.amenities.map((code) => ({ amenities: { some: { amenity: { code } } } })),
     ...(stay ? { bookings: { none: overlapWhere(dateOnly(stay.checkIn), dateOnly(stay.checkOut)) } } : {}),
   };
@@ -48,7 +54,7 @@ export async function searchRooms(q: SearchRoomsQuery) {
     weekendPrice: r.weekendPrice,
     amenities: r.amenities.map((a) => a.amenity.code).sort(),
     homestay: { id: r.homestay.id, name: r.homestay.name, province: r.homestay.province, district: r.homestay.district },
-    ...(stay ? (({ nights, total }) => ({ nights, totalPrice: total }))(calcTotalPrice(r, stay.checkIn, stay.checkOut)) : {}),
+    ...(stay ? priceFor(r, stay) : {}),
   }));
   return { data, meta: pageMeta(q, total) };
 }
@@ -84,10 +90,9 @@ export async function getRoom(id: number, user?: AuthUser) {
 
 export async function availability(id: number, checkIn: string, checkOut: string, user?: AuthUser) {
   assertValidStay(checkIn, checkOut, todayVN());
-  const room = await visibleRoom(id, user);
-  const clash = await prisma.booking.count({
-    where: { roomId: id, ...overlapWhere(dateOnly(checkIn), dateOnly(checkOut)) },
-  });
-  const { nights, total } = calcTotalPrice(room, checkIn, checkOut);
-  return { available: clash === 0 && room.status === 'active', nights, totalPrice: total };
+  const [room, clash] = await Promise.all([
+    visibleRoom(id, user),
+    prisma.booking.count({ where: { roomId: id, ...overlapWhere(dateOnly(checkIn), dateOnly(checkOut)) } }),
+  ]);
+  return { available: clash === 0 && room.status === 'active', ...priceFor(room, { checkIn, checkOut }) };
 }

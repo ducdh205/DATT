@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import math
+import threading
+from collections import OrderedDict
 from typing import Any, Literal, Protocol
 
 from langchain_core.embeddings import Embeddings
 
 EmbedderName = Literal["bge-m3", "e5-large", "vn-embedding", "hash"]
+QUERY_CACHE_SIZE = 1024  # a 1024-d vector as a tuple of Python floats is ~32 KB, so ~33 MB at most
 
 
 class DenseEmbedder(Protocol):
@@ -30,6 +33,8 @@ class SentenceTransformerEmbedder:
         self.doc_prefix = doc_prefix
         self.name = name or model_id
         self._model: Any = None
+        self._queries: OrderedDict[str, tuple[float, ...]] = OrderedDict()  # LRU of query vectors
+        self._lock = threading.Lock()
 
     def _encode(self, texts: list[str]) -> list[list[float]]:
         if self._model is None:
@@ -43,7 +48,18 @@ class SentenceTransformerEmbedder:
         return self._encode([self.doc_prefix + t for t in texts]) if texts else []
 
     def embed_query(self, text: str) -> list[float]:
-        return self._encode([self.query_prefix + text])[0]
+        """Repeated questions reuse their vector: a query embedding costs ~220 ms of CPU on the single model
+        worker (app.inference), and FAQ-style traffic asks the same thing again and again."""
+        with self._lock:
+            if (hit := self._queries.get(text)) is not None:
+                self._queries.move_to_end(text)
+                return list(hit)
+        vector = self._encode([self.query_prefix + text])[0]
+        with self._lock:
+            self._queries[text] = tuple(vector)
+            if len(self._queries) > QUERY_CACHE_SIZE:
+                self._queries.popitem(last=False)
+        return vector
 
 
 class HashEmbedder:

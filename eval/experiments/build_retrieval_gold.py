@@ -12,8 +12,9 @@ import json
 import random
 import time
 
-from common import GOLD, ROOT, load_docs
 from pydantic import BaseModel, Field
+
+from common import GOLD, ROOT, load_docs
 
 from app.ingest.chunking import chunk_document
 from app.llm import get_chat_model

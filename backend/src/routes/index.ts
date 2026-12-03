@@ -6,6 +6,7 @@ import { knowledgeDocRoutes } from './knowledge-doc.routes';
 import { authRoutes } from './auth.routes';
 import { bookingRoutes, hostRoutes } from './booking.routes';
 import { homestayRoutes } from './homestay.routes';
+import { reviewRoutes, statsRoutes } from './review.routes';
 import { roomRoutes } from './room.routes';
 
 export type RouteDeps = { notifier: Notifier };
@@ -21,5 +22,7 @@ export function apiRoutes({ notifier }: RouteDeps): Router {
   r.use('/approvals', approvalRoutes(notifier));
   r.use('/knowledge-docs', knowledgeDocRoutes(notifier));
   r.use('/admin', adminRoutes());
+  r.use('/reviews', reviewRoutes(notifier));
+  r.use('/stats', statsRoutes());
   return r;
 }

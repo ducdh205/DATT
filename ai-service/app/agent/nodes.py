@@ -11,6 +11,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AnyMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.store.base import BaseStore
+from langsmith.run_helpers import get_current_run_tree
 from pydantic import SecretStr
 
 from app.agent.backend_client import BackendClient
@@ -20,8 +21,10 @@ from app.agent.router import route
 from app.agent.state import AgentState, as_model, as_models
 from app.agent.tools.deps import ToolDeps
 from app.agent.tools.registry import WRITE_TOOLS, build_tools
+from app.agent.tools.summaries import vnd
 from app.cache import CachedAnswer
-from app.prompts import AGENT_SYSTEM, CHITCHAT_SYSTEM, SYS_CANARY
+from app.inference import run_model
+from app.prompts import AGENT_SYSTEM, CHITCHAT_SYSTEM, PROMPT_VERSION, SYS_CANARY
 from app.rag.answer import generate_answer, sources_from
 from app.rag.models import RetrievedChunk, RewrittenQuery, SearchFilters
 from app.rag.reranker import Reranker
@@ -71,8 +74,17 @@ def chat_config(thread_id: str, token: str | None = None, role: str | None = Non
             "token": SecretStr(token) if token else None,
             "role": role,
             "user_id": user_id,
-        }
+        },
+        # Trace metadata (LangSmith): only these labels, never the token or the user's email.
+        "metadata": {"prompt_version": PROMPT_VERSION, "user_role": role or "anonymous"},
     }
+
+
+def tag_current_run(**metadata: Any) -> None:
+    """Add metadata to the run being traced right now (no-op when tracing is off)."""
+    run = get_current_run_tree()
+    if run is not None:
+        run.add_metadata(metadata)
 
 
 def configurable(config: RunnableConfig) -> dict[str, Any]:
@@ -124,7 +136,7 @@ def profile_text(profile: dict | None) -> str:
     if profile.get("preferred_provinces"):
         parts.append("khu vực ưa thích: " + ", ".join(profile["preferred_provinces"]))
     if profile.get("budget_per_night"):
-        parts.append(f"ngân sách khoảng {profile['budget_per_night']:,}đ/đêm".replace(",", "."))
+        parts.append(f"ngân sách khoảng {vnd(profile['budget_per_night'])}/đêm")
     if profile.get("usual_guests"):
         parts.append(f"thường đi {profile['usual_guests']} người")
     if profile.get("notes"):
@@ -158,6 +170,7 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
 
     async def router(state: AgentState) -> dict:
         decision = await asyncio.to_thread(route, deps.fast_llm, state["messages"])
+        tag_current_run(intent=decision.intent)
         return {"intent": decision.intent}
 
     async def chitchat(state: AgentState) -> dict:
@@ -175,8 +188,8 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
     async def retrieve(state: AgentState) -> dict:
         q = as_model(state["rewritten"], RewrittenQuery)
         filters = SearchFilters(province=q.province, homestay_id=q.homestay_id)
-        found = await asyncio.to_thread(deps.retriever.search, q.query, filters, RETRIEVE_K)
-        top = await asyncio.to_thread(deps.reranker.rerank, q.query, found, RERANK_TOP_N)
+        found = await run_model(deps.retriever.search, q.query, filters, RETRIEVE_K)
+        top = await run_model(deps.reranker.rerank, q.query, found, RERANK_TOP_N)
         return {"retrieved": top}
 
     async def cache_lookup(state: AgentState) -> dict:
@@ -304,11 +317,17 @@ def clean_tool_calls(reply: BaseMessage) -> BaseMessage:
     return reply.model_copy(update={"tool_calls": [{**tc, "args": _strip_invisible(tc["args"])} for tc in calls]})
 
 
+def message_text(m: BaseMessage) -> str:
+    """The text of a message. Some providers send content as a list of parts ({"type": "text", "text": ...})."""
+    if isinstance(m.content, str):
+        return m.content
+    return "".join(part.get("text", "") for part in m.content if isinstance(part, dict))
+
+
 def _keep_id(reply: BaseMessage) -> AIMessage:
     """Plain-text AIMessage with the LLM run's id: langgraph's "messages" stream skips state messages whose id it
     already streamed, so a fresh id would make the reply reach the client twice."""
-    text = reply.content if isinstance(reply.content, str) else "".join(p.get("text", "") for p in reply.content if isinstance(p, dict))
-    return AIMessage(content=text, id=reply.id)
+    return AIMessage(content=message_text(reply), id=reply.id)
 
 
 def _dialogue(messages: list[BaseMessage]) -> list[BaseMessage]:

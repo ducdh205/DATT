@@ -1,7 +1,5 @@
-import type { Homestay, Prisma } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 import { roomInclude, serializeRoom } from './room.model';
-
-export type { Homestay };
 
 /** Homestay detail: rooms that are not soft-deleted, with their amenities and images. */
 export const homestayDetailInclude = {

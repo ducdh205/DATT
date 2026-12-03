@@ -4,15 +4,17 @@ The graph is streamed with stream_mode=["messages", "updates"]: "messages" gives
 (tagged with the node), "updates" gives each node's state change once it finishes.
 """
 
+import asyncio
 import json
 import logging
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
-from typing import Any
+from typing import Any, TypeVar
 
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 
-from app.agent.nodes import CANCELLED_TOOL_RESULT
+from app.agent.hitl import confirm_value
+from app.agent.nodes import CANCELLED_TOOL_RESULT, message_text
 from app.chatlog import RunStats
 from app.metrics import observe_run
 
@@ -37,6 +39,8 @@ TOOL_LABELS: dict[str, str] = {
     "list_host_bookings": "Đang lấy danh sách đơn...",
     "confirm_booking": "Đang xác nhận đơn...",
     "reject_booking": "Đang từ chối đơn...",
+    "create_review": "Đang gửi đánh giá...",
+    "get_host_stats": "Đang tổng hợp thống kê...",
 }
 
 TEXT_NODES = {"answer", "chitchat", "agent"}  # nodes whose LLM tokens are streamed to the user
@@ -62,10 +66,6 @@ def source_payload(s: Any) -> dict:
     return {"docId": d.get("doc_id"), "title": d.get("title"), "homestayId": d.get("homestay_id")}
 
 
-def _text(m: BaseMessage) -> str:
-    return m.content if isinstance(m.content, str) else "".join(p.get("text", "") for p in m.content if isinstance(p, dict))
-
-
 def tool_ok(content: str) -> bool:
     return not content.startswith("LỖI") and content != CANCELLED_TOOL_RESULT
 
@@ -75,7 +75,7 @@ def _tool_events(msgs: list[BaseMessage]) -> list[Event]:
     for m in msgs:
         if not isinstance(m, ToolMessage):
             continue
-        content = _text(m)
+        content = message_text(m)
         ok = tool_ok(content)
         out.append(_ev("tool_end", {"tool": m.name, "ok": ok}))
         if ok and m.name == "search_rooms":
@@ -122,7 +122,7 @@ class _Mapper:
             return []
         if getattr(chunk, "tool_call_chunks", None) or getattr(chunk, "tool_calls", None):
             return []
-        text = _text(chunk)
+        text = message_text(chunk)
         if not text:
             return []
         self.streamed.add(node)
@@ -132,8 +132,8 @@ class _Mapper:
         if node == "__interrupt__":
             out = []
             for intr in upd or ():
-                value = getattr(intr, "value", intr)
-                if isinstance(value, dict) and value.get("type") == "confirm":
+                value = confirm_value(intr)
+                if value is not None:
                     out.append(_ev("confirm_required", confirm_payload(value)))
             return out
         if not isinstance(upd, dict):
@@ -146,8 +146,8 @@ class _Mapper:
                     continue
                 if m.tool_calls:
                     out += [_ev("tool_start", {"tool": tc["name"], "label": TOOL_LABELS.get(tc["name"], "Đang xử lý...")}) for tc in m.tool_calls]
-                elif node not in self.streamed and _text(m):
-                    out.append(_ev("token", {"text": _text(m)}))
+                elif node not in self.streamed and message_text(m):
+                    out.append(_ev("token", {"text": message_text(m)}))
             self.streamed.discard(node)
             if upd.get("sources"):
                 out.append(_ev("sources", {"items": [source_payload(s) for s in upd["sources"]]}))
@@ -156,8 +156,45 @@ class _Mapper:
         elif node == "output_guard":
             for m in msgs:
                 if isinstance(m, AIMessage):
-                    out.append(_ev("replace", {"text": _text(m)}))
+                    out.append(_ev("replace", {"text": message_text(m)}))
         return out
+
+
+T = TypeVar("T")
+_END = object()
+
+
+class _Raised:
+    def __init__(self, exc: BaseException):
+        self.exc = exc
+
+
+async def _in_own_task(source: AsyncIterator[T]) -> AsyncIterator[T]:
+    """Iterate `source` in a separate asyncio task and cancel that task when the consumer stops.
+
+    sse_starlette cancels a response whose client went away through an anyio cancel scope, and LangGraph does not
+    pass that cancellation on to the node that is running: the abandoned run went on (rerank and all) and, under
+    load, queued model work for minutes. A plain task.cancel() does reach the running node."""
+    queue: asyncio.Queue[Any] = asyncio.Queue()
+
+    async def pump() -> None:
+        try:
+            async for item in source:
+                await queue.put(item)
+        except Exception as e:  # noqa: BLE001 — handed to the consumer, which decides
+            await queue.put(_Raised(e))
+            return
+        await queue.put(_END)
+
+    task = asyncio.create_task(pump())
+    try:
+        while (item := await queue.get()) is not _END:
+            if isinstance(item, _Raised):
+                raise item.exc
+            yield item
+    finally:
+        if not task.done():
+            task.cancel()
 
 
 async def stream_run(
@@ -182,7 +219,7 @@ async def stream_run(
         return events
 
     try:
-        async for mode, chunk in graph.astream(graph_input, config, stream_mode=["messages", "updates"]):
+        async for mode, chunk in _in_own_task(graph.astream(graph_input, config, stream_mode=["messages", "updates"])):
             if mode == "messages":
                 msg, meta = chunk
                 for e in emit(mapper.message(msg, meta or {})):
@@ -192,11 +229,10 @@ async def stream_run(
                     mapper.track(node, upd)
                     for e in emit(mapper.update(node, upd)):
                         yield e
-    except Exception as e:  # noqa: BLE001 — the client must always get a terminal event
+    except Exception:  # noqa: BLE001 — the client must always get a terminal event
         log.exception("chat run failed")
         mapper.stats.error = True
         yield _ev("error", {"code": "INTERNAL", "message": "Trợ lý gặp lỗi, bạn thử lại sau nhé."})
-        log.debug("error detail: %s", e)
     mapper.stats.latency_ms = int((time.perf_counter() - t0) * 1000)
     if not emit_done:
         return
@@ -207,4 +243,7 @@ async def stream_run(
             log_id = await on_finish(mapper.stats, mapper.answer)
         except Exception:  # noqa: BLE001
             log.exception("on_finish failed")
-    yield _ev("done", {"threadId": thread_id, "logId": log_id})
+    yield _ev(
+        "done",
+        {"threadId": thread_id, "logId": log_id, "firstTokenMs": mapper.stats.first_token_ms, "latencyMs": mapper.stats.latency_ms},
+    )

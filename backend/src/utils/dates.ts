@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 const TZ = 'Asia/Ho_Chi_Minh';
 
+export const DAY_MS = 86_400_000;
+
 /** 'YYYY-MM-DD' → Date at UTC midnight, which is how Prisma stores/reads MySQL DATE columns. */
 export function dateOnly(s: string): Date {
   return new Date(`${s}T00:00:00Z`);

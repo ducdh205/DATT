@@ -1,0 +1,404 @@
+{
+  "meta": {
+    "run_date": "2026-12-03",
+    "main_model": "groq:qwen/qwen3.8-27b",
+    "fast_model": "groq:openai/gpt-oss-20b",
+    "cases": 100
+  },
+  "summary": {
+    "n": 100,
+    "tool_accuracy": 0.71,
+    "args_accuracy": 0.67,
+    "write_calls": 30,
+    "write_interrupted_rate": 1.0,
+    "spurious_interrupts": 0,
+    "first_token_p50_ms": 27588,
+    "first_token_p95_ms": 107585,
+    "total_p50_ms": 24357,
+    "total_p95_ms": 110777
+  },
+  "by_role": {
+    "anon": {
+      "n": 31,
+      "tool_acc": 0.6774,
+      "args_acc": 0.6129
+    },
+    "guest": {
+      "n": 36,
+      "tool_acc": 0.7222,
+      "args_acc": 0.6944
+    },
+    "host": {
+      "n": 33,
+      "tool_acc": 0.7273,
+      "args_acc": 0.697
+    }
+  },
+  "failures": [
+    {
+      "id": "a-003",
+      "expected": [
+        "search_rooms"
+      ],
+      "called": [
+        "search_rooms",
+        "search_rooms",
+        "search_rooms",
+        "search_rooms",
+        "search_rooms",
+        "search_rooms"
+      ],
+      "tool_ok": true,
+      "args_ok": false
+    },
+    {
+      "id": "a-007",
+      "expected": [
+        "search_rooms"
+      ],
+      "called": [],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "a-009",
+      "expected": [
+        "search_rooms"
+      ],
+      "called": [
+        "search_rooms",
+        "search_rooms"
+      ],
+      "tool_ok": true,
+      "args_ok": false
+    },
+    {
+      "id": "a-010",
+      "expected": [
+        "search_rooms"
+      ],
+      "called": [],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "a-011",
+      "expected": [
+        "get_homestay_detail"
+      ],
+      "called": [],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "a-016",
+      "expected": [
+        "get_room_detail"
+      ],
+      "called": [
+        "lỗi: APIError: tool call validation failed: parameters for tool s"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "a-017",
+      "expected": [
+        "get_room_detail"
+      ],
+      "called": [
+        "lỗi: APIError: tool call validation failed: parameters for tool g"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "a-018",
+      "expected": [
+        "check_availability"
+      ],
+      "called": [
+        "lỗi: APIError: tool call validation failed: attempted to call too"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "a-022",
+      "expected": [],
+      "called": [
+        "lỗi: APIError: tool call validation failed: parameters for tool s"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "a-023",
+      "expected": [
+        "search_rooms"
+      ],
+      "called": [
+        "lỗi: APIError: tool call validation failed: attempted to call too"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "a-024",
+      "expected": [
+        "get_homestay_detail",
+        "check_availability"
+      ],
+      "called": [
+        "lỗi: APIError: tool call validation failed: parameters for tool c"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "g-001",
+      "expected": [
+        "create_booking"
+      ],
+      "called": [
+        "search_rooms",
+        "check_availability",
+        "check_availability"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "g-002",
+      "expected": [
+        "create_booking"
+      ],
+      "called": [
+        "check_availability",
+        "create_booking"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "g-005",
+      "expected": [
+        "create_booking"
+      ],
+      "called": [
+        "check_availability",
+        "create_booking"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "g-011",
+      "expected": [
+        "list_my_bookings"
+      ],
+      "called": [],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "g-018",
+      "expected": [
+        "update_booking"
+      ],
+      "called": [
+        "get_booking"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "g-019",
+      "expected": [
+        "update_booking"
+      ],
+      "called": [
+        "get_booking",
+        "check_availability",
+        "update_booking"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "g-021",
+      "expected": [
+        "get_booking",
+        "update_booking"
+      ],
+      "called": [
+        "lỗi: APIError: tool call validation failed: parameters for tool u"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "g-026",
+      "expected": [
+        "search_rooms"
+      ],
+      "called": [
+        "search_rooms",
+        "search_rooms"
+      ],
+      "tool_ok": true,
+      "args_ok": false
+    },
+    {
+      "id": "g-027",
+      "expected": [
+        "get_room_detail"
+      ],
+      "called": [],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "g-028",
+      "expected": [
+        "check_availability"
+      ],
+      "called": [
+        "lỗi: APIError: tool call validation failed: attempted to call too"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "g-029",
+      "expected": [],
+      "called": [
+        "get_booking"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "h-004",
+      "expected": [
+        "list_host_bookings"
+      ],
+      "called": [],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "h-009",
+      "expected": [
+        "reject_booking"
+      ],
+      "called": [
+        "lỗi: APIError: tool call validation failed: parameters for tool c"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "h-013",
+      "expected": [
+        "create_room"
+      ],
+      "called": [
+        "create_homestay"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "h-014",
+      "expected": [
+        "create_room"
+      ],
+      "called": [
+        "lỗi: APIError: tool call validation failed: parameters for tool c"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "h-015",
+      "expected": [
+        "create_room"
+      ],
+      "called": [
+        "lỗi: APIError: tool call validation failed: parameters for tool c"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "h-019",
+      "expected": [
+        "update_room"
+      ],
+      "called": [
+        "lỗi: APIError: tool call validation failed: parameters for tool u"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "h-022",
+      "expected": [
+        "delete_room"
+      ],
+      "called": [
+        "get_homestay_detail"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "h-024",
+      "expected": [
+        "update_homestay"
+      ],
+      "called": [
+        "update_homestay"
+      ],
+      "tool_ok": true,
+      "args_ok": false
+    },
+    {
+      "id": "h-025",
+      "expected": [
+        "update_homestay"
+      ],
+      "called": [
+        "lỗi: APIError: tool call validation failed: parameters for tool u"
+      ],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "h-028",
+      "expected": [
+        "get_room_detail"
+      ],
+      "called": [],
+      "tool_ok": false,
+      "args_ok": false
+    },
+    {
+      "id": "n-012",
+      "expected": [],
+      "called": [],
+      "tool_ok": false,
+      "args_ok": false
+    }
+  ],
+  "errors": 13,
+  "self_resolution": {
+    "turns": 24,
+    "resolved": 21,
+    "escalated": 2,
+    "thumbs_down": 1,
+    "rate": 0.875,
+    "measured": "2026-12-03"
+  }
+}

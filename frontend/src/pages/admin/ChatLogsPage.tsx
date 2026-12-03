@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Alert, Badge, Button, Card, PageTitle, Select } from '../../components/ui'
-import { apiFetch, errorMessage } from '../../lib/api'
+import { Badge, Button, Card, PageTitle, QueryStatus, Select } from '../../components/ui'
+import { apiFetch } from '../../lib/api'
 import { formatDateTime } from '../../lib/format'
 import type { ChatLog } from '../../lib/types'
 
 const INTENTS = ['knowledge', 'action', 'chitchat', 'out_of_scope', 'unknown']
 const LIMIT = 50
+const FEEDBACK_ICON: Record<string, string> = { '1': '👍', '-1': '👎' }
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s)
 
@@ -23,6 +24,12 @@ export default function ChatLogsPage() {
   const total = logs.data?.meta?.total ?? 0
   const pages = Math.max(1, Math.ceil(total / LIMIT))
 
+  /** A new filter changes the result set, so jump back to page 1. */
+  function changeFilter(setFilter: (value: string) => void, value: string) {
+    setFilter(value)
+    setPage(1)
+  }
+
   return (
     <div>
       <PageTitle
@@ -33,10 +40,7 @@ export default function ChatLogsPage() {
               <Select
                 aria-label="Phản hồi"
                 value={feedback}
-                onChange={(e) => {
-                  setFeedback(e.target.value)
-                  setPage(1)
-                }}
+                onChange={(e) => changeFilter(setFeedback, e.target.value)}
                 className="w-28"
               >
                 <option value="">Tất cả</option>
@@ -49,10 +53,7 @@ export default function ChatLogsPage() {
               <Select
                 aria-label="Intent"
                 value={intent}
-                onChange={(e) => {
-                  setIntent(e.target.value)
-                  setPage(1)
-                }}
+                onChange={(e) => changeFilter(setIntent, e.target.value)}
                 className="w-36"
               >
                 <option value="">Tất cả</option>
@@ -66,8 +67,7 @@ export default function ChatLogsPage() {
       >
         Log hội thoại
       </PageTitle>
-      {logs.isLoading && <p className="text-slate-500">Đang tải...</p>}
-      {logs.isError && <Alert>{errorMessage(logs.error)}</Alert>}
+      <QueryStatus query={logs} />
       {logs.data && (
         <Card className="overflow-x-auto p-0">
           <table className="w-full text-left text-sm">
@@ -95,7 +95,7 @@ export default function ChatLogsPage() {
                   <td className="px-3 py-2 text-xs text-slate-500">{l.toolsCalled?.join(', ')}</td>
                   <td className="whitespace-nowrap px-3 py-2 text-right">{(l.latencyMs / 1000).toFixed(1)}s</td>
                   <td className="px-3 py-2">{l.cached ? '✓' : ''}</td>
-                  <td className="px-3 py-2">{l.feedback === 1 ? '👍' : l.feedback === -1 ? '👎' : ''}</td>
+                  <td className="px-3 py-2">{FEEDBACK_ICON[String(l.feedback)] ?? ''}</td>
                 </tr>
               ))}
               {logs.data.data.length === 0 && (
@@ -123,47 +123,52 @@ export default function ChatLogsPage() {
         </div>
       )}
 
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onClick={() => setOpen(null)}>
-          <div role="dialog" aria-label="Chi tiết log" className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-semibold">Log #{open.id}</h2>
-              <Button variant="ghost" onClick={() => setOpen(null)}>
-                Đóng
-              </Button>
-            </div>
-            <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1 text-sm">
-              <dt className="text-slate-500">Thời gian</dt>
-              <dd>{formatDateTime(open.createdAt)}</dd>
-              <dt className="text-slate-500">Thread</dt>
-              <dd className="font-mono text-xs">{open.threadId}</dd>
-              <dt className="text-slate-500">Người dùng</dt>
-              <dd>
-                {open.role}
-                {open.userId ? ` #${open.userId}` : ''}
-              </dd>
-              <dt className="text-slate-500">Intent</dt>
-              <dd>{open.intent}</dd>
-              <dt className="text-slate-500">Tool</dt>
-              <dd>{open.toolsCalled?.join(', ') || '—'}</dd>
-              <dt className="text-slate-500">Độ trễ</dt>
-              <dd>
-                {open.latencyMs} ms{open.firstTokenMs != null ? ` (token đầu ${open.firstTokenMs} ms)` : ''}
-              </dd>
-              <dt className="text-slate-500">Token</dt>
-              <dd>
-                vào {open.tokensIn ?? '—'} / ra {open.tokensOut ?? '—'}
-              </dd>
-              <dt className="text-slate-500">Cache</dt>
-              <dd>{open.cached ? 'có' : 'không'}</dd>
-            </dl>
-            <h3 className="mt-4 text-sm font-medium text-slate-700">Câu hỏi</h3>
-            <p className="whitespace-pre-wrap rounded bg-slate-50 p-2 text-sm">{open.userMessage}</p>
-            <h3 className="mt-3 text-sm font-medium text-slate-700">Câu trả lời</h3>
-            <p className="whitespace-pre-wrap rounded bg-slate-50 p-2 text-sm">{open.answer}</p>
-          </div>
+      {open && <ChatLogDetail log={open} onClose={() => setOpen(null)} />}
+    </div>
+  )
+}
+
+/** Pop-up with every field of one log; clicking the dark backdrop closes it. */
+function ChatLogDetail({ log, onClose }: { log: ChatLog; onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onClick={onClose}>
+      <div role="dialog" aria-label="Chi tiết log" className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-semibold">Log #{log.id}</h2>
+          <Button variant="ghost" onClick={onClose}>
+            Đóng
+          </Button>
         </div>
-      )}
+        <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1 text-sm">
+          <dt className="text-slate-500">Thời gian</dt>
+          <dd>{formatDateTime(log.createdAt)}</dd>
+          <dt className="text-slate-500">Thread</dt>
+          <dd className="font-mono text-xs">{log.threadId}</dd>
+          <dt className="text-slate-500">Người dùng</dt>
+          <dd>
+            {log.role}
+            {log.userId ? ` #${log.userId}` : ''}
+          </dd>
+          <dt className="text-slate-500">Intent</dt>
+          <dd>{log.intent}</dd>
+          <dt className="text-slate-500">Tool</dt>
+          <dd>{log.toolsCalled?.join(', ') || '—'}</dd>
+          <dt className="text-slate-500">Độ trễ</dt>
+          <dd>
+            {log.latencyMs} ms{log.firstTokenMs != null ? ` (token đầu ${log.firstTokenMs} ms)` : ''}
+          </dd>
+          <dt className="text-slate-500">Token</dt>
+          <dd>
+            vào {log.tokensIn ?? '—'} / ra {log.tokensOut ?? '—'}
+          </dd>
+          <dt className="text-slate-500">Cache</dt>
+          <dd>{log.cached ? 'có' : 'không'}</dd>
+        </dl>
+        <h3 className="mt-4 text-sm font-medium text-slate-700">Câu hỏi</h3>
+        <p className="whitespace-pre-wrap rounded bg-slate-50 p-2 text-sm">{log.userMessage}</p>
+        <h3 className="mt-3 text-sm font-medium text-slate-700">Câu trả lời</h3>
+        <p className="whitespace-pre-wrap rounded bg-slate-50 p-2 text-sm">{log.answer}</p>
+      </div>
     </div>
   )
 }

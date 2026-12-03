@@ -4,7 +4,7 @@ import type { Role } from '@prisma/client';
 import { config } from '../config';
 import { prisma } from '../config/prisma';
 import type { AuthUser } from '../models/user.model';
-import { HttpError } from '../utils/http-error';
+import { forbidden, HttpError } from '../utils/http-error';
 import { verifyToken } from '../utils/jwt';
 
 declare global {
@@ -63,10 +63,14 @@ export const optionalAuth: RequestHandler = async (req, _res, next) => {
 export function requireRole(...roles: Role[]): RequestHandler {
   return (req, _res, next) => {
     if (!req.user) return next(unauthorized());
-    if (!roles.includes(req.user.role)) return next(new HttpError(403, 'FORBIDDEN', 'Không có quyền thực hiện thao tác này'));
+    if (!roles.includes(req.user.role)) return next(forbidden());
     next();
   };
 }
+
+/** Route guards shared by the routers: spread them before the handler (`...hostOrAdmin`). */
+export const guestOnly = [requireAuth, requireRole('guest')];
+export const hostOrAdmin = [requireAuth, requireRole('host', 'admin')];
 
 export const requireServiceKey: RequestHandler = (req, _res, next) => {
   const given = Buffer.from(String(req.headers['x-service-key'] ?? ''));

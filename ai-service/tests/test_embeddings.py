@@ -48,3 +48,18 @@ def test_langchain_adapter_delegates():
     lc = as_langchain(HashEmbedder())
     assert lc.embed_query("a") == HashEmbedder().embed_query("a")
     assert len(lc.embed_documents(["a", "b"])) == 2
+
+
+def test_repeated_queries_are_embedded_once(monkeypatch):
+    """Query embedding is deterministic and costs ~220 ms of CPU on the single model worker; a repeated question
+    (FAQ-style traffic) reuses the vector instead of queueing for the model again."""
+    from app.ingest.embeddings import SentenceTransformerEmbedder
+
+    e = SentenceTransformerEmbedder("m", dim=2, query_prefix="q: ")
+    calls = []
+    monkeypatch.setattr(e, "_encode", lambda texts: calls.append(texts) or [[0.6, 0.8] for _ in texts])
+    a = e.embed_query("Chính sách hủy?")
+    a.append(99.0)  # a caller mutating its copy must not poison the cache
+    assert e.embed_query("Chính sách hủy?") == [0.6, 0.8]
+    assert e.embed_query("Giờ nhận phòng?") == [0.6, 0.8]
+    assert calls == [["q: Chính sách hủy?"], ["q: Giờ nhận phòng?"]]

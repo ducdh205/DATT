@@ -23,6 +23,18 @@ def _qdrant_filter(f: SearchFilters | None) -> models.Filter | None:
     return models.Filter(must=must) if must else None
 
 
+def _to_chunk(point: models.ScoredPoint) -> RetrievedChunk:
+    """Qdrant point → RetrievedChunk; payload keys other than chunk_id/doc_id/text become metadata."""
+    payload = dict(point.payload or {})
+    return RetrievedChunk(
+        chunk_id=payload.get("chunk_id", str(point.id)),
+        doc_id=payload.get("doc_id", ""),
+        text=payload.get("text", ""),
+        score=float(point.score),
+        metadata={key: v for key, v in payload.items() if key not in _RESERVED},
+    )
+
+
 class HybridRetriever:
     def __init__(self, client: QdrantClient, collection: str, embedder: DenseEmbedder):
         self.client = client
@@ -45,19 +57,7 @@ class HybridRetriever:
             )
         else:
             res = self.client.query_points(self.collection, query=dense, using=DENSE, query_filter=flt, limit=k, with_payload=True)
-        out = []
-        for p in res.points:
-            payload = dict(p.payload or {})
-            out.append(
-                RetrievedChunk(
-                    chunk_id=payload.get("chunk_id", str(p.id)),
-                    doc_id=payload.get("doc_id", ""),
-                    text=payload.get("text", ""),
-                    score=float(p.score),
-                    metadata={key: v for key, v in payload.items() if key not in _RESERVED},
-                )
-            )
-        return out
+        return [_to_chunk(p) for p in res.points]
 
     def search(self, query: str, filters: SearchFilters | None = None, k: int = 20, use_sparse: bool = True) -> list[RetrievedChunk]:
         """Top-k chunks. A province filter that matches nothing (odd spelling, untagged general docs) is dropped and retried."""

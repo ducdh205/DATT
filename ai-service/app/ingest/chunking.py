@@ -34,6 +34,18 @@ def _recursive(size: int, overlap: int, length_fn: LengthFn) -> RecursiveCharact
     )
 
 
+def _cap(pieces: list[str], size: int, overlap: int, length_fn: LengthFn) -> list[str]:
+    """Keep pieces that fit in `size`; split the longer ones with the recursive splitter."""
+    splitter = _recursive(size, overlap, length_fn)
+    out: list[str] = []
+    for piece in pieces:
+        if length_fn(piece) <= size:
+            out.append(piece)
+        else:
+            out.extend(splitter.split_text(piece))
+    return out
+
+
 def _split(text: str, strategy: Strategy, size: int, overlap: int, length_fn: LengthFn, embeddings: Embeddings | None) -> list[str]:
     if strategy == "recursive":
         return _recursive(size, overlap, length_fn).split_text(text)
@@ -44,23 +56,15 @@ def _split(text: str, strategy: Strategy, size: int, overlap: int, length_fn: Le
         ).split_text(text)
     if strategy == "heading":
         sections = MarkdownHeaderTextSplitter(headers_to_split_on=[("#", "h1"), ("##", "h2")], strip_headers=False).split_text(text)
-        out: list[str] = []
-        splitter = _recursive(size, overlap, length_fn)
-        for s in sections:
-            body = s.page_content.strip()
-            if not body:
-                continue
-            out.extend([body] if length_fn(body) <= size else splitter.split_text(body))
-        return out
+        bodies = [s.page_content.strip() for s in sections]
+        return _cap([b for b in bodies if b], size, overlap, length_fn)
     if strategy == "semantic":
         from langchain_experimental.text_splitter import SemanticChunker
 
-        if embeddings is None:
-            raise ValueError("semantic chunking requires `embeddings`")
+        assert embeddings is not None  # chunk_document checks this before splitting
         pieces = SemanticChunker(embeddings, breakpoint_threshold_type="percentile", breakpoint_threshold_amount=95).split_text(text)
         # semantic groups can exceed the model window; cap them like the other strategies
-        splitter = _recursive(size, overlap, length_fn)
-        return [p for piece in pieces for p in ([piece] if length_fn(piece) <= size else splitter.split_text(piece))]
+        return _cap(pieces, size, overlap, length_fn)
     raise ValueError(f"unknown strategy {strategy!r}")
 
 

@@ -6,7 +6,7 @@ import { ACTIVE_STATUSES, bookingInclude, type BookingWithRoom, serializeBooking
 import type { AuthUser } from '../models/user.model';
 import { dateOnly, toDateString, todayVN } from '../utils/dates';
 import { HttpError, notFound } from '../utils/http-error';
-import { canManage } from '../utils/ownership';
+import { canManage, managedHomestaysWhere } from '../utils/ownership';
 import { overlapWhere } from '../utils/overlap';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import { assertValidStay, calcTotalPrice } from '../utils/pricing';
@@ -14,7 +14,7 @@ import type { CreateBookingInput, ListBookingsQuery, UpdateBookingInput } from '
 
 const overlapError = () => new HttpError(409, 'BOOKING_OVERLAP', 'Phòng đã có người đặt trong khoảng ngày này');
 const overCapacity = (cap: number) => new HttpError(400, 'OVER_CAPACITY', `Phòng chỉ chứa tối đa ${cap} khách`);
-export const invalidStatus = (status: string) =>
+const invalidStatus = (status: string) =>
   new HttpError(409, 'INVALID_STATUS', `Không thể thực hiện với đơn ở trạng thái ${status}`);
 const bookingNotFound = () => notFound('Không tìm thấy đơn đặt phòng');
 
@@ -104,14 +104,12 @@ async function list(where: Prisma.BookingWhereInput, q: ListBookingsQuery) {
 export const listMine = (user: AuthUser, q: ListBookingsQuery) => list({ guestId: user.id }, q);
 
 export const listForHost = (user: AuthUser, q: ListBookingsQuery) =>
-  list(user.role === 'admin' ? {} : { room: { homestay: { hostId: user.id } } }, q);
-
-const EDITABLE = ACTIVE_STATUSES;
+  list({ room: { homestay: managedHomestaysWhere(user) } }, q);
 
 export async function updateBooking(user: AuthUser, id: number, input: UpdateBookingInput) {
   const b = await prisma.booking.findUnique({ where: { id }, include: bookingInclude });
   if (!b || b.guestId !== user.id) throw bookingNotFound();
-  if (!EDITABLE.includes(b.status)) throw invalidStatus(b.status);
+  if (!ACTIVE_STATUSES.includes(b.status)) throw invalidStatus(b.status);
 
   const checkIn = input.checkIn ?? toDateString(b.checkIn);
   const checkOut = input.checkOut ?? toDateString(b.checkOut);
@@ -134,7 +132,7 @@ export async function updateBooking(user: AuthUser, id: number, input: UpdateBoo
 
   const updated = await withRoomLock(b.roomId, async (tx) => {
     const fresh = await tx.booking.findUniqueOrThrow({ where: { id } });
-    if (!EDITABLE.includes(fresh.status)) throw invalidStatus(fresh.status);
+    if (!ACTIVE_STATUSES.includes(fresh.status)) throw invalidStatus(fresh.status);
     if (datesChanged) {
       const clash = await tx.booking.count({
         where: { roomId: b.roomId, id: { not: id }, ...overlapWhere(dateOnly(checkIn), dateOnly(checkOut)) },
@@ -186,7 +184,7 @@ export async function cancelBooking(
       // serialise concurrent cancel requests for the same booking
       await tx.$queryRaw`SELECT id FROM bookings WHERE id = ${id} FOR UPDATE`;
       const fresh = await tx.booking.findUniqueOrThrow({ where: { id } });
-      if (!EDITABLE.includes(fresh.status)) throw invalidStatus(fresh.status);
+      if (!ACTIVE_STATUSES.includes(fresh.status)) throw invalidStatus(fresh.status);
 
       const free =
         fresh.status === 'pending' ||

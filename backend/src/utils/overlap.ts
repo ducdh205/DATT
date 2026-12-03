@@ -1,4 +1,8 @@
 import type { Prisma } from '@prisma/client';
+import { ACTIVE_STATUSES } from '../models/booking.model';
+import { prisma } from '../config/prisma';
+import { dateOnly, todayVN } from './dates';
+import { HttpError } from './http-error';
 
 /**
  * Bookings that block the stay [checkIn, checkOut): active (pending/confirmed) and
@@ -6,8 +10,19 @@ import type { Prisma } from '@prisma/client';
  */
 export function overlapWhere(checkIn: Date, checkOut: Date) {
   return {
-    status: { in: ['pending', 'confirmed'] },
+    status: { in: ACTIVE_STATUSES },
     checkIn: { lt: checkOut },
     checkOut: { gt: checkIn },
   } satisfies Prisma.BookingWhereInput;
+}
+
+/** Bookings that still have to be honoured: pending/confirmed and not yet started. */
+function activeFutureBookingsWhere(): Prisma.BookingWhereInput {
+  return { status: { in: ACTIVE_STATUSES }, checkIn: { gte: dateOnly(todayVN()) } };
+}
+
+/** 409 `code` when bookings matching `where` are still upcoming ("<label> còn N đơn đặt sắp tới"). */
+export async function assertNoFutureBookings(where: Prisma.BookingWhereInput, code: string, label: string) {
+  const blocking = await prisma.booking.count({ where: { ...where, ...activeFutureBookingsWhere() } });
+  if (blocking > 0) throw new HttpError(409, code, `${label} còn ${blocking} đơn đặt sắp tới, không thể xóa`);
 }

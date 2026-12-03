@@ -1,3 +1,5 @@
+"""Settings of the ai-service, read once from the environment and the repo-root .env (get_settings())."""
+
 import os
 from functools import lru_cache
 from pathlib import Path

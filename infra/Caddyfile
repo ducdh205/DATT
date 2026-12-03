@@ -1,0 +1,23 @@
+# HTTPS front door (certificates from Let's Encrypt, automatic). The frontend's nginx already routes
+# /api → backend and /ai → ai-service, so Caddy only terminates TLS and forwards.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Prometheus metrics are for the internal scraper only. Inside handle: Caddy orders handle before
+	# a bare respond, so a top-level respond would never run against the catch-all below.
+	handle /ai/metrics* {
+		respond 404
+	}
+
+	# Grafana dashboards (own login; GF_SERVER_SERVE_FROM_SUB_PATH keeps the /grafana prefix)
+	handle /grafana* {
+		reverse_proxy grafana:3000
+	}
+
+	handle {
+		reverse_proxy frontend:80 {
+			# SSE chat stream: send every token as soon as it arrives
+			flush_interval -1
+		}
+	}
+}

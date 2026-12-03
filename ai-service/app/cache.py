@@ -3,13 +3,13 @@
 Keyed by the embedding of the rewritten, standalone question; a hit needs cosine distance <= 0.05 (similarity >= 0.95).
 """
 
-import asyncio
 import logging
 import math
 from typing import Protocol
 
 from pydantic import BaseModel
 
+from app.inference import run_model
 from app.ingest.embeddings import DenseEmbedder
 from app.rag.answer import Source
 
@@ -48,10 +48,13 @@ class InMemorySemanticCache:
 
     async def get(self, query: str) -> CachedAnswer | None:
         v = self.embedder.embed_query(query)
-        best = min(self._items, key=lambda it: _cosine_distance(v, it[0]), default=None)
-        if best is not None and _cosine_distance(v, best[0]) <= self.threshold:
-            return best[1]
-        return None
+        best: CachedAnswer | None = None
+        best_distance = math.inf
+        for vector, answer in self._items:
+            distance = _cosine_distance(v, vector)
+            if distance < best_distance:
+                best, best_distance = answer, distance
+        return best if best_distance <= self.threshold else None
 
     async def put(self, query: str, value: CachedAnswer) -> None:
         self._items.append((self.embedder.embed_query(query), value))
@@ -72,7 +75,7 @@ class RedisSemanticCache:
         self._cache = SemanticCache(name=name, distance_threshold=threshold, ttl=ttl, vectorizer=vectorizer, redis_url=redis_url)
 
     async def _vector(self, query: str) -> list[float]:
-        return await asyncio.to_thread(self.embedder.embed_query, query)
+        return await run_model(self.embedder.embed_query, query)
 
     async def get(self, query: str) -> CachedAnswer | None:
         hits = await self._cache.acheck(prompt=query, vector=await self._vector(query), num_results=1)

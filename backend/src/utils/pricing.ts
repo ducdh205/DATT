@@ -1,7 +1,6 @@
-import { dateOnly } from './dates';
+import { DAY_MS, dateOnly } from './dates';
 import { HttpError } from './http-error';
 
-const DAY_MS = 86_400_000;
 export const MAX_NIGHTS = 30;
 
 /** Whole nights between two calendar dates (UTC-midnight arithmetic, no timezone drift). */

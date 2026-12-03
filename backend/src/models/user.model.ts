@@ -1,7 +1,5 @@
 import type { Role, User } from '@prisma/client';
 
-export type { Role, User };
-
 /** What the API ever returns about a user: everything except the password hash. */
 export type PublicUser = Omit<User, 'passwordHash'>;
 

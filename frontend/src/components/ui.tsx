@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
-
-const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
+import { errorMessage } from '../lib/api'
+import { cx } from '../lib/cx'
 
 export function Button({ variant = 'primary', className, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'danger' | 'ghost' }) {
   const styles = {
@@ -49,6 +49,25 @@ export function Alert({ children, tone = 'error' }: { children: ReactNode; tone?
   )
 }
 
+/** An Alert at the top of a page, with space below it. */
+export function PageAlert({ children, tone }: { children: ReactNode; tone?: 'error' | 'info' | 'success' }) {
+  return (
+    <div className="mb-4">
+      <Alert tone={tone}>{children}</Alert>
+    </div>
+  )
+}
+
+/** "Đang tải..." while a query loads, an error box if it failed, nothing otherwise. */
+export function QueryStatus({ query }: { query: { isLoading: boolean; isError: boolean; error: unknown } }) {
+  return (
+    <>
+      {query.isLoading && <p className="text-slate-500">Đang tải...</p>}
+      {query.isError && <Alert>{errorMessage(query.error)}</Alert>}
+    </>
+  )
+}
+
 export function Badge({ children, tone = 'slate' }: { children: ReactNode; tone?: 'slate' | 'amber' | 'emerald' | 'rose' | 'sky' }) {
   const styles = {
     slate: 'bg-slate-100 text-slate-700',
@@ -68,5 +87,3 @@ export function PageTitle({ children, actions }: { children: ReactNode; actions?
     </div>
   )
 }
-
-export { cx }

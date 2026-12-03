@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import { RequireRole } from './auth/RequireRole'
 import ChatWidget from './chat/ChatWidget'
@@ -24,22 +24,24 @@ export function AppRoutes() {
       <Route element={<Layout chat={<ChatWidget />} />}>
         <Route path="/" element={<SearchPage />} />
         <Route path="/homestays/:id" element={<HomestayDetailPage />} />
-        <Route
-          path="/bookings"
-          element={
-            <RequireRole roles={['guest']}>
-              <MyBookingsPage />
-            </RequireRole>
-          }
-        />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route path="/host/rooms" element={<RequireRole roles={['host']}><HostRoomsPage /></RequireRole>} />
-        <Route path="/host/bookings" element={<RequireRole roles={['host']}><HostBookingsPage /></RequireRole>} />
-        <Route path="/host/approvals" element={<RequireRole roles={['host']}><ApprovalsPage /></RequireRole>} />
-        <Route path="/admin/approvals" element={<RequireRole roles={['admin']}><ApprovalsPage /></RequireRole>} />
-        <Route path="/admin/chat-logs" element={<RequireRole roles={['admin']}><ChatLogsPage /></RequireRole>} />
-        <Route path="/admin/knowledge" element={<RequireRole roles={['admin']}><KnowledgeDocsPage /></RequireRole>} />
+
+        {/* Each group below is only shown to logged-in users with that role. */}
+        <Route element={<RequireRole roles={['guest']}><Outlet /></RequireRole>}>
+          <Route path="/bookings" element={<MyBookingsPage />} />
+        </Route>
+        <Route element={<RequireRole roles={['host']}><Outlet /></RequireRole>}>
+          <Route path="/host/rooms" element={<HostRoomsPage />} />
+          <Route path="/host/bookings" element={<HostBookingsPage />} />
+          <Route path="/host/approvals" element={<ApprovalsPage />} />
+        </Route>
+        <Route element={<RequireRole roles={['admin']}><Outlet /></RequireRole>}>
+          <Route path="/admin/approvals" element={<ApprovalsPage />} />
+          <Route path="/admin/chat-logs" element={<ChatLogsPage />} />
+          <Route path="/admin/knowledge" element={<KnowledgeDocsPage />} />
+        </Route>
+
         <Route path="*" element={<ComingSoon title="Không tìm thấy trang" />} />
       </Route>
     </Routes>

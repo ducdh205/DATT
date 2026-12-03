@@ -1,4 +1,4 @@
-import { AI_URL, getToken } from '../lib/api'
+import { AI_URL, addAuthHeader } from '../lib/api'
 import { parseSSE, type SSEEvent } from './sse'
 import type { ThreadHistory } from './types'
 
@@ -7,9 +7,7 @@ export type OnEvent = (e: SSEEvent) => void
 function headers(json = true): Headers {
   const h = new Headers()
   if (json) h.set('Content-Type', 'application/json')
-  const token = getToken()
-  if (token) h.set('Authorization', `Bearer ${token}`)
-  return h
+  return addAuthHeader(h)
 }
 
 /** POSTs to an SSE endpoint and feeds each event to onEvent. Transport failures surface as an `error` event. */

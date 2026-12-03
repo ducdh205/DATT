@@ -1,3 +1,6 @@
+"""FastAPI entry point: builds the models, retriever, cache and LangGraph agent once at startup (lifespan)."""
+
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -28,7 +31,7 @@ async def lifespan(app: FastAPI):
     reranker = CrossEncoderReranker(s.rerank_model)
     reranker.rerank("khởi động", [RetrievedChunk(chunk_id="w#0", doc_id="w", text="khởi động", score=0.0)], top_n=1)  # load model now
     embedder.embed_query("khởi động")
-    checkpointer, store = await make_checkpointer(s.redis_url), await make_store(s.redis_url)
+    checkpointer, store = await asyncio.gather(make_checkpointer(s.redis_url), make_store(s.redis_url))  # independent Redis setups
     cache = RedisSemanticCache(s.redis_url, embedder)
     deps = GraphDeps(
         main_llm=get_chat_model("main"),
