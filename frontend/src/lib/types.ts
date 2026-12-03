@@ -1,0 +1,91 @@
+export type Role = 'guest' | 'host' | 'admin'
+
+export type User = {
+  id: number
+  name: string
+  email: string
+  role: Role
+  phone?: string | null
+}
+
+export type Meta = { page: number; limit: number; total: number }
+
+export type AmenityCode =
+  | 'wifi'
+  | 'parking'
+  | 'pool'
+  | 'kitchen'
+  | 'bbq'
+  | 'mountain_view'
+  | 'sea_view'
+  | 'pet_friendly'
+  | 'air_conditioning'
+  | 'breakfast'
+  | 'washing_machine'
+  | 'balcony'
+
+export type HomestaySummary = { id: number; name: string; province: string; district?: string | null }
+
+export type RoomSearchItem = {
+  id: number
+  name: string
+  roomType: string
+  capacity: number
+  pricePerNight: number
+  weekendPrice?: number | null
+  amenities: AmenityCode[]
+  homestay: HomestaySummary
+  nights?: number
+  totalPrice?: number
+}
+
+export type Room = {
+  id: number
+  homestayId: number
+  name: string
+  roomType: string
+  capacity: number
+  pricePerNight: number
+  weekendPrice?: number | null
+  areaM2?: number | string | null
+  description: string
+  status: 'active' | 'inactive'
+  amenities?: { code: AmenityCode; name: string }[] | AmenityCode[]
+}
+
+export type Homestay = {
+  id: number
+  hostId: number
+  name: string
+  province: string
+  district?: string | null
+  address: string
+  description: string
+  houseRules: string
+  cancellationPolicy: 'flexible' | 'moderate' | 'strict'
+  checkInTime?: string
+  checkOutTime?: string
+  status: string
+  rooms?: Room[]
+}
+
+export type BookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'rejected'
+
+export type Booking = {
+  id: number
+  code: string
+  roomId: number
+  guestId: number
+  checkIn: string
+  checkOut: string
+  numGuests: number
+  totalPrice: number
+  status: BookingStatus
+  note?: string | null
+  statusReason?: string | null
+  createdAt: string
+  room?: { id: number; name: string; homestay?: HomestaySummary }
+  guest?: { id: number; name: string; email: string }
+}
+
+export type Availability = { available: boolean; nights: number; totalPrice: number }

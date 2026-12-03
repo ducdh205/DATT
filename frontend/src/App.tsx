@@ -1,0 +1,50 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { AuthProvider } from './auth/AuthContext'
+import { RequireRole } from './auth/RequireRole'
+import Layout from './components/Layout'
+import ComingSoon from './pages/ComingSoon'
+import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
+
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } })
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<ComingSoon title="Tìm phòng" />} />
+        <Route path="/homestays/:id" element={<ComingSoon title="Homestay" />} />
+        <Route
+          path="/bookings"
+          element={
+            <RequireRole roles={['guest']}>
+              <ComingSoon title="Đơn của tôi" />
+            </RequireRole>
+          }
+        />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/host/rooms" element={<RequireRole roles={['host']}><ComingSoon title="Phòng của tôi" /></RequireRole>} />
+        <Route path="/host/bookings" element={<RequireRole roles={['host']}><ComingSoon title="Đơn đặt phòng" /></RequireRole>} />
+        <Route path="/host/approvals" element={<RequireRole roles={['host']}><ComingSoon title="Yêu cầu duyệt" /></RequireRole>} />
+        <Route path="/admin/approvals" element={<RequireRole roles={['admin']}><ComingSoon title="Duyệt" /></RequireRole>} />
+        <Route path="/admin/chat-logs" element={<RequireRole roles={['admin']}><ComingSoon title="Log hội thoại" /></RequireRole>} />
+        <Route path="/admin/knowledge" element={<RequireRole roles={['admin']}><ComingSoon title="Tài liệu tri thức" /></RequireRole>} />
+        <Route path="*" element={<ComingSoon title="Không tìm thấy trang" />} />
+      </Route>
+    </Routes>
+  )
+}
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </AuthProvider>
+    </QueryClientProvider>
+  )
+}
