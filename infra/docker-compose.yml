@@ -1,3 +1,9 @@
+# Whole system in containers (the native alternative is infra/local/start.sh + npm/uv dev servers):
+#   docker compose --env-file .env -f infra/docker-compose.yml up -d --build
+#   (cd backend && npx prisma db seed)          # from the host: MySQL is published on 127.0.0.1:3306;
+#                                               # the backend image ships without tsx and data/
+#   docker compose --env-file .env -f infra/docker-compose.yml exec ai-service python -m app.ingest.pipeline --full
+#   bash infra/smoke.sh                          # → SMOKE OK   (app on http://localhost:8080)
 name: homestay
 
 services:
@@ -69,7 +75,47 @@ services:
       retries: 10
       start_period: 30s
 
+  ai-service:
+    build:
+      context: ../ai-service
+    env_file: ../.env
+    environment:
+      BACKEND_URL: http://backend:4000
+      QDRANT_URL: http://qdrant:6333
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # embedding + reranker models (~4 GB) are downloaded once and kept here
+      - hf_cache:/root/.cache/huggingface
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      # first start downloads the models
+      start_period: 900s
+
+  frontend:
+    build:
+      context: ../frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+      ai-service:
+        condition: service_started
+
 volumes:
   mysql_data:
   qdrant_data:
   redis_data:
+  hf_cache:

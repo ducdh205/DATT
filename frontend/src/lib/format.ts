@@ -1,0 +1,70 @@
+import type { AmenityCode, BookingStatus } from './types'
+
+export function formatVnd(n: number | string | null | undefined): string {
+  const v = Math.round(Number(n ?? 0))
+  return `${v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')}đ`
+}
+
+/** 'YYYY-MM-DD' or an ISO datetime → 'dd/mm/yyyy' (the date part as written, no timezone shift). */
+export function formatDate(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split('-')
+  return `${d}/${m}/${y}`
+}
+
+export function formatDateTime(iso: string): string {
+  return new Date(iso).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short' })
+}
+
+/** Today in Vietnam as 'YYYY-MM-DD'. */
+export function todayVn(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date())
+}
+
+export function addDays(iso: string, days: number): string {
+  const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+export function nightsBetween(checkIn: string, checkOut: string): number {
+  return Math.round((Date.parse(`${checkOut}T00:00:00Z`) - Date.parse(`${checkIn}T00:00:00Z`)) / 86_400_000)
+}
+
+export const PROVINCES = ['Đà Lạt', 'Sa Pa', 'Hội An', 'Hà Giang', 'Phú Quốc', 'Ninh Bình', 'Mộc Châu', 'Vũng Tàu'] as const
+
+export const AMENITY_LABELS: Record<AmenityCode, string> = {
+  wifi: 'Wi-Fi',
+  parking: 'Chỗ đậu xe',
+  pool: 'Hồ bơi',
+  kitchen: 'Bếp',
+  bbq: 'Khu BBQ',
+  mountain_view: 'View núi',
+  sea_view: 'View biển',
+  pet_friendly: 'Cho phép thú cưng',
+  air_conditioning: 'Điều hòa',
+  breakfast: 'Bữa sáng',
+  washing_machine: 'Máy giặt',
+  balcony: 'Ban công',
+}
+
+export const STATUS_LABELS: Record<BookingStatus, string> = {
+  pending: 'Chờ xác nhận',
+  confirmed: 'Đã xác nhận',
+  cancelled: 'Đã hủy',
+  completed: 'Đã hoàn thành',
+  rejected: 'Bị từ chối',
+}
+
+export const STATUS_TONES: Record<BookingStatus, 'amber' | 'emerald' | 'slate' | 'sky' | 'rose'> = {
+  pending: 'amber',
+  confirmed: 'emerald',
+  cancelled: 'slate',
+  completed: 'sky',
+  rejected: 'rose',
+}
+
+export const POLICY_LABELS: Record<string, string> = {
+  flexible: 'Linh hoạt — hủy miễn phí trước 1 ngày',
+  moderate: 'Vừa phải — hủy miễn phí trước 5 ngày',
+  strict: 'Nghiêm ngặt — hủy miễn phí trước 14 ngày',
+}

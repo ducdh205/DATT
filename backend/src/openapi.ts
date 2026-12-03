@@ -65,6 +65,7 @@ const endpoints: Endpoint[] = [
   { method: 'post', path: `${V1}/bookings/{id}/reject`, tag: 'bookings', summary: 'Chủ nhà từ chối đơn pending', auth: 'host|admin', params: idParams, body: reasonSchema, errors: ['409 INVALID_STATUS'] },
   { method: 'post', path: `${V1}/bookings/{id}/cancel`, tag: 'bookings', summary: 'Khách hủy đơn: 200 nếu miễn phí, 202 pending_approval nếu hủy muộn (header X-Thread-Id tùy chọn)', auth: 'guest', params: idParams, body: reasonSchema, errors: ['409 APPROVAL_PENDING', '409 INVALID_STATUS'] },
   { method: 'get', path: `${V1}/host/bookings`, tag: 'bookings', summary: 'Đơn thuộc các homestay của chủ nhà', auth: 'host|admin', query: listBookingsQuery },
+  { method: 'get', path: `${V1}/host/homestays`, tag: 'homestays', summary: 'Homestay của chủ nhà (mọi trạng thái, kèm phòng)', auth: 'host|admin' },
 
   { method: 'get', path: `${V1}/approvals`, tag: 'approvals', summary: 'Hàng đợi duyệt (host: của mình, admin: tất cả)', auth: 'host|admin', query: listApprovalsQuery },
   { method: 'post', path: `${V1}/approvals/{id}/approve`, tag: 'approvals', summary: 'Duyệt yêu cầu', auth: 'host|admin', params: idParams, errors: ['409 APPROVAL_DECIDED'] },
@@ -76,6 +77,7 @@ const endpoints: Endpoint[] = [
   { method: 'patch', path: `${V1}/knowledge-docs/{id}`, tag: 'knowledge-docs', summary: 'Sửa tài liệu', auth: 'admin', params: idParams, body: updateKnowledgeDocSchema },
   { method: 'delete', path: `${V1}/knowledge-docs/{id}`, tag: 'knowledge-docs', summary: 'Xóa tài liệu', auth: 'admin', params: idParams },
   { method: 'get', path: `${V1}/admin/chat-logs`, tag: 'admin', summary: 'Log hội thoại (lọc theo feedback, intent)', auth: 'admin', query: listChatLogsQuery },
+  { method: 'post', path: `${V1}/admin/reindex`, tag: 'admin', summary: 'Re-index toàn bộ (gọi ai-service /ingest/full); 502 AI_UNAVAILABLE nếu ai-service không chạy', auth: 'admin', status: 202, errors: ['502 AI_UNAVAILABLE'] },
 
   { method: 'get', path: '/internal/docs', tag: 'internal', summary: 'SourceDoc[] cho ai-service (homestayId | docIds | toàn bộ)', auth: 'service', query: internalDocsQuery },
   { method: 'post', path: '/internal/chat-logs', tag: 'internal', summary: 'ai-service ghi log hội thoại', auth: 'service', body: createChatLogSchema, status: 201 },

@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
-import { notFound } from '../utils/http-error';
+import { config } from '../config';
+import { HttpError, notFound } from '../utils/http-error';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import type { Notifier } from './notifier.service';
 import type {
@@ -48,4 +49,23 @@ export async function deleteKnowledgeDoc(id: number, notifier: Notifier) {
   await prisma.knowledgeDoc.delete({ where: { id } });
   notifier.syncDocs([docId(id)], true);
   return { id, deleted: true };
+}
+
+/**
+ * Admin "re-index everything": POST {AI_SERVICE_URL}/ingest/full (ai-service answers 202 and rebuilds in the
+ * background). Unlike the fire-and-forget notifier, the admin waits for the hand-off, so failures are surfaced.
+ */
+export async function triggerFullReindex(timeoutMs = 5000): Promise<{ status: string }> {
+  let res: Response;
+  try {
+    res = await fetch(`${config.aiServiceUrl.replace(/\/$/, '')}/ingest/full`, {
+      method: 'POST',
+      headers: { 'X-Service-Key': config.serviceKey },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch {
+    throw new HttpError(502, 'AI_UNAVAILABLE', 'Không kết nối được ai-service');
+  }
+  if (!res.ok) throw new HttpError(502, 'AI_UNAVAILABLE', `ai-service trả lỗi HTTP ${res.status}`);
+  return { status: 'started' };
 }

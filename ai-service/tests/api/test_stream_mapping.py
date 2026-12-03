@@ -1,0 +1,97 @@
+from types import SimpleNamespace
+
+from langchain_core.messages import AIMessage, AIMessageChunk, ToolMessage
+
+from app.agent.nodes import OUT_OF_SCOPE_REPLY
+from app.agent.tools.registry import WRITE_TOOLS, build_tools
+from app.api.stream import TOOL_LABELS, stream_run
+from app.rag.answer import Source
+
+AGENT = {"langgraph_node": "agent"}
+
+
+class FakeGraph:
+    def __init__(self, items, fail: Exception | None = None):
+        self.items, self.fail = items, fail
+
+    async def astream(self, graph_input, config, stream_mode):
+        assert stream_mode == ["messages", "updates"]
+        for it in self.items:
+            yield it
+        if self.fail:
+            raise self.fail
+
+
+async def _run(items, fail=None):
+    return [e async for e in stream_run(FakeGraph(items, fail), {}, {}, thread_id="th-1")]
+
+
+def _tc(name: str, cid: str = "c1") -> dict:
+    return {"name": name, "args": {}, "id": cid, "type": "tool_call"}
+
+
+async def test_tokens_tool_lifecycle_rooms_done_in_order():
+    events = await _run(
+        [
+            ("messages", (AIMessageChunk(content="Để mình"), AGENT)),
+            ("messages", (AIMessageChunk(content=" tìm"), AGENT)),
+            ("messages", (AIMessageChunk(content="", tool_call_chunks=[{"name": "search_rooms", "args": "", "id": "c1", "index": 0}]), AGENT)),
+            ("messages", (AIMessageChunk(content='{"intent":"action"}'), {"langgraph_node": "router"})),
+            ("updates", {"router": {"intent": "action"}}),
+            ("updates", {"agent": {"messages": [AIMessage(content="Để mình tìm", tool_calls=[_tc("search_rooms")])]}}),
+            ("updates", {"confirm_gate": None}),
+            ("updates", {"tools": {"messages": [ToolMessage('[{"id":12,"name":"Deluxe"}]', name="search_rooms", tool_call_id="c1")], "tool_rounds": 1}}),
+        ]
+    )
+    assert [e["event"] for e in events] == ["token", "token", "tool_start", "tool_end", "rooms", "done"]
+    assert events[0]["data"] == {"text": "Để mình"}
+    assert events[2]["data"] == {"tool": "search_rooms", "label": TOOL_LABELS["search_rooms"]}
+    assert events[3]["data"] == {"tool": "search_rooms", "ok": True}
+    assert events[4]["data"] == {"items": [{"id": 12, "name": "Deluxe"}]}
+    assert events[5]["data"] == {"threadId": "th-1", "logId": None}
+
+
+async def test_unstreamed_final_message_is_sent_as_one_token():
+    events = await _run([("updates", {"out_of_scope": {"messages": [AIMessage(OUT_OF_SCOPE_REPLY)]}})])
+    assert events[0] == {"event": "token", "data": {"text": OUT_OF_SCOPE_REPLY}}
+
+
+async def test_streamed_answer_is_not_repeated_and_sources_follow():
+    events = await _run(
+        [
+            ("messages", (AIMessageChunk(content="Có [1]."), {"langgraph_node": "answer"})),
+            ("updates", {"answer": {"messages": [AIMessage("Có [1].")], "sources": [Source(doc_id="homestay:1", title="T", homestay_id=1)]}}),
+        ]
+    )
+    assert [e["event"] for e in events] == ["token", "sources", "done"]
+    assert events[1]["data"] == {"items": [{"docId": "homestay:1", "title": "T", "homestayId": 1}]}
+
+
+async def test_output_guard_rewrite_becomes_replace():
+    events = await _run([("updates", {"output_guard": {"flags": ["unverified_price"], "messages": [AIMessage("Giá đã sửa")]}})])
+    assert events[0] == {"event": "replace", "data": {"text": "Giá đã sửa"}}
+
+
+async def test_interrupt_becomes_confirm_required_and_errors_are_reported():
+    intr = SimpleNamespace(value={"type": "confirm", "actions": [{"tool_call_id": "d1", "tool": "delete_room", "args": {"room_id": 12}, "summary": "Xóa phòng #12"}]})
+    events = await _run([("updates", {"__interrupt__": (intr,)})], fail=RuntimeError("boom"))
+    assert events[0]["event"] == "confirm_required"
+    assert events[0]["data"]["actions"] == [{"toolCallId": "d1", "tool": "delete_room", "args": {"room_id": 12}, "summary": "Xóa phòng #12"}]
+    assert [e["event"] for e in events[1:]] == ["error", "done"]
+    assert events[1]["data"]["code"] == "INTERNAL"
+
+
+async def test_cancelled_or_failed_tool_is_not_ok():
+    events = await _run(
+        [
+            ("updates", {"tools": {"messages": [ToolMessage("Người dùng đã HỦY thao tác này, KHÔNG thực hiện.", name="delete_room", tool_call_id="d1")]}}),
+            ("updates", {"tools": {"messages": [ToolMessage("LỖI NOT_FOUND: x", name="get_booking", tool_call_id="g1")]}}),
+        ]
+    )
+    assert [e["data"] for e in events if e["event"] == "tool_end"] == [{"tool": "delete_room", "ok": False}, {"tool": "get_booking", "ok": False}]
+
+
+def test_every_tool_has_a_label():
+    deps = SimpleNamespace(client=None, retriever=None, reranker=None)
+    names = {t.name for role in ("guest", "host") for t in build_tools(deps, role)}
+    assert names | WRITE_TOOLS <= set(TOOL_LABELS)

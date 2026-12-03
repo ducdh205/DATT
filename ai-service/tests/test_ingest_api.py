@@ -60,3 +60,33 @@ def test_full_starts_in_background(client, ingestor):
 def test_sync_rejects_homestay_and_doc_ids_together(client):
     r = client.post("/ingest/sync", json={"homestayId": 1, "docIds": ["kb:1"]}, headers=KEY)
     assert r.status_code == 422
+
+
+class SpyCache:
+    def __init__(self):
+        self.cleared = 0
+
+    async def clear(self):
+        self.cleared += 1
+
+
+def _with_cache(ingestor):
+    from app.api.deps import get_cache
+
+    app = create_app()
+    cache = SpyCache()
+    app.dependency_overrides[get_ingestor] = lambda: ingestor
+    app.dependency_overrides[get_cache] = lambda: cache
+    return TestClient(app), cache
+
+
+def test_sync_clears_answer_cache(ingestor):
+    client, cache = _with_cache(ingestor)
+    assert client.post("/ingest/sync", json={"homestayId": 1}, headers=KEY).status_code == 200
+    assert cache.cleared == 1
+
+
+def test_full_clears_answer_cache_after_ingest(ingestor):
+    client, cache = _with_cache(ingestor)
+    assert client.post("/ingest/full", headers=KEY).status_code == 202
+    assert cache.cleared == 1

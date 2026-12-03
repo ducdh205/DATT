@@ -3,6 +3,11 @@ import type { Notifier } from '../services/notifier.service';
 import * as homestayService from '../services/homestay.service';
 import * as roomService from '../services/room.service';
 
+/** GET /host/homestays — read-only, no notifier needed. */
+export const listHostHomestays = ah(async (req, res) => {
+  res.json({ data: await homestayService.listForHost(req.user!) });
+});
+
 /** Write handlers need the re-index notifier, so the controller is built per app instance. */
 export function homestayController(notifier: Notifier) {
   return {

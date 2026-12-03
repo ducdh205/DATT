@@ -21,3 +21,8 @@ export function knowledgeDocController(notifier: Notifier) {
     }),
   };
 }
+
+/** POST /admin/reindex */
+export const reindexAll = ah(async (_req, res) => {
+  res.status(202).json({ data: await kbService.triggerFullReindex() });
+});

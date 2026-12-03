@@ -31,3 +31,18 @@ def test_settings_defaults(monkeypatch):
     assert s.embed_model == "bge-m3"
     assert s.rerank_model == "BAAI/bge-reranker-v2-m3"
     assert s.backend_url.startswith("http")
+
+
+def test_openrouter_model_uses_openai_compatible_client(monkeypatch):
+    from langchain_openai import ChatOpenAI
+
+    from app.llm import OPENROUTER_BASE_URL, build_model
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
+    model = build_model("openrouter:qwen/qwen3.8-27b")
+    assert isinstance(model, ChatOpenAI)
+    assert model.model_name == "qwen/qwen3.8-27b"
+    assert model.openai_api_base == OPENROUTER_BASE_URL
+    assert model.openai_api_key.get_secret_value() == "sk-or-test"
+    assert model.temperature == 0
+    assert model.max_tokens == 2048

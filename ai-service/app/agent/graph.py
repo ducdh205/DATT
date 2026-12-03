@@ -7,7 +7,8 @@ from langgraph.store.base import BaseStore
 
 from app.agent.hitl import make_confirm_gate
 from app.agent.nodes import GraphDeps, make_nodes
-from app.agent.state import AgentState
+from app.agent.guardrails import InputCheck
+from app.agent.state import AgentState, as_model
 
 __all__ = ["GraphDeps", "build_graph"]
 
@@ -15,11 +16,16 @@ _BRANCH = {"chitchat": "chitchat", "knowledge": "rewrite", "action": "agent", "o
 
 
 def _after_guard(state: AgentState) -> str:
-    return "router" if state["guard"].allowed else "refuse"
+    guard = as_model(state.get("guard"), InputCheck)
+    return "router" if guard is not None and guard.allowed else "refuse"
 
 
 def _after_router(state: AgentState) -> str:
     return _BRANCH.get(state.get("intent") or "action", "agent")
+
+
+def _after_cache(state: AgentState) -> str:
+    return "output_guard" if "cached" in (state.get("flags") or []) else "retrieve"
 
 
 def _after_agent(state: AgentState) -> str:
@@ -37,7 +43,8 @@ def build_graph(deps: GraphDeps, checkpointer: BaseCheckpointSaver, store: BaseS
     g.add_edge(START, "input_guard")
     g.add_conditional_edges("input_guard", _after_guard, ["router", "refuse"])
     g.add_conditional_edges("router", _after_router, list(set(_BRANCH.values())))
-    g.add_edge("rewrite", "retrieve")
+    g.add_edge("rewrite", "cache_lookup")
+    g.add_conditional_edges("cache_lookup", _after_cache, ["retrieve", "output_guard"])
     g.add_edge("retrieve", "answer")
     g.add_conditional_edges("agent", _after_agent, ["confirm_gate", "output_guard"])
     g.add_edge("confirm_gate", "tools")

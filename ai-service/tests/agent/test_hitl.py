@@ -103,3 +103,25 @@ async def test_new_message_after_reject_is_handled_normally():
     out = await h.graph.ainvoke({"messages": [HumanMessage("xin chào")]}, config)
     assert not delete.called
     assert out["messages"][-1].content == "Chào bạn!" and "__interrupt__" not in out
+
+
+@respx.mock
+async def test_invisible_chars_in_llm_tool_args_are_stripped_before_confirm_and_call():
+    # a real model once emitted '\u200b2026-12-20' as check_in → the booking failed on date parsing
+    respx.get(f"{API}/rooms/12").mock(return_value=httpx.Response(200, json={"data": {"id": 12, "name": "Deluxe"}}))
+    respx.get(f"{API}/rooms/12/availability").mock(return_value=httpx.Response(200, json={"data": {"totalPrice": 1400000}}))
+    book = respx.post(f"{API}/bookings").mock(return_value=httpx.Response(201, json={"data": {"id": 99, "code": "HSAAAAAA"}}))
+    args = {"room_id": 12, "check_in": "\u200b2026-12-20", "check_out": "2026-12-22\ufeff", "num_guests": 2, "note": "tầng\u200d cao"}
+    h = make(
+        fast=[RouteDecision(intent="action")],
+        main=[_two_calls(("create_booking", args, "b1")), AIMessage("Đã đặt phòng, mã HSAAAAAA.")],
+    )
+    config = cfg("t-zw", token="guest-jwt", role="guest")
+    await h.graph.ainvoke({"messages": [HumanMessage("đặt phòng 12")]}, config)
+    pending = await get_pending_confirm(h.graph, config)
+    assert pending.actions[0].args["check_in"] == "2026-12-20"
+    await h.graph.ainvoke(resume_input(True), config)
+    assert book.call_count == 1
+    sent = book.calls[0].request.read().decode()
+    assert '"checkIn":"2026-12-20"' in sent.replace(" ", "") and '"checkOut":"2026-12-22"' in sent.replace(" ", "")
+    assert "​" not in sent and "‍" not in sent and "\\u200" not in sent

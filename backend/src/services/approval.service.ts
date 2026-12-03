@@ -14,10 +14,31 @@ export async function listApprovals(user: AuthUser, q: ListApprovalsQuery) {
     ...(q.type ? { type: q.type } : {}),
   };
   const [items, total] = await Promise.all([
-    prisma.approvalRequest.findMany({ where, orderBy: { createdAt: 'desc' }, ...pageArgs(q) }),
+    prisma.approvalRequest.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      include: { requester: { select: { id: true, name: true } }, homestay: { select: { id: true, name: true } } },
+      ...pageArgs(q),
+    }),
     prisma.approvalRequest.count({ where }),
   ]);
-  return { data: items, meta: pageMeta(q, total) };
+  // late_cancellation payloads reference a booking: attach its code and dates for display
+  const bookingIds = items
+    .filter((a) => a.type === 'late_cancellation')
+    .map((a) => (a.payload as LateCancellationPayload).bookingId)
+    .filter((id): id is number => typeof id === 'number');
+  const bookings = bookingIds.length
+    ? await prisma.booking.findMany({
+        where: { id: { in: bookingIds } },
+        select: { id: true, code: true, checkIn: true, checkOut: true, status: true, room: { select: { id: true, name: true } } },
+      })
+    : [];
+  const byId = new Map(bookings.map((b) => [b.id, b]));
+  const data = items.map((a) => ({
+    ...a,
+    booking: a.type === 'late_cancellation' ? (byId.get((a.payload as LateCancellationPayload).bookingId) ?? null) : null,
+  }));
+  return { data, meta: pageMeta(q, total) };
 }
 
 /**

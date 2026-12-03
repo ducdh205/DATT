@@ -131,6 +131,16 @@ describe('approvals queue', () => {
     expect((await request(app).get('/api/v1/approvals').set(auth(guest.token))).status).toBe(403);
   });
 
+  it('GET /approvals items carry requester, homestay name and the booking code (for the approvals page)', async () => {
+    const { booking } = await lateRequest();
+    const r = await request(app).get('/api/v1/approvals').set(auth(host.token));
+    const item = r.body.data[0];
+    expect(item.requester).toEqual({ id: guest.user.id, name: guest.user.name });
+    expect(item.homestay).toMatchObject({ id: homestayId });
+    expect(item.booking).toMatchObject({ id: booking.id, code: booking.code, checkIn: expect.any(String) });
+    expect(item.requester.passwordHash).toBeUndefined();
+  });
+
   it('homestay_publish: only admin may approve; approval publishes the homestay', async () => {
     const hs = await makeHomestay(host.user.id, { status: 'pending_review' });
     const ar = await prisma.approvalRequest.create({

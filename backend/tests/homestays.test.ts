@@ -153,3 +153,25 @@ describe('homestays', () => {
     expect(r.body.error.code).toBe('HOMESTAY_HAS_FUTURE_BOOKINGS');
   });
 });
+
+describe('GET /host/homestays', () => {
+  it('host sees own homestays of every status with their rooms; not other hosts; guest 403', async () => {
+    const h = await makeUser('host');
+    const other = await makeUser('host');
+    const pub = await makeHomestay(h.user.id);
+    await makeRoom(pub.id, { name: 'Phòng Mây' });
+    await makeHomestay(h.user.id, { status: 'pending_review' });
+    await makeHomestay(other.user.id);
+
+    const r = await request(app).get('/api/v1/host/homestays').set(auth(h.token));
+    expect(r.status).toBe(200);
+    expect(r.body.data).toHaveLength(2);
+    expect(r.body.data.map((x: { status: string }) => x.status).sort()).toEqual(['pending_review', 'published']);
+    const withRoom = r.body.data.find((x: { id: number }) => x.id === pub.id);
+    expect(withRoom.rooms).toHaveLength(1);
+    expect(withRoom.rooms[0]).toMatchObject({ name: 'Phòng Mây', amenities: expect.any(Array) });
+
+    const g = await makeUser('guest');
+    expect((await request(app).get('/api/v1/host/homestays').set(auth(g.token))).status).toBe(403);
+  });
+});
