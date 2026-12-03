@@ -5,6 +5,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.store.base import BaseStore
 
+from app.agent.hitl import make_confirm_gate
 from app.agent.nodes import GraphDeps, make_nodes
 from app.agent.state import AgentState
 
@@ -28,7 +29,9 @@ def _after_agent(state: AgentState) -> str:
 
 def build_graph(deps: GraphDeps, checkpointer: BaseCheckpointSaver, store: BaseStore) -> CompiledStateGraph:
     g = StateGraph(AgentState)
-    for name, fn in make_nodes(deps).items():
+    nodes = make_nodes(deps)
+    nodes["confirm_gate"] = make_confirm_gate(deps)
+    for name, fn in nodes.items():
         g.add_node(name, fn)
 
     g.add_edge(START, "input_guard")

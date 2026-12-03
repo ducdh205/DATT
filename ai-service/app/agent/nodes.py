@@ -189,13 +189,6 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
             return {"messages": [AIMessage(LIMIT_REPLY)]}
         return {"messages": [reply]}
 
-    async def confirm_gate(state: AgentState, config: RunnableConfig) -> dict:
-        # Task 7 replaces this with a real interrupt; until then every write is approved.
-        calls = [tc for tc in state["messages"][-1].tool_calls if tc["name"] in WRITE_TOOLS]
-        if not calls:
-            return {}
-        return {"approvals": {**(state.get("approvals") or {}), **{tc["id"]: True for tc in calls}}}
-
     async def tools(state: AgentState, config: RunnableConfig) -> dict:
         by_name = {t.name: t for t in tools_for(deps, config)}
         approvals = state.get("approvals") or {}
@@ -242,7 +235,6 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
         "retrieve": retrieve,
         "answer": answer,
         "agent": agent,
-        "confirm_gate": confirm_gate,
         "tools": tools,
         "output_guard": output_guard,
         "memory_update": memory_update,
