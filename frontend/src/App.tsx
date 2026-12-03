@@ -11,6 +11,8 @@ import LoginPage from './pages/LoginPage'
 import MyBookingsPage from './pages/MyBookingsPage'
 import RegisterPage from './pages/RegisterPage'
 import SearchPage from './pages/SearchPage'
+import ChatLogsPage from './pages/admin/ChatLogsPage'
+import KnowledgeDocsPage from './pages/admin/KnowledgeDocsPage'
 import HostBookingsPage from './pages/host/HostBookingsPage'
 import HostRoomsPage from './pages/host/HostRoomsPage'
 
@@ -36,8 +38,8 @@ export function AppRoutes() {
         <Route path="/host/bookings" element={<RequireRole roles={['host']}><HostBookingsPage /></RequireRole>} />
         <Route path="/host/approvals" element={<RequireRole roles={['host']}><ApprovalsPage /></RequireRole>} />
         <Route path="/admin/approvals" element={<RequireRole roles={['admin']}><ApprovalsPage /></RequireRole>} />
-        <Route path="/admin/chat-logs" element={<RequireRole roles={['admin']}><ComingSoon title="Log hội thoại" /></RequireRole>} />
-        <Route path="/admin/knowledge" element={<RequireRole roles={['admin']}><ComingSoon title="Tài liệu tri thức" /></RequireRole>} />
+        <Route path="/admin/chat-logs" element={<RequireRole roles={['admin']}><ChatLogsPage /></RequireRole>} />
+        <Route path="/admin/knowledge" element={<RequireRole roles={['admin']}><KnowledgeDocsPage /></RequireRole>} />
         <Route path="*" element={<ComingSoon title="Không tìm thấy trang" />} />
       </Route>
     </Routes>

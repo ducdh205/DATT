@@ -108,3 +108,35 @@ export type ApprovalRequest = {
   homestay?: { id: number; name: string } | null
   booking?: { id: number; code: string; checkIn: string; checkOut: string; status: BookingStatus; room?: { id: number; name: string } } | null
 }
+
+export type ChatLog = {
+  id: number
+  threadId: string
+  userId?: number | null
+  role: string
+  intent: string
+  userMessage: string
+  answer: string
+  toolsCalled: string[]
+  latencyMs: number
+  firstTokenMs?: number | null
+  tokensIn?: number | null
+  tokensOut?: number | null
+  cached: boolean
+  feedback?: 1 | -1 | null
+  createdAt: string
+}
+
+export type KnowledgeDocType = 'faq' | 'local_guide' | 'platform_policy'
+
+export type KnowledgeDoc = {
+  id: number
+  title: string
+  docType: KnowledgeDocType
+  source: string
+  content: string
+  province?: string | null
+  indexedAt?: string | null
+  createdAt: string
+  updatedAt: string
+}

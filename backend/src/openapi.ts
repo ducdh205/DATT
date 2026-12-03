@@ -77,6 +77,7 @@ const endpoints: Endpoint[] = [
   { method: 'patch', path: `${V1}/knowledge-docs/{id}`, tag: 'knowledge-docs', summary: 'Sửa tài liệu', auth: 'admin', params: idParams, body: updateKnowledgeDocSchema },
   { method: 'delete', path: `${V1}/knowledge-docs/{id}`, tag: 'knowledge-docs', summary: 'Xóa tài liệu', auth: 'admin', params: idParams },
   { method: 'get', path: `${V1}/admin/chat-logs`, tag: 'admin', summary: 'Log hội thoại (lọc theo feedback, intent)', auth: 'admin', query: listChatLogsQuery },
+  { method: 'post', path: `${V1}/admin/reindex`, tag: 'admin', summary: 'Re-index toàn bộ (gọi ai-service /ingest/full); 502 AI_UNAVAILABLE nếu ai-service không chạy', auth: 'admin', status: 202, errors: ['502 AI_UNAVAILABLE'] },
 
   { method: 'get', path: '/internal/docs', tag: 'internal', summary: 'SourceDoc[] cho ai-service (homestayId | docIds | toàn bộ)', auth: 'service', query: internalDocsQuery },
   { method: 'post', path: '/internal/chat-logs', tag: 'internal', summary: 'ai-service ghi log hội thoại', auth: 'service', body: createChatLogSchema, status: 201 },
