@@ -9,10 +9,12 @@ from zoneinfo import ZoneInfo
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AnyMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
+from langgraph.store.base import BaseStore
 from pydantic import SecretStr
 
 from app.agent.backend_client import BackendClient
 from app.agent.guardrails import check_input, check_output
+from app.agent.memory import extract_profile, load_profile, save_profile
 from app.agent.router import route
 from app.agent.state import AgentState
 from app.agent.tools.deps import ToolDeps
@@ -29,6 +31,7 @@ MAX_TOOL_ROUNDS = 6
 RETRIEVE_K = 20
 RERANK_TOP_N = 5
 HISTORY_TURNS = 6
+MEMORY_WINDOW = 4
 
 OUT_OF_SCOPE_REPLY = (
     "Mình là trợ lý đặt phòng homestay nên chưa hỗ trợ được việc này. "
@@ -177,17 +180,20 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
         msg = await asyncio.to_thread(generate_answer, deps.main_llm, _question(state), chunks, history)
         return {"messages": [AIMessage(str(msg.content))], "sources": sources_from(chunks)}
 
-    async def agent(state: AgentState, config: RunnableConfig) -> dict:
+    async def agent(state: AgentState, config: RunnableConfig, *, store: BaseStore) -> dict:
         c = configurable(config)
+        profile = state.get("profile") or {}
+        if c.get("user_id") is not None and state.get("tool_rounds", 0) == 0:  # once per turn, at its start
+            profile = (await load_profile(store, c["user_id"])).model_dump()
         system = AGENT_SYSTEM.format(
-            canary=SYS_CANARY, today=today_vn(), role=ROLE_LABELS.get(c.get("role"), "khách"), profile=profile_text(state.get("profile"))
+            canary=SYS_CANARY, today=today_vn(), role=ROLE_LABELS.get(c.get("role"), "khách"), profile=profile_text(profile)
         )
         llm = deps.main_llm.bind_tools(tools_for(deps, config))
         reply = await llm.ainvoke([SystemMessage(system), *recent_turns(state["messages"])])
         if getattr(reply, "tool_calls", None) and state.get("tool_rounds", 0) >= MAX_TOOL_ROUNDS:
             # never store an AIMessage with unanswered tool calls: the next turn's LLM call would reject it
-            return {"messages": [AIMessage(LIMIT_REPLY)]}
-        return {"messages": [reply]}
+            return {"messages": [AIMessage(LIMIT_REPLY)], "profile": profile}
+        return {"messages": [reply], "profile": profile}
 
     async def tools(state: AgentState, config: RunnableConfig) -> dict:
         by_name = {t.name: t for t in tools_for(deps, config)}
@@ -222,8 +228,17 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
             update["messages"] = [AIMessage(content=checked.text, id=last.id)]
         return update
 
-    async def memory_update(state: AgentState, config: RunnableConfig) -> dict:
-        return {}  # Task 8
+    async def memory_update(state: AgentState, config: RunnableConfig, *, store: BaseStore) -> dict:
+        user_id = configurable(config).get("user_id")
+        guard = state.get("guard")
+        if user_id is None or (guard is not None and not guard.allowed):
+            return {}
+        recent = _dialogue(state["messages"])[-MEMORY_WINDOW:]
+        current = await load_profile(store, user_id)
+        updated = await extract_profile(deps.fast_llm, current, recent)
+        if updated != current:
+            await save_profile(store, user_id, updated)
+        return {"profile": updated.model_dump()}
 
     return {
         "input_guard": input_guard,
