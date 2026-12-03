@@ -21,11 +21,14 @@ dependencies = [
     "qdrant-client>=1.12",
     "mmh3>=5.0",
     "datasketch>=1.6",
+    "langgraph>=1.0",
+    "langgraph-checkpoint-redis>=0.6.0",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=8.3",
+    "pytest-asyncio>=1.5.0",
     "respx>=0.22",
 ]
 
@@ -44,6 +47,9 @@ torch = { index = "pytorch-cpu" }
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-q"
+addopts = "-q -m 'not integration'"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["integration: needs real Redis/Qdrant running (run with -m integration)"]
 # in-memory Qdrant (tests) ignores payload indexes; the server used in dev/prod honours them
 filterwarnings = ["ignore:Payload indexes have no effect in the local Qdrant"]
