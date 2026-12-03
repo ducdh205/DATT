@@ -156,7 +156,7 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
 
     async def chitchat(state: AgentState) -> dict:
         reply = await deps.main_llm.ainvoke([SystemMessage(CHITCHAT_SYSTEM), *_dialogue(recent_turns(state["messages"], 3))])
-        return {"messages": [AIMessage(str(reply.content))]}
+        return {"messages": [_keep_id(reply)]}
 
     async def out_of_scope(state: AgentState) -> dict:
         return {"messages": [AIMessage(OUT_OF_SCOPE_REPLY)]}
@@ -178,7 +178,7 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
         history = _dialogue(recent_turns(msgs[: last_human_index(msgs)], 3))
         chunks = state.get("retrieved") or []
         msg = await asyncio.to_thread(generate_answer, deps.main_llm, _question(state), chunks, history)
-        return {"messages": [AIMessage(str(msg.content))], "sources": sources_from(chunks)}
+        return {"messages": [_keep_id(msg)], "sources": sources_from(chunks)}
 
     async def agent(state: AgentState, config: RunnableConfig, *, store: BaseStore) -> dict:
         c = configurable(config)
@@ -254,6 +254,13 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
         "output_guard": output_guard,
         "memory_update": memory_update,
     }
+
+
+def _keep_id(reply: BaseMessage) -> AIMessage:
+    """Plain-text AIMessage with the LLM run's id: langgraph's "messages" stream skips state messages whose id it
+    already streamed, so a fresh id would make the reply reach the client twice."""
+    text = reply.content if isinstance(reply.content, str) else "".join(p.get("text", "") for p in reply.content if isinstance(p, dict))
+    return AIMessage(content=text, id=reply.id)
 
 
 def _dialogue(messages: list[BaseMessage]) -> list[BaseMessage]:
