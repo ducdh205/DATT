@@ -4,7 +4,7 @@ from app.prompts import SYS_CANARY
 from app.rag.answer import NO_CONTEXT_ANSWER, format_context, generate_answer, sources_from
 from app.rag.chain import build_rag_chain
 from app.rag.models import RetrievedChunk, RewrittenQuery
-from tests.fakes import ScriptedChatModel
+from tests.fakes import FakeRetriever, ScriptedChatModel
 
 
 def _c(doc_id: str, idx: int = 0, homestay_id: int | None = None, text: str = "nội dung") -> RetrievedChunk:
@@ -12,16 +12,6 @@ def _c(doc_id: str, idx: int = 0, homestay_id: int | None = None, text: str = "n
     if homestay_id is not None:
         meta["homestay_id"] = homestay_id
     return RetrievedChunk(chunk_id=f"{doc_id}#{idx}", doc_id=doc_id, text=text, score=1.0, metadata=meta)
-
-
-class FakeRetriever:
-    def __init__(self, chunks):
-        self.chunks = chunks
-        self.calls = []
-
-    def search(self, query, filters=None, k=20, use_sparse=True):
-        self.calls.append({"query": query, "filters": filters, "k": k, "use_sparse": use_sparse})
-        return list(self.chunks)
 
 
 class SpyReranker:

@@ -1,0 +1,123 @@
+"""Tools available to everyone, signed in or not: knowledge search and read-only room/homestay lookups."""
+
+import asyncio
+from datetime import date
+from typing import Literal
+
+from langchain_core.tools import BaseTool
+from pydantic import Field
+
+from app.agent.tools.deps import API, ToolArgs, ToolDeps, dumps, iso, make_tool, render
+from app.ingest.textnorm import canonical_province
+from app.rag.models import SearchFilters
+
+AmenityCode = Literal[
+    "wifi",
+    "parking",
+    "pool",
+    "kitchen",
+    "bbq",
+    "mountain_view",
+    "sea_view",
+    "pet_friendly",
+    "air_conditioning",
+    "breakfast",
+    "washing_machine",
+    "balcony",
+]
+
+SEARCH_LIMIT = 5
+
+
+class SearchKnowledgeArgs(ToolArgs):
+    query: str = Field(description="Câu hỏi cần tra cứu, viết đầy đủ ý")
+    province: str | None = Field(default=None, description="Tỉnh/thành để lọc, ví dụ 'Đà Lạt' (nếu có)")
+
+
+class SearchRoomsArgs(ToolArgs):
+    province: str | None = Field(default=None, description="Tỉnh/thành, ví dụ 'Đà Lạt', 'Sa Pa'")
+    check_in: date | None = Field(default=None, description="Ngày nhận phòng YYYY-MM-DD")
+    check_out: date | None = Field(default=None, description="Ngày trả phòng YYYY-MM-DD")
+    guests: int | None = Field(default=None, ge=1, le=50, description="Số khách")
+    min_price: int | None = Field(default=None, ge=0, description="Giá tối thiểu mỗi đêm (VND)")
+    max_price: int | None = Field(default=None, ge=0, description="Giá tối đa mỗi đêm (VND)")
+    amenities: list[AmenityCode] | None = Field(default=None, description="Tiện ích bắt buộc phải có")
+
+
+class HomestayIdArgs(ToolArgs):
+    homestay_id: int = Field(description="Id homestay")
+
+
+class RoomIdArgs(ToolArgs):
+    room_id: int = Field(description="Id phòng")
+
+
+class AvailabilityArgs(ToolArgs):
+    room_id: int = Field(description="Id phòng")
+    check_in: date = Field(description="Ngày nhận phòng YYYY-MM-DD")
+    check_out: date = Field(description="Ngày trả phòng YYYY-MM-DD")
+
+
+def common_tools(deps: ToolDeps) -> list[BaseTool]:
+    c = deps.client
+
+    async def search_knowledge(query: str, province: str | None = None) -> str:
+        filters = SearchFilters(province=canonical_province(province) if province else None)
+        found = await asyncio.to_thread(deps.retriever.search, query, filters)
+        top = await asyncio.to_thread(deps.reranker.rerank, query, found, 5)
+        return dumps([{"n": i, "title": ch.metadata.get("title") or ch.doc_id, "text": ch.text} for i, ch in enumerate(top, 1)])
+
+    async def search_rooms(
+        province: str | None = None,
+        check_in: date | None = None,
+        check_out: date | None = None,
+        guests: int | None = None,
+        min_price: int | None = None,
+        max_price: int | None = None,
+        amenities: list[str] | None = None,
+    ) -> str:
+        params = {
+            "province": province,
+            "checkIn": iso(check_in),
+            "checkOut": iso(check_out),
+            "guests": guests,
+            "minPrice": min_price,
+            "maxPrice": max_price,
+            "amenities": ",".join(amenities) if amenities else None,
+            "limit": SEARCH_LIMIT,
+        }
+        return render(await c.get(f"{API}/rooms/search", params=params))
+
+    async def get_homestay_detail(homestay_id: int) -> str:
+        return render(await c.get(f"{API}/homestays/{homestay_id}"))
+
+    async def get_room_detail(room_id: int) -> str:
+        return render(await c.get(f"{API}/rooms/{room_id}"))
+
+    async def check_availability(room_id: int, check_in: date, check_out: date) -> str:
+        return render(await c.get(f"{API}/rooms/{room_id}/availability", params={"checkIn": iso(check_in), "checkOut": iso(check_out)}))
+
+    return [
+        make_tool(
+            "search_knowledge",
+            "Tra cứu tài liệu: giới thiệu homestay, nội quy, chính sách hủy, đánh giá, câu hỏi thường gặp, cẩm nang du lịch. "
+            "Trả về tối đa 5 đoạn văn đánh số. KHÔNG dùng để lấy giá hay tình trạng phòng trống.",
+            SearchKnowledgeArgs,
+            search_knowledge,
+        ),
+        make_tool(
+            "search_rooms",
+            "Tìm phòng đang mở theo tỉnh, ngày ở, số khách, khoảng giá và tiện ích. Có ngày ở thì chỉ trả phòng còn trống và kèm tổng tiền. "
+            "Trả về tối đa 5 phòng (id, tên, giá, homestay).",
+            SearchRoomsArgs,
+            search_rooms,
+        ),
+        make_tool("get_homestay_detail", "Xem chi tiết một homestay theo id: địa chỉ, mô tả, nội quy, chính sách hủy, danh sách phòng.", HomestayIdArgs, get_homestay_detail),
+        make_tool("get_room_detail", "Xem chi tiết một phòng theo id: sức chứa, giá ngày thường/cuối tuần, tiện ích.", RoomIdArgs, get_room_detail),
+        make_tool(
+            "check_availability",
+            "Kiểm tra phòng còn trống trong khoảng ngày và tính tổng tiền (số đêm, totalPrice). Luôn dùng trước khi báo giá cho khách.",
+            AvailabilityArgs,
+            check_availability,
+        ),
+    ]

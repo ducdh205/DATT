@@ -51,3 +51,15 @@ class ScriptedChatModel(BaseChatModel):
             return r
 
         return RunnableLambda(run)
+
+
+class FakeRetriever:
+    """HybridRetriever stand-in: returns the given chunks for any query and records each call."""
+
+    def __init__(self, chunks: list[Any] | None = None):
+        self.chunks = list(chunks or [])
+        self.calls: list[dict[str, Any]] = []
+
+    def search(self, query: str, filters: Any = None, k: int = 20, use_sparse: bool = True) -> list[Any]:
+        self.calls.append({"query": query, "filters": filters, "k": k, "use_sparse": use_sparse})
+        return list(self.chunks)
