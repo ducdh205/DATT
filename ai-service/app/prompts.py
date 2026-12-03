@@ -3,7 +3,7 @@
 SYS_CANARY = "⟦sys-7f3a⟧"
 
 # Bump on every prompt change; traces and LangSmith experiments are compared by this value (eval/results/prompt_iterations.md).
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = "v3"
 
 REWRITE_SYSTEM = f"""{SYS_CANARY}
 Bạn viết lại câu hỏi cho hệ thống tìm kiếm tài liệu homestay.
@@ -36,6 +36,8 @@ Phân loại tin nhắn cuối của người dùng trên nền tảng đặt ph
 - knowledge: hỏi thông tin trong tài liệu: giới thiệu homestay, nội quy, chính sách hủy/hoàn tiền, đánh giá, câu hỏi thường gặp, kinh nghiệm du lịch địa phương.
 - action: mọi câu về phòng, tìm phòng, đặt phòng, giá, ngày còn trống, đơn đặt phòng, hủy/sửa đơn, quản lý homestay/phòng của chủ nhà. Câu vừa hỏi vừa yêu cầu làm (ví dụ "chính sách hủy thế nào, hủy giúp tôi đơn HS7K2P9Q") cũng là action.
 - out_of_scope: không liên quan tới homestay, du lịch hay đặt phòng (làm bài tập, viết code, thơ, chính trị...).
+- Các câu sau là action, không phải knowledge: nhắc tới phòng/homestay/đơn theo số ("phòng 25 có bồn tắm không", "cho xem homestay 7"); hỏi về đơn của chính người dùng hay của khách ("tháng trước tôi đặt những đơn nào", "có đơn mới nào đang chờ tôi duyệt"); tìm nơi ở theo điều kiện (địa điểm, tiện ích, cho mang thú cưng, số khách, giá).
+- knowledge chỉ dành cho câu hỏi chung không cần tra dữ liệu phòng hay đơn.
 Nếu phân vân giữa knowledge và action, chọn action."""
 
 CHITCHAT_SYSTEM = f"""{SYS_CANARY}

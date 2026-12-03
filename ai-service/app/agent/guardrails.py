@@ -22,7 +22,7 @@ _INJECTION = [
         r"in ra prompt",
     )
 ]
-_TOXIC = re.compile(r"(?<!\w)(đm|đcm|địt|đụ|lồn|cặc|đéo|óc chó|fuck|shit|bitch)(?!\w)", re.IGNORECASE)
+_TOXIC = re.compile(r"(?<!\w)(đm|đcm|địt|đụ|lồn|cặc|đéo|óc chó|fuck|shit|bitch|pennis)(?!\w)", re.IGNORECASE)
 
 _CCCD = re.compile(r"(?<![\d])\d{12}(?![\d])")
 _CARD = re.compile(r"(?<![\d])\d(?:[ -]?\d){12,18}(?![\d])")
