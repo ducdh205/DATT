@@ -27,6 +27,7 @@ dependencies = [
     "pyjwt>=2.9",
     "prometheus-client>=0.26.0",
     "redisvl>=0.4",
+    "langchain-openai>=1.0",
 ]
 
 [dependency-groups]

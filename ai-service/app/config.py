@@ -10,6 +10,7 @@ ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"
 # Provider SDKs read their keys from os.environ; values that only live in .env are exported once.
 _EXPORTED_KEYS = (
     "GROQ_API_KEY",
+    "OPENROUTER_API_KEY",
     "OPENAI_API_KEY",
     "ANTHROPIC_API_KEY",
     "GOOGLE_API_KEY",
@@ -23,9 +24,11 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ROOT_ENV, env_file_encoding="utf-8", extra="ignore")
 
     # LLM, as "provider:model" for init_chat_model; "fake:<text>" is a canned model for tests.
-    main_model: str = "groq:qwen/qwen3.8-27b"
-    fast_model: str = "groq:openai/gpt-oss-20b"
+    main_model: str = "openrouter:qwen/qwen3.8-27b"
+    fast_model: str = "openrouter:openai/gpt-oss-20b"
     fallback_model: str | None = None
+    # Output cap; OpenRouter otherwise reserves the model maximum against the account credit.
+    llm_max_tokens: int = 2048
 
     backend_url: str = "http://localhost:4000"
     service_key: str
@@ -42,6 +45,7 @@ class Settings(BaseSettings):
 
     # Provider keys (optional; exported to os.environ for the SDKs).
     groq_api_key: str | None = None
+    openrouter_api_key: str | None = None
     openai_api_key: str | None = None
     anthropic_api_key: str | None = None
     google_api_key: str | None = None
