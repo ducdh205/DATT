@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { dateOnly, dateString } from '../utils/dates';
+import { nightsBetween } from '../utils/pricing';
 
 export const createReviewSchema = z.object({
   bookingId: z.coerce.number().int().positive(),
@@ -14,7 +15,7 @@ export const hostStatsRange = z.object({ from: dateString, to: dateString });
 
 export const hostStatsQuery = hostStatsRange
   .refine((q) => dateOnly(q.to) >= dateOnly(q.from), { message: 'to phải không trước from', path: ['to'] })
-  .refine((q) => (dateOnly(q.to).getTime() - dateOnly(q.from).getTime()) / 86_400_000 < MAX_STATS_DAYS, {
+  .refine((q) => nightsBetween(q.from, q.to) < MAX_STATS_DAYS, {
     message: `Khoảng thời gian tối đa ${MAX_STATS_DAYS} ngày`,
     path: ['to'],
   });

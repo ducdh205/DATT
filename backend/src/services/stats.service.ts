@@ -1,10 +1,10 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import type { AuthUser } from '../models/user.model';
-import { dateOnly, toDateString } from '../utils/dates';
+import { DAY_MS, dateOnly, toDateString } from '../utils/dates';
+import { managedHomestaysWhere } from '../utils/ownership';
 import type { HostStatsQuery } from '../validators/review.validator';
 
-const DAY_MS = 86_400_000;
 const EARNING: Prisma.BookingWhereInput['status'] = { in: ['confirmed', 'completed'] };
 
 /**
@@ -16,7 +16,7 @@ const EARNING: Prisma.BookingWhereInput['status'] = { in: ['confirmed', 'complet
 export async function hostStats(user: AuthUser, q: HostStatsQuery) {
   const from = dateOnly(q.from);
   const end = new Date(dateOnly(q.to).getTime() + DAY_MS); // exclusive
-  const homestay: Prisma.HomestayWhereInput = user.role === 'admin' ? {} : { hostId: user.id };
+  const homestay = managedHomestaysWhere(user);
 
   const [rooms, overlapping] = await Promise.all([
     prisma.room.count({ where: { deletedAt: null, homestay } }),

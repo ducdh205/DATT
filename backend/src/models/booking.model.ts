@@ -1,8 +1,6 @@
 import type { BookingStatus, Prisma } from '@prisma/client';
 import { toDateString } from '../utils/dates';
 
-export type { BookingStatus };
-
 export const bookingInclude = {
   room: {
     select: {

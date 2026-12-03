@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { approvalController } from '../controllers/approval.controller';
-import { requireAuth, requireRole } from '../middlewares/auth.middleware';
+import { hostOrAdmin } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import type { Notifier } from '../services/notifier.service';
 import { idParams } from '../utils/pagination';
@@ -10,7 +10,6 @@ import { decisionSchema, listApprovalsQuery } from '../validators/approval.valid
 export function approvalRoutes(notifier: Notifier): Router {
   const r = Router();
   const c = approvalController(notifier);
-  const hostOrAdmin = [requireAuth, requireRole('host', 'admin')];
 
   r.get('/', ...hostOrAdmin, validate({ query: listApprovalsQuery }), c.list);
   r.post('/:id/approve', ...hostOrAdmin, validate({ params: idParams }), c.approve);

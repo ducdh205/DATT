@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { homestayController } from '../controllers/homestay.controller';
-import { optionalAuth, requireAuth, requireRole } from '../middlewares/auth.middleware';
+import { hostOrAdmin, optionalAuth, requireAuth, requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import type { Notifier } from '../services/notifier.service';
 import { idParams } from '../utils/pagination';
@@ -11,7 +11,6 @@ import { createRoomSchema } from '../validators/room.validator';
 export function homestayRoutes(notifier: Notifier): Router {
   const r = Router();
   const c = homestayController(notifier);
-  const hostOrAdmin = [requireAuth, requireRole('host', 'admin')];
 
   r.get('/', validate({ query: listHomestaysQuery }), c.list);
   r.get('/:id', optionalAuth, validate({ params: idParams }), c.get);
