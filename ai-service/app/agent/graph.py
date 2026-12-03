@@ -5,9 +5,9 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.store.base import BaseStore
 
+from app.agent.guardrails import InputCheck
 from app.agent.hitl import make_confirm_gate
 from app.agent.nodes import GraphDeps, make_nodes
-from app.agent.guardrails import InputCheck
 from app.agent.state import AgentState, as_model
 
 __all__ = ["GraphDeps", "build_graph"]
