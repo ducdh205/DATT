@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import { RequireRole } from './auth/RequireRole'
+import ChatWidget from './chat/ChatWidget'
 import Layout from './components/Layout'
 import ComingSoon from './pages/ComingSoon'
 import HomestayDetailPage from './pages/HomestayDetailPage'
@@ -15,7 +16,7 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, ref
 export function AppRoutes() {
   return (
     <Routes>
-      <Route element={<Layout />}>
+      <Route element={<Layout chat={<ChatWidget />} />}>
         <Route path="/" element={<SearchPage />} />
         <Route path="/homestays/:id" element={<HomestayDetailPage />} />
         <Route
