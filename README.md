@@ -4,6 +4,55 @@ Hệ thống cho thuê homestay có trợ lý AI (RAG + agent LangGraph gọi AP
 
 - Thiết kế: [docs/superpowers/specs/2026-11-30-homestay-ai-chatbot-design.md](docs/superpowers/specs/2026-11-30-homestay-ai-chatbot-design.md)
 - Kế hoạch: [docs/superpowers/plans/README.md](docs/superpowers/plans/README.md)
+- Kiến trúc: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Triển khai VPS: [docs/DEPLOY.md](docs/DEPLOY.md) · Số liệu báo cáo: [docs/REPORT_METRICS.md](docs/REPORT_METRICS.md)
+
+## Chạy nhanh toàn bộ hệ thống (Docker, 4 lệnh)
+
+Cần Docker Engine + compose plugin, khoảng 8 GB RAM trống và 10 GB đĩa (image + model bge-m3, reranker).
+
+```bash
+cp .env.example .env    # rồi điền OPENROUTER_API_KEY hoặc GROQ_API_KEY, SEED_ADMIN_PASSWORD, đổi JWT_SECRET và SERVICE_KEY
+
+# 1. build và chạy cả stack (MySQL, Redis, Qdrant, backend, ai-service, frontend, Caddy, Prometheus, Grafana)
+DOMAIN=:80 GRAFANA_ADMIN_PASSWORD=admin docker compose --env-file .env -f infra/docker-compose.prod.yml -f infra/docker-compose.local.yml up -d --build
+
+# 2. nạp dữ liệu mẫu (image backend không chứa data/ và tsx nên seed chạy trong một container Node tạm)
+docker run --rm --network homestay_default -v "$PWD":/src -w /src/backend --env-file .env \
+  -e DATABASE_URL="mysql://app:$(sed -n 's/^MYSQL_PASSWORD=//p' .env)@mysql:3306/homestay" \
+  node:24-slim sh -c "apt-get update -qq && apt-get install -y -qq openssl >/dev/null && npm ci --no-audit --no-fund && npx prisma db seed"
+
+# 3. đưa tài liệu vào Qdrant (lần đầu ai-service tải model, mất vài phút)
+docker compose --env-file .env -f infra/docker-compose.prod.yml -f infra/docker-compose.local.yml exec ai-service python -m app.ingest.pipeline --full
+
+# 4. mở web
+xdg-open http://localhost 2>/dev/null || echo "mở http://localhost"
+```
+
+Grafana ở `http://localhost/grafana` (admin / `admin`). Bản production trên VPS dùng image từ GHCR và HTTPS: xem [docs/DEPLOY.md](docs/DEPLOY.md).
+
+### Tài khoản demo (sau khi seed)
+
+| Vai trò | Email | Mật khẩu |
+|---|---|---|
+| Khách | `guest1@homestay.local` (… `guest<n>`) | `Demo@123` |
+| Chủ nhà | `host1@homestay.local` (… `host<n>`) | `Demo@123` |
+| Admin | `admin@homestay.local` | giá trị `SEED_ADMIN_PASSWORD` trong `.env` |
+
+Người chưa đăng nhập vẫn chat hỏi đáp và tìm phòng được; đặt/sửa/hủy đơn cần đăng nhập.
+
+### Biến môi trường chính (`.env`)
+
+| Biến | Dùng cho |
+|---|---|
+| `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `DATABASE_URL`, `DATABASE_URL_TEST` | MySQL (compose tự đặt `DATABASE_URL` nội bộ) |
+| `JWT_SECRET`, `SERVICE_KEY` | ký JWT; khóa ai-service ↔ backend (webhook, chat log) |
+| `OPENROUTER_API_KEY` / `GROQ_API_KEY`, `MAIN_MODEL`, `FAST_MODEL`, `FALLBACK_MODEL` | LLM, dạng `openrouter:<model>` hoặc `groq:<model>` |
+| `BACKEND_URL`, `AI_SERVICE_URL`, `REDIS_URL`, `QDRANT_URL` | địa chỉ dịch vụ khi chạy dev (compose tự đặt khi chạy Docker) |
+| `LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT` | tracing LangSmith (tùy chọn) |
+| `SEED_ADMIN_PASSWORD` | mật khẩu admin khi seed |
+| `DOMAIN`, `IMAGE_OWNER`, `GRAFANA_ADMIN_PASSWORD` | chỉ cho production |
+
+Phần dưới đây là cách chạy từng service để phát triển.
 
 ## Cấu trúc
 
@@ -58,4 +107,29 @@ npm install
 npm run prisma -- migrate dev # tạo schema trong DB homestay (đọc ../.env)
 npm test                      # Jest + Supertest, chạy trên DB homestay_test
 npm run dev                   # http://localhost:4000, Swagger tại /docs
+npx prisma db seed            # nạp data/generated vào MySQL
 ```
+
+## ai-service
+
+```bash
+cd ai-service
+uv sync
+uv run python -m app.ingest.pipeline --full   # nạp tài liệu vào Qdrant (cần backend đã seed)
+uv run uvicorn app.main:app --port 8000       # API chat SSE; Prometheus tại /metrics
+uv run pytest                                 # test
+```
+
+## Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev                   # http://localhost:5173, proxy /api → backend, /ai → ai-service
+```
+
+## Đánh giá
+
+Các script trong `eval/` chạy từ thư mục `ai-service` (`uv run --group eval python ../eval/<script>.py`); kết quả ở `eval/results/`.
+Đối chiếu số liệu: [docs/REPORT_METRICS.md](docs/REPORT_METRICS.md).
+

@@ -1,0 +1,17 @@
+# Whole stack on one machine, images built from this checkout instead of pulled from GHCR, served on plain
+# http://localhost (DOMAIN=:80 makes Caddy skip HTTPS). Layered on the production file:
+#   DOMAIN=:80 GRAFANA_ADMIN_PASSWORD=admin docker compose --env-file .env \
+#     -f infra/docker-compose.prod.yml -f infra/docker-compose.local.yml up -d --build
+services:
+  backend:
+    image: homestay-backend:local
+    build: ../backend
+  ai-service:
+    image: homestay-ai:local
+    build: ../ai-service
+  frontend:
+    image: homestay-frontend:local
+    build: ../frontend
+  grafana:
+    environment:
+      GF_SERVER_ROOT_URL: http://localhost/grafana
