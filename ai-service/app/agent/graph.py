@@ -22,6 +22,10 @@ def _after_router(state: AgentState) -> str:
     return _BRANCH.get(state.get("intent") or "action", "agent")
 
 
+def _after_cache(state: AgentState) -> str:
+    return "output_guard" if "cached" in (state.get("flags") or []) else "retrieve"
+
+
 def _after_agent(state: AgentState) -> str:
     last = state["messages"][-1]
     return "confirm_gate" if getattr(last, "tool_calls", None) else "output_guard"
@@ -37,7 +41,8 @@ def build_graph(deps: GraphDeps, checkpointer: BaseCheckpointSaver, store: BaseS
     g.add_edge(START, "input_guard")
     g.add_conditional_edges("input_guard", _after_guard, ["router", "refuse"])
     g.add_conditional_edges("router", _after_router, list(set(_BRANCH.values())))
-    g.add_edge("rewrite", "retrieve")
+    g.add_edge("rewrite", "cache_lookup")
+    g.add_conditional_edges("cache_lookup", _after_cache, ["retrieve", "output_guard"])
     g.add_edge("retrieve", "answer")
     g.add_conditional_edges("agent", _after_agent, ["confirm_gate", "output_guard"])
     g.add_edge("confirm_gate", "tools")

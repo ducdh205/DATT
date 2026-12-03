@@ -32,11 +32,14 @@ def chunk(doc_id: str, text: str = "Homestay có hồ bơi nước ấm.") -> Re
     return RetrievedChunk(chunk_id=f"{doc_id}#0", doc_id=doc_id, text=text, score=1.0, metadata={"title": f"Tài liệu {doc_id}"})
 
 
-def make(main: list | None = None, fast: list | None = None, chunks: list | None = None, store: InMemoryStore | None = None) -> Harness:
+def make(
+    main: list | None = None, fast: list | None = None, chunks: list | None = None, store: InMemoryStore | None = None, cache: Any = None
+) -> Harness:
     m, f = ScriptedChatModel(responses=list(main or [])), ScriptedChatModel(responses=list(fast or []))
     r = FakeRetriever(chunks)
     cp, st = InMemorySaver(serde=make_serde()), store or InMemoryStore()
-    g = build_graph(GraphDeps(main_llm=m, fast_llm=f, retriever=r, reranker=IdentityReranker(), backend_url=BACKEND), cp, st)
+    deps = GraphDeps(main_llm=m, fast_llm=f, retriever=r, reranker=IdentityReranker(), backend_url=BACKEND, cache=cache)
+    g = build_graph(deps, cp, st)
     return Harness(g, m, f, r, cp, st)
 
 

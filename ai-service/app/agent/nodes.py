@@ -1,6 +1,7 @@
 """Graph nodes. Per-request secrets (token) and identity come from config["configurable"], never from state."""
 
 import asyncio
+import logging
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
@@ -19,12 +20,15 @@ from app.agent.router import route
 from app.agent.state import AgentState
 from app.agent.tools.deps import ToolDeps
 from app.agent.tools.registry import WRITE_TOOLS, build_tools
+from app.cache import CachedAnswer
 from app.prompts import AGENT_SYSTEM, CHITCHAT_SYSTEM, SYS_CANARY
 from app.rag.answer import generate_answer, sources_from
 from app.rag.models import SearchFilters
 from app.rag.reranker import Reranker
 from app.rag.retriever import HybridRetriever
 from app.rag.rewrite import rewrite_query
+
+log = logging.getLogger(__name__)
 
 TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 MAX_TOOL_ROUNDS = 6
@@ -54,6 +58,7 @@ class GraphDeps:
     retriever: HybridRetriever
     reranker: Reranker
     backend_url: str
+    cache: Any = None  # app.cache.AnswerCache | None; knowledge branch only
 
 
 def chat_config(thread_id: str, token: str | None = None, role: str | None = None, user_id: int | None = None) -> RunnableConfig:
@@ -173,12 +178,30 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
         top = await asyncio.to_thread(deps.reranker.rerank, q.query, found, RERANK_TOP_N)
         return {"retrieved": top}
 
+    async def cache_lookup(state: AgentState) -> dict:
+        if deps.cache is None:
+            return {}
+        try:
+            hit = await deps.cache.get(state["rewritten"].query)
+        except Exception as e:  # noqa: BLE001 — a cache outage only costs a retrieval
+            log.warning("answer cache get failed: %s", e)
+            return {}
+        if hit is None:
+            return {}
+        return {"messages": [AIMessage(hit.answer)], "sources": hit.sources, "flags": [*(state.get("flags") or []), "cached"]}
+
     async def answer(state: AgentState) -> dict:
         msgs = state["messages"]
         history = _dialogue(recent_turns(msgs[: last_human_index(msgs)], 3))
         chunks = state.get("retrieved") or []
         msg = await asyncio.to_thread(generate_answer, deps.main_llm, _question(state), chunks, history)
-        return {"messages": [_keep_id(msg)], "sources": sources_from(chunks)}
+        reply, sources = _keep_id(msg), sources_from(chunks)
+        if deps.cache is not None and sources and reply.content:
+            try:
+                await deps.cache.put(state["rewritten"].query, CachedAnswer(answer=reply.content, sources=sources))
+            except Exception as e:  # noqa: BLE001
+                log.warning("answer cache put failed: %s", e)
+        return {"messages": [reply], "sources": sources}
 
     async def agent(state: AgentState, config: RunnableConfig, *, store: BaseStore) -> dict:
         c = configurable(config)
@@ -247,6 +270,7 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
         "chitchat": chitchat,
         "out_of_scope": out_of_scope,
         "rewrite": rewrite,
+        "cache_lookup": cache_lookup,
         "retrieve": retrieve,
         "answer": answer,
         "agent": agent,

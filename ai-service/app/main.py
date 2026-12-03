@@ -13,6 +13,7 @@ async def lifespan(app: FastAPI):
 
     from app.agent.graph import GraphDeps, build_graph
     from app.agent.persistence import close_persistence, make_checkpointer, make_store
+    from app.cache import RedisSemanticCache
     from app.config import get_settings
     from app.ingest.embeddings import make_embedder
     from app.llm import get_chat_model
@@ -27,10 +28,17 @@ async def lifespan(app: FastAPI):
     reranker.rerank("khởi động", [RetrievedChunk(chunk_id="w#0", doc_id="w", text="khởi động", score=0.0)], top_n=1)  # load model now
     embedder.embed_query("khởi động")
     checkpointer, store = await make_checkpointer(s.redis_url), await make_store(s.redis_url)
+    cache = RedisSemanticCache(s.redis_url, embedder)
     deps = GraphDeps(
-        main_llm=get_chat_model("main"), fast_llm=get_chat_model("fast"), retriever=retriever, reranker=reranker, backend_url=s.backend_url
+        main_llm=get_chat_model("main"),
+        fast_llm=get_chat_model("fast"),
+        retriever=retriever,
+        reranker=reranker,
+        backend_url=s.backend_url,
+        cache=cache,
     )
     app.state.graph = build_graph(deps, checkpointer, store)
+    app.state.cache = cache
     app.state.embedder = embedder
     log.info("ai-service ready")
     try:

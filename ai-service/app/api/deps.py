@@ -7,3 +7,8 @@ from fastapi import Request
 
 def get_graph(request: Request) -> Any:
     return request.app.state.graph
+
+
+def get_cache(request: Request) -> Any:
+    """The knowledge answer cache, or None (tests, or the lifespan not run)."""
+    return getattr(request.app.state, "cache", None)
