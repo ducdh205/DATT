@@ -7,7 +7,6 @@ export type RegisterInput = { name: string; email: string; password: string; pho
 
 type AuthState = {
   user: User | null
-  token: string | null
   ready: boolean // false while a stored token is being checked
   login(email: string, password: string): Promise<User>
   register(input: RegisterInput): Promise<User>
@@ -44,9 +43,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [token, user, apply])
 
-  const login = useCallback(
-    async (email: string, password: string) => {
-      const { data } = await apiFetch<{ user: User; token: string }>('/auth/login', { method: 'POST', json: { email, password }, auth: false })
+  /** Login and register both answer `{ user, token }`; store it and mark the session ready. */
+  const authenticate = useCallback(
+    async (path: '/auth/login' | '/auth/register', body: unknown) => {
+      const { data } = await apiFetch<{ user: User; token: string }>(path, { method: 'POST', json: body, auth: false })
       apply(data)
       setReady(true)
       return data.user
@@ -54,19 +54,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [apply],
   )
 
-  const register = useCallback(
-    async (input: RegisterInput) => {
-      const { data } = await apiFetch<{ user: User; token: string }>('/auth/register', { method: 'POST', json: input, auth: false })
-      apply(data)
-      setReady(true)
-      return data.user
-    },
-    [apply],
-  )
-
+  const login = useCallback((email: string, password: string) => authenticate('/auth/login', { email, password }), [authenticate])
+  const register = useCallback((input: RegisterInput) => authenticate('/auth/register', input), [authenticate])
   const logout = useCallback(() => apply(null), [apply])
 
-  const value = useMemo(() => ({ user, token, ready, login, register, logout }), [user, token, ready, login, register, logout])
+  const value = useMemo(() => ({ user, ready, login, register, logout }), [user, ready, login, register, logout])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

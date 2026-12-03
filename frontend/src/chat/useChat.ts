@@ -1,27 +1,11 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react'
 import { useAuth } from '../auth/AuthContext'
+import { readStorage, writeStorage } from '../lib/storage'
 import { fetchThread, resumeChat, sendFeedback, streamChat } from './chatApi'
 import { chatReducer, initialChatState, type ChatAction } from './chatReducer'
 import type { SSEEvent } from './sse'
 
 export const threadStorageKey = (userId?: number | null) => `chat:${userId ?? 'anon'}`
-
-function readThread(key: string): string | undefined {
-  try {
-    return localStorage.getItem(key) ?? undefined
-  } catch {
-    return undefined
-  }
-}
-
-function writeThread(key: string, threadId: string | null) {
-  try {
-    if (threadId) localStorage.setItem(key, threadId)
-    else localStorage.removeItem(key)
-  } catch {
-    /* storage unavailable: the thread just won't survive a reload */
-  }
-}
 
 /** SSE event → reducer action (unknown events are ignored). */
 export function eventToAction(e: SSEEvent): ChatAction | null {
@@ -58,20 +42,19 @@ export function useChat() {
   const [state, dispatch] = useReducer(chatReducer, initialChatState)
   const gen = useRef(0) // bumps on user switch; events of an older generation are dropped
   const abort = useRef<AbortController | null>(null)
-  const threadRef = useRef<string | undefined>(undefined)
-  threadRef.current = state.threadId
+  const { threadId } = state
 
   useEffect(() => {
     if (!ready) return
     const g = ++gen.current
     abort.current?.abort()
     dispatch({ type: 'reset' })
-    const threadId = readThread(key)
-    if (!threadId) return
+    const savedThreadId = readStorage(key)
+    if (!savedThreadId) return
     const ctrl = new AbortController()
-    fetchThread(threadId, ctrl.signal)
+    fetchThread(savedThreadId, ctrl.signal)
       .then((h) => {
-        if (g === gen.current) dispatch({ type: 'loaded', threadId, ...h })
+        if (g === gen.current) dispatch({ type: 'loaded', threadId: savedThreadId, ...h })
       })
       .catch(() => {
         /* unreadable thread: start fresh on the next message */
@@ -89,7 +72,7 @@ export function useChat() {
         if (g !== gen.current) return
         const a = eventToAction(e)
         if (!a) return
-        if (a.type === 'done' && a.threadId) writeThread(key, a.threadId)
+        if (a.type === 'done' && a.threadId) writeStorage(key, a.threadId)
         dispatch(a)
       }, ctrl.signal)
     },
@@ -101,19 +84,18 @@ export function useChat() {
       const message = text.trim()
       if (!message) return
       dispatch({ type: 'user_sent', text: message })
-      return run((onEvent, signal) => streamChat({ threadId: threadRef.current, message }, onEvent, signal))
+      return run((onEvent, signal) => streamChat({ threadId, message }, onEvent, signal))
     },
-    [run],
+    [run, threadId],
   )
 
   const confirm = useCallback(
     (approved: boolean) => {
-      const threadId = threadRef.current
       if (!threadId) return
       dispatch({ type: 'confirm_clicked', approved })
       return run((onEvent, signal) => resumeChat({ threadId, approved }, onEvent, signal))
     },
-    [run],
+    [run, threadId],
   )
 
   const rate = useCallback(async (id: string, logId: number, rating: 1 | -1) => {
@@ -124,7 +106,7 @@ export function useChat() {
   const newThread = useCallback(() => {
     gen.current++
     abort.current?.abort()
-    writeThread(key, null)
+    writeStorage(key, null)
     dispatch({ type: 'reset' })
   }, [key])
 

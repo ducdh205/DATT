@@ -8,6 +8,25 @@ import { Alert, Button, Field, Input, Textarea } from './ui'
 
 export const OVERLAP_MESSAGE = 'Phòng đã có người đặt trong khoảng ngày này'
 
+function bookingErrorText(error: Error | null): string | null {
+  if (!error) return null
+  if (error instanceof ApiError && error.code === 'BOOKING_OVERLAP') return OVERLAP_MESSAGE
+  return errorMessage(error)
+}
+
+/** The line under the form: date error, "checking...", sold out, or the total price. */
+function AvailabilityNote({ validDates, checking, result }: { validDates: boolean; checking: boolean; result?: Availability }) {
+  if (!validDates) return <span className="text-rose-700">Ngày trả phòng phải sau ngày nhận phòng.</span>
+  if (checking) return <span className="text-slate-500">Đang kiểm tra phòng trống...</span>
+  if (!result) return null
+  if (!result.available) return <span className="text-rose-700">{OVERLAP_MESSAGE}.</span>
+  return (
+    <span>
+      Tổng {result.nights} đêm: <strong className="text-teal-800">{formatVnd(result.totalPrice)}</strong>
+    </span>
+  )
+}
+
 export default function BookingForm({ room, initialCheckIn, initialCheckOut }: { room: Room; initialCheckIn?: string; initialCheckOut?: string }) {
   const [checkIn, setCheckIn] = useState(initialCheckIn ?? addDays(todayVn(), 7))
   const [checkOut, setCheckOut] = useState(initialCheckOut ?? addDays(todayVn(), 8))
@@ -43,7 +62,7 @@ export default function BookingForm({ room, initialCheckIn, initialCheckOut }: {
     )
   }
 
-  const bookError = book.error instanceof ApiError && book.error.code === 'BOOKING_OVERLAP' ? OVERLAP_MESSAGE : book.error ? errorMessage(book.error) : null
+  const bookError = bookingErrorText(book.error)
   const unavailable = availability.data && !availability.data.data.available
 
   return (
@@ -63,16 +82,7 @@ export default function BookingForm({ room, initialCheckIn, initialCheckOut }: {
         <Textarea rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
       <div className="text-sm" aria-live="polite">
-        {!validDates && <span className="text-rose-700">Ngày trả phòng phải sau ngày nhận phòng.</span>}
-        {validDates && availability.isFetching && <span className="text-slate-500">Đang kiểm tra phòng trống...</span>}
-        {validDates && !availability.isFetching && availability.data &&
-          (unavailable ? (
-            <span className="text-rose-700">{OVERLAP_MESSAGE}.</span>
-          ) : (
-            <span>
-              Tổng {availability.data.data.nights} đêm: <strong className="text-teal-800">{formatVnd(availability.data.data.totalPrice)}</strong>
-            </span>
-          ))}
+        <AvailabilityNote validDates={validDates} checking={availability.isFetching} result={availability.data?.data} />
       </div>
       {bookError && <Alert>{bookError}</Alert>}
       <Button type="submit" disabled={!validDates || !!unavailable || book.isPending}>

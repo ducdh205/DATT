@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Alert, Badge, Button, Card, PageTitle, Select } from '../components/ui'
+import { Badge, Button, Card, PageAlert, PageTitle, QueryStatus, Select } from '../components/ui'
 import { apiFetch, errorMessage } from '../lib/api'
+import { askRejectReason } from '../lib/ask'
 import { STATUS_LABELS, formatDate, formatDateTime } from '../lib/format'
 import type { ApprovalRequest, ApprovalStatus } from '../lib/types'
 
@@ -40,9 +41,9 @@ export default function ApprovalsPage() {
   })
 
   function reject(id: number) {
-    const reason = window.prompt('Lý do từ chối (không bắt buộc):') ?? undefined
-    if (reason === undefined) return
-    decide.mutate({ id, action: 'reject', reason: reason.trim() || undefined })
+    const reason = askRejectReason()
+    if (reason === null) return
+    decide.mutate({ id, action: 'reject', reason })
   }
 
   return (
@@ -60,13 +61,8 @@ export default function ApprovalsPage() {
       >
         Yêu cầu duyệt
       </PageTitle>
-      {error && (
-        <div className="mb-4">
-          <Alert>{error}</Alert>
-        </div>
-      )}
-      {list.isLoading && <p className="text-slate-500">Đang tải...</p>}
-      {list.isError && <Alert>{errorMessage(list.error)}</Alert>}
+      {error && <PageAlert>{error}</PageAlert>}
+      <QueryStatus query={list} />
       {list.data && list.data.data.length === 0 && <p className="text-slate-600">Không có yêu cầu nào.</p>}
       <div className="space-y-3">
         {list.data?.data.map((a) => (

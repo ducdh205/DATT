@@ -1,27 +1,9 @@
 import { useState, type FormEvent } from 'react'
+import { cx } from '../lib/cx'
+import type { RoomFilters } from '../lib/filters'
 import { AMENITY_LABELS, PROVINCES } from '../lib/format'
 import type { AmenityCode } from '../lib/types'
 import { Button, Field, Input, Select } from './ui'
-
-export type RoomFilters = {
-  province?: string
-  checkIn?: string
-  checkOut?: string
-  guests?: string
-  minPrice?: string
-  maxPrice?: string
-  amenities?: AmenityCode[]
-}
-
-export function filtersToQuery(f: RoomFilters): string {
-  const q = new URLSearchParams()
-  for (const [k, v] of Object.entries(f)) {
-    if (Array.isArray(v)) {
-      if (v.length) q.set(k, v.join(','))
-    } else if (v) q.set(k, v)
-  }
-  return q.toString()
-}
 
 export default function SearchFilters({ initial, onSearch }: { initial: RoomFilters; onSearch: (f: RoomFilters) => void }) {
   const [f, setF] = useState<RoomFilters>(initial)
@@ -76,7 +58,7 @@ export default function SearchFilters({ initial, onSearch }: { initial: RoomFilt
                 key={code}
                 aria-pressed={on}
                 onClick={() => toggle(code)}
-                className={`rounded-full border px-3 py-1 text-xs ${on ? 'border-teal-600 bg-teal-50 text-teal-800' : 'border-slate-300 text-slate-600 hover:bg-slate-50'}`}
+                className={cx('rounded-full border px-3 py-1 text-xs', on ? 'border-teal-600 bg-teal-50 text-teal-800' : 'border-slate-300 text-slate-600 hover:bg-slate-50')}
               >
                 {AMENITY_LABELS[code]}
               </button>

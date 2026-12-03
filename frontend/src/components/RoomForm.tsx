@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { AMENITY_LABELS } from '../lib/format'
+import { AMENITY_LABELS, roomAmenityCodes } from '../lib/format'
 import type { AmenityCode, Room } from '../lib/types'
 import { Button, Field, Input, Select, Textarea } from './ui'
 
@@ -17,10 +17,6 @@ export type RoomInput = {
 
 const ROOM_TYPES = ['single', 'double', 'twin', 'family', 'dorm', 'bungalow', 'villa']
 
-function codesOf(r?: Room): AmenityCode[] {
-  return (r?.amenities ?? []).map((a) => (typeof a === 'string' ? a : a.code))
-}
-
 export default function RoomForm({ room, busy, onSubmit, onCancel }: { room?: Room; busy?: boolean; onSubmit: (input: RoomInput) => void; onCancel: () => void }) {
   const [f, setF] = useState({
     name: room?.name ?? '',
@@ -32,7 +28,7 @@ export default function RoomForm({ room, busy, onSubmit, onCancel }: { room?: Ro
     description: room?.description ?? '',
     status: room?.status ?? 'active',
   })
-  const [amenities, setAmenities] = useState<AmenityCode[]>(codesOf(room))
+  const [amenities, setAmenities] = useState<AmenityCode[]>(roomAmenityCodes(room))
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }))
   const toggle = (c: AmenityCode) => setAmenities((cur) => (cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c]))
 

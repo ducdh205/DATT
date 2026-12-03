@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth, type RegisterInput } from '../auth/AuthContext'
 import { Alert, Button, Card, Field, Input, Select } from '../components/ui'
 import { errorMessage } from '../lib/api'
-import { homeFor } from './LoginPage'
+import { homeFor } from '../lib/routes'
 
 export default function RegisterPage() {
   const { register } = useAuth()

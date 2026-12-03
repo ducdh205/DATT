@@ -1,3 +1,4 @@
+import { readStorage, writeStorage } from './storage'
 import type { Meta } from './types'
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? '/api'
@@ -16,20 +17,18 @@ export class ApiError extends Error {
 }
 
 export function getToken(): string | null {
-  try {
-    return localStorage.getItem('token')
-  } catch {
-    return null
-  }
+  return readStorage('token')
 }
 
 export function setToken(token: string | null): void {
-  try {
-    if (token) localStorage.setItem('token', token)
-    else localStorage.removeItem('token')
-  } catch {
-    /* storage unavailable: the session just won't survive a reload */
-  }
+  writeStorage('token', token)
+}
+
+/** Adds `Authorization: Bearer <token>` when someone is logged in. Used for both the backend and the AI service. */
+export function addAuthHeader(h: Headers): Headers {
+  const token = getToken()
+  if (token) h.set('Authorization', `Bearer ${token}`)
+  return h
 }
 
 export type ApiInit = RequestInit & { auth?: boolean; json?: unknown }
@@ -42,8 +41,7 @@ export async function apiFetch<T>(path: string, init: ApiInit = {}): Promise<{ d
     h.set('Content-Type', 'application/json')
     rest.body = JSON.stringify(json)
   }
-  const token = auth ? getToken() : null
-  if (token) h.set('Authorization', `Bearer ${token}`)
+  if (auth) addAuthHeader(h)
 
   let res: Response
   try {
