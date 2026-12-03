@@ -14,8 +14,9 @@ from sse_starlette.sse import EventSourceResponse
 from app.agent.hitl import get_pending_confirm, resume_input
 from app.agent.nodes import chat_config
 from app.api.auth import Principal, current_principal, thread_key
-from app.api.deps import get_graph
+from app.api.deps import get_graph, get_http
 from app.api.stream import confirm_payload, stream_run
+from app.chatlog import RunStats, post_chat_log
 
 router = APIRouter(tags=["chat"])
 
@@ -59,30 +60,44 @@ async def _reject_pending(graph: Any, config: dict) -> AsyncIterator[dict]:
                 yield e
 
 
+def _logger(http: Any, p: Principal, key: str, user_message: str):
+    async def on_finish(stats: RunStats, answer: str) -> int | None:
+        return await post_chat_log(http, key, p.user_id, p.role, user_message, answer, stats)
+
+    return on_finish
+
+
 @router.post("/chat")
-async def chat(body: ChatRequest, p: Principal = Depends(current_principal), graph: Any = Depends(get_graph)) -> EventSourceResponse:
+async def chat(
+    body: ChatRequest, p: Principal = Depends(current_principal), graph: Any = Depends(get_graph), http: Any = Depends(get_http)
+) -> EventSourceResponse:
     thread_id = body.thread_id or uuid.uuid4().hex
     config = _config(p, thread_id)
+    on_finish = _logger(http, p, thread_key(p, thread_id), body.message)
 
     async def events() -> AsyncIterator[dict]:
         async for e in _reject_pending(graph, config):
             yield e
-        async for e in stream_run(graph, {"messages": [HumanMessage(body.message)]}, config, thread_id=thread_id):
+        async for e in stream_run(graph, {"messages": [HumanMessage(body.message)]}, config, thread_id=thread_id, on_finish=on_finish):
             yield e
 
     return _sse(events())
 
 
 @router.post("/chat/resume")
-async def chat_resume(body: ResumeRequest, p: Principal = Depends(current_principal), graph: Any = Depends(get_graph)) -> EventSourceResponse:
+async def chat_resume(
+    body: ResumeRequest, p: Principal = Depends(current_principal), graph: Any = Depends(get_graph), http: Any = Depends(get_http)
+) -> EventSourceResponse:
     config = _config(p, body.thread_id)
+    note = "(xác nhận thao tác)" if body.approved else "(từ chối thao tác)"
+    on_finish = _logger(http, p, thread_key(p, body.thread_id), note)
 
     async def events() -> AsyncIterator[dict]:
         if await get_pending_confirm(graph, config) is None:
             yield {"event": "error", "data": {"code": "NO_PENDING", "message": "Không có thao tác nào đang chờ xác nhận."}}
             yield {"event": "done", "data": {"threadId": body.thread_id, "logId": None}}
             return
-        async for e in stream_run(graph, resume_input(body.approved), config, thread_id=body.thread_id):
+        async for e in stream_run(graph, resume_input(body.approved), config, thread_id=body.thread_id, on_finish=on_finish):
             yield e
 
     return _sse(events())

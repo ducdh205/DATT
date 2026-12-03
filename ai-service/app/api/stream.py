@@ -6,12 +6,15 @@ The graph is streamed with stream_mode=["messages", "updates"]: "messages" gives
 
 import json
 import logging
+import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any
 
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 
 from app.agent.nodes import CANCELLED_TOOL_RESULT
+from app.chatlog import RunStats
+from app.metrics import observe_run
 
 log = logging.getLogger(__name__)
 
@@ -88,6 +91,30 @@ def _tool_events(msgs: list[BaseMessage]) -> list[Event]:
 class _Mapper:
     def __init__(self) -> None:
         self.streamed: set[str] = set()  # nodes that already streamed tokens for their pending reply
+        self.stats = RunStats()
+        self.answer = ""
+
+    def track(self, node: str, upd: Any) -> None:
+        """Collect RunStats from node updates (intent, tools, cache hit, provider token usage)."""
+        if not isinstance(upd, dict):
+            return
+        if node == "router" and upd.get("intent"):
+            self.stats.intent = upd["intent"]
+        if "cached" in (upd.get("flags") or []):
+            self.stats.cached = True
+        for m in upd.get("messages") or []:
+            if isinstance(m, AIMessage):
+                self.stats.tools_called += [tc["name"] for tc in m.tool_calls]
+                usage = m.usage_metadata or {}
+                self.stats.tokens_in += int(usage.get("input_tokens") or 0)
+                self.stats.tokens_out += int(usage.get("output_tokens") or 0)
+
+    def text_events(self, events: list[Event]) -> None:
+        for e in events:
+            if e["event"] == "token":
+                self.answer += e["data"]["text"]
+            elif e["event"] == "replace":
+                self.answer = e["data"]["text"]
 
     def message(self, chunk: Any, meta: dict) -> list[Event]:
         node = meta.get("langgraph_node")
@@ -140,29 +167,44 @@ async def stream_run(
     *,
     thread_id: str | None = None,
     emit_done: bool = True,
-    on_finish: Callable[[], Awaitable[int | None]] | None = None,
+    on_finish: Callable[[RunStats, str], Awaitable[int | None]] | None = None,
 ) -> AsyncIterator[Event]:
-    """Yields {"event", "data"} dicts; always ends with `done` (unless emit_done=False), even after an error."""
+    """Yields {"event", "data"} dicts; always ends with `done` (unless emit_done=False), even after an error.
+
+    on_finish(stats, final_answer) runs before `done` (chat log); its return value is the done event's logId."""
     mapper = _Mapper()
+    t0 = time.perf_counter()
+
+    def emit(events: list[Event]) -> list[Event]:
+        mapper.text_events(events)
+        if mapper.stats.first_token_ms is None and any(e["event"] == "token" for e in events):
+            mapper.stats.first_token_ms = int((time.perf_counter() - t0) * 1000)
+        return events
+
     try:
         async for mode, chunk in graph.astream(graph_input, config, stream_mode=["messages", "updates"]):
             if mode == "messages":
                 msg, meta = chunk
-                for e in mapper.message(msg, meta or {}):
+                for e in emit(mapper.message(msg, meta or {})):
                     yield e
             elif mode == "updates":
                 for node, upd in (chunk or {}).items():
-                    for e in mapper.update(node, upd):
+                    mapper.track(node, upd)
+                    for e in emit(mapper.update(node, upd)):
                         yield e
     except Exception as e:  # noqa: BLE001 — the client must always get a terminal event
         log.exception("chat run failed")
+        mapper.stats.error = True
         yield _ev("error", {"code": "INTERNAL", "message": "Trợ lý gặp lỗi, bạn thử lại sau nhé."})
         log.debug("error detail: %s", e)
-    if emit_done:
-        log_id = None
-        if on_finish is not None:
-            try:
-                log_id = await on_finish()
-            except Exception:  # noqa: BLE001
-                log.exception("on_finish failed")
-        yield _ev("done", {"threadId": thread_id, "logId": log_id})
+    mapper.stats.latency_ms = int((time.perf_counter() - t0) * 1000)
+    if not emit_done:
+        return
+    observe_run(mapper.stats)
+    log_id = None
+    if on_finish is not None:
+        try:
+            log_id = await on_finish(mapper.stats, mapper.answer)
+        except Exception:  # noqa: BLE001
+            log.exception("on_finish failed")
+    yield _ev("done", {"threadId": thread_id, "logId": log_id})
