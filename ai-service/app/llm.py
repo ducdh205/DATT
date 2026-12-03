@@ -1,3 +1,5 @@
+"""Chat models from "provider:model" strings (settings MAIN_MODEL / FAST_MODEL / FALLBACK_MODEL)."""
+
 from typing import Literal
 
 from langchain.chat_models import init_chat_model

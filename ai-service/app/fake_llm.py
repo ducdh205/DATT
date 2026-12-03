@@ -9,6 +9,7 @@ It behaves just enough like a real provider for the whole graph to run without a
 from __future__ import annotations
 
 import asyncio
+import json
 import time
 import uuid
 from collections.abc import AsyncIterator, Iterator, Sequence
@@ -104,15 +105,14 @@ class FakeStreamChatModel(BaseChatModel):
     def _generate(self, messages: list[BaseMessage], stop: list[str] | None = None, run_manager: CallbackManagerForLLMRun | None = None, **kwargs: Any) -> ChatResult:
         call = self._tool_call(messages)
         if call:
-            return ChatResult(generations=[ChatGeneration(message=AIMessage(content="", tool_calls=[call]))])
-        tokens = _tokens(ANSWER)
-        time.sleep(self.delay_ms * len(tokens) / 1000)
-        return ChatResult(generations=[ChatGeneration(message=AIMessage(content=ANSWER))])
+            return _tool_call_result(call)
+        time.sleep(self.delay_ms * len(_tokens(ANSWER)) / 1000)
+        return _answer_result()
 
     def _stream(self, messages: list[BaseMessage], stop: list[str] | None = None, run_manager: CallbackManagerForLLMRun | None = None, **kwargs: Any) -> Iterator[ChatGenerationChunk]:
         call = self._tool_call(messages)
         if call:
-            yield self._tool_chunk(call)
+            yield _tool_call_chunk(call)
             return
         for tok in _tokens(ANSWER):
             time.sleep(self.delay_ms / 1000)
@@ -124,7 +124,7 @@ class FakeStreamChatModel(BaseChatModel):
     async def _astream(self, messages: list[BaseMessage], stop: list[str] | None = None, run_manager: AsyncCallbackManagerForLLMRun | None = None, **kwargs: Any) -> AsyncIterator[ChatGenerationChunk]:
         call = self._tool_call(messages)
         if call:
-            yield self._tool_chunk(call)
+            yield _tool_call_chunk(call)
             return
         for tok in _tokens(ANSWER):
             await asyncio.sleep(self.delay_ms / 1000)
@@ -136,14 +136,19 @@ class FakeStreamChatModel(BaseChatModel):
     async def _agenerate(self, messages: list[BaseMessage], stop: list[str] | None = None, run_manager: AsyncCallbackManagerForLLMRun | None = None, **kwargs: Any) -> ChatResult:
         call = self._tool_call(messages)
         if call:
-            return ChatResult(generations=[ChatGeneration(message=AIMessage(content="", tool_calls=[call]))])
+            return _tool_call_result(call)
         await asyncio.sleep(self.delay_ms * len(_tokens(ANSWER)) / 1000)
-        return ChatResult(generations=[ChatGeneration(message=AIMessage(content=ANSWER))])
+        return _answer_result()
 
-    @staticmethod
-    def _tool_chunk(call: dict) -> ChatGenerationChunk:
-        import json
 
-        return ChatGenerationChunk(
-            message=AIMessageChunk(content="", tool_call_chunks=[{"name": call["name"], "args": json.dumps(call["args"], ensure_ascii=False), "id": call["id"], "index": 0, "type": "tool_call_chunk"}])
-        )
+def _answer_result() -> ChatResult:
+    return ChatResult(generations=[ChatGeneration(message=AIMessage(content=ANSWER))])
+
+
+def _tool_call_result(call: dict) -> ChatResult:
+    return ChatResult(generations=[ChatGeneration(message=AIMessage(content="", tool_calls=[call]))])
+
+
+def _tool_call_chunk(call: dict) -> ChatGenerationChunk:
+    tool_chunk = {"name": call["name"], "args": json.dumps(call["args"], ensure_ascii=False), "id": call["id"], "index": 0, "type": "tool_call_chunk"}
+    return ChatGenerationChunk(message=AIMessageChunk(content="", tool_call_chunks=[tool_chunk]))

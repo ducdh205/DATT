@@ -16,14 +16,14 @@ import random
 import re
 from collections import defaultdict
 
-from langchain_core.messages import HumanMessage, SystemMessage  # noqa: E402
+from langchain_core.messages import HumanMessage, SystemMessage
 
 from common import DATASETS, ResultWriter, read_jsonl, with_retry
 
-from app.config import get_settings  # noqa: E402
-from app.ingest.models import SourceDoc  # noqa: E402
-from app.ingest.source import BackendDocSource  # noqa: E402
-from app.llm import get_chat_model  # noqa: E402
+from app.config import get_settings
+from app.ingest.models import SourceDoc
+from app.ingest.source import BackendDocSource
+from app.llm import get_chat_model
 
 DRAFT = DATASETS / "rag_testset.draft.jsonl"
 FINAL = DATASETS / "rag_testset.jsonl"
@@ -36,6 +36,7 @@ SIZES = {
 }
 SINGLE_TYPES = {"homestay_overview", "room", "reviews", "faq", "local_guide", "house_rules"}
 POLICY_TYPES = {"cancellation_policy", "platform_policy"}
+KNOWLEDGE_TYPES = SINGLE_TYPES | POLICY_TYPES
 
 UNANSWERABLE = [
     "Giá vé máy bay khứ hồi Hà Nội – Phú Quốc dịp Tết năm sau khoảng bao nhiêu?",
@@ -86,26 +87,27 @@ def parse_json(text: str) -> dict:
     return {"question": str(data["question"]).strip(), "reference": str(data["reference"]).strip()}
 
 
+def _group_by_homestay(docs: list[SourceDoc]) -> dict[int, list[SourceDoc]]:
+    groups: dict[int, list[SourceDoc]] = defaultdict(list)
+    for d in docs:
+        if d.metadata.homestay_id is not None:
+            groups[d.metadata.homestay_id].append(d)
+    return groups
+
+
 def plan_items(docs: list[SourceDoc], size: str) -> list[dict]:
     rng = random.Random(SEED)
-    pool = [d for d in docs if d.doc_type in SINGLE_TYPES | POLICY_TYPES]
+    pool = [d for d in docs if d.doc_type in KNOWLEDGE_TYPES]
     pool = rng.sample(pool, min(POOL, len(pool)))
     quotas = SIZES[size]
     singles = [d for d in pool if d.doc_type in SINGLE_TYPES][: quotas["single_hop"]]
     policies = [d for d in pool if d.doc_type in POLICY_TYPES][: quotas["policy"]]
-    by_homestay: dict[int, list[SourceDoc]] = defaultdict(list)
-    for d in pool:
-        if d.metadata.homestay_id is not None:
-            by_homestay[d.metadata.homestay_id].append(d)
+    by_homestay = _group_by_homestay(pool)
     pairs = [ds[:2] for ds in by_homestay.values() if len({x.doc_type for x in ds[:2]}) == 2]
     if len(pairs) < quotas["multi_hop"]:  # pool too thin: pair docs of the same homestay from the full corpus
-        all_by_h: dict[int, list[SourceDoc]] = defaultdict(list)
-        for d in docs:
-            if d.metadata.homestay_id is not None and d.doc_type in SINGLE_TYPES | POLICY_TYPES:
-                all_by_h[d.metadata.homestay_id].append(d)
+        all_by_h = _group_by_homestay([d for d in docs if d.doc_type in KNOWLEDGE_TYPES])
         for hid in rng.sample(sorted(all_by_h), len(all_by_h)):
-            ds = all_by_h[hid]
-            kinds = {x.doc_type: x for x in ds}
+            kinds = {x.doc_type: x for x in all_by_h[hid]}
             if len(kinds) >= 2 and len(pairs) < quotas["multi_hop"] * 2:
                 pairs.append(rng.sample(list(kinds.values()), 2))
     pairs = pairs[: quotas["multi_hop"]]
@@ -168,4 +170,7 @@ if __name__ == "__main__":
     ap.add_argument("--size", choices=sorted(SIZES), default="reduced")
     ap.add_argument("--finalize", action="store_true", help="copy reviewed draft rows (without drop: true) into rag_testset.jsonl")
     args = ap.parse_args()
-    finalize() if args.finalize else generate(args.size)
+    if args.finalize:
+        finalize()
+    else:
+        generate(args.size)

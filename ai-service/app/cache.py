@@ -48,10 +48,13 @@ class InMemorySemanticCache:
 
     async def get(self, query: str) -> CachedAnswer | None:
         v = self.embedder.embed_query(query)
-        best = min(self._items, key=lambda it: _cosine_distance(v, it[0]), default=None)
-        if best is not None and _cosine_distance(v, best[0]) <= self.threshold:
-            return best[1]
-        return None
+        best: CachedAnswer | None = None
+        best_distance = math.inf
+        for vector, answer in self._items:
+            distance = _cosine_distance(v, vector)
+            if distance < best_distance:
+                best, best_distance = answer, distance
+        return best if best_distance <= self.threshold else None
 
     async def put(self, query: str, value: CachedAnswer) -> None:
         self._items.append((self.embedder.embed_query(query), value))

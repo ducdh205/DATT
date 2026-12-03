@@ -20,7 +20,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from common import DATASETS, RESULTS, read_jsonl, with_retry, write_json
+from common import DATASETS, RESULTS, rate, read_jsonl, with_retry, write_json
 
 RAG_DATASET = "homestay-rag"
 TOOLS_DATASET = "homestay-tools"
@@ -239,8 +239,8 @@ def experiment(version: str, groups: list[str], limit: int | None, ids: list[str
         "cases": subset,
         "replayed_from": replay.name if replay else None,
         "n": n,
-        "tool_acc": round(sum(r.get("tool_ok") or 0 for r in rows) / n, 4) if n else None,
-        "args_acc": round(sum(r.get("args_ok") or 0 for r in rows) / n, 4) if n else None,
+        "tool_acc": rate(rows, "tool_ok"),
+        "args_acc": rate(rows, "args_ok"),
         "provider_rejected": sum(1 for r in rows if r["error"]),
         "rows": sorted(rows, key=lambda r: r["id"]),
     }

@@ -1,3 +1,5 @@
+"""FastAPI dependency that checks the shared service key on backend → ai-service calls."""
+
 import hmac
 
 from fastapi import Header, HTTPException, status

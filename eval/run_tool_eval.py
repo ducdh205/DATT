@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import re
 import time
 import uuid
@@ -20,7 +21,7 @@ from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
-from common import DATASETS, RESULTS, ROOT, ResultWriter, _status_of, is_retryable, percentile, with_retry, write_json
+from common import DATASETS, RESULTS, ROOT, ResultWriter, _status_of, is_retryable, percentile, rate, with_retry, write_json
 
 CASES = DATASETS / "tool_cases.yaml"
 OUT_JSONL = RESULTS / "tool_eval.jsonl"
@@ -176,16 +177,16 @@ def summarize(rows: list[dict], meta: dict) -> dict:
     total = [r["total_ms"] for r in rows]
     by_role: dict[str, dict] = {}
     for role in sorted({r["role"] for r in rows}):
-        g = [r for r in rows if r["role"] == role]
-        by_role[role] = {"n": len(g), "tool_acc": round(sum(r["tool_ok"] for r in g) / len(g), 4), "args_acc": round(sum(r["args_ok"] for r in g) / len(g), 4)}
+        group = [r for r in rows if r["role"] == role]
+        by_role[role] = {"n": len(group), "tool_acc": rate(group, "tool_ok"), "args_acc": rate(group, "args_ok")}
     return {
         "meta": meta,
         "summary": {
             "n": n,
-            "tool_accuracy": round(sum(r["tool_ok"] for r in rows) / n, 4) if n else None,
-            "args_accuracy": round(sum(r["args_ok"] for r in rows) / n, 4) if n else None,
+            "tool_accuracy": rate(rows, "tool_ok"),
+            "args_accuracy": rate(rows, "args_ok"),
             "write_calls": len(write_cases),
-            "write_interrupted_rate": round(sum(r["interrupted"] for r in write_cases) / len(write_cases), 4) if write_cases else None,
+            "write_interrupted_rate": rate(write_cases, "interrupted"),
             "spurious_interrupts": sum(r["interrupted"] for r in no_write),
             "first_token_p50_ms": percentile(ftt, 50),
             "first_token_p95_ms": percentile(ftt, 95),
@@ -297,8 +298,6 @@ def run(limit: int | None) -> None:
 
 
 def _load_existing() -> dict:
-    import json
-
     path = RESULTS / "tool_eval.json"
     return json.loads(path.read_text("utf-8")) if path.exists() else {}
 
@@ -331,11 +330,12 @@ def self_resolution(logs: list[dict], approvals: list[dict], window_s: float = 5
         uid = a.get("requestedBy") or (a.get("requester") or {}).get("id")
         if uid is not None:
             by_user.setdefault(int(uid), []).append(_parse_ts(a["createdAt"]))
+    window = timedelta(seconds=window_s)
     escalated = thumbs_down = resolved = 0
     for log in logs:
         end = _parse_ts(log["createdAt"])
-        start = end - timedelta(milliseconds=int(log.get("latencyMs") or 0)) - timedelta(seconds=window_s)
-        esc = any(start <= t <= end + timedelta(seconds=window_s) for t in by_user.get(int(log.get("userId") or -1), []))
+        start = end - timedelta(milliseconds=int(log.get("latencyMs") or 0)) - window
+        esc = any(start <= t <= end + window for t in by_user.get(int(log.get("userId") or -1), []))
         down = log.get("feedback") == -1
         escalated += esc
         thumbs_down += down
@@ -369,4 +369,7 @@ if __name__ == "__main__":
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--report-self-resolution", action="store_true")
     args = ap.parse_args()
-    report_self_resolution() if args.report_self_resolution else run(args.limit)
+    if args.report_self_resolution:
+        report_self_resolution()
+    else:
+        run(args.limit)

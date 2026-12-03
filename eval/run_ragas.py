@@ -13,15 +13,16 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import os
 import random
 import time
 from statistics import mean
 
-from common import DATASETS, MAX_HINTED_WAIT, RESULTS, ResultWriter, is_retryable, read_jsonl, retry_after_seconds, with_retry, write_json
+from common import DATASETS, RESULTS, ResultWriter, is_retryable, read_jsonl, retry_delay, with_retry, write_json
 
-from app.config import get_settings  # noqa: E402
-from app.evaluation.metrics import dedupe_docs, mrr, recall_at_k  # noqa: E402
+from app.config import get_settings
+from app.evaluation.metrics import dedupe_docs, mrr, recall_at_k
 
 CONFIGS = {
     "dense_only": {"use_sparse": False, "use_rerank": False, "use_rewrite": False},
@@ -71,20 +72,18 @@ def judge_from(model_str: str):
     return llm_factory(model, provider="openai", client=client, temperature=0, max_tokens=4096, **extra)
 
 
-class RagasDense:
+def ragas_embeddings(embedder):
     """Our bge-m3 embedder behind ragas' embedding interface (answer_relevancy compares question embeddings)."""
+    from ragas.embeddings.base import BaseRagasEmbedding
 
-    def __new__(cls, embedder):
-        from ragas.embeddings.base import BaseRagasEmbedding
+    class RagasDense(BaseRagasEmbedding):
+        def embed_text(self, text: str, **kwargs) -> list[float]:
+            return embedder.embed_query(text)
 
-        class _Impl(BaseRagasEmbedding):
-            def embed_text(self, text: str, **kwargs) -> list[float]:
-                return embedder.embed_query(text)
+        async def aembed_text(self, text: str, **kwargs) -> list[float]:
+            return embedder.embed_query(text)
 
-            async def aembed_text(self, text: str, **kwargs) -> list[float]:
-                return embedder.embed_query(text)
-
-        return _Impl()
+    return RagasDense()
 
 
 def build_metrics(judge, embeddings) -> dict:
@@ -114,8 +113,7 @@ async def _score(metrics: dict, row: dict, out: dict) -> dict[str, float]:
             except Exception as exc:
                 if attempt == JUDGE_ATTEMPTS or not is_retryable(exc):
                     raise
-                # tokens-per-day limits name their wait ("try again in 2m0s"); otherwise back off exponentially
-                delay = max(min(60.0, 4.0 * 2 ** (attempt - 1)), min(MAX_HINTED_WAIT, (retry_after_seconds(exc) or 0) + 1))
+                delay = retry_delay(exc, attempt, base=4.0, cap=60.0)
                 print(f"  {name}: retry {attempt} in {delay:.0f}s ({str(exc)[:80]})")
                 await asyncio.sleep(delay)
         scores[name] = round(float(result.value), 4)
@@ -149,15 +147,16 @@ def aggregate(config: str, rows: list[dict], meta: dict) -> dict:
         "p50_s": round(latencies[len(latencies) // 2], 2) if latencies else None,
         "p95_s": round(latencies[min(len(latencies) - 1, int(0.95 * len(latencies)))], 2) if latencies else None,
     }
-    by_type = {t: {"n": len(g), "recall@5": avg("recall@5", g), "faithfulness": avg("faithfulness", g)} for t in sorted({r["type"] for r in answerable}) for g in [[r for r in answerable if r["type"] == t]]}
+    by_type = {}
+    for t in sorted({r["type"] for r in answerable}):
+        group = [r for r in answerable if r["type"] == t]
+        by_type[t] = {"n": len(group), "recall@5": avg("recall@5", group), "faithfulness": avg("faithfulness", group)}
     return {"meta": meta, "summary": summary, "by_type": by_type, "rows": rows}
 
 
 def write_summary() -> None:
     order = list(CONFIGS)
     found = {p.stem.removeprefix("ragas_"): p for p in RESULTS.glob("ragas_*.json")}
-    import json
-
     lines = [
         "# RAGAS và retrieval theo cấu hình",
         "",
@@ -192,14 +191,16 @@ def run(config: str, limit: int | None, judge_model: str, metric_names: list[str
     from app.rag.retriever import HybridRetriever
 
     s = get_settings()
-    testset = read_jsonl(TESTSET)[:limit] if limit else read_jsonl(TESTSET)
+    testset = read_jsonl(TESTSET)
+    if limit:
+        testset = testset[:limit]
     embedder = make_embedder(s.embed_model)  # type: ignore[arg-type]
     retriever = HybridRetriever(QdrantClient(url=s.qdrant_url, timeout=60), s.collection, embedder)
     # --no-answer: retrieval metrics only; a canned model stands in for the answer LLM so no tokens are spent
     main_llm = build_model("fake:(retrieval-only run)") if no_answer else get_chat_model("main")
     chain = build_rag_chain(retriever, CrossEncoderReranker(s.rerank_model), get_chat_model("fast"), main_llm, **CONFIGS[config])  # type: ignore[arg-type]
     wanted = [] if no_answer else [m for m in metric_names if m in RAGAS_METRICS]
-    metrics = {k: v for k, v in build_metrics(judge_from(judge_model), RagasDense(embedder)).items() if k in wanted} if wanted else {}
+    metrics = {k: v for k, v in build_metrics(judge_from(judge_model), ragas_embeddings(embedder)).items() if k in wanted} if wanted else {}
     judged = ragas_subset(testset, subset)
     writer = ResultWriter(RESULTS / f"ragas_{config}.jsonl")
 
@@ -223,7 +224,8 @@ def run(config: str, limit: int | None, judge_model: str, metric_names: list[str
         writer.write(result)
         print(f"[{config}] {i}/{len(testset)} {row['id']} " + " ".join(f"{k}={v}" for k, v in result.items() if isinstance(v, float)))
 
-    rows = [r for r in writer.rows() if r["id"] in {t["id"] for t in testset}]
+    testset_ids = {t["id"] for t in testset}
+    rows = [r for r in writer.rows() if r["id"] in testset_ids]
     meta = {
         "config": config,
         "flags": CONFIGS[config],

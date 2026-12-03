@@ -56,6 +56,14 @@ def retry_after_seconds(exc: BaseException) -> float | None:
     return sum(float(n) * _UNIT_SECONDS[u] for n, u in _DURATION_PART.findall(match.group(1)))
 
 
+def retry_delay(exc: BaseException, attempt: int, base: float, cap: float, jitter: float = 0.0) -> float:
+    """Seconds to wait before retry number `attempt`: exponential backoff (base*2^(attempt-1), capped, plus jitter),
+    or longer if the provider's error text names a wait ("try again in 2m0s")."""
+    backoff = min(cap, base * 2 ** (attempt - 1)) + jitter
+    hinted = min(MAX_HINTED_WAIT, (retry_after_seconds(exc) or 0) + 1)
+    return max(backoff, hinted)
+
+
 def with_retry(fn: Callable[[], T], max_attempts: int = 6, base: float = 2.0, cap: float = 60.0) -> T:
     """Call fn; on 429/5xx wait base*2^n (+jitter, capped) and try again, up to max_attempts calls."""
     for attempt in range(1, max_attempts + 1):
@@ -64,8 +72,7 @@ def with_retry(fn: Callable[[], T], max_attempts: int = 6, base: float = 2.0, ca
         except Exception as exc:
             if attempt == max_attempts or not is_retryable(exc):
                 raise
-            delay = min(cap, base * 2 ** (attempt - 1)) + random.uniform(0, 0.5)
-            delay = max(delay, min(MAX_HINTED_WAIT, (retry_after_seconds(exc) or 0) + 1))
+            delay = retry_delay(exc, attempt, base, cap, jitter=random.uniform(0, 0.5))
             print(f"  retry {attempt}/{max_attempts - 1} in {delay:.1f}s: {type(exc).__name__}: {str(exc)[:120]}", file=sys.stderr)
             sleep(delay)
     raise AssertionError("unreachable")
@@ -106,6 +113,13 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
 def write_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8")
+
+
+def rate(rows: list[dict[str, Any]], key: str) -> float | None:
+    """Share of rows whose `key` is truthy (True / 1), rounded to 4 places; None for no rows."""
+    if not rows:
+        return None
+    return round(sum(1 for r in rows if r.get(key)) / len(rows), 4)
 
 
 def percentile(values: list[float], p: float) -> float:
