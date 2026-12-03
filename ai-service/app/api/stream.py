@@ -4,11 +4,12 @@ The graph is streamed with stream_mode=["messages", "updates"]: "messages" gives
 (tagged with the node), "updates" gives each node's state change once it finishes.
 """
 
+import asyncio
 import json
 import logging
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
-from typing import Any
+from typing import Any, TypeVar
 
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 
@@ -162,6 +163,43 @@ class _Mapper:
         return out
 
 
+T = TypeVar("T")
+_END = object()
+
+
+class _Raised:
+    def __init__(self, exc: BaseException):
+        self.exc = exc
+
+
+async def _in_own_task(source: AsyncIterator[T]) -> AsyncIterator[T]:
+    """Iterate `source` in a separate asyncio task and cancel that task when the consumer stops.
+
+    sse_starlette cancels a response whose client went away through an anyio cancel scope, and LangGraph does not
+    pass that cancellation on to the node that is running: the abandoned run went on (rerank and all) and, under
+    load, queued model work for minutes. A plain task.cancel() does reach the running node."""
+    queue: asyncio.Queue[Any] = asyncio.Queue()
+
+    async def pump() -> None:
+        try:
+            async for item in source:
+                await queue.put(item)
+        except Exception as e:  # noqa: BLE001 — handed to the consumer, which decides
+            await queue.put(_Raised(e))
+            return
+        await queue.put(_END)
+
+    task = asyncio.create_task(pump())
+    try:
+        while (item := await queue.get()) is not _END:
+            if isinstance(item, _Raised):
+                raise item.exc
+            yield item
+    finally:
+        if not task.done():
+            task.cancel()
+
+
 async def stream_run(
     graph: Any,
     graph_input: Any,
@@ -184,7 +222,7 @@ async def stream_run(
         return events
 
     try:
-        async for mode, chunk in graph.astream(graph_input, config, stream_mode=["messages", "updates"]):
+        async for mode, chunk in _in_own_task(graph.astream(graph_input, config, stream_mode=["messages", "updates"])):
             if mode == "messages":
                 msg, meta = chunk
                 for e in emit(mapper.message(msg, meta or {})):

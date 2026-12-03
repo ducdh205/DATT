@@ -3,13 +3,13 @@
 Keyed by the embedding of the rewritten, standalone question; a hit needs cosine distance <= 0.05 (similarity >= 0.95).
 """
 
-import asyncio
 import logging
 import math
 from typing import Protocol
 
 from pydantic import BaseModel
 
+from app.inference import run_model
 from app.ingest.embeddings import DenseEmbedder
 from app.rag.answer import Source
 
@@ -72,7 +72,7 @@ class RedisSemanticCache:
         self._cache = SemanticCache(name=name, distance_threshold=threshold, ttl=ttl, vectorizer=vectorizer, redis_url=redis_url)
 
     async def _vector(self, query: str) -> list[float]:
-        return await asyncio.to_thread(self.embedder.embed_query, query)
+        return await run_model(self.embedder.embed_query, query)
 
     async def get(self, query: str) -> CachedAnswer | None:
         hits = await self._cache.acheck(prompt=query, vector=await self._vector(query), num_results=1)

@@ -3,13 +3,28 @@
 It never raises for HTTP or network failures: tools turn an ApiResult into text the LLM can explain.
 """
 
+import asyncio
 import logging
+import weakref
 from typing import Any
 
 import httpx
 from pydantic import BaseModel
 
 log = logging.getLogger(__name__)
+
+# One connection pool per event loop and backend. Building an httpx.AsyncClient loads the CA bundle (~80 ms of
+# CPU on the event loop): one per backend call stalled every chat under load (k6, 50 users). Pools carry no user
+# identity; each request sends its own Authorization / X-Thread-Id headers.
+_POOLS: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, dict[tuple[str, float], httpx.AsyncClient]]" = weakref.WeakKeyDictionary()
+
+
+def _pool(base_url: str, timeout: float) -> httpx.AsyncClient:
+    clients = _POOLS.setdefault(asyncio.get_running_loop(), {})
+    client = clients.get((base_url, timeout))
+    if client is None or client.is_closed:
+        client = clients[(base_url, timeout)] = httpx.AsyncClient(base_url=base_url, timeout=timeout)
+    return client
 
 
 class ApiResult(BaseModel):
@@ -39,8 +54,7 @@ class BackendClient:
     async def request(self, method: str, path: str, *, params: dict | None = None, json: Any = None) -> ApiResult:
         clean = {k: v for k, v in (params or {}).items() if v is not None} or None
         try:
-            async with httpx.AsyncClient(base_url=self.base_url, headers=self._headers, timeout=self.timeout) as http:
-                resp = await http.request(method, path, params=clean, json=json)
+            resp = await _pool(self.base_url, self.timeout).request(method, path, params=clean, json=json, headers=self._headers)
         except httpx.HTTPError as e:
             log.warning("backend %s %s failed: %s", method, path, e)
             return ApiResult(status=0, error={"code": "BACKEND_UNAVAILABLE", "message": "Hệ thống đặt phòng tạm thời không phản hồi"})

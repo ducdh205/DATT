@@ -21,6 +21,7 @@ from app.agent.state import AgentState, as_model, as_models
 from app.agent.tools.deps import ToolDeps
 from app.agent.tools.registry import WRITE_TOOLS, build_tools
 from app.cache import CachedAnswer
+from app.inference import run_model
 from app.prompts import AGENT_SYSTEM, CHITCHAT_SYSTEM, SYS_CANARY
 from app.rag.answer import generate_answer, sources_from
 from app.rag.models import RetrievedChunk, RewrittenQuery, SearchFilters
@@ -175,8 +176,8 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
     async def retrieve(state: AgentState) -> dict:
         q = as_model(state["rewritten"], RewrittenQuery)
         filters = SearchFilters(province=q.province, homestay_id=q.homestay_id)
-        found = await asyncio.to_thread(deps.retriever.search, q.query, filters, RETRIEVE_K)
-        top = await asyncio.to_thread(deps.reranker.rerank, q.query, found, RERANK_TOP_N)
+        found = await run_model(deps.retriever.search, q.query, filters, RETRIEVE_K)
+        top = await run_model(deps.reranker.rerank, q.query, found, RERANK_TOP_N)
         return {"retrieved": top}
 
     async def cache_lookup(state: AgentState) -> dict:

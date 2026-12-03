@@ -1,6 +1,5 @@
 """Tools available to everyone, signed in or not: knowledge search and read-only room/homestay lookups."""
 
-import asyncio
 from datetime import date
 from typing import Literal
 
@@ -8,6 +7,7 @@ from langchain_core.tools import BaseTool
 from pydantic import Field
 
 from app.agent.tools.deps import API, ToolArgs, ToolDeps, dumps, iso, make_tool, render
+from app.inference import run_model
 from app.ingest.textnorm import canonical_province
 from app.rag.models import SearchFilters
 
@@ -63,8 +63,8 @@ def common_tools(deps: ToolDeps) -> list[BaseTool]:
 
     async def search_knowledge(query: str, province: str | None = None) -> str:
         filters = SearchFilters(province=canonical_province(province) if province else None)
-        found = await asyncio.to_thread(deps.retriever.search, query, filters)
-        top = await asyncio.to_thread(deps.reranker.rerank, query, found, 5)
+        found = await run_model(deps.retriever.search, query, filters)
+        top = await run_model(deps.reranker.rerank, query, found, 5)
         return dumps([{"n": i, "title": ch.metadata.get("title") or ch.doc_id, "text": ch.text} for i, ch in enumerate(top, 1)])
 
     async def search_rooms(
