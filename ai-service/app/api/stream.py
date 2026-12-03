@@ -37,6 +37,8 @@ TOOL_LABELS: dict[str, str] = {
     "list_host_bookings": "Đang lấy danh sách đơn...",
     "confirm_booking": "Đang xác nhận đơn...",
     "reject_booking": "Đang từ chối đơn...",
+    "create_review": "Đang gửi đánh giá...",
+    "get_host_stats": "Đang tổng hợp thống kê...",
 }
 
 TEXT_NODES = {"answer", "chitchat", "agent"}  # nodes whose LLM tokens are streamed to the user

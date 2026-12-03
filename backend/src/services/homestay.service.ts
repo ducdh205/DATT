@@ -45,10 +45,18 @@ async function findHomestay(id: number) {
   return h;
 }
 
-export async function createHomestay(user: AuthUser, input: CreateHomestayInput, notifier: Notifier) {
-  const h = await prisma.homestay.create({ data: { ...input, hostId: user.id } });
-  notifier.syncHomestay(h.id);
-  return h;
+/**
+ * A new homestay starts in pending_review with a homestay_publish request for an admin; it is published
+ * (and indexed for the assistant) only when that request is approved — see approval.service.
+ */
+export async function createHomestay(user: AuthUser, input: CreateHomestayInput, _notifier: Notifier) {
+  return prisma.$transaction(async (tx) => {
+    const h = await tx.homestay.create({ data: { ...input, hostId: user.id, status: 'pending_review' } });
+    await tx.approvalRequest.create({
+      data: { type: 'homestay_publish', homestayId: h.id, requestedBy: user.id, payload: { homestayId: h.id, name: h.name } },
+    });
+    return h;
+  });
 }
 
 export async function updateHomestay(user: AuthUser, id: number, input: UpdateHomestayInput, notifier: Notifier) {

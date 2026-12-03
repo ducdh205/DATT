@@ -94,6 +94,8 @@ async def summarize_action(name: str, args: dict, client: BackendClient) -> str:
         return f"Sửa đơn đặt phòng #{args.get('booking_id')}: " + ", ".join(parts)
     if name == "cancel_booking":
         return f"Hủy đơn đặt phòng #{args.get('booking_id')}{_reason(args)}"
+    if name == "create_review":
+        return f"Đánh giá đơn đặt phòng #{args.get('booking_id')}: {args.get('rating')}/5 sao, \"{args.get('comment')}\""
     if name == "confirm_booking":
         return f"Xác nhận đơn đặt phòng #{args.get('booking_id')}"
     if name == "reject_booking":
