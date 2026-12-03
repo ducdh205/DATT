@@ -27,6 +27,10 @@ k6 run -e BASE_URL=http://127.0.0.1:5173 -e VUS=50 -e DURATION=3m \
 
 Ngưỡng: `p(95) first_token_ms < 1500`, `chat_errors < 1%`, 50 VU trong 3 phút.
 
+Trước khi tạo tải, `setup()` hỏi lần lượt 5 câu tài liệu một lần để làm ấm semantic cache. Trên CPU, một câu trượt
+cache tốn khoảng 20 s rerank, nên nếu không làm ấm thì bài đo sẽ đo hàng đợi rerank thay vì đường phục vụ.
+`-e WARMUP=0` bỏ bước này (cache lạnh). Kết quả và giới hạn khi cache lạnh: [eval/results/k6_fake.md](../../eval/results/k6_fake.md).
+
 ## Chế độ thật (chỉ ghi số đo)
 
 ```bash

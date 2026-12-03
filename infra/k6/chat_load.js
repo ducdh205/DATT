@@ -51,7 +51,24 @@ export const options = {
         chat_errors: ['rate<0.01'],
       },
   summaryTrendStats: ['avg', 'min', 'med', 'p(90)', 'p(95)', 'max', 'count'],
+  setupTimeout: '15m',
 };
+
+// Fake mode warms the semantic cache once, one question at a time, before the load starts: on a laptop CPU a
+// cache miss costs ~25 s of reranking (bge-reranker-v2-m3, 20 chunks), and 50 users would otherwise measure that
+// queue instead of the serving path. The cold-miss cost is reported separately. WARMUP=0 skips this (cold start).
+export function setup() {
+  if (real || __ENV.WARMUP === '0') return;
+  const t = login();
+  for (const message of QUESTIONS.slice(0, 5)) {
+    const res = http.post(`${BASE}/ai/chat`, JSON.stringify({ message }), {
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
+      timeout: '180s',
+      tags: { name: 'warmup' },
+    });
+    console.log(`warmup ${res.status} ${Math.round(res.timings.duration)} ms: ${message}`);
+  }
+}
 
 let token = null; // one login per virtual user (module state is per VU)
 
