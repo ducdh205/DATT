@@ -4,8 +4,11 @@ import { AuthProvider } from './auth/AuthContext'
 import { RequireRole } from './auth/RequireRole'
 import Layout from './components/Layout'
 import ComingSoon from './pages/ComingSoon'
+import HomestayDetailPage from './pages/HomestayDetailPage'
 import LoginPage from './pages/LoginPage'
+import MyBookingsPage from './pages/MyBookingsPage'
 import RegisterPage from './pages/RegisterPage'
+import SearchPage from './pages/SearchPage'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } })
 
@@ -13,13 +16,13 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<ComingSoon title="Tìm phòng" />} />
-        <Route path="/homestays/:id" element={<ComingSoon title="Homestay" />} />
+        <Route path="/" element={<SearchPage />} />
+        <Route path="/homestays/:id" element={<HomestayDetailPage />} />
         <Route
           path="/bookings"
           element={
             <RequireRole roles={['guest']}>
-              <ComingSoon title="Đơn của tôi" />
+              <MyBookingsPage />
             </RequireRole>
           }
         />

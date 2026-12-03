@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest'
+import { AMENITY_LABELS, PROVINCES, addDays, formatDate, formatVnd, nightsBetween } from './format'
+
+describe('format', () => {
+  it('formats VND with dot separators', () => {
+    expect(formatVnd(1400000)).toBe('1.400.000đ')
+    expect(formatVnd(0)).toBe('0đ')
+    expect(formatVnd('650000')).toBe('650.000đ')
+  })
+
+  it('formats ISO dates as dd/mm/yyyy', () => {
+    expect(formatDate('2026-12-20')).toBe('20/12/2026')
+    expect(formatDate('2026-12-20T10:00:00.000Z')).toBe('20/12/2026')
+  })
+
+  it('has the 8 provinces and 12 amenity labels', () => {
+    expect(PROVINCES).toHaveLength(8)
+    expect(Object.keys(AMENITY_LABELS)).toHaveLength(12)
+    expect(AMENITY_LABELS.pool).toBe('Hồ bơi')
+  })
+
+  it('date helpers', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
+    expect(nightsBetween('2026-12-20', '2026-12-22')).toBe(2)
+  })
+})

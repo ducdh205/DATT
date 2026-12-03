@@ -1,0 +1,59 @@
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import { json, mockApi, renderWithProviders } from '../test/render'
+import MyBookingsPage from './MyBookingsPage'
+
+const booking = {
+  id: 31,
+  code: 'HS7K2P9Q',
+  roomId: 12,
+  guestId: 11,
+  checkIn: '2026-12-20',
+  checkOut: '2026-12-22',
+  numGuests: 2,
+  totalPrice: 1400000,
+  status: 'confirmed',
+  createdAt: '2026-12-01T00:00:00.000Z',
+  room: { id: 12, name: 'Deluxe Đồi Thông', homestay: { id: 3, name: 'Mây Lang Thang', province: 'Đà Lạt' } },
+}
+
+describe('MyBookingsPage', () => {
+  it('shows a pending-approval badge when a late cancel returns 202', async () => {
+    localStorage.setItem('token', 'tok')
+    const cancel = { called: 0 }
+    mockApi({
+      'GET /api/auth/me': { id: 11, name: 'Hà', email: 'g@x.vn', role: 'guest' },
+      'GET /api/bookings/mine': () => json(200, { data: [booking], meta: { page: 1, limit: 20, total: 1 } }),
+      'POST /api/bookings/31/cancel': () => {
+        cancel.called++
+        return json(202, { data: { status: 'pending_approval', approvalRequest: { id: 5 } } })
+      },
+    })
+    renderWithProviders(<MyBookingsPage />)
+    expect(await screen.findByText('HS7K2P9Q')).toBeInTheDocument()
+    expect(screen.getByText('1.400.000đ')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Hủy đơn' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Xác nhận hủy' }))
+    expect(await screen.findByText('Chờ chủ nhà duyệt hủy')).toBeInTheDocument()
+    expect(cancel.called).toBe(1)
+  })
+
+  it('marks the booking cancelled when the cancel is immediate', async () => {
+    localStorage.setItem('token', 'tok')
+    let cancelled = false
+    mockApi({
+      'GET /api/auth/me': { id: 11, name: 'Hà', email: 'g@x.vn', role: 'guest' },
+      'GET /api/bookings/mine': () => json(200, { data: [{ ...booking, status: cancelled ? 'cancelled' : 'pending' }] }),
+      'POST /api/bookings/31/cancel': () => {
+        cancelled = true
+        return json(200, { data: { status: 'cancelled', booking: { ...booking, status: 'cancelled' } } })
+      },
+    })
+    renderWithProviders(<MyBookingsPage />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Hủy đơn' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Xác nhận hủy' }))
+    expect(await screen.findByText('Đã hủy')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Hủy đơn' })).not.toBeInTheDocument()
+  })
+})
