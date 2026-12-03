@@ -14,10 +14,11 @@ from __future__ import annotations
 import argparse
 import asyncio
 import os
+import random
 import time
 from statistics import mean
 
-from common import DATASETS, RESULTS, ResultWriter, is_retryable, read_jsonl, with_retry, write_json
+from common import DATASETS, MAX_HINTED_WAIT, RESULTS, ResultWriter, is_retryable, read_jsonl, retry_after_seconds, with_retry, write_json
 
 from app.config import get_settings  # noqa: E402
 from app.evaluation.metrics import dedupe_docs, mrr, recall_at_k  # noqa: E402
@@ -28,12 +29,22 @@ CONFIGS = {
     "hybrid_rerank": {"use_sparse": True, "use_rerank": True, "use_rewrite": False},
     "hybrid_rerank_rewrite": {"use_sparse": True, "use_rerank": True, "use_rewrite": True},
 }
+JUDGE_ATTEMPTS = 40  # a judge on a daily token limit may wait a long time; the run resumes anyway if it gives up
 RAGAS_METRICS = ["faithfulness", "answer_relevancy", "context_precision", "context_recall"]
-SUMMARY_COLUMNS = ["config", "n", "recall@5", "mrr", *RAGAS_METRICS, "refusal_ok", "p50_s", "p95_s"]
+SUMMARY_COLUMNS = ["config", "n", "recall@5", "mrr", "ragas_n", *RAGAS_METRICS, "refusal_ok", "p50_s", "p95_s"]
 REFUSAL_MARKERS = ("chưa có thông tin", "chưa tìm thấy", "không có thông tin", "không tìm thấy thông tin")
 TESTSET = DATASETS / "rag_testset.jsonl"
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+
+
+def ragas_subset(testset: list[dict], n: int, seed: int = 5) -> set[str]:
+    """Ids of a fixed random sample of n answerable questions (all of them when n is 0 or too big),
+    so every config judged with RAGAS is judged on the same questions."""
+    answerable = sorted(r["id"] for r in testset if r["type"] != "unanswerable")
+    if n <= 0 or n >= len(answerable):
+        return set(answerable)
+    return set(random.Random(seed).sample(answerable, n))
 
 
 def is_refusal(answer: str) -> bool:
@@ -96,14 +107,15 @@ async def _score(metrics: dict, row: dict, out: dict) -> dict[str, float]:
     }
     scores = {}
     for name, metric in metrics.items():
-        for attempt in range(1, 9):  # retry each metric on its own, so a 429 does not redo the ones already scored
+        for attempt in range(1, JUDGE_ATTEMPTS + 1):  # retry each metric on its own, so a 429 does not redo the ones already scored
             try:
                 result = await metric.ascore(**args[name])
                 break
             except Exception as exc:
-                if attempt == 8 or not is_retryable(exc):
+                if attempt == JUDGE_ATTEMPTS or not is_retryable(exc):
                     raise
-                delay = min(60.0, 4.0 * 2 ** (attempt - 1))
+                # tokens-per-day limits name their wait ("try again in 2m0s"); otherwise back off exponentially
+                delay = max(min(60.0, 4.0 * 2 ** (attempt - 1)), min(MAX_HINTED_WAIT, (retry_after_seconds(exc) or 0) + 1))
                 print(f"  {name}: retry {attempt} in {delay:.0f}s ({str(exc)[:80]})")
                 await asyncio.sleep(delay)
         scores[name] = round(float(result.value), 4)
@@ -133,6 +145,7 @@ def aggregate(config: str, rows: list[dict], meta: dict) -> dict:
         "mrr": avg("mrr", answerable),
         **{m: avg(m, answerable) for m in RAGAS_METRICS},
         "refusal_ok": avg("refusal_ok", unanswerable),
+        "ragas_n": sum(1 for r in answerable if any(m in r for m in RAGAS_METRICS)),
         "p50_s": round(latencies[len(latencies) // 2], 2) if latencies else None,
         "p95_s": round(latencies[min(len(latencies) - 1, int(0.95 * len(latencies)))], 2) if latencies else None,
     }
@@ -148,7 +161,8 @@ def write_summary() -> None:
     lines = [
         "# RAGAS và retrieval theo cấu hình",
         "",
-        "Bộ câu hỏi: `eval/datasets/rag_testset.jsonl` (bản rút gọn). recall@5/MRR và 4 chỉ số RAGAS tính trên câu trả lời được;",
+        "Bộ câu hỏi: `eval/datasets/rag_testset.jsonl` (bản rút gọn). recall@5/MRR tính trên mọi câu trả lời được; chỉ số RAGAS chỉ tính trên",
+        "`ragas_n` câu (tập con cố định, do hạn mức token/ngày của giám khảo trên Groq free tier); ô trống = không đo.",
         "refusal_ok là tỉ lệ câu `unanswerable` mà trợ lý nói là chưa có thông tin. p50/p95: thời gian chạy chain (giây).",
         "",
         "| " + " | ".join(SUMMARY_COLUMNS) + " |",
@@ -168,11 +182,11 @@ def write_summary() -> None:
     print("\n".join(lines))
 
 
-def run(config: str, limit: int | None, judge_model: str) -> None:
+def run(config: str, limit: int | None, judge_model: str, metric_names: list[str] = RAGAS_METRICS, subset: int = 0, no_answer: bool = False) -> None:
     from qdrant_client import QdrantClient
 
     from app.ingest.embeddings import make_embedder
-    from app.llm import get_chat_model
+    from app.llm import build_model, get_chat_model
     from app.rag.chain import build_rag_chain
     from app.rag.reranker import CrossEncoderReranker
     from app.rag.retriever import HybridRetriever
@@ -181,8 +195,12 @@ def run(config: str, limit: int | None, judge_model: str) -> None:
     testset = read_jsonl(TESTSET)[:limit] if limit else read_jsonl(TESTSET)
     embedder = make_embedder(s.embed_model)  # type: ignore[arg-type]
     retriever = HybridRetriever(QdrantClient(url=s.qdrant_url, timeout=60), s.collection, embedder)
-    chain = build_rag_chain(retriever, CrossEncoderReranker(s.rerank_model), get_chat_model("fast"), get_chat_model("main"), **CONFIGS[config])  # type: ignore[arg-type]
-    metrics = build_metrics(judge_from(judge_model), RagasDense(embedder))
+    # --no-answer: retrieval metrics only; a canned model stands in for the answer LLM so no tokens are spent
+    main_llm = build_model("fake:(retrieval-only run)") if no_answer else get_chat_model("main")
+    chain = build_rag_chain(retriever, CrossEncoderReranker(s.rerank_model), get_chat_model("fast"), main_llm, **CONFIGS[config])  # type: ignore[arg-type]
+    wanted = [] if no_answer else [m for m in metric_names if m in RAGAS_METRICS]
+    metrics = {k: v for k, v in build_metrics(judge_from(judge_model), RagasDense(embedder)).items() if k in wanted} if wanted else {}
+    judged = ragas_subset(testset, subset)
     writer = ResultWriter(RESULTS / f"ragas_{config}.jsonl")
 
     for i, row in enumerate(testset, 1):
@@ -193,13 +211,15 @@ def run(config: str, limit: int | None, judge_model: str) -> None:
         latency = time.perf_counter() - t0
         result = {"id": row["id"], "type": row["type"], "question": row["question"], "answer": out["answer"], "retrieved_doc_ids": out["retrieved_doc_ids"], "latency_s": round(latency, 2)}
         if row["type"] == "unanswerable":
-            result["refusal_ok"] = 1.0 if is_refusal(out["answer"]) else 0.0
+            if not no_answer:
+                result["refusal_ok"] = 1.0 if is_refusal(out["answer"]) else 0.0
         else:
             ranked = dedupe_docs(out["retrieved_doc_ids"])
             gold = set(row["reference_doc_ids"])
             result["recall@5"] = round(recall_at_k(ranked, gold, 5), 4)
             result["mrr"] = round(mrr(ranked, gold), 4)
-            result.update(score_ragas(metrics, row, out))
+            if metrics and row["id"] in judged:
+                result.update(score_ragas(metrics, row, out))
         writer.write(result)
         print(f"[{config}] {i}/{len(testset)} {row['id']} " + " ".join(f"{k}={v}" for k, v in result.items() if isinstance(v, float)))
 
@@ -214,6 +234,9 @@ def run(config: str, limit: int | None, judge_model: str) -> None:
         "embed_model": s.embed_model,
         "rerank_model": s.rerank_model,
         "testset": "reduced (user-approved budget, 2026-12-03)",
+        "answers": not no_answer,
+        "ragas_metrics": sorted(metrics),
+        "ragas_questions": sorted(judged) if metrics else [],
     }
     write_json(RESULTS / f"ragas_{config}.json", aggregate(config, rows, meta))
     write_summary()
@@ -224,6 +247,12 @@ if __name__ == "__main__":
     ap.add_argument("--config", choices=sorted(CONFIGS), required=True)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--judge", default=os.environ.get("EVAL_JUDGE_MODEL", "groq:openai/gpt-oss-120b"))
+    ap.add_argument("--metrics", default=",".join(RAGAS_METRICS), help="comma-separated RAGAS metrics to judge")
+    ap.add_argument("--ragas-subset", type=int, default=0, help="judge only a fixed sample of N answerable questions (0 = all)")
+    ap.add_argument("--no-answer", action="store_true", help="retrieval metrics only: no answer LLM, no judge")
     ap.add_argument("--summary-only", action="store_true")
     args = ap.parse_args()
-    write_summary() if args.summary_only else run(args.config, args.limit, args.judge)
+    if args.summary_only:
+        write_summary()
+    else:
+        run(args.config, args.limit, args.judge, metric_names=args.metrics.split(","), subset=args.ragas_subset, no_answer=args.no_answer)

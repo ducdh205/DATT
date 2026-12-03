@@ -52,8 +52,7 @@ jobs:
   ai-service:
     runs-on: ubuntu-latest
     env:
-      JWT_SECRET: test
-      SERVICE_KEY: test-service-key
+      # JWT_SECRET / SERVICE_KEY come from tests/conftest.py (the API tests sign tokens with its value)
       MAIN_MODEL: fake:ok
       FAST_MODEL: fake:ok
       HF_HUB_OFFLINE: "1"

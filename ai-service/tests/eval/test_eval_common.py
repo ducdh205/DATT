@@ -67,3 +67,13 @@ def test_with_retry_gives_up_after_max_attempts(monkeypatch):
     with pytest.raises(FakeStatusError):
         with_retry(down, max_attempts=4)
     assert calls["n"] == 4
+
+
+def test_retry_after_parses_provider_hint():
+    from common import retry_after_seconds
+
+    assert retry_after_seconds(Exception("Rate limit ... Please try again in 2m0.096s. Need more")) == pytest.approx(120.096)
+    assert retry_after_seconds(Exception("Please try again in 49.68s.")) == pytest.approx(49.68)
+    assert retry_after_seconds(Exception("Please try again in 1h2m3s")) == pytest.approx(3723)
+    assert retry_after_seconds(Exception("Please try again in 850ms")) == pytest.approx(0.85)
+    assert retry_after_seconds(Exception("Request timed out.")) is None
