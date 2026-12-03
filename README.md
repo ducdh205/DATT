@@ -24,6 +24,15 @@ docker compose -f infra/docker-compose.yml --env-file .env up -d
 docker compose -f infra/docker-compose.yml --env-file .env ps   # mysql, redis, qdrant đều healthy
 ```
 
+### Chạy hạ tầng native (không Docker, không sudo)
+
+MySQL 8.4 dùng `mysqld` cài từ apt; Redis Stack 7.4 (có RediSearch + RedisJSON) và Qdrant 1.12.4 giải nén vào `~/.local/opt`. Dữ liệu và log nằm ở `~/.local/share/homestay`.
+
+```bash
+bash infra/local/start.sh     # lần đầu tự khởi tạo MySQL (user app, DB homestay + homestay_test)
+bash infra/local/stop.sh
+```
+
 ## Backend
 
 Kiến trúc phân lớp trong `backend/src`. Một request đi qua theo thứ tự: route → middleware → controller → service → Prisma.
