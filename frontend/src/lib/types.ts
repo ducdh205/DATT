@@ -89,3 +89,22 @@ export type Booking = {
 }
 
 export type Availability = { available: boolean; nights: number; totalPrice: number }
+
+export type ApprovalType = 'late_cancellation' | 'homestay_publish'
+export type ApprovalStatus = 'pending' | 'approved' | 'rejected'
+
+export type ApprovalRequest = {
+  id: number
+  type: ApprovalType
+  status: ApprovalStatus
+  payload: { bookingId?: number; homestayId?: number; reason?: string }
+  requestedBy: number
+  homestayId?: number | null
+  decisionReason?: string | null
+  threadId?: string | null
+  createdAt: string
+  decidedAt?: string | null
+  requester?: { id: number; name: string }
+  homestay?: { id: number; name: string } | null
+  booking?: { id: number; code: string; checkIn: string; checkOut: string; status: BookingStatus; room?: { id: number; name: string } } | null
+}

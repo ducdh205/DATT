@@ -22,6 +22,16 @@ export async function listHomestays(q: ListHomestaysQuery) {
   return { data: items, meta: pageMeta(q, total) };
 }
 
+/** A host's own homestays in every status, with rooms (admins: all homestays) — the host management page. */
+export async function listForHost(user: AuthUser) {
+  const items = await prisma.homestay.findMany({
+    where: user.role === 'admin' ? {} : { hostId: user.id },
+    include: homestayDetailInclude,
+    orderBy: { id: 'asc' },
+  });
+  return items.map(serializeHomestayDetail);
+}
+
 /** Public sees only published homestays; the owner and admins also see hidden/pending ones. */
 export async function getHomestay(id: number, user?: AuthUser) {
   const h = await prisma.homestay.findUnique({ where: { id }, include: homestayDetailInclude });

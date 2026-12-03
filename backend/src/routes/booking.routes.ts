@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as booking from '../controllers/booking.controller';
+import { listHostHomestays } from '../controllers/homestay.controller';
 import { requireAuth, requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { idParams } from '../utils/pagination';
@@ -31,5 +32,6 @@ export function bookingRoutes(): Router {
 export function hostRoutes(): Router {
   const r = Router();
   r.get('/bookings', ...hostOrAdmin, validate({ query: listBookingsQuery }), booking.listForHost);
+  r.get('/homestays', ...hostOrAdmin, listHostHomestays);
   return r;
 }
