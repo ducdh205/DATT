@@ -1,5 +1,6 @@
 """Human-in-the-loop (level 1): every write tool call of a turn is confirmed by the user in one interrupt."""
 
+import asyncio
 from typing import Any, Literal
 
 from langchain_core.runnables import RunnableConfig
@@ -40,9 +41,10 @@ def make_confirm_gate(deps: GraphDeps):
         if not calls:
             return {}
         client = backend_client(deps, config)
+        summaries = await asyncio.gather(*(summarize_action(tc["name"], tc["args"], client) for tc in calls))
         actions = [
-            PendingAction(tool_call_id=tc["id"], tool=tc["name"], args=tc["args"], summary=await summarize_action(tc["name"], tc["args"], client))
-            for tc in calls
+            PendingAction(tool_call_id=tc["id"], tool=tc["name"], args=tc["args"], summary=summary)
+            for tc, summary in zip(calls, summaries, strict=True)
         ]
         decision = interrupt(ConfirmRequest(actions=actions).model_dump())
         ok = _approved(decision)
@@ -51,13 +53,21 @@ def make_confirm_gate(deps: GraphDeps):
     return confirm_gate
 
 
+def confirm_value(intr: Any) -> dict | None:
+    """The ConfirmRequest dict carried by a langgraph interrupt, or None for any other interrupt."""
+    value = getattr(intr, "value", intr)
+    if isinstance(value, dict) and value.get("type") == "confirm":
+        return value
+    return None
+
+
 async def get_pending_confirm(graph: Any, config: RunnableConfig) -> ConfirmRequest | None:
     """The confirmation the thread is waiting on, if any (for the API layer and page reloads)."""
     snapshot = await graph.aget_state(config)
     for task in snapshot.tasks:
         for intr in task.interrupts:
-            value = getattr(intr, "value", intr)
-            if isinstance(value, dict) and value.get("type") == "confirm":
+            value = confirm_value(intr)
+            if value is not None:
                 return ConfirmRequest.model_validate(value)
     return None
 

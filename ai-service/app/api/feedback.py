@@ -4,17 +4,14 @@ from typing import Any, Literal
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, ConfigDict, Field
-from pydantic.alias_generators import to_camel
+from pydantic import Field
 
-from app.api.deps import get_http
+from app.api.deps import CamelModel, get_http
 
 router = APIRouter(tags=["chat"])
 
 
-class FeedbackRequest(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
-
+class FeedbackRequest(CamelModel):
     log_id: int = Field(gt=0)
     rating: Literal[1, -1]
 

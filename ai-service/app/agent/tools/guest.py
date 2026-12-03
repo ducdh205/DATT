@@ -7,7 +7,7 @@ from typing import Literal
 from langchain_core.tools import BaseTool
 from pydantic import Field
 
-from app.agent.tools.deps import API, ToolArgs, ToolDeps, dumps, format_error, iso, make_tool, render
+from app.agent.tools.deps import API, NO_CHANGES, ToolArgs, ToolDeps, dumps, format_error, iso, make_tool, render
 
 BookingStatus = Literal["pending", "confirmed", "cancelled", "completed", "rejected"]
 _BOOKING_REF = re.compile(r"^(\d+|HS[A-Z0-9]{6})$")
@@ -66,7 +66,7 @@ def guest_tools(deps: ToolDeps) -> list[BaseTool]:
         body = {"checkIn": iso(check_in), "checkOut": iso(check_out), "numGuests": num_guests, "note": note}
         body = {k: v for k, v in body.items() if v is not None}
         if not body:
-            return "LỖI NO_CHANGES: Chưa có thông tin nào cần sửa."
+            return NO_CHANGES
         return render(await c.patch(f"{API}/bookings/{booking_id}", json=body))
 
     async def cancel_booking(booking_id: int, reason: str | None = None) -> str:

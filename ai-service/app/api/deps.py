@@ -1,8 +1,17 @@
-"""FastAPI dependencies on objects built once in the lifespan (app.state). Tests override them."""
+"""FastAPI dependencies on objects built once in the lifespan (app.state), which tests override, and the shared
+request-body base class."""
 
 from typing import Any
 
 from fastapi import Request
+from pydantic import BaseModel, ConfigDict
+from pydantic.alias_generators import to_camel
+
+
+class CamelModel(BaseModel):
+    """Request body that accepts camelCase JSON (the frontend/backend style) and snake_case field names."""
+
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
 
 
 def get_graph(request: Request) -> Any:

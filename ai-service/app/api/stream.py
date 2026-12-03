@@ -13,7 +13,8 @@ from typing import Any, TypeVar
 
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 
-from app.agent.nodes import CANCELLED_TOOL_RESULT
+from app.agent.hitl import confirm_value
+from app.agent.nodes import CANCELLED_TOOL_RESULT, message_text
 from app.chatlog import RunStats
 from app.metrics import observe_run
 
@@ -65,10 +66,6 @@ def source_payload(s: Any) -> dict:
     return {"docId": d.get("doc_id"), "title": d.get("title"), "homestayId": d.get("homestay_id")}
 
 
-def _text(m: BaseMessage) -> str:
-    return m.content if isinstance(m.content, str) else "".join(p.get("text", "") for p in m.content if isinstance(p, dict))
-
-
 def tool_ok(content: str) -> bool:
     return not content.startswith("LỖI") and content != CANCELLED_TOOL_RESULT
 
@@ -78,7 +75,7 @@ def _tool_events(msgs: list[BaseMessage]) -> list[Event]:
     for m in msgs:
         if not isinstance(m, ToolMessage):
             continue
-        content = _text(m)
+        content = message_text(m)
         ok = tool_ok(content)
         out.append(_ev("tool_end", {"tool": m.name, "ok": ok}))
         if ok and m.name == "search_rooms":
@@ -125,7 +122,7 @@ class _Mapper:
             return []
         if getattr(chunk, "tool_call_chunks", None) or getattr(chunk, "tool_calls", None):
             return []
-        text = _text(chunk)
+        text = message_text(chunk)
         if not text:
             return []
         self.streamed.add(node)
@@ -135,8 +132,8 @@ class _Mapper:
         if node == "__interrupt__":
             out = []
             for intr in upd or ():
-                value = getattr(intr, "value", intr)
-                if isinstance(value, dict) and value.get("type") == "confirm":
+                value = confirm_value(intr)
+                if value is not None:
                     out.append(_ev("confirm_required", confirm_payload(value)))
             return out
         if not isinstance(upd, dict):
@@ -149,8 +146,8 @@ class _Mapper:
                     continue
                 if m.tool_calls:
                     out += [_ev("tool_start", {"tool": tc["name"], "label": TOOL_LABELS.get(tc["name"], "Đang xử lý...")}) for tc in m.tool_calls]
-                elif node not in self.streamed and _text(m):
-                    out.append(_ev("token", {"text": _text(m)}))
+                elif node not in self.streamed and message_text(m):
+                    out.append(_ev("token", {"text": message_text(m)}))
             self.streamed.discard(node)
             if upd.get("sources"):
                 out.append(_ev("sources", {"items": [source_payload(s) for s in upd["sources"]]}))
@@ -159,7 +156,7 @@ class _Mapper:
         elif node == "output_guard":
             for m in msgs:
                 if isinstance(m, AIMessage):
-                    out.append(_ev("replace", {"text": _text(m)}))
+                    out.append(_ev("replace", {"text": message_text(m)}))
         return out
 
 
@@ -232,11 +229,10 @@ async def stream_run(
                     mapper.track(node, upd)
                     for e in emit(mapper.update(node, upd)):
                         yield e
-    except Exception as e:  # noqa: BLE001 — the client must always get a terminal event
+    except Exception:  # noqa: BLE001 — the client must always get a terminal event
         log.exception("chat run failed")
         mapper.stats.error = True
         yield _ev("error", {"code": "INTERNAL", "message": "Trợ lý gặp lỗi, bạn thử lại sau nhé."})
-        log.debug("error detail: %s", e)
     mapper.stats.latency_ms = int((time.perf_counter() - t0) * 1000)
     if not emit_done:
         return

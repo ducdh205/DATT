@@ -21,6 +21,7 @@ from app.agent.router import route
 from app.agent.state import AgentState, as_model, as_models
 from app.agent.tools.deps import ToolDeps
 from app.agent.tools.registry import WRITE_TOOLS, build_tools
+from app.agent.tools.summaries import vnd
 from app.cache import CachedAnswer
 from app.inference import run_model
 from app.prompts import AGENT_SYSTEM, CHITCHAT_SYSTEM, PROMPT_VERSION, SYS_CANARY
@@ -135,7 +136,7 @@ def profile_text(profile: dict | None) -> str:
     if profile.get("preferred_provinces"):
         parts.append("khu vực ưa thích: " + ", ".join(profile["preferred_provinces"]))
     if profile.get("budget_per_night"):
-        parts.append(f"ngân sách khoảng {profile['budget_per_night']:,}đ/đêm".replace(",", "."))
+        parts.append(f"ngân sách khoảng {vnd(profile['budget_per_night'])}/đêm")
     if profile.get("usual_guests"):
         parts.append(f"thường đi {profile['usual_guests']} người")
     if profile.get("notes"):
@@ -316,11 +317,17 @@ def clean_tool_calls(reply: BaseMessage) -> BaseMessage:
     return reply.model_copy(update={"tool_calls": [{**tc, "args": _strip_invisible(tc["args"])} for tc in calls]})
 
 
+def message_text(m: BaseMessage) -> str:
+    """The text of a message. Some providers send content as a list of parts ({"type": "text", "text": ...})."""
+    if isinstance(m.content, str):
+        return m.content
+    return "".join(part.get("text", "") for part in m.content if isinstance(part, dict))
+
+
 def _keep_id(reply: BaseMessage) -> AIMessage:
     """Plain-text AIMessage with the LLM run's id: langgraph's "messages" stream skips state messages whose id it
     already streamed, so a fresh id would make the reply reach the client twice."""
-    text = reply.content if isinstance(reply.content, str) else "".join(p.get("text", "") for p in reply.content if isinstance(p, dict))
-    return AIMessage(content=text, id=reply.id)
+    return AIMessage(content=message_text(reply), id=reply.id)
 
 
 def _dialogue(messages: list[BaseMessage]) -> list[BaseMessage]:

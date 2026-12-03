@@ -14,6 +14,7 @@ from app.rag.reranker import Reranker
 from app.rag.retriever import HybridRetriever
 
 API = "/api/v1"
+NO_CHANGES = "LỖI NO_CHANGES: Chưa có thông tin nào cần sửa."
 
 
 @dataclass

@@ -1,5 +1,6 @@
 """One Vietnamese sentence per pending write action, shown on the confirmation card."""
 
+import asyncio
 from datetime import date
 from typing import Any
 
@@ -71,19 +72,26 @@ def _reason(args: dict[str, Any]) -> str:
     return f" (lý do: {args['reason']})" if args.get("reason") else ""
 
 
+async def _total_price(client: BackendClient, args: dict[str, Any]) -> Any:
+    params = {"checkIn": str(args.get("check_in")), "checkOut": str(args.get("check_out"))}
+    r = await client.get(f"{API}/rooms/{args.get('room_id')}/availability", params=params)
+    return r.data.get("totalPrice") if r.ok and isinstance(r.data, dict) else None
+
+
+async def _summarize_create_booking(args: dict[str, Any], client: BackendClient) -> str:
+    # the room name and the price are independent lookups: fetch them at the same time
+    room, total = await asyncio.gather(_room_label(client, args.get("room_id")), _total_price(client, args))
+    s = f"Đặt {room} {_range(args.get('check_in'), args.get('check_out'))} cho {args.get('num_guests')} khách"
+    if total is not None:
+        s += f", tổng {vnd(total)}"
+    if args.get("note"):
+        s += f", ghi chú: {args['note']}"
+    return s[0].upper() + s[1:]
+
+
 async def summarize_action(name: str, args: dict, client: BackendClient) -> str:
     if name == "create_booking":
-        room = await _room_label(client, args.get("room_id"))
-        s = f"Đặt {room} {_range(args.get('check_in'), args.get('check_out'))} cho {args.get('num_guests')} khách"
-        avail = await client.get(
-            f"{API}/rooms/{args.get('room_id')}/availability", params={"checkIn": str(args.get("check_in")), "checkOut": str(args.get("check_out"))}
-        )
-        total = avail.data.get("totalPrice") if avail.ok and isinstance(avail.data, dict) else None
-        if total is not None:
-            s += f", tổng {vnd(total)}"
-        if args.get("note"):
-            s += f", ghi chú: {args['note']}"
-        return s[0].upper() + s[1:]
+        return await _summarize_create_booking(args, client)
     if name == "update_booking":
         parts = []
         if args.get("check_in") or args.get("check_out"):
