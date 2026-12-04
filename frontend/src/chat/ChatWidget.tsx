@@ -1,5 +1,6 @@
 import { FileText, Mountain, PanelRightClose, RotateCcw, SendHorizontal, Wallet, Waves, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useLocation } from 'react-router-dom'
 import DucAvatar from './DucAvatar'
 import { useDuc } from './DucContext'
 import MessageBubble from './MessageBubble'
@@ -53,6 +54,15 @@ export default function ChatWidget() {
       if (lock) document.body.style.overflow = ''
     }
   }, [open, setOpen])
+
+  // On a phone the drawer hides the page: when the guest follows a link (a room card), get out of the way.
+  const { pathname } = useLocation()
+  const lastPath = useRef(pathname)
+  useEffect(() => {
+    if (pathname === lastPath.current) return
+    lastPath.current = pathname
+    if (window.matchMedia?.(SMALL_SCREEN).matches) setOpen(false)
+  }, [pathname, setOpen])
 
   function submit(e?: FormEvent) {
     e?.preventDefault()

@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Route, Routes } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { Link, Route, Routes } from 'react-router-dom'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from '../App'
 import Layout from '../components/Layout'
 import { mockApi, renderWithProviders } from '../test/render'
@@ -30,6 +30,7 @@ function Probe() {
     <>
       <button type="button" onClick={() => ask('Hỏi thứ nhất')}>probe-1</button>
       <button type="button" onClick={() => ask('Đà Lạt 2 người')}>probe-2</button>
+      <Link to="/rooms">go-room</Link>
     </>
   )
 }
@@ -39,6 +40,7 @@ function renderWithProbe() {
     <Routes>
       <Route element={<Layout chat={<ChatWidget />} />}>
         <Route path="/" element={<Probe />} />
+        <Route path="/rooms" element={<p>room page</p>} />
       </Route>
     </Routes>,
   )
@@ -47,7 +49,35 @@ function renderWithProbe() {
 const chatCalls = (spy: ReturnType<typeof mockApi>) =>
   spy.mock.calls.filter(([input, init]) => String(input).endsWith('/ai/chat') && (init?.method ?? 'GET') === 'POST')
 
+const phoneScreen = (matches: boolean) =>
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches, media: query, addEventListener() {}, removeEventListener() {} }))
+
 describe('ChatWidget (Đức)', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('on a phone, following a link (e.g. a room card) closes the full-screen drawer so the page is visible', async () => {
+    phoneScreen(true)
+    mockApi({ 'POST /ai/chat': () => sse(['token', { text: 'Có 2 phòng nè' }], ['done', { threadId: 't9' }]) })
+    renderWithProbe()
+    await userEvent.click(await screen.findByRole('button', { name: 'probe-2' }))
+    await within(screen.getByRole('dialog', { name: 'Trợ lý Đức' })).findByText('Có 2 phòng nè')
+    await userEvent.click(screen.getByRole('link', { name: 'go-room' }))
+    expect(await screen.findByText('room page')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Trợ lý Đức' })).toBeNull()
+    expect(document.body.style.overflow).toBe('')
+  })
+
+  it('on a wide screen, the drawer stays open while the guest browses', async () => {
+    phoneScreen(false)
+    mockApi({ 'POST /ai/chat': () => sse(['token', { text: 'Có 2 phòng nè' }], ['done', { threadId: 't9' }]) })
+    renderWithProbe()
+    await userEvent.click(await screen.findByRole('button', { name: 'probe-2' }))
+    await within(screen.getByRole('dialog', { name: 'Trợ lý Đức' })).findByText('Có 2 phòng nè')
+    await userEvent.click(screen.getByRole('link', { name: 'go-room' }))
+    expect(await screen.findByText('room page')).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Trợ lý Đức' })).toBeInTheDocument()
+  })
+
   it('streams a reply, shows a booking card with "Đặt ngay", and resumes with the clicked answer', async () => {
     const calls: { path: string; body: unknown }[] = []
     mockApi({
