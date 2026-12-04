@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { AMENITY_LABELS, PROVINCES, addDays, formatDate, formatVnd, nightsBetween } from './format'
+import { AMENITY_LABELS, PROVINCES, addDays, formatDate, formatRating, formatVnd, nightsBetween } from './format'
 
 describe('format', () => {
+  it('formats ratings with one decimal and a comma', () => {
+    expect(formatRating(4.5)).toBe('4,5')
+    expect(formatRating(5)).toBe('5,0')
+    expect(formatRating(4.25)).toBe('4,3')
+  })
+
   it('formats VND with dot separators', () => {
     expect(formatVnd(1400000)).toBe('1.400.000đ')
     expect(formatVnd(0)).toBe('0đ')

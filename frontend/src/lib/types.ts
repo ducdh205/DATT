@@ -37,6 +37,9 @@ export type RoomSearchItem = {
   homestay: HomestaySummary
   nights?: number
   totalPrice?: number
+  coverImage?: string | null
+  rating?: number | null
+  reviewCount?: number
 }
 
 export type Room = {
@@ -51,6 +54,7 @@ export type Room = {
   description: string
   status: 'active' | 'inactive'
   amenities?: { code: AmenityCode; name: string }[] | AmenityCode[]
+  images?: { id: number; url: string; sortOrder: number }[]
 }
 
 export type Homestay = {
@@ -67,6 +71,8 @@ export type Homestay = {
   checkOutTime?: string
   status: string
   rooms?: Room[]
+  rating?: number | null
+  reviewCount?: number
 }
 
 export type BookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'rejected'
@@ -84,7 +90,7 @@ export type Booking = {
   note?: string | null
   statusReason?: string | null
   createdAt: string
-  room?: { id: number; name: string; homestay?: HomestaySummary }
+  room?: { id: number; name: string; homestay?: HomestaySummary; coverImage?: string | null }
   guest?: { id: number; name: string; email: string }
 }
 

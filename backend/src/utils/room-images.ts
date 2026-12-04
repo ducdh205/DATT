@@ -30,8 +30,8 @@ export const ROOM_IMAGE_POOL = {
     u('1555921015-5532091f6026'), // old street
     u('1559592413-7cec4d0cae2b'),
     u('1504214208698-ea1916a2195a'),
-    u('1570366583862-f91883984fde'),
-    u('1540611025311-01df3cef54b5'),
+    u('1701397955118-79059690ef50'), // Hội An street
+    u('1775795640743-9bf3ba65c9e9'), // Hội An street with flowers
   ],
   generic: [
     u('1505693416388-ac5ce068fe85'),

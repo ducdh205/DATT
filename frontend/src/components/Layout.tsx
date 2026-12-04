@@ -1,33 +1,45 @@
+import { BookOpen, CalendarCheck, ClipboardCheck, Compass, Inbox, MessagesSquare, BedDouble, ShieldCheck, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { cx } from '../lib/cx'
+import { DESTINATIONS } from '../lib/destinations'
 import type { Role } from '../lib/types'
 import { Button } from './ui'
 
-const NAV: { to: string; label: string; roles: (Role | 'anon')[] }[] = [
-  { to: '/', label: 'Tìm phòng', roles: ['anon', 'guest', 'host', 'admin'] },
-  { to: '/bookings', label: 'Đơn của tôi', roles: ['guest'] },
-  { to: '/host/rooms', label: 'Phòng', roles: ['host'] },
-  { to: '/host/bookings', label: 'Đơn đặt', roles: ['host'] },
-  { to: '/host/approvals', label: 'Yêu cầu duyệt', roles: ['host'] },
-  { to: '/admin/approvals', label: 'Duyệt', roles: ['admin'] },
-  { to: '/admin/chat-logs', label: 'Log hội thoại', roles: ['admin'] },
-  { to: '/admin/knowledge', label: 'Tài liệu', roles: ['admin'] },
+const NAV: { to: string; label: string; icon: LucideIcon; roles: (Role | 'anon')[] }[] = [
+  { to: '/', label: 'Tìm phòng', icon: Compass, roles: ['anon', 'guest', 'host', 'admin'] },
+  { to: '/bookings', label: 'Đơn của tôi', icon: CalendarCheck, roles: ['guest'] },
+  { to: '/host/rooms', label: 'Phòng', icon: BedDouble, roles: ['host'] },
+  { to: '/host/bookings', label: 'Đơn đặt', icon: Inbox, roles: ['host'] },
+  { to: '/host/approvals', label: 'Yêu cầu duyệt', icon: ClipboardCheck, roles: ['host'] },
+  { to: '/admin/approvals', label: 'Duyệt', icon: ShieldCheck, roles: ['admin'] },
+  { to: '/admin/chat-logs', label: 'Log hội thoại', icon: MessagesSquare, roles: ['admin'] },
+  { to: '/admin/knowledge', label: 'Tài liệu', icon: BookOpen, roles: ['admin'] },
 ]
 
-/** Shell for every route; `chat` is the floating assistant widget, shown on all pages. */
+const YEAR = new Date().getFullYear()
+
+export function Logo({ light = false }: { light?: boolean }) {
+  return (
+    <span className={cx('font-display text-xl font-bold tracking-tight', light ? 'text-white' : 'text-navy-900')}>
+      Homestay <span className={light ? 'text-mist-300' : 'text-ocean-500'}>Việt</span>
+    </span>
+  )
+}
+
+/** Shell for every route; `chat` is the assistant (Đức), shown on all pages. */
 export default function Layout({ chat }: { chat?: ReactNode }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const who = user?.role ?? 'anon'
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+      <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3">
-          <NavLink to="/" className="text-lg font-bold text-teal-800">
-            Homestay<span className="text-amber-600">Việt</span>
+          <NavLink to="/" aria-label="Trang chủ Homestay Việt">
+            <Logo />
           </NavLink>
           <nav className="flex flex-1 flex-wrap gap-1">
             {NAV.filter((n) => n.roles.includes(who)).map((n) => (
@@ -35,15 +47,21 @@ export default function Layout({ chat }: { chat?: ReactNode }) {
                 key={n.to}
                 to={n.to}
                 end={n.to === '/'}
-                className={({ isActive }) => cx('rounded-lg px-3 py-1.5 text-sm', isActive ? 'bg-teal-50 font-medium text-teal-800' : 'text-slate-600 hover:bg-slate-100')}
+                className={({ isActive }) =>
+                  cx('inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm', isActive ? 'bg-mist-100 font-semibold text-navy-900' : 'text-muted hover:bg-mist-100 hover:text-navy-900')
+                }
               >
+                <n.icon aria-hidden className="size-4" strokeWidth={1.8} />
                 {n.label}
               </NavLink>
             ))}
           </nav>
           {user ? (
             <div className="flex items-center gap-3 text-sm">
-              <span className="text-slate-700" data-testid="current-user">
+              <span className="flex items-center gap-2 text-ink" data-testid="current-user">
+                <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-navy-900 text-xs font-bold text-white">
+                  {user.name.trim().charAt(0).toUpperCase()}
+                </span>
                 {user.name}
               </span>
               <Button
@@ -66,9 +84,30 @@ export default function Layout({ chat }: { chat?: ReactNode }) {
           )}
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
         <Outlet />
       </main>
+      <footer className="mt-12 bg-navy-900 text-mist-300">
+        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm sm:grid-cols-3">
+          <div className="space-y-2">
+            <Logo light />
+            <p>Homestay chọn lọc tại 8 điểm đến, cùng trợ lý Đức tìm và đặt phòng giúp bạn.</p>
+          </div>
+          <div>
+            <p className="mb-2 font-semibold text-white">Điểm đến</p>
+            <ul className="grid grid-cols-2 gap-1">
+              {DESTINATIONS.map((d) => (
+                <li key={d.province}>
+                  <Link to={`/?province=${encodeURIComponent(d.province)}`} className="hover:text-white">
+                    {d.province}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="self-end text-xs text-faint sm:text-right">Ảnh minh họa: Unsplash · © {YEAR} Homestay Việt</p>
+        </div>
+      </footer>
       {chat}
     </div>
   )

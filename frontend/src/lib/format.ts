@@ -11,6 +11,11 @@ export function formatVnd(n: number | string | null | undefined): string {
 }
 
 /** 'YYYY-MM-DD' or an ISO datetime → 'dd/mm/yyyy' (the date part as written, no timezone shift). */
+/** Average rating with one decimal and a Vietnamese decimal comma: 4.5 → "4,5". */
+export function formatRating(r: number): string {
+  return (Math.round(r * 10) / 10).toFixed(1).replace('.', ',')
+}
+
 export function formatDate(iso: string): string {
   const [y, m, d] = iso.slice(0, 10).split('-')
   return `${d}/${m}/${y}`
