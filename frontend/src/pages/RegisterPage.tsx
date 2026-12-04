@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth, type RegisterInput } from '../auth/AuthContext'
-import { Alert, Button, Card, Field, Input, Select } from '../components/ui'
+import { Alert, Button, Field, Input, Select } from '../components/ui'
+import AuthShell from '../components/AuthShell'
 import { errorMessage } from '../lib/api'
 import { homeFor } from '../lib/routes'
 
@@ -28,9 +29,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-sm py-10">
-      <Card>
-        <h1 className="mb-4 text-xl font-semibold">Tạo tài khoản</h1>
+    <AuthShell title="Tạo tài khoản">
         <form onSubmit={submit} aria-label="Đăng ký" className="space-y-4">
           <Field label="Họ tên">
             <Input required maxLength={100} value={form.name} onChange={set('name')} />
@@ -55,13 +54,12 @@ export default function RegisterPage() {
             {busy ? 'Đang tạo...' : 'Đăng ký'}
           </Button>
         </form>
-        <p className="mt-4 text-sm text-slate-600">
+        <p className="mt-6 text-sm text-muted">
           Đã có tài khoản?{' '}
-          <Link to="/login" className="font-medium text-teal-700 hover:underline">
+          <Link to="/login" className="font-semibold text-ocean-500 hover:underline">
             Đăng nhập
           </Link>
         </p>
-      </Card>
-    </div>
+    </AuthShell>
   )
 }

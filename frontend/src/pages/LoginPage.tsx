@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
-import { Alert, Button, Card, Field, Input } from '../components/ui'
+import { Alert, Button, Field, Input } from '../components/ui'
+import AuthShell from '../components/AuthShell'
 import { errorMessage } from '../lib/api'
 import { homeFor } from '../lib/routes'
 
@@ -29,9 +30,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-sm py-10">
-      <Card>
-        <h1 className="mb-4 text-xl font-semibold">Đăng nhập</h1>
+    <AuthShell title="Đăng nhập">
         <form onSubmit={submit} aria-label="Đăng nhập" className="space-y-4">
           <Field label="Email">
             <Input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -44,13 +43,12 @@ export default function LoginPage() {
             {busy ? 'Đang đăng nhập...' : 'Đăng nhập'}
           </Button>
         </form>
-        <p className="mt-4 text-sm text-slate-600">
+        <p className="mt-6 text-sm text-muted">
           Chưa có tài khoản?{' '}
-          <Link to="/register" className="font-medium text-teal-700 hover:underline">
+          <Link to="/register" className="font-semibold text-ocean-500 hover:underline">
             Đăng ký
           </Link>
         </p>
-      </Card>
-    </div>
+    </AuthShell>
   )
 }

@@ -35,7 +35,7 @@ export default function ChatLogsPage() {
       <PageTitle
         actions={
           <div className="flex gap-2">
-            <label className="flex items-center gap-2 text-sm text-slate-600">
+            <label className="flex items-center gap-2 text-sm text-muted">
               Phản hồi
               <Select
                 aria-label="Phản hồi"
@@ -48,7 +48,7 @@ export default function ChatLogsPage() {
                 <option value="-1">👎</option>
               </Select>
             </label>
-            <label className="flex items-center gap-2 text-sm text-slate-600">
+            <label className="flex items-center gap-2 text-sm text-muted">
               Intent
               <Select
                 aria-label="Intent"
@@ -71,7 +71,7 @@ export default function ChatLogsPage() {
       {logs.data && (
         <Card className="overflow-x-auto p-0">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+            <thead className="border-b border-line bg-canvas text-xs uppercase text-muted">
               <tr>
                 <th className="px-3 py-2">Thời gian</th>
                 <th className="px-3 py-2">Intent</th>
@@ -83,16 +83,16 @@ export default function ChatLogsPage() {
                 <th className="px-3 py-2">Phản hồi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-mist-100">
               {logs.data.data.map((l) => (
-                <tr key={l.id} onClick={() => setOpen(l)} className="cursor-pointer align-top hover:bg-slate-50">
-                  <td className="whitespace-nowrap px-3 py-2 text-slate-500">{formatDateTime(l.createdAt)}</td>
+                <tr key={l.id} onClick={() => setOpen(l)} className="cursor-pointer align-top hover:bg-canvas">
+                  <td className="whitespace-nowrap px-3 py-2 text-muted">{formatDateTime(l.createdAt)}</td>
                   <td className="px-3 py-2">
                     <Badge>{l.intent}</Badge>
                   </td>
                   <td className="max-w-xs px-3 py-2">{clip(l.userMessage, 80)}</td>
-                  <td className="max-w-sm px-3 py-2 text-slate-600">{clip(l.answer, 100)}</td>
-                  <td className="px-3 py-2 text-xs text-slate-500">{l.toolsCalled?.join(', ')}</td>
+                  <td className="max-w-sm px-3 py-2 text-muted">{clip(l.answer, 100)}</td>
+                  <td className="px-3 py-2 text-xs text-muted">{l.toolsCalled?.join(', ')}</td>
                   <td className="whitespace-nowrap px-3 py-2 text-right">{(l.latencyMs / 1000).toFixed(1)}s</td>
                   <td className="px-3 py-2">{l.cached ? '✓' : ''}</td>
                   <td className="px-3 py-2">{FEEDBACK_ICON[String(l.feedback)] ?? ''}</td>
@@ -100,7 +100,7 @@ export default function ChatLogsPage() {
               ))}
               {logs.data.data.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-3 py-6 text-center text-slate-500">
+                  <td colSpan={8} className="px-3 py-6 text-center text-muted">
                     Không có log nào.
                   </td>
                 </tr>
@@ -140,34 +140,34 @@ function ChatLogDetail({ log, onClose }: { log: ChatLog; onClose: () => void }) 
           </Button>
         </div>
         <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1 text-sm">
-          <dt className="text-slate-500">Thời gian</dt>
+          <dt className="text-muted">Thời gian</dt>
           <dd>{formatDateTime(log.createdAt)}</dd>
-          <dt className="text-slate-500">Thread</dt>
+          <dt className="text-muted">Thread</dt>
           <dd className="font-mono text-xs">{log.threadId}</dd>
-          <dt className="text-slate-500">Người dùng</dt>
+          <dt className="text-muted">Người dùng</dt>
           <dd>
             {log.role}
             {log.userId ? ` #${log.userId}` : ''}
           </dd>
-          <dt className="text-slate-500">Intent</dt>
+          <dt className="text-muted">Intent</dt>
           <dd>{log.intent}</dd>
-          <dt className="text-slate-500">Tool</dt>
+          <dt className="text-muted">Tool</dt>
           <dd>{log.toolsCalled?.join(', ') || '—'}</dd>
-          <dt className="text-slate-500">Độ trễ</dt>
+          <dt className="text-muted">Độ trễ</dt>
           <dd>
             {log.latencyMs} ms{log.firstTokenMs != null ? ` (token đầu ${log.firstTokenMs} ms)` : ''}
           </dd>
-          <dt className="text-slate-500">Token</dt>
+          <dt className="text-muted">Token</dt>
           <dd>
             vào {log.tokensIn ?? '—'} / ra {log.tokensOut ?? '—'}
           </dd>
-          <dt className="text-slate-500">Cache</dt>
+          <dt className="text-muted">Cache</dt>
           <dd>{log.cached ? 'có' : 'không'}</dd>
         </dl>
-        <h3 className="mt-4 text-sm font-medium text-slate-700">Câu hỏi</h3>
-        <p className="whitespace-pre-wrap rounded bg-slate-50 p-2 text-sm">{log.userMessage}</p>
-        <h3 className="mt-3 text-sm font-medium text-slate-700">Câu trả lời</h3>
-        <p className="whitespace-pre-wrap rounded bg-slate-50 p-2 text-sm">{log.answer}</p>
+        <h3 className="mt-4 text-sm font-medium text-ink">Câu hỏi</h3>
+        <p className="whitespace-pre-wrap rounded bg-canvas p-2 text-sm">{log.userMessage}</p>
+        <h3 className="mt-3 text-sm font-medium text-ink">Câu trả lời</h3>
+        <p className="whitespace-pre-wrap rounded bg-canvas p-2 text-sm">{log.answer}</p>
       </div>
     </div>
   )
