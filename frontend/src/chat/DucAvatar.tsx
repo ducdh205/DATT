@@ -53,10 +53,10 @@ function Face({ mood }: { mood: DucMood }) {
   }
 }
 
-type Props = { mood?: DucMood; size?: number; animated?: boolean; decorative?: boolean; className?: string }
+type Props = { mood?: DucMood; size?: number; animated?: boolean; decorative?: boolean; className?: string; testId?: string }
 
 /** Đức, the assistant: a young guide in a silver nón lá over a deep-sea background. Original artwork. */
-export default function DucAvatar({ mood = 'greet', size = 40, animated = false, decorative = false, className }: Props) {
+export default function DucAvatar({ mood = 'greet', size = 40, animated = false, decorative = false, className, testId }: Props) {
   const id = useId().replace(/:/g, '')
   const [bg, hat, shirt, clip] = ['bg', 'hat', 'shirt', 'clip'].map((k) => `duc-${k}-${id}`)
   const a11y = decorative ? { 'aria-hidden': true as const } : { role: 'img', 'aria-label': 'Đức' }
@@ -64,6 +64,7 @@ export default function DucAvatar({ mood = 'greet', size = 40, animated = false,
     <svg
       {...a11y}
       data-mood={mood}
+      data-testid={testId}
       width={size}
       height={size}
       viewBox="0 0 120 120"
