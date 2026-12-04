@@ -50,7 +50,7 @@ export default function HostBookingsPage() {
       </PageTitle>
       {error && <PageAlert>{error}</PageAlert>}
       <QueryStatus query={list} />
-      {list.data && list.data.data.length === 0 && <p className="text-slate-600">Không có đơn nào.</p>}
+      {list.data && list.data.data.length === 0 && <p className="text-muted">Không có đơn nào.</p>}
       <div className="space-y-3">
         {list.data?.data.map((b) => (
           <Card key={b.id} className="flex flex-wrap items-start justify-between gap-4">
@@ -63,19 +63,19 @@ export default function HostBookingsPage() {
                 {b.room?.name}
                 {b.room?.homestay ? ` · ${b.room.homestay.name}` : ''}
               </p>
-              <p className="text-slate-600">
+              <p className="text-muted">
                 {formatDate(b.checkIn)} → {formatDate(b.checkOut)} · {b.numGuests} khách
               </p>
               {b.guest && (
-                <p className="text-slate-600">
+                <p className="text-muted">
                   Khách: {b.guest.name} ({b.guest.email})
                 </p>
               )}
-              {b.note && <p className="text-slate-500">Ghi chú: {b.note}</p>}
-              {b.statusReason && <p className="text-slate-500">Lý do: {b.statusReason}</p>}
+              {b.note && <p className="text-muted">Ghi chú: {b.note}</p>}
+              {b.statusReason && <p className="text-muted">Lý do: {b.statusReason}</p>}
             </div>
             <div className="flex flex-col items-end gap-2">
-              <span className="text-lg font-semibold text-teal-800">{formatVnd(b.totalPrice)}</span>
+              <span className="text-lg font-semibold text-navy-900">{formatVnd(b.totalPrice)}</span>
               {b.status === 'pending' && (
                 <div className="flex gap-2">
                   <Button disabled={act.isPending} onClick={() => act.mutate({ id: b.id, action: 'confirm' })}>

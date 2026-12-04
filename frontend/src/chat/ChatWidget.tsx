@@ -1,19 +1,68 @@
+import { FileText, Mountain, PanelRightClose, RotateCcw, SendHorizontal, Wallet, Waves, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useLocation } from 'react-router-dom'
+import DucAvatar from './DucAvatar'
+import { useDuc } from './DucContext'
 import MessageBubble from './MessageBubble'
 import { useChat } from './useChat'
 
-const SUGGESTIONS = ['Chính sách hủy của homestay ở Đà Lạt thế nào?', 'Tìm phòng 2 người ở Sa Pa cuối tuần này', 'Homestay nào ở Hội An có hồ bơi?']
+const SUGGESTIONS: { icon: LucideIcon; label: string; text: string }[] = [
+  { icon: Mountain, label: 'Đà Lạt cuối tuần', text: 'Tìm phòng 2 người ở Đà Lạt cuối tuần này' },
+  { icon: Waves, label: 'Biển, có hồ bơi', text: 'Homestay nào gần biển có hồ bơi?' },
+  { icon: Wallet, label: 'Dưới 1 triệu/đêm', text: 'Gợi ý homestay dưới 1 triệu một đêm' },
+  { icon: FileText, label: 'Chính sách hủy', text: 'Chính sách hủy của homestay ở Đà Lạt thế nào?' },
+]
 
+const SMALL_SCREEN = '(max-width: 639px)'
+
+/** Đức: the "Hỏi Đức" launcher and the right-side chat drawer. */
 export default function ChatWidget() {
   const chat = useChat()
-  const [open, setOpen] = useState(false)
+  const { open, setOpen, pending, takePending } = useDuc()
+  const { send, streaming, loading } = chat
   const [draft, setDraft] = useState('')
   const listRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
     const el = listRef.current
     if (el) el.scrollTop = el.scrollHeight
   }, [chat.messages, open])
+
+  // A question from ask(): send it once the saved history has loaded (loading it replaces the messages);
+  // if Đức is still answering, leave it in the message box rather than dropping it.
+  useEffect(() => {
+    if (!pending || loading) return
+    const q = takePending()
+    if (!q) return
+    if (streaming) setDraft(q)
+    else send(q)
+  }, [pending, loading, streaming, send, takePending])
+
+  useEffect(() => {
+    if (!open) return
+    inputRef.current?.focus()
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    // On a phone the drawer covers the page: stop the page behind from scrolling.
+    const lock = window.matchMedia?.(SMALL_SCREEN).matches
+    if (lock) document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      if (lock) document.body.style.overflow = ''
+    }
+  }, [open, setOpen])
+
+  // On a phone the drawer hides the page: when the guest follows a link (a room card), get out of the way.
+  const { pathname } = useLocation()
+  const lastPath = useRef(pathname)
+  useEffect(() => {
+    if (pathname === lastPath.current) return
+    lastPath.current = pathname
+    if (window.matchMedia?.(SMALL_SCREEN).matches) setOpen(false)
+  }, [pathname, setOpen])
 
   function submit(e?: FormEvent) {
     e?.preventDefault()
@@ -34,48 +83,70 @@ export default function ChatWidget() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-teal-700 px-4 py-3 text-sm font-medium text-white shadow-lg hover:bg-teal-800"
+        className="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 rounded-full bg-navy-900 py-1.5 pl-1.5 pr-5 text-left text-white shadow-[0_10px_26px_rgba(11,42,91,0.35)] transition-transform hover:-translate-y-0.5"
       >
-        <span aria-hidden>💬</span> Hỏi trợ lý
+        <DucAvatar decorative animated size={40} />
+        <span className="leading-tight">
+          <span className="block text-sm font-semibold">Hỏi Đức</span>
+          <span className="block text-[11px] text-mist-300">Tìm & đặt phòng giúp bạn</span>
+        </span>
       </button>
     )
   }
 
-  const lastId = chat.messages[chat.messages.length - 1]?.id
+  const last = chat.messages.length - 1
   return (
     <section
-      aria-label="Trợ lý ảo"
-      className="fixed bottom-5 right-5 z-40 flex h-[min(640px,calc(100vh-2.5rem))] w-[min(400px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+      role="dialog"
+      aria-label="Trợ lý Đức"
+      className="fixed inset-y-0 right-0 z-50 flex h-dvh w-full animate-[duc-drawer_.25s_ease-out] flex-col bg-canvas shadow-[-20px_0_50px_rgba(11,42,91,0.2)] sm:w-[420px]"
     >
-      <header className="flex items-center gap-2 border-b border-slate-200 bg-teal-700 px-4 py-3 text-white">
+      <header className="flex items-center gap-3 bg-gradient-to-br from-navy-900 to-navy-700 px-4 py-4 text-white">
+        <DucAvatar decorative size={44} />
         <div className="flex-1">
-          <p className="text-sm font-semibold">Trợ lý HomestayViệt</p>
-          <p className="text-[11px] text-teal-100">Hỏi về homestay, tìm và đặt phòng</p>
+          <p className="flex items-center gap-2 font-display text-lg font-bold">
+            Đức <span aria-label="Đang trực tuyến" className="inline-block size-2 rounded-full bg-emerald-400" />
+          </p>
+          <p className="text-xs text-mist-300">Hướng dẫn viên du lịch của bạn</p>
         </div>
-        <button type="button" onClick={chat.newThread} className="rounded px-2 py-1 text-xs hover:bg-teal-800" disabled={chat.streaming}>
-          Cuộc trò chuyện mới
+        <button type="button" aria-label="Cuộc trò chuyện mới" title="Cuộc trò chuyện mới" onClick={chat.newThread} disabled={chat.streaming} className="rounded-lg p-2 hover:bg-white/10 disabled:opacity-50">
+          <RotateCcw aria-hidden className="size-4" strokeWidth={1.8} />
         </button>
-        <button type="button" aria-label="Đóng trợ lý" onClick={() => setOpen(false)} className="rounded px-2 py-1 hover:bg-teal-800">
-          ✕
+        <button type="button" aria-label="Đóng trợ lý" title="Đóng" onClick={() => setOpen(false)} className="rounded-lg p-2 hover:bg-white/10">
+          <PanelRightClose aria-hidden className="size-5" strokeWidth={1.8} />
         </button>
       </header>
 
-      <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-3 py-4" aria-live="polite">
+      <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
         {chat.messages.length === 0 && (
-          <div className="space-y-2 text-sm text-slate-600">
-            <p>Xin chào! Mình có thể giúp bạn tìm hiểu homestay, tìm phòng trống và đặt phòng.</p>
-            {SUGGESTIONS.map((s) => (
-              <button key={s} type="button" onClick={() => chat.send(s)} className="block w-full rounded-lg border border-slate-200 px-3 py-2 text-left hover:bg-slate-50">
-                {s}
-              </button>
-            ))}
+          <div className="space-y-3">
+            <div className="flex items-start gap-2">
+              <DucAvatar decorative animated size={28} />
+              <p className="rounded-2xl rounded-tl-sm border border-line bg-white px-3 py-2 text-sm">
+                Chào bạn, mình là <b>Đức</b>! Mình tìm phòng, so sánh giá, giải thích chính sách và đặt phòng giúp bạn. Bạn muốn đi đâu nè?
+              </p>
+            </div>
+            <div role="group" aria-label="Gợi ý" className="flex flex-wrap gap-2 pl-9">
+              {SUGGESTIONS.map((s) => (
+                <button
+                  key={s.label}
+                  type="button"
+                  onClick={() => chat.send(s.text)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-silver-200 bg-white px-3 py-1.5 text-xs font-medium text-navy-900 hover:border-ocean-500 hover:bg-mist-100"
+                >
+                  <s.icon aria-hidden className="size-3.5" strokeWidth={1.8} />
+                  {s.label}
+                </button>
+              ))}
+            </div>
           </div>
         )}
-        {chat.messages.map((m) => (
+        {chat.messages.map((m, i) => (
           <MessageBubble
             key={m.id}
             msg={m}
-            live={chat.streaming && m.id === lastId}
+            prev={chat.messages[i - 1]}
+            live={chat.streaming && i === last}
             busy={chat.streaming}
             onConfirm={chat.confirm}
             onRate={(rating) => m.logId != null && chat.rate(m.id, m.logId, rating)}
@@ -83,24 +154,24 @@ export default function ChatWidget() {
         ))}
       </div>
 
-      <form onSubmit={submit} className="flex items-end gap-2 border-t border-slate-200 p-3">
-        <textarea
-          aria-label="Tin nhắn"
-          rows={1}
-          maxLength={2000}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={onKey}
-          placeholder="Nhập câu hỏi..."
-          className="max-h-32 flex-1 resize-none rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
-        />
-        <button
-          type="submit"
-          disabled={chat.streaming || !draft.trim()}
-          className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-50"
-        >
-          Gửi
-        </button>
+      <form onSubmit={submit} className="border-t border-line bg-white px-4 pb-4 pt-3">
+        <div className="flex items-end gap-2 rounded-2xl border border-silver-200 bg-white px-3 py-2 focus-within:border-ocean-500 focus-within:ring-2 focus-within:ring-ocean-500/20">
+          <textarea
+            ref={inputRef}
+            aria-label="Tin nhắn"
+            rows={1}
+            maxLength={2000}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={onKey}
+            placeholder="Nhắn cho Đức…"
+            className="max-h-32 flex-1 resize-none bg-transparent py-1 text-sm text-ink placeholder:text-faint focus:outline-none"
+          />
+          <button type="submit" aria-label="Gửi" disabled={chat.streaming || !draft.trim()} className="rounded-xl bg-navy-900 p-2 text-white hover:bg-navy-700 disabled:opacity-40">
+            <SendHorizontal aria-hidden className="size-4" strokeWidth={1.8} />
+          </button>
+        </div>
+        <p className="mt-2 text-center text-[11px] text-faint">Đức có thể nhầm, hãy kiểm tra lại trước khi đặt.</p>
       </form>
     </section>
   )

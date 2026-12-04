@@ -8,6 +8,7 @@ export const bookingInclude = {
       name: true,
       homestayId: true,
       capacity: true,
+      images: { orderBy: { sortOrder: 'asc' }, take: 1, select: { url: true } },
       homestay: { select: { id: true, name: true, province: true, hostId: true, cancellationPolicy: true } },
     },
   },
@@ -20,5 +21,6 @@ export const ACTIVE_STATUSES: BookingStatus[] = ['pending', 'confirmed'];
 
 /** API shape of a booking: DATE columns as 'YYYY-MM-DD'. */
 export function serializeBooking(b: BookingWithRoom) {
-  return { ...b, checkIn: toDateString(b.checkIn), checkOut: toDateString(b.checkOut) };
+  const { images, ...room } = b.room;
+  return { ...b, room: { ...room, coverImage: images[0]?.url ?? null }, checkIn: toDateString(b.checkIn), checkOut: toDateString(b.checkOut) };
 }

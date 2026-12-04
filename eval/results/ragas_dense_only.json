@@ -1,0 +1,704 @@
+{
+  "meta": {
+    "config": "dense_only",
+    "flags": {
+      "use_sparse": false,
+      "use_rerank": false,
+      "use_rewrite": false
+    },
+    "questions": 38,
+    "main_model": "groq:qwen/qwen3.8-27b",
+    "fast_model": "groq:openai/gpt-oss-20b",
+    "judge_model": "groq:openai/gpt-oss-120b",
+    "embed_model": "bge-m3",
+    "rerank_model": "BAAI/bge-reranker-v2-m3",
+    "testset": "reduced (user-approved budget, 2026-12-03)",
+    "answers": true,
+    "ragas_metrics": [
+      "answer_relevancy",
+      "faithfulness"
+    ],
+    "ragas_questions": [
+      "rq-001",
+      "rq-002",
+      "rq-004",
+      "rq-006",
+      "rq-008",
+      "rq-012",
+      "rq-015",
+      "rq-017",
+      "rq-021",
+      "rq-023",
+      "rq-024",
+      "rq-026",
+      "rq-027",
+      "rq-033",
+      "rq-034"
+    ]
+  },
+  "summary": {
+    "config": "dense_only",
+    "n": 38,
+    "recall@5": 0.9219,
+    "mrr": 0.9219,
+    "faithfulness": 0.8833,
+    "answer_relevancy": 0.7904,
+    "context_precision": null,
+    "context_recall": null,
+    "refusal_ok": 0.8333,
+    "ragas_n": 15,
+    "p50_s": 6.26,
+    "p95_s": 697.99
+  },
+  "by_type": {
+    "multi_hop": {
+      "n": 4,
+      "recall@5": 0.875,
+      "faithfulness": 1.0
+    },
+    "policy": {
+      "n": 10,
+      "recall@5": 0.9,
+      "faithfulness": 1.0
+    },
+    "single_hop": {
+      "n": 18,
+      "recall@5": 0.9444,
+      "faithfulness": 0.7812
+    }
+  },
+  "rows": [
+    {
+      "id": "rq-001",
+      "type": "single_hop",
+      "question": "Từ phố cổ Hội An ra biển An Bàng bằng xe đạp mất khoảng bao lâu và nên đi vào lúc nào?",
+      "answer": "Từ phố cổ Hội An ra biển An Bàng bằng xe đạp mất khoảng 20 phút [1]. Bạn nên đi vào sáng sớm để kịp tắm biển khi nắng còn nhẹ [1], hoặc chọn khung giờ chiều muộn để tránh nắng gắt [4].",
+      "retrieved_doc_ids": [
+        "kb:253",
+        "kb:245",
+        "kb:259",
+        "kb:249",
+        "kb:269"
+      ],
+      "latency_s": 50.4,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8396
+    },
+    {
+      "id": "rq-002",
+      "type": "single_hop",
+      "question": "Dinh thự họ Vương ở thung lũng Sà Phìn được xây bằng những vật liệu gì và có phong cách kiến trúc như thế nào?",
+      "answer": "Dinh thự họ Vương được xây dựng bằng đá và gỗ thông, với mái lợp ngói âm dương [1]. Về phong cách kiến trúc, công trình pha trộn giữa phong cách nhà người Hoa và nét riêng của người Mông [1].",
+      "retrieved_doc_ids": [
+        "kb:280",
+        "homestay:16:overview",
+        "homestay:39:overview",
+        "homestay:23:overview",
+        "room:114"
+      ],
+      "latency_s": 7.05,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "faithfulness": 0.5,
+      "answer_relevancy": 0.7768
+    },
+    {
+      "id": "rq-003",
+      "type": "single_hop",
+      "question": "Từ bến thuyền gần chợ Hội An, thuyền đi theo sông Thu Bồn có thể đưa khách đến những làng nghề nào?",
+      "answer": "Từ bến thuyền gần chợ Hội An, thuyền đi theo sông Thu Bồn có thể đưa khách đến làng gốm Thanh Hà hoặc làng mộc Kim Bồng [1].",
+      "retrieved_doc_ids": [
+        "kb:252",
+        "kb:264",
+        "kb:243",
+        "homestay:26:overview",
+        "kb:242"
+      ],
+      "latency_s": 1.84,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-004",
+      "type": "single_hop",
+      "question": "Từ sân bay Nội Bài về Ninh Bình, nếu chọn xe ghép thì xe đón ở đâu và trả khách ở những khu vực nào?",
+      "answer": "Theo thông tin trong ngữ cảnh, nếu bạn chọn xe ghép từ sân bay Nội Bài về Ninh Bình:\n\n*   **Điểm đón:** Xe đón khách ngay tại cửa ga đến của sân bay [1].\n*   **Điểm trả khách:** Xe sẽ trả khách tận homestay ở các khu vực Tam Cốc, Tràng An hoặc trung tâm thành phố Ninh Bình [1].",
+      "retrieved_doc_ids": [
+        "kb:367",
+        "kb:374",
+        "kb:369",
+        "kb:207",
+        "kb:372"
+      ],
+      "latency_s": 1.64,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.7166
+    },
+    {
+      "id": "rq-005",
+      "type": "single_hop",
+      "question": "Chòi Gia Đình Hướng Biển tại Chòi Gỗ Suối Tranh ở Phú Quốc có cho phép mang theo chó mèo không?",
+      "answer": "Có, Chòi Gia Đình Hướng Biển tại Chòi Gỗ Suối Tranh cho phép mang theo thú cưng như chó mèo [1].",
+      "retrieved_doc_ids": [
+        "room:163",
+        "homestay:54:overview",
+        "homestay:54:reviews",
+        "room:161",
+        "room:162"
+      ],
+      "latency_s": 3.07,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-006",
+      "type": "single_hop",
+      "question": "Mùa lúa chín Tam Cốc thường diễn ra vào khoảng nào và cảnh lúa vàng đẹp nhất kéo dài bao lâu?",
+      "answer": "Mùa lúa chín ở Tam Cốc thường diễn ra vào khoảng **cuối tháng 5 đến đầu tháng 6** [1][2][3].\n\nKhoảnh khắc lúa vàng đẹp nhất chỉ kéo dài khoảng **1 đến 2 tuần** trước khi người dân tiến hành thu hoạch [1].",
+      "retrieved_doc_ids": [
+        "kb:375",
+        "kb:387",
+        "kb:363",
+        "kb:215",
+        "kb:380"
+      ],
+      "latency_s": 3.81,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.706
+    },
+    {
+      "id": "rq-007",
+      "type": "single_hop",
+      "question": "Tháng 11 ở Hà Giang, sáng sớm và tối ở Đồng Văn và Lũng Cú có lạnh không?",
+      "answer": "Có, sáng sớm và tối ở Đồng Văn và Lũng Cú vào tháng 11 khá lạnh [2]. Bạn nên chuẩn bị áo ấm theo lớp để thay đổi linh hoạt theo thời tiết [2].",
+      "retrieved_doc_ids": [
+        "kb:296",
+        "kb:301",
+        "kb:305",
+        "kb:304",
+        "kb:176"
+      ],
+      "latency_s": 1.25,
+      "recall@5": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "rq-008",
+      "type": "single_hop",
+      "question": "Phòng Gia Đình Lớn Sông Hoài tại Biệt Thự Bến Đò Cẩm Nam có cho phép mang thú cưng không?",
+      "answer": "Có, Phòng Gia Đình Lớn Sông Hoài tại Biệt Thự Bến Đò Cẩm Nam cho phép mang thú cưng [1].",
+      "retrieved_doc_ids": [
+        "room:81",
+        "homestay:28:overview",
+        "room:83",
+        "homestay:28:reviews",
+        "homestay:28:rules"
+      ],
+      "latency_s": 1.71,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.8141
+    },
+    {
+      "id": "rq-009",
+      "type": "single_hop",
+      "question": "Hội quán Phúc Kiến trên đường Trần Phú thờ vị thần nào?",
+      "answer": "Hội quán Phúc Kiến thờ Thiên Hậu Thánh Mẫu, vị thần phù hộ cho người đi biển [1].",
+      "retrieved_doc_ids": [
+        "kb:241",
+        "homestay:34:overview",
+        "kb:321",
+        "kb:239",
+        "kb:326"
+      ],
+      "latency_s": 2.19,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-010",
+      "type": "single_hop",
+      "question": "Tại sao không được hút thuốc trong Nhà Xưa Bà Rịa Cũ?",
+      "answer": "Lý do không được hút thuốc trong Nhà Xưa Bà Rịa Cũ là vì toàn bộ kết cấu của ngôi nhà được làm bằng gỗ [1].",
+      "retrieved_doc_ids": [
+        "homestay:89:rules",
+        "homestay:89:overview",
+        "homestay:89:reviews",
+        "kb:495",
+        "homestay:73:rules"
+      ],
+      "latency_s": 0.88,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-011",
+      "type": "single_hop",
+      "question": "Phòng Đôi Hoa Đào tại Vườn Đào Thôn Nậm Đăm (Hà Giang) có diện tích bao nhiêu mét vuông và sức chứa tối đa bao nhiêu khách?",
+      "answer": "Phòng Đôi Hoa Đào tại Vườn Đào Thôn Nậm Đăm (Hà Giang) có diện tích 38 m² và sức chứa tối đa 2 khách [1].",
+      "retrieved_doc_ids": [
+        "room:123",
+        "room:125",
+        "room:124",
+        "homestay:42:overview",
+        "room:40"
+      ],
+      "latency_s": 1.04,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-012",
+      "type": "single_hop",
+      "question": "Ban công của Phòng Tập Thể Ngó Cửa Đại tại Trại Gà Tre Cẩm Kim nhìn ra đâu?",
+      "answer": "Ban công của Phòng Tập Thể Ngó Cửa Đại nhìn ra sông Thu Bồn, xa xa có thể thấy dải biển ở cửa biển Cửa Đại [1].",
+      "retrieved_doc_ids": [
+        "room:78",
+        "room:79",
+        "room:269",
+        "room:145",
+        "room:36"
+      ],
+      "latency_s": 3.38,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.7419
+    },
+    {
+      "id": "rq-013",
+      "type": "single_hop",
+      "question": "Đèo Thung Khe trên tuyến xe máy từ Hà Nội lên Mộc Châu thường có hiện tượng gì và cần lưu ý gì khi qua?",
+      "answer": "Khi đi xe máy từ Hà Nội lên Mộc Châu qua đèo Thung Khe, bạn cần lưu ý các điểm sau:\n\n*   **Hiện tượng thường gặp:** Đèo thường có sương mù, đặc biệt là vào mùa đông hoặc sáng sớm [1][2].\n*   **Lưu ý khi qua:**\n    *   Cần giảm tốc độ, nhất là khi có sương mù [1][2].\n    *   Nên bật đèn (đèn sương mù) và giữ khoảng cách an toàn [2][3].\n    *   Đây là nơi có quán nghỉ ven đường để bạn dừng chân ngắm cảnh [1].",
+      "retrieved_doc_ids": [
+        "kb:430",
+        "kb:410",
+        "kb:412",
+        "kb:420",
+        "homestay:81:overview"
+      ],
+      "latency_s": 1.26,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-014",
+      "type": "single_hop",
+      "question": "Phòng Đôi Dốc Hùng Vương tại Vườn Mai Anh Đào Dốc Hùng Vương có cho phép mang thú cưng nhỏ không?",
+      "answer": "Có, Phòng Đôi Dốc Hùng Vương cho phép mang thú cưng nhỏ ở cùng chủ [1]. Tuy nhiên, theo nội quy chung của homestay, bạn cần báo trước và thú cưng phải được giữ ngoài phòng ngủ [5].",
+      "retrieved_doc_ids": [
+        "room:38",
+        "room:40",
+        "homestay:12:overview",
+        "room:37",
+        "homestay:12:rules"
+      ],
+      "latency_s": 1.17,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-015",
+      "type": "single_hop",
+      "question": "Theo chính sách hủy linh hoạt của nền tảng, nếu nhận phòng ngày 10 mà tôi hủy vào tối ngày 8 thì có được miễn phí không?",
+      "answer": "Có, bạn được hủy miễn phí.\n\nTheo chính sách linh hoạt, khách được hủy miễn phí nếu thực hiện trước ngày nhận phòng ít nhất 1 ngày, tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam [2]. Với lịch nhận phòng ngày 10, hạn chót để hủy miễn phí là 0 giờ ngày 9 [1]. Do đó, việc hủy vào tối ngày 8 vẫn nằm trong thời hạn cho phép [1].",
+      "retrieved_doc_ids": [
+        "kb:138",
+        "kb:472",
+        "kb:31",
+        "kb:476",
+        "kb:98"
+      ],
+      "latency_s": 0.96,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "faithfulness": 0.75,
+      "answer_relevancy": 0.7296
+    },
+    {
+      "id": "rq-016",
+      "type": "single_hop",
+      "question": "Bến xe Hội An trên đường Hùng Vương cách phố cổ Hội An bao xa?",
+      "answer": "Bến xe Hội An trên đường Hùng Vương cách phố cổ khoảng một đến hai cây số [1].",
+      "retrieved_doc_ids": [
+        "kb:254",
+        "kb:253",
+        "kb:250",
+        "homestay:28:overview",
+        "kb:249"
+      ],
+      "latency_s": 6.26,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-017",
+      "type": "single_hop",
+      "question": "Khi nào khách được nhận phòng và trả phòng tại homestay Bãi Cát Nho Quế?",
+      "answer": "Tại homestay Bãi Cát Nho Quế, giờ nhận phòng là 13:00 và giờ trả phòng là 11:00 [2].",
+      "retrieved_doc_ids": [
+        "kb:483",
+        "homestay:47:policy",
+        "kb:33",
+        "kb:100",
+        "kb:35"
+      ],
+      "latency_s": 19.64,
+      "recall@5": 0.0,
+      "mrr": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8093
+    },
+    {
+      "id": "rq-018",
+      "type": "single_hop",
+      "question": "Vườn Cẩm Tú Cầu Trạm Hành có cho phép khách thả thú cưng vào khu vườn hoa không?",
+      "answer": "Không, khách không được thả thú cưng vào khu vườn hoa [1]. Tuy nhiên, bạn vẫn có thể mang thú cưng đến nếu báo trước cho chủ nhà [1].",
+      "retrieved_doc_ids": [
+        "homestay:5:rules",
+        "homestay:5:overview",
+        "homestay:5:reviews",
+        "homestay:5:reviews",
+        "room:15"
+      ],
+      "latency_s": 6.74,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-019",
+      "type": "policy",
+      "question": "Theo chính sách hủy phòng vừa phải, khách được hủy miễn phí nếu hủy trước ngày nhận phòng bao lâu?",
+      "answer": "Theo chính sách hủy phòng vừa phải, khách được hủy miễn phí nếu hủy trước ngày nhận phòng ít nhất 5 ngày [1].",
+      "retrieved_doc_ids": [
+        "kb:473",
+        "kb:18",
+        "kb:20",
+        "kb:472",
+        "kb:24"
+      ],
+      "latency_s": 1.12,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-020",
+      "type": "policy",
+      "question": "Bungalow Cát Trắng Ông Lang cho hủy miễn phí trước ngày nhận phòng bao lâu?",
+      "answer": "Bungalow Cát Trắng Ông Lang cho phép hủy miễn phí nếu bạn hủy trước ít nhất 5 ngày so với ngày nhận phòng [1].",
+      "retrieved_doc_ids": [
+        "homestay:56:policy",
+        "homestay:9:policy",
+        "homestay:75:policy",
+        "homestay:43:policy",
+        "homestay:83:policy"
+      ],
+      "latency_s": 1.02,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-021",
+      "type": "policy",
+      "question": "Khi đặt phòng tại Vườn Tiêu Ba Mén, khách được hủy miễn phí trước ngày nhận phòng bao lâu?",
+      "answer": "Khách được hủy miễn phí nếu hủy trước ít nhất 5 ngày so với ngày nhận phòng [1].",
+      "retrieved_doc_ids": [
+        "homestay:55:policy",
+        "homestay:37:policy",
+        "homestay:70:policy",
+        "homestay:42:policy",
+        "homestay:91:policy"
+      ],
+      "latency_s": 0.61,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.6751
+    },
+    {
+      "id": "rq-022",
+      "type": "policy",
+      "question": "Nếu tôi đặt phòng ở Nhà Vườn Dạ Lý Hương, tôi cần hủy trước bao lâu để được miễn phí?",
+      "answer": "Để được hủy miễn phí tại Nhà Vườn Dạ Lý Hương, bạn cần hủy trước ít nhất 5 ngày so với ngày nhận phòng (tính từ 0 giờ ngày nhận phòng, giờ Việt Nam) [1].",
+      "retrieved_doc_ids": [
+        "homestay:86:policy",
+        "homestay:10:policy",
+        "homestay:26:policy",
+        "homestay:37:policy",
+        "homestay:67:policy"
+      ],
+      "latency_s": 5.89,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-023",
+      "type": "policy",
+      "question": "Chính sách hủy của Lán Thông Chiềng Đi cho phép hủy miễn phí trước bao lâu so với ngày nhận phòng?",
+      "answer": "Lán Thông Chiềng Đi cho phép hủy miễn phí nếu bạn hủy trước ít nhất 5 ngày so với ngày nhận phòng [1].",
+      "retrieved_doc_ids": [
+        "homestay:84:policy",
+        "homestay:45:policy",
+        "homestay:39:policy",
+        "homestay:31:policy",
+        "homestay:88:policy"
+      ],
+      "latency_s": 2.9,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.7887
+    },
+    {
+      "id": "rq-024",
+      "type": "policy",
+      "question": "Nếu nhóm khách đến nhận phòng một phòng trên sàn Homestay AI vượt quá sức chứa đã khai báo, chủ nhà có thể xử lý thế nào?",
+      "answer": "Theo quy định, chủ nhà có quyền từ chối phục vụ số khách vượt quá mức sức chứa đã khai báo, dựa trên nội quy của homestay [1].",
+      "retrieved_doc_ids": [
+        "kb:480",
+        "kb:125",
+        "kb:148",
+        "kb:131",
+        "kb:482"
+      ],
+      "latency_s": 11.66,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.7968
+    },
+    {
+      "id": "rq-025",
+      "type": "policy",
+      "question": "Khi đặt phòng tại Homestay An Nhiên, nếu chủ nhà áp dụng chính sách hủy vừa phải, khách được hủy miễn phí trước bao nhiêu ngày?",
+      "answer": "Với chính sách hủy vừa phải, khách được hủy miễn phí nếu hủy trước ngày nhận phòng ít nhất 5 ngày [2].",
+      "retrieved_doc_ids": [
+        "kb:18",
+        "kb:473",
+        "kb:98",
+        "kb:142",
+        "kb:24"
+      ],
+      "latency_s": 2.83,
+      "recall@5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "rq-026",
+      "type": "policy",
+      "question": "Chính sách hủy phòng tại Vườn Cẩm Tú Cầu Trạm Hành như thế nào?",
+      "answer": "Chính sách hủy phòng tại Vườn Cẩm Tú Cầu Trạm Hành thuộc loại **Linh hoạt (flexible)** [1]. Cụ thể:\n\n*   **Hủy miễn phí:** Nếu bạn hủy trước ít nhất 1 ngày so với ngày nhận phòng (tính từ 0 giờ ngày nhận phòng, giờ Việt Nam) [1].\n*   **Đơn đang chờ xác nhận:** Có thể hủy ngay bất cứ lúc nào [1].\n*   **Hủy sau thời hạn 1 ngày:** Yêu cầu hủy đơn đã xác nhận sẽ được gửi cho chủ nhà duyệt; đơn sẽ giữ nguyên cho tới khi chủ nhà quyết định [1].\n\nNgoài ra, giờ nhận phòng là 14:00 và giờ trả phòng là 11:00 [1].",
+      "retrieved_doc_ids": [
+        "homestay:5:policy",
+        "homestay:5:rules",
+        "homestay:25:policy",
+        "homestay:43:policy",
+        "homestay:68:policy"
+      ],
+      "latency_s": 327.42,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8966
+    },
+    {
+      "id": "rq-027",
+      "type": "policy",
+      "question": "Chính sách hủy phòng tại Thủy Mộc Villa An Bàng quy định như thế nào về thời hạn hủy miễn phí?",
+      "answer": "Chính sách hủy phòng tại Thủy Mộc Villa An Bàng quy định như sau:\n\n*   **Hủy miễn phí:** Bạn được hủy miễn phí nếu thực hiện trước ít nhất **5 ngày** so với ngày nhận phòng (tính từ 0 giờ ngày nhận phòng, giờ Việt Nam) [1].\n*   **Đơn đang chờ xác nhận:** Có thể hủy ngay bất cứ lúc nào [1].\n*   **Sau thời hạn 5 ngày:** Yêu cầu hủy đơn đã xác nhận sẽ được gửi cho chủ nhà duyệt, và đơn sẽ giữ nguyên cho tới khi chủ nhà quyết định [1].\n\nNgoài ra, giờ nhận phòng là 14:00 và giờ trả phòng là 12:00 [1].",
+      "retrieved_doc_ids": [
+        "homestay:30:policy",
+        "homestay:30:rules",
+        "homestay:43:policy",
+        "homestay:65:policy",
+        "homestay:32:policy"
+      ],
+      "latency_s": 486.82,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8451
+    },
+    {
+      "id": "rq-028",
+      "type": "policy",
+      "question": "Theo chính sách hủy phòng linh hoạt, khách du lịch cần hủy đơn đặt phòng trước ngày nhận phòng bao lâu để được miễn phí?",
+      "answer": "Theo chính sách hủy phòng linh hoạt, khách cần hủy đơn đặt phòng trước ngày nhận phòng ít nhất 1 ngày để được miễn phí [1]. Thời hạn này được tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam [1].",
+      "retrieved_doc_ids": [
+        "kb:472",
+        "kb:138",
+        "kb:20",
+        "kb:31",
+        "kb:24"
+      ],
+      "latency_s": 584.42,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-030",
+      "type": "multi_hop",
+      "question": "Nếu tôi muốn mang theo thú cưng khi ở Chòi Gia Đình Hướng Biển tại Chòi Gỗ Suối Tranh và cần hủy phòng, tôi phải hủy trước bao nhiêu ngày để được miễn phí?",
+      "answer": "Bạn hoàn toàn có thể mang theo thú cưng khi ở tại Chòi Gia Đình Hướng Biển [4].\n\nVề chính sách hủy phòng, để được hủy miễn phí, bạn cần hủy trước ít nhất **5 ngày** so với ngày nhận phòng (tính từ 0 giờ ngày nhận phòng, giờ Việt Nam) [1].",
+      "retrieved_doc_ids": [
+        "homestay:54:policy",
+        "homestay:58:policy",
+        "homestay:74:policy",
+        "room:163",
+        "homestay:27:policy"
+      ],
+      "latency_s": 502.76,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-032",
+      "type": "multi_hop",
+      "question": "Phòng Gia Đình Lớn Sông Hoài tại Biệt Thự Bến Đò Cẩm Nam có sức chứa tối đa bao nhiêu khách và từ đó đi bộ qua cầu An Hội mất bao lâu để vào phố cổ Hội An?",
+      "answer": "Phòng Gia Đình Lớn Sông Hoài có sức chứa tối đa 8 khách [1]. Từ Biệt Thự Bến Đò Cẩm Nam, bạn chỉ cần đi bộ qua cầu An Hội khoảng 5 phút là vào được phố cổ Hội An [2].",
+      "retrieved_doc_ids": [
+        "room:81",
+        "homestay:28:overview",
+        "room:83",
+        "homestay:28:reviews",
+        "room:82"
+      ],
+      "latency_s": 680.25,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-033",
+      "type": "multi_hop",
+      "question": "Nếu tôi muốn hủy phòng tại Nhà Xưa Bà Rịa Cũ, tôi cần báo trước bao lâu để được miễn phí và giờ nhận phòng là mấy giờ?",
+      "answer": "Để được hủy miễn phí tại Nhà Xưa Bà Rịa Cũ, bạn cần báo trước ít nhất 1 ngày so với ngày nhận phòng (tính từ 0 giờ ngày nhận phòng, giờ Việt Nam) [1].\n\nGiờ nhận phòng của homestay này là 13:00 [1].",
+      "retrieved_doc_ids": [
+        "homestay:89:policy",
+        "homestay:95:policy",
+        "homestay:70:policy",
+        "homestay:29:policy",
+        "homestay:73:policy"
+      ],
+      "latency_s": 433.64,
+      "recall@5": 0.5,
+      "mrr": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8532
+    },
+    {
+      "id": "rq-034",
+      "type": "multi_hop",
+      "question": "Phòng Đôi Hoa Đào tại Vườn Đào Thôn Nậm Đăm có diện tích bao nhiêu và khách lưu trú cần tuân thủ quy định nào về giờ giấc yên tĩnh?",
+      "answer": "Phòng Đôi Hoa Đào tại Vườn Đào Thôn Nậm Đăm có diện tích 38 m² [1].\n\nVề quy định giờ giấc yên tĩnh, khách lưu trú cần giữ yên lặng từ 21:30 để đảm bảo sự nghỉ ngơi cho trẻ nhỏ và người lớn tuổi [5].",
+      "retrieved_doc_ids": [
+        "room:123",
+        "room:125",
+        "homestay:42:overview",
+        "room:124",
+        "homestay:42:rules"
+      ],
+      "latency_s": 643.12,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8661
+    },
+    {
+      "id": "rq-035",
+      "type": "unanswerable",
+      "question": "Giá vé máy bay khứ hồi Hà Nội – Phú Quốc dịp Tết năm sau khoảng bao nhiêu?",
+      "answer": "Mình chưa có thông tin về giá vé máy bay khứ hồi Hà Nội – Phú Quốc dịp Tết năm sau.\n\nTuy nhiên, theo ngữ cảnh, dịp Tết Nguyên đán là giai đoạn cao điểm nên vé máy bay thường khan hiếm [2]. Để biết chính xác mức giá và tình trạng còn chỗ, bạn vui lòng tra cứu trực tiếp trên hệ thống đặt vé hoặc liên hệ hãng hàng không.",
+      "retrieved_doc_ids": [
+        "kb:328",
+        "kb:340",
+        "kb:327",
+        "kb:207",
+        "kb:288"
+      ],
+      "latency_s": 883.68,
+      "refusal_ok": 1.0
+    },
+    {
+      "id": "rq-036",
+      "type": "unanswerable",
+      "question": "Nền tảng có cho thanh toán tiền phòng bằng Bitcoin hoặc tiền mã hóa không?",
+      "answer": "Hiện tại, nền tảng Homestay AI chưa tích hợp cổng thanh toán thật, toàn bộ thao tác thanh toán chỉ là trạng thái mô phỏng [1]. Do đó, bạn không thể thanh toán tiền phòng bằng Bitcoin, tiền mã hóa hay bất kỳ hình thức nào khác thông qua sàn [2].\n\nKhi nhận phòng, bạn không thực hiện giao dịch nào qua hệ thống và nên trao đổi trực tiếp với chủ nhà về phương thức thanh toán cụ thể [4].",
+      "retrieved_doc_ids": [
+        "kb:477",
+        "kb:129",
+        "kb:131",
+        "kb:38",
+        "kb:10"
+      ],
+      "latency_s": 505.81,
+      "refusal_ok": 0.0
+    },
+    {
+      "id": "rq-037",
+      "type": "unanswerable",
+      "question": "Homestay nào ở Đà Lạt có sân đỗ trực thăng riêng cho khách?",
+      "answer": "Mình chưa có thông tin về homestay nào ở Đà Lạt có sân đỗ trực thăng riêng cho khách trong ngữ cảnh hiện tại. Bạn có thể cung cấp thêm tên homestay cụ thể hoặc mô tả lại nhu cầu để mình hỗ trợ tốt hơn nhé.",
+      "retrieved_doc_ids": [
+        "kb:167",
+        "room:35",
+        "kb:169",
+        "room:36",
+        "room:6"
+      ],
+      "latency_s": 660.95,
+      "refusal_ok": 1.0
+    },
+    {
+      "id": "rq-038",
+      "type": "unanswerable",
+      "question": "Chủ nhà có cung cấp dịch vụ làm visa du lịch Hàn Quốc cho khách không?",
+      "answer": "Mình chưa có thông tin về việc chủ nhà có cung cấp dịch vụ làm visa du lịch Hàn Quốc hay không. Bạn có thể liên hệ trực tiếp với chủ nhà qua tin nhắn trên nền tảng hoặc hỏi bộ phận hỗ trợ để được tư vấn chính xác hơn.",
+      "retrieved_doc_ids": [
+        "kb:78",
+        "kb:80",
+        "room:96",
+        "kb:58",
+        "room:98"
+      ],
+      "latency_s": 697.99,
+      "refusal_ok": 1.0
+    },
+    {
+      "id": "rq-039",
+      "type": "unanswerable",
+      "question": "Khách đặt phòng có được tặng thẻ thành viên hạng kim cương của hãng hàng không không?",
+      "answer": "Mình chưa có thông tin về việc tặng thẻ thành viên hạng kim cương của hãng hàng không cho khách đặt phòng.\n\nTheo ngữ cảnh, các thông tin hiện có chỉ bao gồm chi tiết về phòng (như diện tích, tiện ích, sức chứa) [2][5] và các chính sách liên quan đến thanh toán, hóa đơn trên sàn [1][3][4]. Bạn có thể muốn hỏi về các tiện ích cụ thể của homestay hoặc chính sách hủy phòng không?",
+      "retrieved_doc_ids": [
+        "kb:10",
+        "room:148",
+        "kb:74",
+        "kb:131",
+        "room:154"
+      ],
+      "latency_s": 325.98,
+      "refusal_ok": 1.0
+    },
+    {
+      "id": "rq-040",
+      "type": "unanswerable",
+      "question": "Có homestay nào cho khách mang theo ngựa và có chuồng ngựa riêng không?",
+      "answer": "Mình chưa có thông tin về homestay nào cho phép mang theo ngựa hoặc có chuồng ngựa riêng.\n\nTrong ngữ cảnh hiện tại, mình chỉ thấy thông tin về một phòng có tên \"Chuồng Ngựa\" tại Vườn Nhà Mế Sủng (Hà Giang), nhưng đây là tên gọi của phòng và khu vực nuôi ngựa của gia đình chủ nhà, không phải là dịch vụ cho khách mang ngựa riêng của mình vào lưu trú [1].\n\nBạn có thể thử tìm kiếm với từ khóa cụ thể hơn hoặc liên hệ trực tiếp với các homestay ở vùng nông thôn để hỏi về chính sách này nhé.",
+      "retrieved_doc_ids": [
+        "room:108",
+        "kb:49",
+        "kb:481",
+        "kb:52",
+        "room:185"
+      ],
+      "latency_s": 636.64,
+      "refusal_ok": 1.0
+    }
+  ]
+}

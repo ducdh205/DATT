@@ -1,0 +1,649 @@
+{
+  "meta": {
+    "config": "hybrid",
+    "flags": {
+      "use_sparse": true,
+      "use_rerank": false,
+      "use_rewrite": false
+    },
+    "questions": 38,
+    "main_model": "groq:qwen/qwen3.8-27b",
+    "fast_model": "groq:openai/gpt-oss-20b",
+    "judge_model": "groq:openai/gpt-oss-120b",
+    "embed_model": "bge-m3",
+    "rerank_model": "BAAI/bge-reranker-v2-m3",
+    "testset": "reduced (user-approved budget, 2026-12-03)",
+    "answers": false,
+    "ragas_metrics": [],
+    "ragas_questions": []
+  },
+  "summary": {
+    "config": "hybrid",
+    "n": 38,
+    "recall@5": 0.9375,
+    "mrr": 0.8812,
+    "faithfulness": null,
+    "answer_relevancy": null,
+    "context_precision": null,
+    "context_recall": null,
+    "refusal_ok": null,
+    "ragas_n": 0,
+    "p50_s": 0.48,
+    "p95_s": 1.05
+  },
+  "by_type": {
+    "multi_hop": {
+      "n": 4,
+      "recall@5": 0.75,
+      "faithfulness": null
+    },
+    "policy": {
+      "n": 10,
+      "recall@5": 0.9,
+      "faithfulness": null
+    },
+    "single_hop": {
+      "n": 18,
+      "recall@5": 1.0,
+      "faithfulness": null
+    }
+  },
+  "rows": [
+    {
+      "id": "rq-001",
+      "type": "single_hop",
+      "question": "Từ phố cổ Hội An ra biển An Bàng bằng xe đạp mất khoảng bao lâu và nên đi vào lúc nào?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:253",
+        "kb:249",
+        "kb:245",
+        "kb:259",
+        "kb:250"
+      ],
+      "latency_s": 174.05,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-002",
+      "type": "single_hop",
+      "question": "Dinh thự họ Vương ở thung lũng Sà Phìn được xây bằng những vật liệu gì và có phong cách kiến trúc như thế nào?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:280",
+        "kb:365",
+        "homestay:16:overview",
+        "kb:441",
+        "homestay:39:overview"
+      ],
+      "latency_s": 0.76,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-003",
+      "type": "single_hop",
+      "question": "Từ bến thuyền gần chợ Hội An, thuyền đi theo sông Thu Bồn có thể đưa khách đến những làng nghề nào?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:252",
+        "kb:264",
+        "kb:243",
+        "homestay:26:overview",
+        "kb:270"
+      ],
+      "latency_s": 1.05,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-004",
+      "type": "single_hop",
+      "question": "Từ sân bay Nội Bài về Ninh Bình, nếu chọn xe ghép thì xe đón ở đâu và trả khách ở những khu vực nào?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:367",
+        "kb:207",
+        "kb:374",
+        "kb:369",
+        "kb:288"
+      ],
+      "latency_s": 0.74,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-005",
+      "type": "single_hop",
+      "question": "Chòi Gia Đình Hướng Biển tại Chòi Gỗ Suối Tranh ở Phú Quốc có cho phép mang theo chó mèo không?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "homestay:54:overview",
+        "room:163",
+        "homestay:54:reviews",
+        "room:161",
+        "room:162"
+      ],
+      "latency_s": 1.02,
+      "recall@5": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "rq-006",
+      "type": "single_hop",
+      "question": "Mùa lúa chín Tam Cốc thường diễn ra vào khoảng nào và cảnh lúa vàng đẹp nhất kéo dài bao lâu?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:375",
+        "kb:387",
+        "kb:363",
+        "kb:215",
+        "kb:380"
+      ],
+      "latency_s": 0.8,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-007",
+      "type": "single_hop",
+      "question": "Tháng 11 ở Hà Giang, sáng sớm và tối ở Đồng Văn và Lũng Cú có lạnh không?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:301",
+        "kb:303",
+        "kb:296",
+        "kb:305",
+        "kb:304"
+      ],
+      "latency_s": 0.55,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-008",
+      "type": "single_hop",
+      "question": "Phòng Gia Đình Lớn Sông Hoài tại Biệt Thự Bến Đò Cẩm Nam có cho phép mang thú cưng không?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "homestay:28:overview",
+        "room:81",
+        "room:83",
+        "room:84",
+        "homestay:28:reviews"
+      ],
+      "latency_s": 0.78,
+      "recall@5": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "rq-009",
+      "type": "single_hop",
+      "question": "Hội quán Phúc Kiến trên đường Trần Phú thờ vị thần nào?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:241",
+        "homestay:34:overview",
+        "kb:441",
+        "kb:239",
+        "kb:321"
+      ],
+      "latency_s": 0.3,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-010",
+      "type": "single_hop",
+      "question": "Tại sao không được hút thuốc trong Nhà Xưa Bà Rịa Cũ?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "homestay:89:overview",
+        "homestay:89:rules",
+        "homestay:89:reviews",
+        "room:272",
+        "kb:495"
+      ],
+      "latency_s": 0.45,
+      "recall@5": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "rq-011",
+      "type": "single_hop",
+      "question": "Phòng Đôi Hoa Đào tại Vườn Đào Thôn Nậm Đăm (Hà Giang) có diện tích bao nhiêu mét vuông và sức chứa tối đa bao nhiêu khách?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "room:123",
+        "homestay:42:overview",
+        "room:125",
+        "room:124",
+        "homestay:42:reviews"
+      ],
+      "latency_s": 0.8,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-012",
+      "type": "single_hop",
+      "question": "Ban công của Phòng Tập Thể Ngó Cửa Đại tại Trại Gà Tre Cẩm Kim nhìn ra đâu?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "room:78",
+        "room:79",
+        "homestay:27:overview",
+        "room:80",
+        "homestay:27:reviews"
+      ],
+      "latency_s": 0.44,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-013",
+      "type": "single_hop",
+      "question": "Đèo Thung Khe trên tuyến xe máy từ Hà Nội lên Mộc Châu thường có hiện tượng gì và cần lưu ý gì khi qua?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:430",
+        "kb:410",
+        "kb:412",
+        "kb:413",
+        "kb:407"
+      ],
+      "latency_s": 0.44,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-014",
+      "type": "single_hop",
+      "question": "Phòng Đôi Dốc Hùng Vương tại Vườn Mai Anh Đào Dốc Hùng Vương có cho phép mang thú cưng nhỏ không?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "room:38",
+        "homestay:12:overview",
+        "room:40",
+        "room:37",
+        "room:39"
+      ],
+      "latency_s": 0.46,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-015",
+      "type": "single_hop",
+      "question": "Theo chính sách hủy linh hoạt của nền tảng, nếu nhận phòng ngày 10 mà tôi hủy vào tối ngày 8 thì có được miễn phí không?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:138",
+        "kb:472",
+        "kb:476",
+        "kb:31",
+        "kb:20"
+      ],
+      "latency_s": 0.46,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-016",
+      "type": "single_hop",
+      "question": "Bến xe Hội An trên đường Hùng Vương cách phố cổ Hội An bao xa?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:254",
+        "kb:250",
+        "kb:249",
+        "kb:253",
+        "kb:248"
+      ],
+      "latency_s": 0.49,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-017",
+      "type": "single_hop",
+      "question": "Khi nào khách được nhận phòng và trả phòng tại homestay Bãi Cát Nho Quế?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:483",
+        "homestay:47:overview",
+        "homestay:47:policy",
+        "room:140",
+        "homestay:47:rules"
+      ],
+      "latency_s": 0.47,
+      "recall@5": 1.0,
+      "mrr": 0.2
+    },
+    {
+      "id": "rq-018",
+      "type": "single_hop",
+      "question": "Vườn Cẩm Tú Cầu Trạm Hành có cho phép khách thả thú cưng vào khu vườn hoa không?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "homestay:5:overview",
+        "homestay:5:rules",
+        "room:14",
+        "room:15",
+        "homestay:5:reviews"
+      ],
+      "latency_s": 0.57,
+      "recall@5": 1.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "rq-019",
+      "type": "policy",
+      "question": "Theo chính sách hủy phòng vừa phải, khách được hủy miễn phí nếu hủy trước ngày nhận phòng bao lâu?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:473",
+        "kb:18",
+        "kb:474",
+        "kb:20",
+        "kb:472"
+      ],
+      "latency_s": 0.72,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-020",
+      "type": "policy",
+      "question": "Bungalow Cát Trắng Ông Lang cho hủy miễn phí trước ngày nhận phòng bao lâu?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "homestay:56:policy",
+        "homestay:56:overview",
+        "homestay:9:policy",
+        "homestay:56:reviews",
+        "homestay:56:rules"
+      ],
+      "latency_s": 0.63,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-021",
+      "type": "policy",
+      "question": "Khi đặt phòng tại Vườn Tiêu Ba Mén, khách được hủy miễn phí trước ngày nhận phòng bao lâu?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "homestay:55:policy",
+        "homestay:55:overview",
+        "homestay:37:policy",
+        "kb:474",
+        "homestay:55:reviews"
+      ],
+      "latency_s": 0.47,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-022",
+      "type": "policy",
+      "question": "Nếu tôi đặt phòng ở Nhà Vườn Dạ Lý Hương, tôi cần hủy trước bao lâu để được miễn phí?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "homestay:86:policy",
+        "homestay:86:overview",
+        "room:262",
+        "homestay:10:policy",
+        "homestay:86:rules"
+      ],
+      "latency_s": 0.45,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-023",
+      "type": "policy",
+      "question": "Chính sách hủy của Lán Thông Chiềng Đi cho phép hủy miễn phí trước bao lâu so với ngày nhận phòng?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "homestay:84:policy",
+        "homestay:45:policy",
+        "kb:474",
+        "homestay:39:policy",
+        "homestay:84:overview"
+      ],
+      "latency_s": 0.41,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-024",
+      "type": "policy",
+      "question": "Nếu nhóm khách đến nhận phòng một phòng trên sàn Homestay AI vượt quá sức chứa đã khai báo, chủ nhà có thể xử lý thế nào?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:480",
+        "kb:482",
+        "kb:43",
+        "kb:125",
+        "kb:148"
+      ],
+      "latency_s": 0.44,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-025",
+      "type": "policy",
+      "question": "Khi đặt phòng tại Homestay An Nhiên, nếu chủ nhà áp dụng chính sách hủy vừa phải, khách được hủy miễn phí trước bao nhiêu ngày?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:18",
+        "kb:473",
+        "kb:474",
+        "kb:476",
+        "kb:472"
+      ],
+      "latency_s": 0.43,
+      "recall@5": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "rq-026",
+      "type": "policy",
+      "question": "Chính sách hủy phòng tại Vườn Cẩm Tú Cầu Trạm Hành như thế nào?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "homestay:5:policy",
+        "homestay:5:overview",
+        "homestay:5:rules",
+        "room:14",
+        "homestay:5:reviews"
+      ],
+      "latency_s": 0.4,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-027",
+      "type": "policy",
+      "question": "Chính sách hủy phòng tại Thủy Mộc Villa An Bàng quy định như thế nào về thời hạn hủy miễn phí?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "homestay:30:policy",
+        "homestay:30:overview",
+        "homestay:30:rules",
+        "kb:473",
+        "kb:472"
+      ],
+      "latency_s": 0.39,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-028",
+      "type": "policy",
+      "question": "Theo chính sách hủy phòng linh hoạt, khách du lịch cần hủy đơn đặt phòng trước ngày nhận phòng bao lâu để được miễn phí?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:472",
+        "kb:138",
+        "kb:474",
+        "kb:20",
+        "kb:476"
+      ],
+      "latency_s": 0.61,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-030",
+      "type": "multi_hop",
+      "question": "Nếu tôi muốn mang theo thú cưng khi ở Chòi Gia Đình Hướng Biển tại Chòi Gỗ Suối Tranh và cần hủy phòng, tôi phải hủy trước bao nhiêu ngày để được miễn phí?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "homestay:54:policy",
+        "room:163",
+        "homestay:54:overview",
+        "homestay:58:policy",
+        "homestay:74:policy"
+      ],
+      "latency_s": 0.48,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-032",
+      "type": "multi_hop",
+      "question": "Phòng Gia Đình Lớn Sông Hoài tại Biệt Thự Bến Đò Cẩm Nam có sức chứa tối đa bao nhiêu khách và từ đó đi bộ qua cầu An Hội mất bao lâu để vào phố cổ Hội An?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "homestay:28:overview",
+        "room:81",
+        "room:83",
+        "room:84",
+        "homestay:28:reviews"
+      ],
+      "latency_s": 0.51,
+      "recall@5": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-033",
+      "type": "multi_hop",
+      "question": "Nếu tôi muốn hủy phòng tại Nhà Xưa Bà Rịa Cũ, tôi cần báo trước bao lâu để được miễn phí và giờ nhận phòng là mấy giờ?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "homestay:89:policy",
+        "homestay:89:overview",
+        "homestay:95:policy",
+        "homestay:89:reviews",
+        "homestay:70:policy"
+      ],
+      "latency_s": 0.5,
+      "recall@5": 0.5,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-034",
+      "type": "multi_hop",
+      "question": "Phòng Đôi Hoa Đào tại Vườn Đào Thôn Nậm Đăm có diện tích bao nhiêu và khách lưu trú cần tuân thủ quy định nào về giờ giấc yên tĩnh?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "room:123",
+        "homestay:42:overview",
+        "room:125",
+        "homestay:42:reviews",
+        "room:124"
+      ],
+      "latency_s": 0.45,
+      "recall@5": 0.5,
+      "mrr": 1.0
+    },
+    {
+      "id": "rq-035",
+      "type": "unanswerable",
+      "question": "Giá vé máy bay khứ hồi Hà Nội – Phú Quốc dịp Tết năm sau khoảng bao nhiêu?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:340",
+        "kb:328",
+        "kb:288",
+        "kb:327",
+        "kb:207"
+      ],
+      "latency_s": 0.39
+    },
+    {
+      "id": "rq-036",
+      "type": "unanswerable",
+      "question": "Nền tảng có cho thanh toán tiền phòng bằng Bitcoin hoặc tiền mã hóa không?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:477",
+        "kb:10",
+        "kb:129",
+        "kb:131",
+        "kb:38"
+      ],
+      "latency_s": 0.37
+    },
+    {
+      "id": "rq-037",
+      "type": "unanswerable",
+      "question": "Homestay nào ở Đà Lạt có sân đỗ trực thăng riêng cho khách?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:167",
+        "kb:183",
+        "kb:169",
+        "room:35",
+        "kb:151"
+      ],
+      "latency_s": 0.49
+    },
+    {
+      "id": "rq-038",
+      "type": "unanswerable",
+      "question": "Chủ nhà có cung cấp dịch vụ làm visa du lịch Hàn Quốc cho khách không?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:78",
+        "kb:496",
+        "kb:411",
+        "kb:80",
+        "kb:58"
+      ],
+      "latency_s": 0.54
+    },
+    {
+      "id": "rq-039",
+      "type": "unanswerable",
+      "question": "Khách đặt phòng có được tặng thẻ thành viên hạng kim cương của hãng hàng không không?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "kb:356",
+        "kb:10",
+        "kb:74",
+        "homestay:27:overview",
+        "room:148"
+      ],
+      "latency_s": 0.4
+    },
+    {
+      "id": "rq-040",
+      "type": "unanswerable",
+      "question": "Có homestay nào cho khách mang theo ngựa và có chuồng ngựa riêng không?",
+      "answer": "(retrieval-only run)",
+      "retrieved_doc_ids": [
+        "room:108",
+        "kb:481",
+        "kb:49",
+        "kb:52",
+        "homestay:37:overview"
+      ],
+      "latency_s": 0.44
+    }
+  ]
+}

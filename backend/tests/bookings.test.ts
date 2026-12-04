@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { createApp } from '../src/app';
 import { prisma } from '../src/config/prisma';
-import { daysFromNow as D, makeBooking, makeHomestay, makeRoom, makeUser, resetDb } from './helpers';
+import { addImages, daysFromNow as D, makeBooking, makeHomestay, makeRoom, makeUser, resetDb } from './helpers';
 
 const app = createApp();
 const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
@@ -83,6 +83,16 @@ describe('POST /bookings', () => {
 });
 
 describe('reading bookings', () => {
+  it('GET /bookings/mine includes the room cover image (first by sortOrder), not the image list', async () => {
+    await addImages(roomId, ['a.jpg', 'b.jpg']);
+    await makeBooking(roomId, guestA.user.id, D(10), D(12));
+    const res = await request(app).get('/api/v1/bookings/mine').set(auth(guestA.token));
+    expect(res.status).toBe(200);
+    expect(res.body.data[0].room.coverImage).toBe('a.jpg');
+    expect(res.body.data[0].room.images).toBeUndefined();
+  });
+
+
   it('GET /bookings/mine lists only own bookings, filters by status, paginates', async () => {
     await makeBooking(roomId, guestA.user.id, D(1), D(2), { status: 'pending' });
     await makeBooking(roomId, guestA.user.id, D(3), D(4), { status: 'confirmed' });

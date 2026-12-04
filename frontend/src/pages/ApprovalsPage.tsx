@@ -63,7 +63,7 @@ export default function ApprovalsPage() {
       </PageTitle>
       {error && <PageAlert>{error}</PageAlert>}
       <QueryStatus query={list} />
-      {list.data && list.data.data.length === 0 && <p className="text-slate-600">Không có yêu cầu nào.</p>}
+      {list.data && list.data.data.length === 0 && <p className="text-muted">Không có yêu cầu nào.</p>}
       <div className="space-y-3">
         {list.data?.data.map((a) => (
           <Card key={a.id}>
@@ -72,17 +72,17 @@ export default function ApprovalsPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone={a.type === 'late_cancellation' ? 'amber' : 'sky'}>{TYPE_LABELS[a.type]}</Badge>
                   {a.booking && <span className="font-mono font-semibold">{a.booking.code}</span>}
-                  {a.homestay && <span className="text-slate-600">{a.homestay.name}</span>}
+                  {a.homestay && <span className="text-muted">{a.homestay.name}</span>}
                 </div>
                 {a.booking && (
-                  <p className="text-slate-600">
+                  <p className="text-muted">
                     {a.booking.room?.name} · {formatDate(a.booking.checkIn)} → {formatDate(a.booking.checkOut)} · đơn {STATUS_LABELS[a.booking.status].toLowerCase()}
                   </p>
                 )}
-                <p className="text-slate-700">Người gửi: {a.requester?.name ?? `#${a.requestedBy}`}</p>
-                <p className="text-slate-700">Lý do: {a.payload?.reason || '(không ghi)'}</p>
-                <p className="text-xs text-slate-500">Gửi lúc {formatDateTime(a.createdAt)}</p>
-                {a.decisionReason && <p className="text-xs text-slate-500">Lý do quyết định: {a.decisionReason}</p>}
+                <p className="text-ink">Người gửi: {a.requester?.name ?? `#${a.requestedBy}`}</p>
+                <p className="text-ink">Lý do: {a.payload?.reason || '(không ghi)'}</p>
+                <p className="text-xs text-muted">Gửi lúc {formatDateTime(a.createdAt)}</p>
+                {a.decisionReason && <p className="text-xs text-muted">Lý do quyết định: {a.decisionReason}</p>}
               </div>
               {a.status === 'pending' && (
                 <div className="flex gap-2">

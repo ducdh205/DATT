@@ -21,7 +21,7 @@ export default function SearchFilters({ initial, onSearch }: { initial: RoomFilt
   }
 
   return (
-    <form onSubmit={submit} aria-label="Bộ lọc tìm phòng" className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <form onSubmit={submit} aria-label="Bộ lọc tìm phòng" className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
         <Field label="Tỉnh/thành">
           <Select value={f.province ?? ''} onChange={set('province')}>
@@ -48,7 +48,7 @@ export default function SearchFilters({ initial, onSearch }: { initial: RoomFilt
         </Field>
       </div>
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-slate-700">Tiện ích</legend>
+        <legend className="mb-2 text-sm font-medium text-ink">Tiện ích</legend>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(AMENITY_LABELS) as AmenityCode[]).map((code) => {
             const on = f.amenities?.includes(code)
@@ -58,7 +58,7 @@ export default function SearchFilters({ initial, onSearch }: { initial: RoomFilt
                 key={code}
                 aria-pressed={on}
                 onClick={() => toggle(code)}
-                className={cx('rounded-full border px-3 py-1 text-xs', on ? 'border-teal-600 bg-teal-50 text-teal-800' : 'border-slate-300 text-slate-600 hover:bg-slate-50')}
+                className={cx('rounded-full border px-3 py-1 text-xs font-medium', on ? 'border-ocean-500 bg-mist-100 text-navy-900' : 'border-silver-200 text-muted hover:bg-mist-100')}
               >
                 {AMENITY_LABELS[code]}
               </button>

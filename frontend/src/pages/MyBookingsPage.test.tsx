@@ -19,6 +19,22 @@ const booking = {
 }
 
 describe('MyBookingsPage', () => {
+  it('shows each booking with its room photo, and offers a search when there are none', async () => {
+    localStorage.setItem('token', 'tok')
+    let list = [{ ...booking, room: { ...booking.room, coverImage: 'https://images.unsplash.com/photo-1-a' } }]
+    mockApi({
+      'GET /api/auth/me': { id: 11, name: 'Hà', email: 'g@x.vn', role: 'guest' },
+      'GET /api/bookings/mine': () => json(200, { data: list, meta: { page: 1, limit: 20, total: list.length } }),
+    })
+    const { unmount } = renderWithProviders(<MyBookingsPage />)
+    expect(await screen.findByRole('img', { name: 'Deluxe Đồi Thông' })).toHaveAttribute('src', 'https://images.unsplash.com/photo-1-a')
+    unmount()
+    list = []
+    renderWithProviders(<MyBookingsPage />)
+    expect(await screen.findByRole('link', { name: /Tìm homestay/ })).toHaveAttribute('href', '/')
+  })
+
+
   it('shows a pending-approval badge when a late cancel returns 202', async () => {
     localStorage.setItem('token', 'tok')
     const cancel = { called: 0 }

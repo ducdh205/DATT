@@ -9,6 +9,7 @@ import { assertValidStay, calcTotalPrice } from '../utils/pricing';
 import type { AuthUser } from '../models/user.model';
 import type { SearchRoomsQuery } from '../validators/room.validator';
 import { roomInclude, serializeRoom } from '../models/room.model';
+import { NO_RATING, roomRatings } from './rating.service';
 
 type Stay = { checkIn: string; checkOut: string };
 
@@ -39,12 +40,13 @@ export async function searchRooms(q: SearchRoomsQuery) {
   const [rooms, total] = await Promise.all([
     prisma.room.findMany({
       where,
-      include: { amenities: { include: { amenity: true } }, homestay: true },
+      include: { amenities: { include: { amenity: true } }, homestay: true, images: { orderBy: { sortOrder: 'asc' }, take: 1 } },
       orderBy: { id: 'asc' },
       ...pageArgs(q),
     }),
     prisma.room.count({ where }),
   ]);
+  const ratings = await roomRatings(rooms.map((r) => r.id));
   const data = rooms.map((r) => ({
     id: r.id,
     name: r.name,
@@ -54,6 +56,8 @@ export async function searchRooms(q: SearchRoomsQuery) {
     weekendPrice: r.weekendPrice,
     amenities: r.amenities.map((a) => a.amenity.code).sort(),
     homestay: { id: r.homestay.id, name: r.homestay.name, province: r.homestay.province, district: r.homestay.district },
+    coverImage: r.images[0]?.url ?? null,
+    ...(ratings.get(r.id) ?? NO_RATING),
     ...(stay ? priceFor(r, stay) : {}),
   }));
   return { data, meta: pageMeta(q, total) };

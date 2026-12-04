@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { readStorage, writeStorage } from '../lib/storage'
 import { fetchThread, resumeChat, sendFeedback, streamChat } from './chatApi'
@@ -43,6 +43,7 @@ export function useChat() {
   const gen = useRef(0) // bumps on user switch; events of an older generation are dropped
   const abort = useRef<AbortController | null>(null)
   const { threadId } = state
+  const [loading, setLoading] = useState(false) // saved thread history in flight
 
   useEffect(() => {
     if (!ready) return
@@ -50,6 +51,7 @@ export function useChat() {
     abort.current?.abort()
     dispatch({ type: 'reset' })
     const savedThreadId = readStorage(key)
+    setLoading(Boolean(savedThreadId))
     if (!savedThreadId) return
     const ctrl = new AbortController()
     fetchThread(savedThreadId, ctrl.signal)
@@ -58,6 +60,9 @@ export function useChat() {
       })
       .catch(() => {
         /* unreadable thread: start fresh on the next message */
+      })
+      .finally(() => {
+        if (g === gen.current) setLoading(false)
       })
     return () => ctrl.abort()
   }, [key, ready])
@@ -107,8 +112,9 @@ export function useChat() {
     gen.current++
     abort.current?.abort()
     writeStorage(key, null)
+    setLoading(false)
     dispatch({ type: 'reset' })
   }, [key])
 
-  return { ...state, send, confirm, rate, newThread }
+  return { ...state, loading: loading || !ready, send, confirm, rate, newThread }
 }

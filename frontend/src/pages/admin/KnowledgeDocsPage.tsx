@@ -15,8 +15,8 @@ function DocRow({ doc, deleting, onEdit, onDelete }: { doc: KnowledgeDoc; deleti
           <Badge tone="sky">{DOC_TYPE_LABELS[doc.docType] ?? doc.docType}</Badge>
           {doc.province && <Badge>{doc.province}</Badge>}
         </div>
-        <p className="line-clamp-2 text-slate-600">{doc.content}</p>
-        <p className="text-xs text-slate-500">
+        <p className="line-clamp-2 text-muted">{doc.content}</p>
+        <p className="text-xs text-muted">
           Cập nhật {formatDateTime(doc.updatedAt)} · {doc.indexedAt ? `đã index ${formatDateTime(doc.indexedAt)}` : 'chưa index'}
         </p>
       </div>
@@ -109,7 +109,7 @@ export default function KnowledgeDocsPage() {
             />
           ),
         )}
-        {docs.data && docs.data.data.length === 0 && <p className="text-slate-600">Chưa có tài liệu nào.</p>}
+        {docs.data && docs.data.data.length === 0 && <p className="text-muted">Chưa có tài liệu nào.</p>}
       </div>
     </div>
   )

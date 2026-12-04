@@ -77,10 +77,10 @@ export default function RoomForm({ room, busy, onSubmit, onCancel }: { room?: Ro
         <Textarea required rows={3} maxLength={10000} value={f.description} onChange={set('description')} />
       </Field>
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-slate-700">Tiện ích</legend>
+        <legend className="mb-2 text-sm font-medium text-ink">Tiện ích</legend>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(AMENITY_LABELS) as AmenityCode[]).map((c) => (
-            <label key={c} className="flex items-center gap-1 rounded-full border border-slate-300 px-3 py-1 text-xs">
+            <label key={c} className="flex items-center gap-1 rounded-full border border-silver-200 px-3 py-1 text-xs">
               <input type="checkbox" checked={amenities.includes(c)} onChange={() => toggle(c)} />
               {AMENITY_LABELS[c]}
             </label>

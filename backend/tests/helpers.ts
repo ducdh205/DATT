@@ -128,6 +128,16 @@ export async function makeBooking(
   });
 }
 
+/** A review on a booking (the booking should be completed, as the API requires). */
+export async function makeReview(bookingId: number, rating: number, comment = 'Tốt') {
+  return prisma.review.create({ data: { bookingId, rating, comment } });
+}
+
+/** Room photos with the given urls, sortOrder = position. */
+export async function addImages(roomId: number, urls: string[]) {
+  await prisma.roomImage.createMany({ data: urls.map((url, sortOrder) => ({ roomId, url, sortOrder })) });
+}
+
 /** YYYY-MM-DD n days from today's Vietnam calendar date (the backend's notion of "today"). */
 export function daysFromNow(n: number): string {
   const d = new Date(`${todayVN()}T00:00:00Z`);

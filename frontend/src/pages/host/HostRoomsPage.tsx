@@ -21,12 +21,12 @@ function HomestayHeader({ homestay, onAddRoom }: { homestay: Homestay; onAddRoom
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
       <div>
         <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <Link to={`/homestays/${homestay.id}`} className="hover:text-teal-800 hover:underline">
+          <Link to={`/homestays/${homestay.id}`} className="hover:text-navy-900 hover:underline">
             {homestay.name}
           </Link>
           <Badge tone={st.tone}>{st.label}</Badge>
         </h2>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-muted">
           {homestay.province} · {homestay.address}
         </p>
       </div>
@@ -44,7 +44,7 @@ function RoomRow({ room, deleting, onEdit, onDelete }: { room: Room; deleting: b
         <p className="font-medium">
           {room.name} {room.status === 'inactive' && <Badge>Tạm ngưng</Badge>}
         </p>
-        <p className="text-slate-600">
+        <p className="text-muted">
           {room.roomType} · {room.capacity} khách · {formatVnd(room.pricePerNight)}/đêm
         </p>
       </div>
@@ -92,7 +92,7 @@ export default function HostRoomsPage() {
       {error && <PageAlert>{error}</PageAlert>}
       <QueryStatus query={homestays} />
       {homestays.data && homestays.data.data.length === 0 && (
-        <p className="text-slate-600">Bạn chưa có homestay nào. Bạn có thể nhờ trợ lý ảo tạo homestay mới.</p>
+        <p className="text-muted">Bạn chưa có homestay nào. Bạn có thể nhờ trợ lý ảo tạo homestay mới.</p>
       )}
       <div className="space-y-6">
         {homestays.data?.data.map((h) => {
@@ -102,11 +102,11 @@ export default function HostRoomsPage() {
             <Card key={h.id}>
               <HomestayHeader homestay={h} onAddRoom={() => setEditing({ homestayId: h.id })} />
               {addingRoom && (
-                <div className="mb-4 rounded-lg border border-slate-200 p-3">
+                <div className="mb-4 rounded-lg border border-line p-3">
                   <RoomForm busy={save.isPending} onCancel={() => setEditing(null)} onSubmit={(input) => save.mutate({ homestayId: h.id, input })} />
                 </div>
               )}
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-mist-100">
                 {rooms.map((r) => (
                   <li key={r.id} className="py-3">
                     {editing?.room?.id === r.id ? (
@@ -121,7 +121,7 @@ export default function HostRoomsPage() {
                     )}
                   </li>
                 ))}
-                {rooms.length === 0 && <li className="py-3 text-sm text-slate-500">Chưa có phòng.</li>}
+                {rooms.length === 0 && <li className="py-3 text-sm text-muted">Chưa có phòng.</li>}
               </ul>
             </Card>
           )

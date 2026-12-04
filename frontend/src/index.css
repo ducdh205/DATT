@@ -1,11 +1,63 @@
 @import 'tailwindcss';
 
+/* "Biển sâu" palette: Thủy (blues) with Kim (silver, white) accents. No earth or green as main/accent colours. */
+@theme {
+  --color-navy-900: #0b2a5b;
+  --color-navy-700: #1d4ea3;
+  --color-ocean-500: #2f6fd6;
+  --color-mist-300: #9db8e6;
+  --color-mist-100: #eef3fb;
+  --color-silver-200: #c9d3e0;
+  --color-line: #e3e9f2;
+  --color-canvas: #f7f9fc;
+  --color-ink: #0f1f3a;
+  --color-muted: #51627e;
+  --color-faint: #8592a8;
+
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
 :root {
-  font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
 }
 
 body {
   margin: 0;
-  background: #f8fafc;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Đức avatar motion (switched off by the reduced-motion rule above). */
+@keyframes duc-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes duc-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+@keyframes duc-dots {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+.duc-bob { animation: duc-bob 2.6s ease-in-out infinite; }
+.duc-bob .duc-eyes { transform-origin: 60px 66px; animation: duc-blink 4s infinite; }
+.duc-dots circle { animation: duc-dots 1.2s infinite; }
+.duc-dots circle:nth-child(2) { animation-delay: 0.2s; }
+.duc-dots circle:nth-child(3) { animation-delay: 0.4s; }
+@keyframes duc-drawer {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
 }

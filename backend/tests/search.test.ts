@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { createApp } from '../src/app';
 import { prisma } from '../src/config/prisma';
-import { addAmenities, daysFromNow, makeBooking, makeHomestay, makeRoom, makeUser, resetDb, seedAmenities } from './helpers';
+import { addAmenities, addImages, daysFromNow, makeBooking, makeHomestay, makeReview, makeRoom, makeUser, resetDb, seedAmenities } from './helpers';
 
 const app = createApp();
 const search = (q: Record<string, unknown>) => request(app).get('/api/v1/rooms/search').query(q);
@@ -22,6 +22,22 @@ beforeEach(async () => {
 afterAll(() => prisma.$disconnect());
 
 describe('GET /rooms/search', () => {
+  it('returns coverImage, rating and reviewCount', async () => {
+    const hs = await makeHomestay(hostId);
+    const a = await makeRoom(hs.id);
+    const b = await makeRoom(hs.id);
+    await prisma.roomImage.createMany({ data: [{ roomId: a.id, url: 'b.jpg', sortOrder: 1 }, { roomId: a.id, url: 'a.jpg', sortOrder: 0 }] });
+    for (const rating of [5, 4]) {
+      const bk = await makeBooking(a.id, guestId, D(-20 - rating * 3), D(-19 - rating * 3), { status: 'completed' });
+      await makeReview(bk.id, rating);
+    }
+    const res = await search({});
+    const byId = new Map(res.body.data.map((r: { id: number }) => [r.id, r]));
+    expect(byId.get(a.id)).toMatchObject({ coverImage: 'a.jpg', rating: 4.5, reviewCount: 2 });
+    expect(byId.get(b.id)).toMatchObject({ coverImage: null, rating: null, reviewCount: 0 });
+  });
+
+
   it('excludes a room with an overlapping confirmed booking; check-out day == check-in day is not an overlap', async () => {
     const hs = await makeHomestay(hostId);
     const booked = await makeRoom(hs.id);
@@ -95,6 +111,9 @@ describe('GET /rooms/search', () => {
       weekendPrice: null,
       amenities: ['wifi'],
       homestay: { id: hs.id, name: 'Gió', province: 'Sa Pa', district: 'Tả Van' },
+      coverImage: null,
+      rating: null,
+      reviewCount: 0,
     });
     expect(noDates.body.meta).toEqual({ page: 1, limit: 10, total: 1 });
 
