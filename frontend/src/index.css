@@ -38,3 +38,22 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Đức avatar motion (switched off by the reduced-motion rule above). */
+@keyframes duc-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes duc-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+@keyframes duc-dots {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+.duc-bob { animation: duc-bob 2.6s ease-in-out infinite; }
+.duc-bob .duc-eyes { transform-origin: 60px 66px; animation: duc-blink 4s infinite; }
+.duc-dots circle { animation: duc-dots 1.2s infinite; }
+.duc-dots circle:nth-child(2) { animation-delay: 0.2s; }
+.duc-dots circle:nth-child(3) { animation-delay: 0.4s; }
