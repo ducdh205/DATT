@@ -8,6 +8,7 @@ import { assertCanManage, canManage, managedHomestaysWhere } from '../utils/owne
 import { pageArgs, pageMeta } from '../utils/pagination';
 import type { Notifier } from './notifier.service';
 import type { CreateHomestayInput, ListHomestaysQuery, UpdateHomestayInput } from '../validators/homestay.validator';
+import { homestayRating } from './rating.service';
 
 export async function listHomestays(q: ListHomestaysQuery) {
   const where: Prisma.HomestayWhereInput = {
@@ -36,7 +37,7 @@ export async function listForHost(user: AuthUser) {
 export async function getHomestay(id: number, user?: AuthUser) {
   const h = await prisma.homestay.findUnique({ where: { id }, include: homestayDetailInclude });
   if (!h || (h.status !== 'published' && !canManage(user, h))) throw notFound('Không tìm thấy homestay');
-  return serializeHomestayDetail(h);
+  return { ...serializeHomestayDetail(h), ...(await homestayRating(h.id)) };
 }
 
 export async function findHomestay(id: number) {

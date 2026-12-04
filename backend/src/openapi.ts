@@ -46,20 +46,20 @@ const endpoints: Endpoint[] = [
   { method: 'get', path: `${V1}/auth/me`, tag: 'auth', summary: 'Người dùng hiện tại', auth: 'any' },
 
   { method: 'get', path: `${V1}/homestays`, tag: 'homestays', summary: 'Danh sách homestay đã công khai', auth: 'public', query: listHomestaysQuery },
-  { method: 'get', path: `${V1}/homestays/{id}`, tag: 'homestays', summary: 'Chi tiết homestay kèm phòng', auth: 'optional', params: idParams },
+  { method: 'get', path: `${V1}/homestays/{id}`, tag: 'homestays', summary: 'Chi tiết homestay kèm phòng (ảnh từng phòng), điểm đánh giá trung bình rating và reviewCount', auth: 'optional', params: idParams },
   { method: 'post', path: `${V1}/homestays`, tag: 'homestays', summary: 'Chủ nhà tạo homestay (trạng thái pending_review, kèm yêu cầu duyệt homestay_publish cho admin)', auth: 'host', body: createHomestaySchema, status: 201 },
   { method: 'patch', path: `${V1}/homestays/{id}`, tag: 'homestays', summary: 'Sửa homestay (chủ sở hữu/admin)', auth: 'host|admin', params: idParams, body: updateHomestaySchema },
   { method: 'delete', path: `${V1}/homestays/{id}`, tag: 'homestays', summary: 'Ẩn homestay và xóa mềm phòng', auth: 'host|admin', params: idParams, errors: ['409 HOMESTAY_HAS_FUTURE_BOOKINGS'] },
   { method: 'post', path: `${V1}/homestays/{id}/rooms`, tag: 'rooms', summary: 'Thêm phòng', auth: 'host|admin', params: idParams, body: createRoomSchema, status: 201, errors: ['400 UNKNOWN_AMENITY'] },
 
-  { method: 'get', path: `${V1}/rooms/search`, tag: 'rooms', summary: 'Tìm phòng trống theo tỉnh, ngày, số khách, giá, tiện ích', auth: 'public', query: searchRoomsQuery, errors: ['400 INVALID_DATES'] },
+  { method: 'get', path: `${V1}/rooms/search`, tag: 'rooms', summary: 'Tìm phòng trống theo tỉnh, ngày, số khách, giá, tiện ích; mỗi phòng kèm coverImage, rating, reviewCount', auth: 'public', query: searchRoomsQuery, errors: ['400 INVALID_DATES'] },
   { method: 'get', path: `${V1}/rooms/{id}`, tag: 'rooms', summary: 'Chi tiết phòng', auth: 'optional', params: idParams },
   { method: 'get', path: `${V1}/rooms/{id}/availability`, tag: 'rooms', summary: 'Kiểm tra phòng trống và giá', auth: 'optional', params: idParams, query: stayQuery, errors: ['400 INVALID_DATES'] },
   { method: 'patch', path: `${V1}/rooms/{id}`, tag: 'rooms', summary: 'Sửa phòng (không đổi homestay)', auth: 'host|admin', params: idParams, body: updateRoomSchema },
   { method: 'delete', path: `${V1}/rooms/{id}`, tag: 'rooms', summary: 'Xóa mềm phòng', auth: 'host|admin', params: idParams, errors: ['409 ROOM_HAS_FUTURE_BOOKINGS'] },
 
   { method: 'post', path: `${V1}/bookings`, tag: 'bookings', summary: 'Khách đặt phòng', auth: 'guest', body: createBookingSchema, status: 201, errors: ['409 BOOKING_OVERLAP', '400 OVER_CAPACITY', '400 INVALID_DATES'] },
-  { method: 'get', path: `${V1}/bookings/mine`, tag: 'bookings', summary: 'Đơn của tôi', auth: 'guest', query: listBookingsQuery },
+  { method: 'get', path: `${V1}/bookings/mine`, tag: 'bookings', summary: 'Đơn của tôi (room.coverImage là ảnh bìa phòng)', auth: 'guest', query: listBookingsQuery },
   { method: 'get', path: `${V1}/bookings/{idOrCode}`, tag: 'bookings', summary: 'Xem đơn theo id hoặc mã HSxxxxxx (404 nếu không có quyền)', auth: 'any', params: idOrCodeParams },
   { method: 'patch', path: `${V1}/bookings/{id}`, tag: 'bookings', summary: 'Khách sửa đơn (đổi ngày → về pending)', auth: 'guest', params: idParams, body: updateBookingSchema, errors: ['409 BOOKING_OVERLAP', '409 INVALID_STATUS'] },
   { method: 'post', path: `${V1}/bookings/{id}/confirm`, tag: 'bookings', summary: 'Chủ nhà xác nhận đơn pending', auth: 'host|admin', params: idParams, errors: ['409 INVALID_STATUS'] },

@@ -2,7 +2,7 @@ import request from 'supertest';
 import { createApp } from '../src/app';
 import { prisma } from '../src/config/prisma';
 import { FakeNotifier } from './fakes';
-import { daysFromNow, makeBooking, makeHomestay, makeRoom, makeUser, resetDb, seedAmenities } from './helpers';
+import { daysFromNow, makeBooking, makeHomestay, makeReview, makeRoom, makeUser, resetDb, seedAmenities } from './helpers';
 
 const notifier = new FakeNotifier();
 const app = createApp({ notifier });
@@ -25,6 +25,30 @@ beforeEach(async () => {
 afterAll(() => prisma.$disconnect());
 
 describe('homestays', () => {
+  it('GET /homestays/:id returns the average rating and review count over all its rooms', async () => {
+    const host = await makeUser('host');
+    const guest = await makeUser('guest');
+    const hs = await makeHomestay(host.user.id);
+    const r1 = await makeRoom(hs.id);
+    const r2 = await makeRoom(hs.id);
+    const ratings: [number, number][] = [[r1.id, 5], [r1.id, 4], [r2.id, 4]];
+    for (const [i, [roomId, rating]] of ratings.entries()) {
+      const bk = await makeBooking(roomId, guest.user.id, daysFromNow(-30 + i * 3), daysFromNow(-29 + i * 3), { status: 'completed' });
+      await makeReview(bk.id, rating);
+    }
+    const res = await request(app).get(`/api/v1/homestays/${hs.id}`);
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ rating: 4.3, reviewCount: 3 });
+  });
+
+  it('GET /homestays/:id without reviews → rating null, reviewCount 0', async () => {
+    const host = await makeUser('host');
+    const hs = await makeHomestay(host.user.id);
+    const res = await request(app).get(`/api/v1/homestays/${hs.id}`);
+    expect(res.body.data).toMatchObject({ rating: null, reviewCount: 0 });
+  });
+
+
   it('guest cannot create a homestay → 403', async () => {
     const g = await makeUser('guest');
     const r = await request(app).post('/api/v1/homestays').set(auth(g.token)).send(validHomestay);

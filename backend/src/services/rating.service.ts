@@ -1,0 +1,30 @@
+import { Prisma } from '@prisma/client';
+import { prisma } from '../config/prisma';
+
+export type RatingSummary = { rating: number | null; reviewCount: number };
+
+export const NO_RATING: RatingSummary = { rating: null, reviewCount: 0 };
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/** Average rating (1 decimal) and review count per room. Rooms without reviews are absent from the map. */
+export async function roomRatings(roomIds: number[]): Promise<Map<number, RatingSummary>> {
+  if (roomIds.length === 0) return new Map();
+  // Reviews belong to bookings, bookings to rooms. MySQL returns AVG as Decimal and COUNT as bigint.
+  const rows = await prisma.$queryRaw<{ roomId: number; avg: unknown; cnt: unknown }[]>`
+    SELECT b.room_id AS roomId, AVG(r.rating) AS avg, COUNT(*) AS cnt
+    FROM reviews r JOIN bookings b ON b.id = r.booking_id
+    WHERE b.room_id IN (${Prisma.join(roomIds)})
+    GROUP BY b.room_id`;
+  return new Map(rows.map((r) => [Number(r.roomId), { rating: round1(Number(r.avg)), reviewCount: Number(r.cnt) }]));
+}
+
+/** Average rating (1 decimal) and review count over every room of a homestay. */
+export async function homestayRating(homestayId: number): Promise<RatingSummary> {
+  const [row] = await prisma.$queryRaw<{ avg: unknown; cnt: unknown }[]>`
+    SELECT AVG(r.rating) AS avg, COUNT(*) AS cnt
+    FROM reviews r JOIN bookings b ON b.id = r.booking_id JOIN rooms m ON m.id = b.room_id
+    WHERE m.homestay_id = ${homestayId}`;
+  const count = Number(row?.cnt ?? 0);
+  return count === 0 ? NO_RATING : { rating: round1(Number(row.avg)), reviewCount: count };
+}
