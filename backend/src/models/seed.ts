@@ -10,6 +10,7 @@ import fs from 'fs';
 import path from 'path';
 import bcrypt from 'bcryptjs';
 import type { Prisma, PrismaClient } from '@prisma/client';
+import { roomImageUrls } from '../utils/room-images';
 import { prisma as defaultClient } from '../config/prisma';
 import { AMENITIES } from '../utils/amenities';
 import { dateOnly } from '../utils/dates';
@@ -58,6 +59,7 @@ export type SeedSummary = {
   reviews: number;
   knowledgeDocs: number;
   amenities: number;
+  roomImages: number;
 };
 
 function read<T>(dir: string, name: string): T[] {
@@ -79,6 +81,7 @@ export async function seed(dataDir: string = DEFAULT_DATA_DIR, client: PrismaCli
   const reviews = read<ReviewRec>(dataDir, 'reviews');
   const kbs = read<KnowledgeDocRec>(dataDir, 'knowledge_docs');
 
+  let images: Prisma.RoomImageCreateManyInput[] = [];
   const [demoHash, adminHash] = await Promise.all([bcrypt.hash(DEMO_PASSWORD, 10), bcrypt.hash(adminPassword, 10)]);
 
   await client.$transaction(
@@ -128,6 +131,13 @@ export async function seed(dataDir: string = DEFAULT_DATA_DIR, client: PrismaCli
       );
       await inChunks(links, 1000, (chunk) => tx.roomAmenity.createMany({ data: chunk }));
 
+      const provinceOf = new Map(homestays.map((h) => [h.id, h.province]));
+      images = rooms.flatMap((r) =>
+        roomImageUrls({ id: r.id, roomType: r.room_type, province: provinceOf.get(r.homestay_id) ?? '', amenities: r.amenity_codes ?? [] })
+          .map((url, sortOrder) => ({ roomId: r.id, url, sortOrder })),
+      );
+      await inChunks(images, 1000, (chunk) => tx.roomImage.createMany({ data: chunk }));
+
       await inChunks(bookings, 500, (chunk) =>
         tx.booking.createMany({
           data: chunk.map((b) => ({
@@ -161,6 +171,7 @@ export async function seed(dataDir: string = DEFAULT_DATA_DIR, client: PrismaCli
     reviews: reviews.length,
     knowledgeDocs: kbs.length,
     amenities: AMENITIES.length,
+    roomImages: images.length,
   };
 }
 

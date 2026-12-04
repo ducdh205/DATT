@@ -21,7 +21,13 @@ describe('seed', () => {
       reviews: count('reviews'),
       knowledgeDocs: count('knowledge_docs'),
       amenities: 12,
+      roomImages: expect.any(Number),
     });
+    const room1Images = await prisma.roomImage.findMany({ where: { roomId: 1 }, orderBy: { sortOrder: 'asc' } });
+    expect(room1Images.length).toBeGreaterThanOrEqual(3);
+    expect(room1Images.length).toBeLessThanOrEqual(5);
+    expect(room1Images[0].sortOrder).toBe(0);
+    expect(first.roomImages).toBe(await prisma.roomImage.count());
     expect(await prisma.user.count()).toBe(count('users'));
     expect(await prisma.booking.count()).toBe(count('bookings'));
     expect(await prisma.roomAmenity.count({ where: { roomId: 1 } })).toBe(3);
