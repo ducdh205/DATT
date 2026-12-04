@@ -1,24 +1,29 @@
+import { Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { AMENITY_LABELS, formatVnd } from '../lib/format'
+import SafeImage from '../components/SafeImage'
+import { formatRating, formatVnd } from '../lib/format'
 import type { RoomCardData } from './types'
 
+/** A room in Đức's reply: photo, name, rating and price. */
 export default function RoomCard({ room }: { room: RoomCardData }) {
   return (
     <Link
       to={`/homestays/${room.homestay.id}#room-${room.id}`}
-      className="block rounded-lg border border-slate-200 bg-white p-3 text-left transition-shadow hover:border-teal-300 hover:shadow"
+      className="block overflow-hidden rounded-xl border border-line bg-white text-left transition-shadow hover:border-mist-300 hover:shadow-md"
     >
-      <p className="text-[11px] uppercase tracking-wide text-slate-500">{room.homestay.province}</p>
-      <p className="text-sm font-semibold text-slate-900">{room.name}</p>
-      <p className="text-xs text-slate-600">
-        {room.homestay.name} · tối đa {room.capacity} khách
-      </p>
-      {room.amenities?.length > 0 && (
-        <p className="mt-1 truncate text-[11px] text-slate-500">{room.amenities.slice(0, 4).map((a) => AMENITY_LABELS[a] ?? a).join(' · ')}</p>
-      )}
-      <p className="mt-1 text-sm font-semibold text-teal-800">
-        {room.totalPrice != null ? `${formatVnd(room.totalPrice)} / ${room.nights} đêm` : `${formatVnd(room.pricePerNight)} / đêm`}
-      </p>
+      <SafeImage src={room.coverImage} alt={room.name} className="h-16" />
+      <div className="space-y-0.5 p-2">
+        <p className="truncate text-xs font-semibold text-ink">{room.name}</p>
+        <p className="flex items-center gap-1 truncate text-[11px] text-muted">
+          {room.homestay.province}
+          <span aria-hidden>·</span>
+          <Star aria-hidden className="size-3 fill-ocean-500 text-ocean-500" strokeWidth={1.8} />
+          {room.rating != null ? formatRating(room.rating) : 'Mới'}
+        </p>
+        <p className="text-xs font-bold text-navy-900">
+          {room.totalPrice != null ? `${formatVnd(room.totalPrice)} / ${room.nights} đêm` : `${formatVnd(room.pricePerNight)} / đêm`}
+        </p>
+      </div>
     </Link>
   )
 }

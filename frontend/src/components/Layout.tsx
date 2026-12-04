@@ -6,6 +6,7 @@ import { cx } from '../lib/cx'
 import { DESTINATIONS } from '../lib/destinations'
 import type { Role } from '../lib/types'
 import { Button } from './ui'
+import { DucProvider } from '../chat/DucContext'
 
 const NAV: { to: string; label: string; icon: LucideIcon; roles: (Role | 'anon')[] }[] = [
   { to: '/', label: 'Tìm phòng', icon: Compass, roles: ['anon', 'guest', 'host', 'admin'] },
@@ -35,6 +36,7 @@ export default function Layout({ chat }: { chat?: ReactNode }) {
   const who = user?.role ?? 'anon'
 
   return (
+    <DucProvider>
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3">
@@ -110,5 +112,6 @@ export default function Layout({ chat }: { chat?: ReactNode }) {
       </footer>
       {chat}
     </div>
+    </DucProvider>
   )
 }

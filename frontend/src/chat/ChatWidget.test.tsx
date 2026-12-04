@@ -1,8 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { AppRoutes } from '../App'
+import Layout from '../components/Layout'
 import { mockApi, renderWithProviders } from '../test/render'
+import ChatWidget from './ChatWidget'
+import { useDuc } from './DucContext'
 
 const guest = { id: 11, name: 'Hồ Văn Hà', email: 'guest1@homestay.local', role: 'guest' }
 
@@ -12,14 +16,39 @@ function sse(...events: [string, unknown][]): Response {
 }
 
 const confirmAction = { toolCallId: 'c1', tool: 'create_booking', args: {}, summary: 'Đặt Phòng Mây, 20/12–22/12, 2 khách' }
+const cancelAction = { toolCallId: 'c2', tool: 'cancel_booking', args: {}, summary: 'Hủy đơn HS7K2P9Q' }
 
 async function openWidget() {
-  await userEvent.click(await screen.findByRole('button', { name: /Hỏi trợ lý/ }))
-  return screen.getByRole('region', { name: 'Trợ lý ảo' })
+  await userEvent.click(await screen.findByRole('button', { name: /Hỏi Đức/ }))
+  return screen.getByRole('dialog', { name: 'Trợ lý Đức' })
 }
 
-describe('ChatWidget', () => {
-  it('streams a reply, shows a confirm card, and resumes with the clicked answer', async () => {
+/** A page that asks Đức from outside the drawer, like the home page's ask box. */
+function Probe() {
+  const { ask } = useDuc()
+  return (
+    <>
+      <button type="button" onClick={() => ask('Hỏi thứ nhất')}>probe-1</button>
+      <button type="button" onClick={() => ask('Đà Lạt 2 người')}>probe-2</button>
+    </>
+  )
+}
+
+function renderWithProbe() {
+  renderWithProviders(
+    <Routes>
+      <Route element={<Layout chat={<ChatWidget />} />}>
+        <Route path="/" element={<Probe />} />
+      </Route>
+    </Routes>,
+  )
+}
+
+const chatCalls = (spy: ReturnType<typeof mockApi>) =>
+  spy.mock.calls.filter(([input, init]) => String(input).endsWith('/ai/chat') && (init?.method ?? 'GET') === 'POST')
+
+describe('ChatWidget (Đức)', () => {
+  it('streams a reply, shows a booking card with "Đặt ngay", and resumes with the clicked answer', async () => {
     const calls: { path: string; body: unknown }[] = []
     mockApi({
       'GET /api/rooms/search': [],
@@ -43,13 +72,81 @@ describe('ChatWidget', () => {
 
     expect(await within(w).findByText('Xin chào')).toBeInTheDocument()
     expect(within(w).getByText(confirmAction.summary)).toBeInTheDocument()
+    expect(within(w).getByRole('button', { name: 'Để sau' })).toBeInTheDocument()
     expect(calls[0].body).toEqual({ message: 'đặt phòng giúp mình' })
     expect(localStorage.getItem('chat:anon')).toBe('t1')
 
-    await userEvent.click(within(w).getByRole('button', { name: 'Xác nhận' }))
+    await userEvent.click(within(w).getByRole('button', { name: 'Đặt ngay' }))
     expect(await within(w).findByText('Đã đặt xong.')).toBeInTheDocument()
     expect(calls[1]).toEqual({ path: '/ai/chat/resume', body: { threadId: 't1', approved: true } })
     expect(within(w).getByText('Đã xác nhận')).toBeInTheDocument()
+  })
+
+  it('keeps "Xác nhận" for a card that is not a booking', async () => {
+    mockApi({
+      'GET /api/rooms/search': [],
+      'POST /ai/chat': () => sse(['confirm_required', { actions: [cancelAction] }], ['done', { threadId: 't2' }]),
+    })
+    renderWithProviders(<AppRoutes />, '/')
+    const w = await openWidget()
+    await userEvent.type(within(w).getByLabelText('Tin nhắn'), 'hủy đơn{Enter}')
+    expect(await within(w).findByRole('button', { name: 'Xác nhận' })).toBeInTheDocument()
+    expect(within(w).queryByRole('button', { name: 'Đặt ngay' })).toBeNull()
+  })
+
+  it('greets as Đức with four suggestion chips, focuses the message box, labels the reset button', async () => {
+    mockApi({ 'GET /api/rooms/search': [] })
+    renderWithProviders(<AppRoutes />, '/')
+    const w = await openWidget()
+    expect(within(w).getByText(/mình là/)).toBeInTheDocument()
+    expect(within(within(w).getByRole('group', { name: 'Gợi ý' })).getAllByRole('button')).toHaveLength(4)
+    expect(within(w).getByLabelText('Tin nhắn')).toHaveFocus()
+    expect(within(w).getByRole('button', { name: 'Cuộc trò chuyện mới' })).toBeInTheDocument()
+  })
+
+  it('closes with Escape and shows the "Hỏi Đức" button again', async () => {
+    mockApi({ 'GET /api/rooms/search': [] })
+    renderWithProviders(<AppRoutes />, '/')
+    await openWidget()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Trợ lý Đức' })).toBeNull()
+    expect(screen.getByRole('button', { name: /Hỏi Đức/ })).toBeInTheDocument()
+  })
+
+  it('ask() from a page opens the drawer and sends the question', async () => {
+    const spy = mockApi({ 'POST /ai/chat': () => sse(['token', { text: 'Có 2 phòng nè' }], ['done', { threadId: 't3' }]) })
+    renderWithProbe()
+    await userEvent.click(await screen.findByRole('button', { name: 'probe-2' }))
+    const w = screen.getByRole('dialog', { name: 'Trợ lý Đức' })
+    expect(await within(w).findByText('Có 2 phòng nè')).toBeInTheDocument()
+    expect(JSON.parse(String(chatCalls(spy)[0][1]?.body))).toEqual({ message: 'Đà Lạt 2 người' })
+  })
+
+  it('ask() while Đức is still answering puts the question in the message box instead of losing it', async () => {
+    const spy = mockApi({ 'POST /ai/chat': () => new Promise<Response>(() => {}) })
+    renderWithProbe()
+    await userEvent.click(await screen.findByRole('button', { name: 'probe-1' }))
+    await userEvent.click(screen.getByRole('button', { name: 'probe-2' }))
+    const w = screen.getByRole('dialog', { name: 'Trợ lý Đức' })
+    await waitFor(() => expect(within(w).getByLabelText('Tin nhắn')).toHaveValue('Đà Lạt 2 người'))
+    expect(chatCalls(spy)).toHaveLength(1)
+  })
+
+  it('ask() while the saved conversation is loading sends after it loaded, and the question stays', async () => {
+    localStorage.setItem('chat:anon', 'tA')
+    let release: (r: Response) => void = () => {}
+    const spy = mockApi({
+      'GET /ai/threads/': () => new Promise<Response>((r) => (release = r)),
+      'POST /ai/chat': () => sse(['token', { text: 'Trả lời' }], ['done', { threadId: 'tA' }]),
+    })
+    renderWithProbe()
+    await userEvent.click(await screen.findByRole('button', { name: 'probe-2' }))
+    expect(chatCalls(spy)).toHaveLength(0)
+    release(new Response(JSON.stringify({ messages: [{ role: 'user', content: 'Tin cũ' }], pendingConfirm: null })))
+    const w = screen.getByRole('dialog', { name: 'Trợ lý Đức' })
+    expect(await within(w).findByText('Trả lời')).toBeInTheDocument()
+    expect(within(w).getByText('Tin cũ')).toBeInTheDocument()
+    expect(within(w).getByText('Đà Lạt 2 người')).toBeInTheDocument()
   })
 
   it('shows only the signed-in user thread and switches thread on logout', async () => {
