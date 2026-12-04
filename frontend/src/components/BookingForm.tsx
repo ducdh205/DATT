@@ -17,12 +17,13 @@ function bookingErrorText(error: Error | null): string | null {
 /** The line under the form: date error, "checking...", sold out, or the total price. */
 function AvailabilityNote({ validDates, checking, result }: { validDates: boolean; checking: boolean; result?: Availability }) {
   if (!validDates) return <span className="text-rose-700">Ngày trả phòng phải sau ngày nhận phòng.</span>
-  if (checking) return <span className="text-slate-500">Đang kiểm tra phòng trống...</span>
+  if (checking) return <span className="text-muted">Đang kiểm tra phòng trống...</span>
   if (!result) return null
   if (!result.available) return <span className="text-rose-700">{OVERLAP_MESSAGE}.</span>
   return (
-    <span>
-      Tổng {result.nights} đêm: <strong className="text-teal-800">{formatVnd(result.totalPrice)}</strong>
+    <span className="flex items-baseline justify-between rounded-xl bg-mist-100 px-3 py-2">
+      <span className="text-muted">Tổng {result.nights} đêm</span>
+      <strong className="text-lg text-navy-900">{formatVnd(result.totalPrice)}</strong>
     </span>
   )
 }
@@ -67,7 +68,7 @@ export default function BookingForm({ room, initialCheckIn, initialCheckOut }: {
 
   return (
     <form onSubmit={submit} aria-label={`Đặt ${room.name}`} className="space-y-3">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3">
         <Field label="Nhận phòng">
           <Input type="date" required min={todayVn()} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
         </Field>
@@ -85,7 +86,7 @@ export default function BookingForm({ room, initialCheckIn, initialCheckOut }: {
         <AvailabilityNote validDates={validDates} checking={availability.isFetching} result={availability.data?.data} />
       </div>
       {bookError && <Alert>{bookError}</Alert>}
-      <Button type="submit" disabled={!validDates || !!unavailable || book.isPending}>
+      <Button type="submit" className="w-full py-3" disabled={!validDates || !!unavailable || book.isPending}>
         {book.isPending ? 'Đang đặt...' : 'Đặt phòng'}
       </Button>
     </form>
