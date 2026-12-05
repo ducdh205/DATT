@@ -1,5 +1,5 @@
 import { MessageCircleQuestion } from 'lucide-react'
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { cx } from '../../lib/cx'
 
 export type NavSection = { id: string; label: string }
@@ -13,15 +13,28 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 export default function SectionNav({ sections, onAsk }: { sections: NavSection[]; onAsk: () => void }) {
   const [active, setActive] = useState(sections[0]?.id)
   const [top, setTop] = useState(0)
+  const bar = useRef<HTMLDivElement>(null)
 
-  // Stick right under the site header, whatever its height (it wraps on small screens).
+  // Stick right under the site header, whatever its height (it wraps on small screens, and changes on
+  // login/logout). Header + nav height goes to --detail-sticky, which section headings (scroll-margin)
+  // and the booking card (sticky top) use to stay clear of both.
   useEffect(() => {
     const header = document.querySelector('header')
-    if (!header) return
-    const measure = () => setTop(header.offsetHeight)
+    const root = document.documentElement
+    const measure = () => {
+      const h = header?.offsetHeight ?? 0
+      setTop(h)
+      root.style.setProperty('--detail-sticky', `${h + (bar.current?.offsetHeight ?? 0)}px`)
+    }
     measure()
     window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    for (const el of [header, bar.current]) if (el) observer?.observe(el)
+    return () => {
+      window.removeEventListener('resize', measure)
+      observer?.disconnect()
+      root.style.removeProperty('--detail-sticky')
+    }
   }, [])
 
   const ids = sections.map((s) => s.id).join(',')
@@ -50,7 +63,7 @@ export default function SectionNav({ sections, onAsk }: { sections: NavSection[]
   }
 
   return (
-    <div style={{ top }} className="sticky z-20 -mx-4 border-b border-line bg-white/95 px-4 backdrop-blur">
+    <div ref={bar} data-section-nav style={{ top }} className="sticky z-20 -mx-4 border-b border-line bg-white/95 px-4 backdrop-blur">
       <div className="flex items-center gap-4">
         <nav aria-label="Mục trên trang" className="-mb-px flex flex-1 gap-6 overflow-x-auto">
           {sections.map((s) => (

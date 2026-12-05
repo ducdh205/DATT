@@ -15,7 +15,7 @@ import {
   Star,
   Users,
 } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useDuc } from '../chat/DucContext'
 import BookingPanel from '../components/BookingPanel'
@@ -47,7 +47,7 @@ const SECTIONS: NavSection[] = [
 /** A page section the nav jumps to; scroll-mt keeps its title clear of the sticky header and nav. */
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-36 space-y-4">
+    <section id={id} className="scroll-mt-[calc(var(--detail-sticky,8rem)+0.75rem)] space-y-4">
       <h2 className="font-display text-2xl text-navy-900">{title}</h2>
       {children}
     </section>
@@ -183,6 +183,10 @@ export default function HomestayDetailPage() {
   const { hash } = useLocation()
   const [picked, setPicked] = useState<number | null>(null)
   const { ask } = useDuc()
+  // A new homestay (e.g. from "Mọi người cũng xem" at the bottom) opens at the top, unless the link targets a room.
+  useEffect(() => {
+    if (!window.location.hash.startsWith('#room-')) window.scrollTo(0, 0)
+  }, [id])
   // Dates live here (seeded from the URL) so switching rooms, which remounts the booking panel, keeps them.
   const [stay, setStay] = useState({ checkIn: params.get('checkIn') ?? undefined, checkOut: params.get('checkOut') ?? undefined })
   const homestay = useQuery({ queryKey: ['homestay', id], queryFn: () => apiFetch<Homestay>(`/homestays/${id}`) })
@@ -290,7 +294,7 @@ export default function HomestayDetailPage() {
         </div>
 
         <aside>
-          <Card className="p-5 shadow-lg shadow-navy-900/5 lg:sticky lg:top-24">
+          <Card className="p-5 shadow-lg shadow-navy-900/5 lg:sticky lg:top-[calc(var(--detail-sticky,7rem)+1rem)]">
             {selected ? (
               <BookingPanel
                 key={selected.id}

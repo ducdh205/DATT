@@ -55,6 +55,12 @@ describe('Lightbox', () => {
     expect(onClose).toHaveBeenCalledTimes(3)
   })
 
+  it('a click on the white frame around the photo does not close it', () => {
+    const { onClose } = setup(0)
+    fireEvent.click(screen.getByTestId('lightbox-frame'))
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
   it('locks body scroll while open and restores it on close', () => {
     document.body.style.overflow = 'scroll'
     const { rerender, onClose } = setup(0)

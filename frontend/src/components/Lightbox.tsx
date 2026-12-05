@@ -64,10 +64,11 @@ export default function Lightbox({
       }}
       onKeyDown={onKeyDown}
       onClick={onBackdrop}
-      className="m-auto w-[min(64rem,94vw)] max-w-none rounded-3xl bg-white p-4 shadow-2xl backdrop:bg-navy-950/80 sm:p-6"
+      className="m-auto w-[min(64rem,94vw)] max-w-none bg-transparent p-0 backdrop:bg-navy-950/80"
     >
+      {/* The white frame is its own element, so only the real backdrop (the dialog itself) closes on click. */}
       {open && total > 0 && (
-        <div className="space-y-4">
+        <div data-testid="lightbox-frame" className="space-y-4 rounded-3xl bg-white p-4 shadow-2xl sm:p-6">
           <div className="relative">
             <img
               src={images[current]}

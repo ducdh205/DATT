@@ -36,6 +36,19 @@ describe('SectionNav', () => {
     expect(onAsk).toHaveBeenCalledTimes(1)
   })
 
+  it('publishes header + nav height as --detail-sticky so headings and the booking card clear both', () => {
+    const header = document.createElement('header')
+    Object.defineProperty(header, 'offsetHeight', { value: 113 })
+    document.body.prepend(header)
+    const navHeight = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this === header ? 113 : this.dataset.sectionNav !== undefined ? 53 : 0
+    })
+    renderNav()
+    expect(document.documentElement.style.getPropertyValue('--detail-sticky')).toBe('166px')
+    navHeight.mockRestore()
+    header.remove()
+  })
+
   it('marks the section in view as current', () => {
     let report: IntersectionObserverCallback = () => {}
     vi.stubGlobal(

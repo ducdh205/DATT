@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from '../App'
 import { json, mockApi, renderWithProviders } from '../test/render'
 
@@ -72,6 +72,19 @@ describe('HomestayDetailPage', () => {
     expect(screen.getByText('Không hút thuốc trong phòng')).toBeVisible()
     expect(await screen.findByText('Rất thích view đồi')).toBeInTheDocument()
     expect(document.querySelector('details')).toBeNull()
+  })
+
+  it('opening another homestay starts at the top of the page', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    mockApi({
+      'GET /api/homestays/3/reviews': () => json(200, { data: [], meta: { page: 1, limit: 6, total: 0, distribution: {} } }),
+      'GET /api/homestays/3/similar': [],
+      'GET /api/homestays/3': homestay,
+      'GET /api/rooms/': { available: true, nights: 1, totalPrice: 650000 },
+    })
+    renderWithProviders(<AppRoutes />, '/homestays/3')
+    await screen.findByRole('heading', { name: 'Mây Homestay' })
+    expect(scrollTo).toHaveBeenCalledWith(0, 0)
   })
 
   it('the ask button opens Đức with a question about this homestay', async () => {
