@@ -36,6 +36,10 @@ describe('galleryImages', () => {
     expect(galleryImages([room(1, []), { ...room(2, []), images: undefined }])).toEqual([])
   })
 
+  it('has no cap by default', () => {
+    expect(galleryImages([room(1, ['a1', 'a2', 'a3']), room(2, ['b1', 'b2', 'b3']), room(3, ['c1', 'c2', 'c3'])])).toHaveLength(9)
+  })
+
   it('stops at max', () => {
     expect(galleryImages([room(1, ['a1', 'a2']), room(2, ['b1'])], 2)).toEqual(['a1', 'b1'])
   })
