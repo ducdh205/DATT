@@ -1,0 +1,71 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { json, mockApi, renderWithProviders } from '../../test/render'
+import AdminUsersPage from './AdminUsersPage'
+
+const me = { id: 1, name: 'Quản trị', email: 'admin@gmail.com', role: 'admin', status: 'active', lockedReason: null, lockedAt: null, createdAt: '2026-12-01T00:00:00.000Z' }
+const an = { id: 2, name: 'Nguyễn An', email: 'an@x.vn', role: 'guest', status: 'active', lockedReason: null, lockedAt: null, createdAt: '2026-12-02T00:00:00.000Z' }
+const binh = { id: 3, name: 'Trần Bình', email: 'binh@x.vn', role: 'host', status: 'locked', lockedReason: 'Lừa đảo', lockedAt: '2026-12-03T00:00:00.000Z', createdAt: '2026-12-02T00:00:00.000Z' }
+
+let paths: string[]
+let posts: { path: string; body: unknown }[]
+
+beforeEach(() => {
+  localStorage.setItem('token', 'tok')
+  paths = []
+  posts = []
+  mockApi({
+    'GET /api/auth/me': me,
+    'GET /api/admin/users': (path: string) => {
+      paths.push(path)
+      return json(200, { data: [me, an, binh], meta: { page: 1, limit: 20, total: 3 } })
+    },
+    'POST /api/admin/users': (path: string, init: RequestInit | undefined) => {
+      posts.push({ path, body: init?.body ? JSON.parse(String(init.body)) : undefined })
+      return json(200, { data: an })
+    },
+  })
+})
+afterEach(() => vi.restoreAllMocks())
+
+const row = (name: string) => screen.getByText(name).closest('tr')!
+
+describe('AdminUsersPage', () => {
+  it('puts search, role and status into the request', async () => {
+    renderWithProviders(<AdminUsersPage />)
+    await screen.findByText('Nguyễn An')
+    await userEvent.type(screen.getByPlaceholderText('Tìm tên hoặc email'), 'an')
+    await userEvent.selectOptions(screen.getByLabelText('Vai trò'), 'host')
+    await userEvent.selectOptions(screen.getByLabelText('Trạng thái'), 'locked')
+    await waitFor(() => {
+      const last = paths[paths.length - 1]
+      expect(last).toContain('q=an')
+      expect(last).toContain('role=host')
+      expect(last).toContain('status=locked')
+    })
+  })
+
+  it('locks with the typed reason and refetches; cancelling the prompt sends nothing', async () => {
+    renderWithProviders(<AdminUsersPage />)
+    await screen.findByText('Nguyễn An')
+    const prompt = vi.spyOn(window, 'prompt').mockReturnValueOnce(null).mockReturnValueOnce('Spam')
+    await userEvent.click(within(row('Nguyễn An')).getByRole('button', { name: 'Khóa' }))
+    expect(posts).toEqual([])
+    const before = paths.length
+    await userEvent.click(within(row('Nguyễn An')).getByRole('button', { name: 'Khóa' }))
+    await waitFor(() => expect(posts).toEqual([{ path: '/api/admin/users/2/lock', body: { reason: 'Spam' } }]))
+    await waitFor(() => expect(paths.length).toBeGreaterThan(before))
+    expect(prompt).toHaveBeenCalledTimes(2)
+  })
+
+  it('a locked row shows the badge with its reason and an unlock button; the admin row has no lock button', async () => {
+    renderWithProviders(<AdminUsersPage />)
+    await screen.findByText('Trần Bình')
+    const badge = within(row('Trần Bình')).getByText('Đã khóa')
+    expect(badge.closest('[title]')).toHaveAttribute('title', 'Lừa đảo')
+    await userEvent.click(within(row('Trần Bình')).getByRole('button', { name: 'Mở khóa' }))
+    await waitFor(() => expect(posts[0].path).toBe('/api/admin/users/3/unlock'))
+    expect(within(row('Quản trị')).queryByRole('button', { name: 'Khóa' })).toBeNull()
+  })
+})

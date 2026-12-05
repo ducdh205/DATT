@@ -15,6 +15,7 @@ import MyBookingsPage from './pages/MyBookingsPage'
 import RegisterPage from './pages/RegisterPage'
 import SearchPage from './pages/SearchPage'
 import AdminOverviewPage from './pages/admin/AdminOverviewPage'
+import AdminUsersPage from './pages/admin/AdminUsersPage'
 import ChatLogsPage from './pages/admin/ChatLogsPage'
 import KnowledgeDocsPage from './pages/admin/KnowledgeDocsPage'
 import HostBookingsPage from './pages/host/HostBookingsPage'
@@ -59,7 +60,7 @@ export function AppRoutes() {
         </Route>
         <Route element={<RequireRole roles={['admin']}><AdminLayout /></RequireRole>}>
           <Route path="/admin" element={<AdminOverviewPage />} />
-          <Route path="/admin/users" element={<ComingSoon title="Người dùng" />} />
+          <Route path="/admin/users" element={<AdminUsersPage />} />
           <Route path="/admin/homestays" element={<ComingSoon title="Homestay" />} />
           <Route path="/admin/bookings" element={<ComingSoon title="Đơn đặt" />} />
           <Route path="/admin/reviews" element={<ComingSoon title="Đánh giá" />} />
