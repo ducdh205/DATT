@@ -17,6 +17,7 @@ import SearchPage from './pages/SearchPage'
 import AdminOverviewPage from './pages/admin/AdminOverviewPage'
 import AdminUsersPage from './pages/admin/AdminUsersPage'
 import AdminHomestaysPage from './pages/admin/AdminHomestaysPage'
+import AdminBookingsPage from './pages/admin/AdminBookingsPage'
 import ChatLogsPage from './pages/admin/ChatLogsPage'
 import KnowledgeDocsPage from './pages/admin/KnowledgeDocsPage'
 import HostBookingsPage from './pages/host/HostBookingsPage'
@@ -63,7 +64,7 @@ export function AppRoutes() {
           <Route path="/admin" element={<AdminOverviewPage />} />
           <Route path="/admin/users" element={<AdminUsersPage />} />
           <Route path="/admin/homestays" element={<AdminHomestaysPage />} />
-          <Route path="/admin/bookings" element={<ComingSoon title="Đơn đặt" />} />
+          <Route path="/admin/bookings" element={<AdminBookingsPage />} />
           <Route path="/admin/reviews" element={<ComingSoon title="Đánh giá" />} />
           <Route path="/admin/approvals" element={<ApprovalsPage />} />
           <Route path="/admin/chat-logs" element={<ChatLogsPage />} />
