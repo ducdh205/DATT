@@ -7,7 +7,7 @@ Ngày: 2026-12-05 · Nhánh: feat/landing-ux · Bản mẫu đã duyệt: [2026-
 Người dùng thấy trang chủ "quá đơn giản", thiếu vẻ sang trọng như trang khách sạn Nesta
 (nestahotel.com.vn). Vẻ sang đó đến từ nhịp bố cục, ảnh lớn và chi tiết trang trí mảnh, nên
 ta làm lại phần trình bày của trang chủ, không đổi nội dung hay luồng. Kèm theo: tên thương hiệu
-"Homestay Việt" đổi thành **HST**.
+cũ đổi thành **HST**.
 
 ## Mục tiêu / không làm / tránh
 
