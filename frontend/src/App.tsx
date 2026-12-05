@@ -17,6 +17,7 @@ import ChatLogsPage from './pages/admin/ChatLogsPage'
 import KnowledgeDocsPage from './pages/admin/KnowledgeDocsPage'
 import HostBookingsPage from './pages/host/HostBookingsPage'
 import HostOverviewPage from './pages/host/HostOverviewPage'
+import HostRoomEditPage from './pages/host/HostRoomEditPage'
 import HostRoomsPage from './pages/host/HostRoomsPage'
 import { SEARCH_PATH } from './lib/routes'
 
@@ -49,8 +50,8 @@ export function AppRoutes() {
         <Route element={<RequireRole roles={['host']}><Outlet /></RequireRole>}>
           <Route path="/host" element={<HostOverviewPage />} />
           <Route path="/host/rooms" element={<HostRoomsPage />} />
-          <Route path="/host/rooms/new" element={<ComingSoon title="Thêm phòng" />} />
-          <Route path="/host/rooms/:id" element={<ComingSoon title="Sửa phòng" />} />
+          <Route path="/host/rooms/new" element={<HostRoomEditPage />} />
+          <Route path="/host/rooms/:id" element={<HostRoomEditPage />} />
           <Route path="/host/bookings" element={<HostBookingsPage />} />
           <Route path="/host/approvals" element={<ApprovalsPage />} />
         </Route>

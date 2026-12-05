@@ -1,0 +1,97 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import RoomForm, { type RoomInput } from '../../components/RoomForm'
+import RoomPhotos from '../../components/host/RoomPhotos'
+import { Card, Field, PageAlert, PageTitle, QueryStatus, Select } from '../../components/ui'
+import { apiFetch, errorMessage } from '../../lib/api'
+import type { Homestay, Room } from '../../lib/types'
+
+const CREATED = 'created'
+
+/** /host/rooms/new (pick homestay, fill the form; photos come after saving) and /host/rooms/:id (form + photos). */
+export default function HostRoomEditPage() {
+  const { id } = useParams()
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const qc = useQueryClient()
+  const roomId = id ? Number(id) : null
+  const [homestayId, setHomestayId] = useState(params.get('homestayId') ?? '')
+  const [error, setError] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+
+  const room = useQuery({
+    queryKey: ['host', 'room', roomId],
+    queryFn: () => apiFetch<Room>(`/rooms/${roomId}`),
+    enabled: roomId !== null,
+  })
+  const homestays = useQuery({
+    queryKey: ['host', 'homestays'],
+    queryFn: () => apiFetch<Homestay[]>('/host/homestays'),
+    enabled: roomId === null,
+  })
+
+  const save = useMutation({
+    mutationFn: (input: RoomInput) =>
+      roomId
+        ? apiFetch<Room>(`/rooms/${roomId}`, { method: 'PATCH', json: input })
+        : apiFetch<Room>(`/homestays/${homestayId}/rooms`, { method: 'POST', json: input }),
+    onSuccess: ({ data }) => {
+      setError(null)
+      qc.invalidateQueries({ queryKey: ['host'] })
+      if (roomId) setSaved(true)
+      else navigate(`/host/rooms/${data.id}`, { replace: true, state: CREATED })
+    },
+    onError: (e) => setError(errorMessage(e)),
+  })
+
+  const r = room.data?.data
+  return (
+    <div className="max-w-4xl">
+      <Link to="/host/rooms" className="mb-3 inline-block text-sm text-muted hover:text-navy-900">
+        ← Danh sách phòng
+      </Link>
+      <PageTitle>{roomId ? (r?.name ?? 'Sửa phòng') : 'Thêm phòng'}</PageTitle>
+      {location.state === CREATED && <PageAlert tone="success">Đã tạo phòng — giờ bạn có thể thêm ảnh.</PageAlert>}
+      {saved && <PageAlert tone="success">Đã lưu thay đổi.</PageAlert>}
+      {error && <PageAlert>{error}</PageAlert>}
+
+      {roomId === null && (
+        <Card className="space-y-4">
+          <Field label="Homestay">
+            <Select value={homestayId} onChange={(e) => setHomestayId(e.target.value)}>
+              <option value="">Chọn homestay</option>
+              {homestays.data?.data.map((h) => (
+                <option key={h.id} value={h.id}>
+                  {h.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <RoomForm
+            busy={save.isPending}
+            onCancel={() => navigate('/host/rooms')}
+            onSubmit={(input) => (homestayId ? save.mutate(input) : setError('Hãy chọn homestay cho phòng mới'))}
+          />
+        </Card>
+      )}
+
+      {roomId !== null && (
+        <>
+          <QueryStatus query={room} />
+          {r && (
+            <div className="space-y-6">
+              <Card>
+                <RoomForm key={r.id} room={r} busy={save.isPending} onCancel={() => navigate('/host/rooms')} onSubmit={(input) => save.mutate(input)} />
+              </Card>
+              <Card>
+                <RoomPhotos roomId={r.id} images={r.images ?? []} />
+              </Card>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
