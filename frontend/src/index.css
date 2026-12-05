@@ -92,3 +92,25 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; }
 }
+
+/* Landing decoration (see docs/superpowers/specs/2026-12-05-landing-luxe-design.md). */
+/* Thin white frame inset inside a photo tile. */
+.frame-inset::after {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  pointer-events: none;
+}
+/* Faint repeating wave arcs on a dark band. */
+.wave-pattern {
+  opacity: 0.08;
+  background-image:
+    radial-gradient(circle at 0 100%, transparent 18px, #fff 19px, transparent 20px),
+    radial-gradient(circle at 40px 100%, transparent 18px, #fff 19px, transparent 20px);
+  background-size: 40px 20px;
+}
+/* Photo stays put while the page scrolls, on large screens only (mobile handles fixed backgrounds badly). */
+@media (min-width: 1024px) {
+  .parallax { background-attachment: fixed; }
+}
