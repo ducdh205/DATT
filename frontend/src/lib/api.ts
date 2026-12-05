@@ -31,6 +31,9 @@ export function addAuthHeader(h: Headers): Headers {
   return h
 }
 
+/** Fired on window when the backend says the account is locked; AuthProvider logs out. */
+export const ACCOUNT_LOCKED_EVENT = 'hst:account-locked'
+
 export type ApiInit = RequestInit & { auth?: boolean; json?: unknown }
 
 /** Backend call: `{ data, meta? }` on 2xx, otherwise throws ApiError carrying the backend's error code. */
@@ -51,6 +54,10 @@ export async function apiFetch<T>(path: string, init: ApiInit = {}): Promise<{ d
   }
   const body = await res.json().catch(() => null)
   if (!res.ok) {
+    if (body?.error?.code === 'ACCOUNT_LOCKED') {
+      setToken(null)
+      window.dispatchEvent(new Event(ACCOUNT_LOCKED_EVENT))
+    }
     throw new ApiError(res.status, body?.error?.code ?? `HTTP_${res.status}`, body?.error?.message ?? res.statusText)
   }
   return { data: body?.data as T, meta: body?.meta }

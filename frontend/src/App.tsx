@@ -5,6 +5,7 @@ import { AuthProvider } from './auth/AuthContext'
 import { RequireRole } from './auth/RequireRole'
 import ChatWidget from './chat/ChatWidget'
 import Layout from './components/Layout'
+import AdminLayout from './components/admin/AdminLayout'
 import ApprovalsPage from './pages/ApprovalsPage'
 import ComingSoon from './pages/ComingSoon'
 import HomePage from './pages/HomePage'
@@ -55,7 +56,12 @@ export function AppRoutes() {
           <Route path="/host/bookings" element={<HostBookingsPage />} />
           <Route path="/host/approvals" element={<ApprovalsPage />} />
         </Route>
-        <Route element={<RequireRole roles={['admin']}><Outlet /></RequireRole>}>
+        <Route element={<RequireRole roles={['admin']}><AdminLayout /></RequireRole>}>
+          <Route path="/admin" element={<ComingSoon title="Tổng quan" />} />
+          <Route path="/admin/users" element={<ComingSoon title="Người dùng" />} />
+          <Route path="/admin/homestays" element={<ComingSoon title="Homestay" />} />
+          <Route path="/admin/bookings" element={<ComingSoon title="Đơn đặt" />} />
+          <Route path="/admin/reviews" element={<ComingSoon title="Đánh giá" />} />
           <Route path="/admin/approvals" element={<ApprovalsPage />} />
           <Route path="/admin/chat-logs" element={<ChatLogsPage />} />
           <Route path="/admin/knowledge" element={<KnowledgeDocsPage />} />

@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { apiFetch, getToken, setToken } from '../lib/api'
+import { ACCOUNT_LOCKED_EVENT, apiFetch, getToken, setToken } from '../lib/api'
 import type { Role, User } from '../lib/types'
 
 export type RegisterInput = { name: string; email: string; password: string; phone?: string; role: Extract<Role, 'guest' | 'host'> }
@@ -42,6 +42,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cancelled = true
     }
   }, [token, user, apply])
+
+  // A locked account is logged out on its first rejected request.
+  useEffect(() => {
+    const onLocked = () => apply(null)
+    window.addEventListener(ACCOUNT_LOCKED_EVENT, onLocked)
+    return () => window.removeEventListener(ACCOUNT_LOCKED_EVENT, onLocked)
+  }, [apply])
 
   /** Login and register both answer `{ user, token }`; store it and mark the session ready. */
   const authenticate = useCallback(

@@ -1,4 +1,4 @@
-import { BookOpen, CalendarCheck, ClipboardCheck, Compass, Inbox, LayoutDashboard, MessagesSquare, BedDouble, ShieldCheck, type LucideIcon } from 'lucide-react'
+import { CalendarCheck, ClipboardCheck, Compass, Inbox, LayoutDashboard, BedDouble, ShieldCheck, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
@@ -18,9 +18,7 @@ const NAV: { to: string; label: string; icon: LucideIcon; roles: (Role | 'anon')
   { to: '/host/rooms', label: 'Phòng', icon: BedDouble, roles: ['host'] },
   { to: '/host/bookings', label: 'Đơn đặt', icon: Inbox, roles: ['host'] },
   { to: '/host/approvals', label: 'Yêu cầu duyệt', icon: ClipboardCheck, roles: ['host'] },
-  { to: '/admin/approvals', label: 'Duyệt', icon: ShieldCheck, roles: ['admin'] },
-  { to: '/admin/chat-logs', label: 'Log hội thoại', icon: MessagesSquare, roles: ['admin'] },
-  { to: '/admin/knowledge', label: 'Tài liệu', icon: BookOpen, roles: ['admin'] },
+  { to: '/admin', label: 'Quản trị', icon: ShieldCheck, roles: ['admin'] },
 ]
 
 const YEAR = new Date().getFullYear()

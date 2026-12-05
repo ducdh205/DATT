@@ -88,6 +88,9 @@ export type Homestay = {
   checkInTime?: string
   checkOutTime?: string
   status: string
+  /** Set when an admin hid the homestay (shown to its host). */
+  adminHiddenAt?: string | null
+  adminHiddenReason?: string | null
   rooms?: Room[]
   rating?: number | null
   reviewCount?: number
@@ -196,4 +199,53 @@ export type KnowledgeDoc = {
   indexedAt?: string | null
   createdAt: string
   updatedAt: string
+}
+
+// ---- Admin (/api/admin/*) ----
+
+export type UserStatus = 'active' | 'locked'
+
+export type AdminUser = User & { status: UserStatus; lockedReason: string | null; lockedAt: string | null; createdAt: string }
+
+export type AdminHomestayState = 'published' | 'pending_review' | 'admin_hidden' | 'deleted'
+
+export type AdminHomestay = {
+  id: number
+  name: string
+  province: string
+  host: { id: number; name: string; email: string; status: UserStatus }
+  roomCount: number
+  state: AdminHomestayState
+  adminHiddenAt: string | null
+  adminHiddenReason: string | null
+  rating: number | null
+  reviewCount: number
+  createdAt: string
+}
+
+export type AdminBooking = Booking & {
+  createdAt: string
+  guest: { id: number; name: string; email: string }
+  room: { id: number; name: string; homestay: { id: number; name: string; host: { id: number; name: string; status: UserStatus } } }
+}
+
+export type AdminReview = {
+  id: number
+  rating: number
+  comment: string
+  createdAt: string
+  hiddenAt: string | null
+  hiddenReason: string | null
+  guest: { id: number; name: string; email: string }
+  homestay: { id: number; name: string }
+  room: { id: number; name: string }
+}
+
+export type AdminStats = {
+  users: { guests: number; hosts: number; locked: number }
+  publishedHomestays: number
+  bookingsThisMonth: number
+  revenueThisMonth: number
+  bookingsByDay: { date: string; count: number }[]
+  pendingApprovals: number
 }
