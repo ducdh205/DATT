@@ -10,6 +10,12 @@ export type User = {
 
 export type Meta = { page: number; limit: number; total: number }
 
+/** GET /homestays/:id/reviews: one card. */
+export type HomestayReview = { id: number; rating: number; comment: string; createdAt: string; roomName: string; guestName: string }
+export type StarDistribution = Record<'1' | '2' | '3' | '4' | '5', number>
+/** GET /homestays/:id/reviews: the page meta also counts every review by star. */
+export type ReviewsMeta = Meta & { distribution: StarDistribution }
+
 export type AmenityCode =
   | 'wifi'
   | 'parking'

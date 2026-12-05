@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { AMENITY_LABELS, PROVINCES, addDays, formatDate, formatRating, formatVnd, nightsBetween } from './format'
+import { AMENITY_LABELS, PROVINCES, addDays, formatDate, formatRating, formatVnd, nightsBetween, ratingLabel } from './format'
 
 describe('format', () => {
   it('formats ratings with one decimal and a comma', () => {
     expect(formatRating(4.5)).toBe('4,5')
     expect(formatRating(5)).toBe('5,0')
     expect(formatRating(4.25)).toBe('4,3')
+  })
+
+  it('names a rating in words', () => {
+    expect(ratingLabel(4.5)).toBe('Tuyệt vời')
+    expect(ratingLabel(4.49)).toBe('Rất tốt')
+    expect(ratingLabel(4)).toBe('Rất tốt')
+    expect(ratingLabel(3.5)).toBe('Tốt')
+    expect(ratingLabel(3.4)).toBe('Khá')
   })
 
   it('formats VND with dot separators', () => {

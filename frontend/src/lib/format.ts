@@ -16,6 +16,14 @@ export function formatRating(r: number): string {
   return (Math.round(r * 10) / 10).toFixed(1).replace('.', ',')
 }
 
+/** A rating in words for the reviews summary: 4.5+ "Tuyệt vời", 4+ "Rất tốt", 3.5+ "Tốt", else "Khá". */
+export function ratingLabel(r: number): string {
+  if (r >= 4.5) return 'Tuyệt vời'
+  if (r >= 4) return 'Rất tốt'
+  if (r >= 3.5) return 'Tốt'
+  return 'Khá'
+}
+
 export function formatDate(iso: string): string {
   const [y, m, d] = iso.slice(0, 10).split('-')
   return `${d}/${m}/${y}`
