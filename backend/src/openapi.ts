@@ -47,6 +47,7 @@ const endpoints: Endpoint[] = [
 
   { method: 'get', path: `${V1}/homestays`, tag: 'homestays', summary: 'Danh sách homestay đã công khai', auth: 'public', query: listHomestaysQuery },
   { method: 'get', path: `${V1}/homestays/{id}`, tag: 'homestays', summary: 'Chi tiết homestay kèm phòng (ảnh từng phòng), điểm đánh giá trung bình rating và reviewCount', auth: 'optional', params: idParams },
+  { method: 'get', path: `${V1}/homestays/{id}/similar`, tag: 'homestays', summary: 'Homestay cùng tỉnh để gợi ý (giá thấp nhất, ảnh bìa, điểm), tối đa 8', auth: 'optional', params: idParams },
   { method: 'get', path: `${V1}/homestays/{id}/reviews`, tag: 'reviews', summary: 'Đánh giá của một homestay (mới nhất trước, tên khách rút gọn), meta.distribution đếm số đánh giá theo số sao', auth: 'optional', params: idParams, query: listReviewsQuery },
   { method: 'post', path: `${V1}/homestays`, tag: 'homestays', summary: 'Chủ nhà tạo homestay (trạng thái pending_review, kèm yêu cầu duyệt homestay_publish cho admin)', auth: 'host', body: createHomestaySchema, status: 201 },
   { method: 'patch', path: `${V1}/homestays/{id}`, tag: 'homestays', summary: 'Sửa homestay (chủ sở hữu/admin)', auth: 'host|admin', params: idParams, body: updateHomestaySchema },

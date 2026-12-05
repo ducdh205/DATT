@@ -8,7 +8,7 @@ import { assertCanManage, canManage, managedHomestaysWhere } from '../utils/owne
 import { pageArgs, pageMeta } from '../utils/pagination';
 import type { Notifier } from './notifier.service';
 import type { CreateHomestayInput, ListHomestaysQuery, UpdateHomestayInput } from '../validators/homestay.validator';
-import { homestayRating } from './rating.service';
+import { NO_RATING, homestayRating, homestayRatings } from './rating.service';
 
 export async function listHomestays(q: ListHomestaysQuery) {
   const where: Prisma.HomestayWhereInput = {
@@ -47,6 +47,42 @@ export async function findVisibleHomestay(id: number, user?: AuthUser) {
   const h = await prisma.homestay.findUnique({ where: { id } });
   if (!h || !isVisible(h, user)) throw notFound('Không tìm thấy homestay');
   return h;
+}
+
+const SIMILAR_MAX = 8;
+
+/**
+ * Other published homestays in the same province that have an open room, for "Mọi người cũng xem":
+ * cheapest open room's price and first photo, homestay-wide rating; rated first, then by id; at most 8.
+ */
+export async function similarHomestays(id: number, user?: AuthUser) {
+  const base = await findVisibleHomestay(id, user);
+  const candidates = await prisma.homestay.findMany({
+    where: { status: 'published', province: base.province, id: { not: id }, rooms: { some: { status: 'active' } } },
+    select: {
+      id: true,
+      name: true,
+      province: true,
+      district: true,
+      rooms: {
+        where: { status: 'active' },
+        orderBy: [{ pricePerNight: 'asc' }, { id: 'asc' }],
+        take: 1,
+        select: { pricePerNight: true, images: { orderBy: { sortOrder: 'asc' }, take: 1, select: { url: true } } },
+      },
+    },
+  });
+  const ratings = await homestayRatings(candidates.map((h) => h.id));
+  return candidates
+    .map(({ rooms: [cheapest], ...h }) => ({
+      ...h,
+      district: h.district ?? null,
+      coverImage: cheapest.images[0]?.url ?? null,
+      minPrice: cheapest.pricePerNight,
+      ...(ratings.get(h.id) ?? NO_RATING),
+    }))
+    .sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1) || a.id - b.id)
+    .slice(0, SIMILAR_MAX);
 }
 
 export async function findHomestay(id: number) {

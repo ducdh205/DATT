@@ -15,6 +15,7 @@ export function homestayRoutes(notifier: Notifier): Router {
 
   r.get('/', validate({ query: listHomestaysQuery }), c.list);
   r.get('/:id', optionalAuth, validate({ params: idParams }), c.get);
+  r.get('/:id/similar', optionalAuth, validate({ params: idParams }), c.similar);
   r.get('/:id/reviews', optionalAuth, validate({ params: idParams, query: listReviewsQuery }), c.reviews);
   r.post('/', requireAuth, requireRole('host'), validate({ body: createHomestaySchema }), c.create);
   r.patch('/:id', ...hostOrAdmin, validate({ params: idParams, body: updateHomestaySchema }), c.update);

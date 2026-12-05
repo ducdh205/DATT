@@ -20,6 +20,10 @@ export function homestayController(notifier: Notifier) {
       res.json({ data: await homestayService.getHomestay(Number(req.params.id), req.user) });
     }),
 
+    similar: ah(async (req, res) => {
+      res.json({ data: await homestayService.similarHomestays(Number(req.params.id), req.user) });
+    }),
+
     reviews: ah(async (req, res) => {
       const id = Number(req.params.id);
       await homestayService.findVisibleHomestay(id, req.user);
