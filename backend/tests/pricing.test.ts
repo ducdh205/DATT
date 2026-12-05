@@ -33,9 +33,9 @@ describe('calcTotalPrice', () => {
 });
 
 describe('overlapWhere', () => {
-  it('builds the half-open interval condition on active bookings', () => {
+  it('builds the half-open interval condition on blocking bookings', () => {
     expect(overlapWhere(dateOnly('2026-12-10'), dateOnly('2026-12-12'))).toEqual({
-      status: { in: ['pending', 'confirmed'] },
+      status: { in: ['pending', 'confirmed', 'checked_in'] },
       checkIn: { lt: dateOnly('2026-12-12') },
       checkOut: { gt: dateOnly('2026-12-10') },
     });

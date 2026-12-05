@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { dateString } from '../utils/dates';
 import { paginationShape } from '../utils/pagination';
 
-export const bookingStatus = z.enum(['pending', 'confirmed', 'cancelled', 'completed', 'rejected']);
+export const bookingStatus = z.enum(['pending', 'confirmed', 'checked_in', 'cancelled', 'completed', 'rejected']);
 
 export const createBookingSchema = z.object({
   roomId: z.coerce.number().int().positive(),

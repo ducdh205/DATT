@@ -9,7 +9,7 @@ from pydantic import Field
 
 from app.agent.tools.deps import API, NO_CHANGES, ToolArgs, ToolDeps, dumps, format_error, iso, make_tool, render
 
-BookingStatus = Literal["pending", "confirmed", "cancelled", "completed", "rejected"]
+BookingStatus = Literal["pending", "confirmed", "checked_in", "cancelled", "completed", "rejected"]
 _BOOKING_REF = re.compile(r"^(\d+|HS[A-Z0-9]{6})$")
 
 

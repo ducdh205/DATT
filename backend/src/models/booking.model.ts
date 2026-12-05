@@ -16,8 +16,11 @@ export const bookingInclude = {
 
 export type BookingWithRoom = Prisma.BookingGetPayload<{ include: typeof bookingInclude }>;
 
-/** Statuses that still hold the room (block overlaps, can be edited). */
+/** Statuses the guest may still edit or cancel. */
 export const ACTIVE_STATUSES: BookingStatus[] = ['pending', 'confirmed'];
+
+/** Statuses that hold the room: they block overlapping bookings and room/homestay deletion. */
+export const BLOCKING_STATUSES: BookingStatus[] = ['pending', 'confirmed', 'checked_in'];
 
 /** API shape of a booking: DATE columns as 'YYYY-MM-DD'. */
 export function serializeBooking(b: BookingWithRoom) {

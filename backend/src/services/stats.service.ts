@@ -5,10 +5,10 @@ import { DAY_MS, dateOnly, toDateString } from '../utils/dates';
 import { managedHomestaysWhere } from '../utils/ownership';
 import type { HostStatsQuery } from '../validators/review.validator';
 
-const EARNING: Prisma.BookingWhereInput['status'] = { in: ['confirmed', 'completed'] };
+const EARNING: Prisma.BookingWhereInput['status'] = { in: ['confirmed', 'checked_in', 'completed'] };
 
 /**
- * Host dashboard numbers for [from, to] (inclusive calendar days), over confirmed + completed bookings:
+ * Host dashboard numbers for [from, to] (inclusive calendar days), over confirmed, checked_in and completed bookings:
  * - revenue / bookings / byMonth: bookings whose check-in falls in the window, grouped by check-in month;
  * - occupancyRate: booked nights inside the window ÷ (rooms × nights in the window).
  * Hosts see their own homestays, admins all.

@@ -45,7 +45,7 @@ type RoomRec = {
 };
 type BookingRec = {
   id: number; code: string; room_id: number; guest_id: number; check_in: string; check_out: string; num_guests: number;
-  total_price: number; status: 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'rejected';
+  total_price: number; status: 'pending' | 'confirmed' | 'checked_in' | 'cancelled' | 'completed' | 'rejected';
   note?: string | null; status_reason?: string | null;
 };
 type ReviewRec = { id: number; booking_id: number; rating: number; comment: string };

@@ -34,6 +34,7 @@ enum RoomStatus {
 enum BookingStatus {
   pending
   confirmed
+  checked_in
   cancelled
   completed
   rejected
@@ -162,6 +163,9 @@ model Booking {
   note         String?       @db.Text
   // Why the booking was rejected/cancelled (host reason, cancellation reason).
   statusReason String?       @map("status_reason") @db.Text
+  // When the host pressed "Đã nhận phòng" / "Đã trả phòng".
+  checkedInAt  DateTime?     @map("checked_in_at")
+  checkedOutAt DateTime?     @map("checked_out_at")
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
 
