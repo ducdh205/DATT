@@ -59,11 +59,14 @@ export default function BookingPanel({
   homestay,
   initialCheckIn,
   initialCheckOut,
+  onDatesChange,
 }: {
   room: Room
   homestay: Homestay
   initialCheckIn?: string
   initialCheckOut?: string
+  /** Told about every date change, so the page can keep the dates when another room is picked. */
+  onDatesChange?: (checkIn: string, checkOut: string) => void
 }) {
   const { user } = useAuth()
   const [checkIn, setCheckIn] = useState(initialCheckIn ?? addDays(todayVn(), 7))
@@ -135,10 +138,16 @@ export default function BookingPanel({
       <div className="overflow-hidden rounded-xl border border-silver-200">
         <div className="grid grid-cols-2 divide-x divide-silver-200">
           <Slot label="Nhận phòng">
-            <input type="date" required min={todayVn()} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className={field} />
+            <input type="date" required min={todayVn()} value={checkIn} onChange={(e) => {
+                setCheckIn(e.target.value)
+                onDatesChange?.(e.target.value, checkOut)
+              }} className={field} />
           </Slot>
           <Slot label="Trả phòng">
-            <input type="date" required min={addDays(checkIn, 1)} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className={field} />
+            <input type="date" required min={addDays(checkIn, 1)} value={checkOut} onChange={(e) => {
+                setCheckOut(e.target.value)
+                onDatesChange?.(checkIn, e.target.value)
+              }} className={field} />
           </Slot>
         </div>
         <Slot label="Số khách" className="border-t border-silver-200">

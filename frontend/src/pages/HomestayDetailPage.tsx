@@ -124,6 +124,8 @@ export default function HomestayDetailPage() {
   const [params] = useSearchParams()
   const { hash } = useLocation()
   const [picked, setPicked] = useState<number | null>(null)
+  // Dates live here (seeded from the URL) so switching rooms, which remounts the booking panel, keeps them.
+  const [stay, setStay] = useState({ checkIn: params.get('checkIn') ?? undefined, checkOut: params.get('checkOut') ?? undefined })
   const homestay = useQuery({ queryKey: ['homestay', id], queryFn: () => apiFetch<Homestay>(`/homestays/${id}`) })
 
   if (homestay.isLoading) return <p className="text-muted">Đang tải...</p>
@@ -220,8 +222,9 @@ export default function HomestayDetailPage() {
                 key={selected.id}
                 room={selected}
                 homestay={h}
-                initialCheckIn={params.get('checkIn') ?? undefined}
-                initialCheckOut={params.get('checkOut') ?? undefined}
+                initialCheckIn={stay.checkIn}
+                initialCheckOut={stay.checkOut}
+                onDatesChange={(checkIn, checkOut) => setStay({ checkIn, checkOut })}
               />
             ) : (
               <p className="text-sm text-muted">Homestay này chưa có phòng đang mở.</p>

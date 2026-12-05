@@ -30,16 +30,23 @@ export default function HeroSearch() {
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
   const [guests, setGuests] = useState('')
-  const datesInvalid = !!checkIn && !!checkOut && checkOut <= checkIn
-  const [showError, setShowError] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  /** What the search API would reject, as a message; null when the search can go. */
+  function problem(): string | null {
+    if (!!checkIn !== !!checkOut) return 'Chọn cả ngày nhận và ngày trả phòng.'
+    if (checkIn && checkIn < todayVn()) return 'Ngày nhận phòng không được trước hôm nay.'
+    if (checkIn && checkOut <= checkIn) return 'Ngày trả phòng phải sau ngày nhận phòng.'
+    const g = Number(guests)
+    if (guests && (!Number.isInteger(g) || g < 1 || g > 50)) return 'Số khách từ 1 đến 50.'
+    return null
+  }
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    if (datesInvalid) {
-      setShowError(true)
-      return
-    }
-    navigate(searchHref({ province, checkIn, checkOut, guests }))
+    const p = problem()
+    setError(p)
+    if (!p) navigate(searchHref({ province, checkIn, checkOut, guests }))
   }
 
   return (
@@ -88,7 +95,11 @@ export default function HeroSearch() {
             </button>
           </div>
         </form>
-        {showError && datesInvalid && <p className="mt-2 text-sm font-medium text-white">Ngày trả phòng phải sau ngày nhận phòng.</p>}
+        {error && (
+          <p role="alert" className="mt-2 text-sm font-medium text-white">
+            {error}
+          </p>
+        )}
 
         <button
           type="button"

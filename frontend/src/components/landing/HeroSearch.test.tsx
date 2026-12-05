@@ -42,6 +42,28 @@ describe('HeroSearch', () => {
     expect(screen.getByTestId('loc')).toHaveTextContent(/^\/$/)
   })
 
+  it('asks for both dates when only check-in is picked (the API rejects half a stay)', async () => {
+    renderHero()
+    setDate('Nhận phòng', '2099-12-20')
+    await userEvent.click(screen.getByRole('button', { name: /Tìm/ }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Chọn cả ngày nhận và ngày trả phòng.')
+    expect(screen.getByTestId('loc')).toHaveTextContent(/^\/$/)
+  })
+
+  it('rejects a check-in in the past and guests outside 1–50', async () => {
+    renderHero()
+    setDate('Nhận phòng', '2020-01-01')
+    setDate('Trả phòng', '2020-01-03')
+    await userEvent.click(screen.getByRole('button', { name: /Tìm/ }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Ngày nhận phòng không được trước hôm nay.')
+    setDate('Nhận phòng', '')
+    setDate('Trả phòng', '')
+    await userEvent.type(screen.getByLabelText('Số khách'), '0')
+    await userEvent.click(screen.getByRole('button', { name: /Tìm/ }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Số khách từ 1 đến 50.')
+    expect(screen.getByTestId('loc')).toHaveTextContent(/^\/$/)
+  })
+
   it('an empty search goes to /tim-phong with no query', async () => {
     renderHero()
     await userEvent.click(screen.getByRole('button', { name: /Tìm/ }))

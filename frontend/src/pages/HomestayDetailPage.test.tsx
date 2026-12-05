@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { AppRoutes } from '../App'
@@ -43,6 +43,16 @@ function renderDetail() {
 }
 
 describe('HomestayDetailPage', () => {
+  it('keeps the dates the visitor picked when they switch to another room', async () => {
+    renderDetail()
+    const checkIn = await screen.findByLabelText('Nhận phòng')
+    fireEvent.change(checkIn, { target: { value: '2099-03-10' } })
+    fireEvent.change(screen.getByLabelText('Trả phòng'), { target: { value: '2099-03-12' } })
+    await userEvent.click(within(screen.getByTestId('room-7')).getByRole('button', { name: 'Chọn phòng này' }))
+    expect(screen.getByLabelText('Nhận phòng')).toHaveValue('2099-03-10')
+    expect(screen.getByLabelText('Trả phòng')).toHaveValue('2099-03-12')
+  })
+
   it('shows the key amenities row, a clamped intro and a collapsed rules section', async () => {
     renderDetail()
     const row = await screen.findByRole('list', { name: 'Tiện ích chính' })
