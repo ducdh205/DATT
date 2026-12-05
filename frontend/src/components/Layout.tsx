@@ -7,8 +7,9 @@ import { DESTINATIONS } from '../lib/destinations'
 import { searchHref } from '../lib/filters'
 import { SEARCH_PATH } from '../lib/routes'
 import type { Role } from '../lib/types'
+import { useScrolledPast } from '../lib/useScrolledPast'
 import { Button } from './ui'
-import { DucProvider } from '../chat/DucContext'
+import { DucProvider, useDuc } from '../chat/DucContext'
 
 const NAV: { to: string; label: string; icon: LucideIcon; roles: (Role | 'anon')[] }[] = [
   { to: SEARCH_PATH, label: 'Tìm phòng', icon: Compass, roles: ['anon', 'guest', 'host', 'admin'] },
@@ -25,96 +26,161 @@ const YEAR = new Date().getFullYear()
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <span className={cx('font-display text-xl font-bold tracking-tight', light ? 'text-white' : 'text-navy-900')}>
-      Homestay <span className={light ? 'text-mist-300' : 'text-ocean-500'}>Việt</span>
+    <span className={cx('font-display text-xl tracking-tight', light ? 'text-white' : 'text-navy-900')}>
+      HS<span className={light ? 'text-mist-300' : 'text-ocean-500'}>T</span>
     </span>
+  )
+}
+
+/** Over the landing hero: white outline / text buttons instead of the solid ones. */
+const overlayBtn = 'inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold text-white transition-colors'
+
+function Header({ overlay, landing }: { overlay: boolean; landing: boolean }) {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+  const who = user?.role ?? 'anon'
+
+  return (
+    <header
+      data-overlay={overlay ? 'true' : 'false'}
+      className={cx(
+        'top-0 z-30 border-b transition-colors duration-300',
+        landing ? 'fixed inset-x-0' : 'sticky',
+        overlay ? 'border-white/20 bg-transparent' : 'border-line bg-white/90 backdrop-blur',
+      )}
+    >
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3">
+        <NavLink to="/" aria-label="Trang chủ HST">
+          <Logo light={overlay} />
+        </NavLink>
+        <nav className="flex flex-1 flex-wrap gap-1">
+          {NAV.filter((n) => n.roles.includes(who)).map((n) => (
+            <NavLink
+              key={n.to}
+              to={n.to}
+              className={({ isActive }) =>
+                cx(
+                  'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm',
+                  overlay
+                    ? 'text-white/90 hover:bg-white/10 hover:text-white'
+                    : isActive
+                      ? 'bg-mist-100 font-semibold text-navy-900'
+                      : 'text-muted hover:bg-mist-100 hover:text-navy-900',
+                )
+              }
+            >
+              <n.icon aria-hidden className="size-4" strokeWidth={1.8} />
+              {n.label}
+            </NavLink>
+          ))}
+        </nav>
+        {user ? (
+          <div className={cx('flex items-center gap-3 text-sm', overlay ? 'text-white' : 'text-ink')}>
+            <span className="flex items-center gap-2" data-testid="current-user">
+              <span aria-hidden className={cx('flex size-8 items-center justify-center rounded-full text-xs font-bold', overlay ? 'bg-white text-navy-900' : 'bg-navy-900 text-white')}>
+                {user.name.trim().charAt(0).toUpperCase()}
+              </span>
+              {user.name}
+            </span>
+            {overlay ? (
+              <button type="button" className={cx(overlayBtn, 'border border-white/60 hover:bg-white/10')} onClick={() => { logout(); navigate('/') }}>
+                Đăng xuất
+              </button>
+            ) : (
+              <Button variant="secondary" onClick={() => { logout(); navigate('/') }}>
+                Đăng xuất
+              </Button>
+            )}
+          </div>
+        ) : overlay ? (
+          <div className="flex gap-2">
+            <button type="button" className={cx(overlayBtn, 'hover:bg-white/10')} onClick={() => navigate('/login')}>
+              Đăng nhập
+            </button>
+            <button type="button" className={cx(overlayBtn, 'border border-white/60 hover:bg-white hover:text-navy-900')} onClick={() => navigate('/register')}>
+              Đăng ký
+            </button>
+          </div>
+        ) : (
+          <div className="flex gap-2">
+            <Button variant="ghost" onClick={() => navigate('/login')}>
+              Đăng nhập
+            </Button>
+            <Button onClick={() => navigate('/register')}>Đăng ký</Button>
+          </div>
+        )}
+      </div>
+    </header>
+  )
+}
+
+const footHead = 'mb-3.5 text-[11px] font-semibold uppercase tracking-[0.24em] text-white'
+
+function Footer({ gap }: { gap: boolean }) {
+  const { setOpen } = useDuc()
+  return (
+    <footer className={cx('bg-navy-950 text-mist-300', gap && 'mt-12')}>
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 pt-14 text-sm sm:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="space-y-3">
+          <Logo light />
+          <p className="max-w-xs">Homestay chọn lọc tại 8 điểm đến, cùng trợ lý Đức tìm và đặt phòng giúp bạn.</p>
+        </div>
+        <div>
+          <p className={footHead}>Điểm đến</p>
+          <ul className="grid grid-cols-2 gap-1.5">
+            {DESTINATIONS.map((d) => (
+              <li key={d.province}>
+                <Link to={searchHref({ province: d.province })} className="hover:text-white">
+                  {d.province}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className={footHead}>Hỗ trợ</p>
+          <ul className="space-y-1.5">
+            <li>
+              <Link to={SEARCH_PATH} className="hover:text-white">
+                Tìm phòng
+              </Link>
+            </li>
+            <li>
+              <Link to="/bookings" className="hover:text-white">
+                Đơn của tôi
+              </Link>
+            </li>
+            <li>
+              <button type="button" onClick={() => setOpen(true)} className="hover:text-white">
+                Trò chuyện với Đức
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <p className="mx-auto mt-10 max-w-6xl border-t border-white/10 px-4 py-5 text-center text-xs text-faint">
+        Ảnh minh họa: Unsplash · © {YEAR} HST
+      </p>
+    </footer>
   )
 }
 
 /** Shell for every route; `chat` is the assistant (Đức), shown on all pages. */
 export default function Layout({ chat }: { chat?: ReactNode }) {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
-  const who = user?.role ?? 'anon'
-  // The landing page is full-bleed and handles its own containers.
-  const fullBleed = useLocation().pathname === '/'
+  // The landing page is full-bleed, handles its own containers, and has the header over its hero.
+  const landing = useLocation().pathname === '/'
+  const solid = useScrolledPast(typeof window === 'undefined' ? 0 : window.innerHeight * 0.6, landing)
 
   return (
     <DucProvider>
-    <div className="flex min-h-screen flex-col bg-canvas text-ink">
-      <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3">
-          <NavLink to="/" aria-label="Trang chủ Homestay Việt">
-            <Logo />
-          </NavLink>
-          <nav className="flex flex-1 flex-wrap gap-1">
-            {NAV.filter((n) => n.roles.includes(who)).map((n) => (
-              <NavLink
-                key={n.to}
-                to={n.to}
-                className={({ isActive }) =>
-                  cx('inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm', isActive ? 'bg-mist-100 font-semibold text-navy-900' : 'text-muted hover:bg-mist-100 hover:text-navy-900')
-                }
-              >
-                <n.icon aria-hidden className="size-4" strokeWidth={1.8} />
-                {n.label}
-              </NavLink>
-            ))}
-          </nav>
-          {user ? (
-            <div className="flex items-center gap-3 text-sm">
-              <span className="flex items-center gap-2 text-ink" data-testid="current-user">
-                <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-navy-900 text-xs font-bold text-white">
-                  {user.name.trim().charAt(0).toUpperCase()}
-                </span>
-                {user.name}
-              </span>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  logout()
-                  navigate('/')
-                }}
-              >
-                Đăng xuất
-              </Button>
-            </div>
-          ) : (
-            <div className="flex gap-2">
-              <Button variant="ghost" onClick={() => navigate('/login')}>
-                Đăng nhập
-              </Button>
-              <Button onClick={() => navigate('/register')}>Đăng ký</Button>
-            </div>
-          )}
-        </div>
-      </header>
-      <main className={fullBleed ? 'flex-1' : 'mx-auto w-full max-w-6xl flex-1 px-4 py-6'}>
-        <Outlet />
-      </main>
-      <footer className={cx('bg-navy-900 text-mist-300', !fullBleed && 'mt-12')}>
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm sm:grid-cols-3">
-          <div className="space-y-2">
-            <Logo light />
-            <p>Homestay chọn lọc tại 8 điểm đến, cùng trợ lý Đức tìm và đặt phòng giúp bạn.</p>
-          </div>
-          <div>
-            <p className="mb-2 font-semibold text-white">Điểm đến</p>
-            <ul className="grid grid-cols-2 gap-1">
-              {DESTINATIONS.map((d) => (
-                <li key={d.province}>
-                  <Link to={searchHref({ province: d.province })} className="hover:text-white">
-                    {d.province}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <p className="self-end text-xs text-faint sm:text-right">Ảnh minh họa: Unsplash · © {YEAR} Homestay Việt</p>
-        </div>
-      </footer>
-      {chat}
-    </div>
+      <div className="flex min-h-screen flex-col bg-canvas text-ink">
+        <Header overlay={!solid} landing={landing} />
+        <main className={landing ? 'flex-1' : 'mx-auto w-full max-w-6xl flex-1 px-4 py-6'}>
+          <Outlet />
+        </main>
+        <Footer gap={!landing} />
+        {chat}
+      </div>
     </DucProvider>
   )
 }

@@ -2,6 +2,7 @@
 
 /* "Biển sâu" palette: Thủy (blues) with Kim (silver, white) accents. No earth or green as main/accent colours. */
 @theme {
+  --color-navy-950: #071d40;
   --color-navy-900: #0b2a5b;
   --color-navy-700: #1d4ea3;
   --color-ocean-500: #2f6fd6;
