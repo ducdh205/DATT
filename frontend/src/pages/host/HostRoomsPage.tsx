@@ -215,6 +215,7 @@ export default function HostRoomsPage() {
                   </Link>
                   <Badge tone={st.tone}>{st.label}</Badge>
                 </h3>
+                {h.adminHiddenReason && <p className="mt-1 text-sm font-medium text-rose-700">Bị admin ẩn: {h.adminHiddenReason}</p>}
                 <p className="text-sm text-muted">
                   {h.province} · {h.address}
                 </p>

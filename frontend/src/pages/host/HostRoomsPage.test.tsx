@@ -93,3 +93,11 @@ describe('HostRoomsPage', () => {
     expect(JSON.parse(String(call?.[1]?.body))).toEqual({ checkInTime: '13:00', checkOutTime: '11:00' })
   })
 })
+
+describe('HostRoomsPage admin-hidden homestay', () => {
+  it("shows the admin's reason on a homestay the admin hid", async () => {
+    setup({ 'GET /api/host/homestays': [{ ...homestay, adminHiddenAt: '2026-12-05T00:00:00.000Z', adminHiddenReason: 'Ảnh sai sự thật' }] })
+    renderWithProviders(<HostRoomsPage />, '/host/rooms')
+    expect(await screen.findByText('Bị admin ẩn: Ảnh sai sự thật')).toBeInTheDocument()
+  })
+})
