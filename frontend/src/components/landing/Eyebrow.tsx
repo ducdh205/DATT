@@ -9,7 +9,7 @@ export default function Eyebrow({ children, light = false, align = 'center' }: {
       className={cx(
         'flex items-center gap-3.5 text-xs font-semibold uppercase tracking-[0.3em]',
         align === 'center' && 'justify-center',
-        light ? 'text-mist-300' : 'text-ocean-500',
+        light ? 'text-white/85' : 'text-ocean-500',
       )}
     >
       <span aria-hidden className={rule} />

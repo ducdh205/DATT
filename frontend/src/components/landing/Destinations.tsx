@@ -6,9 +6,9 @@ import Reveal from '../Reveal'
 import SafeImage from '../SafeImage'
 import Eyebrow from './Eyebrow'
 
-/** Tile spans for the mosaic: one big, one wide, six small fill 12 cells of a 4-column grid with no holes. */
+/** Tile spans for the mosaic: the big tile goes first, then six small and one wide fill 12 cells of a 4-column grid with no holes. */
 const SPAN: Record<string, string> = {
-  'Đà Lạt': 'col-span-2 row-span-2',
+  'Đà Lạt': 'order-first col-span-2 row-span-2',
   'Phú Quốc': 'col-span-2',
 }
 

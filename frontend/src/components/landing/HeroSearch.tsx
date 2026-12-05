@@ -52,10 +52,10 @@ export default function HeroSearch() {
   }
 
   return (
-    <section className="relative isolate flex min-h-[92vh] items-center overflow-hidden bg-navy-900 pt-24 pb-20">
+    <section className="relative isolate flex min-h-[92vh] items-center overflow-hidden bg-navy-900 pt-32 pb-20 sm:pt-24">
       <img src={HERO_IMAGE} alt="" aria-hidden className="ken-burns absolute inset-0 -z-10 size-full object-cover" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-900/45 via-navy-900/35 to-navy-900/85" />
-      <div aria-hidden className="pointer-events-none absolute inset-x-4 top-24 bottom-4 border border-white/30 sm:inset-x-6 sm:bottom-6" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-6 top-24 bottom-6 hidden border border-white/30 sm:block" />
       <div className="mx-auto w-full max-w-6xl px-4 py-12 text-white sm:px-10">
         <div className="rise-in" style={delay(0)}>
           <Eyebrow light align="left">
