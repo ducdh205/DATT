@@ -17,6 +17,7 @@ export function adminRoutes(notifier: Notifier): Router {
   r.get('/chat-logs', validate({ query: listChatLogsQuery }), internal.listChatLogs);
   r.post('/reindex', reindexAll);
 
+  r.get('/stats', c.stats);
   r.get('/users', validate({ query: listUsersQuery }), c.listUsers);
   r.post('/users/:id/lock', validate({ params: idParams, body: requiredReasonSchema }), c.lockUser);
   r.post('/users/:id/unlock', validate({ params: idParams }), c.unlockUser);

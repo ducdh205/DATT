@@ -95,6 +95,7 @@ const endpoints: Endpoint[] = [
   { method: 'delete', path: `${V1}/knowledge-docs/{id}`, tag: 'knowledge-docs', summary: 'Xóa tài liệu', auth: 'admin', params: idParams },
   { method: 'get', path: `${V1}/admin/chat-logs`, tag: 'admin', summary: 'Log hội thoại (lọc theo feedback, intent)', auth: 'admin', query: listChatLogsQuery },
   { method: 'post', path: `${V1}/admin/reindex`, tag: 'admin', summary: 'Re-index toàn bộ (gọi ai-service /ingest/full); 502 AI_UNAVAILABLE nếu ai-service không chạy', auth: 'admin', status: 202, errors: ['502 AI_UNAVAILABLE'] },
+  { method: 'get', path: `${V1}/admin/stats`, tag: 'admin', summary: 'Số liệu tổng quan: người dùng, homestay đang đăng, đơn và doanh thu tháng này, đơn 30 ngày, yêu cầu chờ duyệt', auth: 'admin' },
   { method: 'get', path: `${V1}/admin/users`, tag: 'admin', summary: 'Danh sách người dùng (tìm tên/email, lọc vai trò, trạng thái)', auth: 'admin', query: listUsersQuery },
   { method: 'post', path: `${V1}/admin/users/{id}/lock`, tag: 'admin', summary: 'Khóa tài khoản (bắt buộc lý do); không khóa được admin', auth: 'admin', params: idParams, body: requiredReasonSchema, errors: ['403 FORBIDDEN', '404 NOT_FOUND'] },
   { method: 'post', path: `${V1}/admin/users/{id}/unlock`, tag: 'admin', summary: 'Mở khóa tài khoản', auth: 'admin', params: idParams, errors: ['404 NOT_FOUND'] },

@@ -3,6 +3,7 @@ import type { Notifier } from '../services/notifier.service';
 import * as bookings from '../services/admin-booking.service';
 import * as homestays from '../services/admin-homestay.service';
 import * as reviews from '../services/admin-review.service';
+import { adminStats } from '../services/admin-stats.service';
 import * as users from '../services/admin-user.service';
 
 /** /api/v1/admin handlers; the notifier re-indexes what the public can see after a moderation action. */
@@ -44,6 +45,9 @@ export function adminController(notifier: Notifier) {
     }),
     unhideReview: ah(async (req, res) => {
       res.json({ data: await reviews.unhideReview(id(req), notifier) });
+    }),
+    stats: ah(async (_req, res) => {
+      res.json({ data: await adminStats() });
     }),
   };
 }
