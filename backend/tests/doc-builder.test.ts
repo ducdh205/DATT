@@ -18,6 +18,8 @@ function homestay(overrides: Partial<HomestayForDocs> = {}): HomestayForDocs {
     lat: null,
     lng: null,
     status: 'published',
+    adminHiddenAt: null,
+    adminHiddenReason: null,
     createdAt: updatedAt,
     updatedAt,
     rooms: [

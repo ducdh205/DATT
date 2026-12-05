@@ -4,6 +4,7 @@ import type { Role } from '@prisma/client';
 import { config } from '../config';
 import { prisma } from '../config/prisma';
 import type { AuthUser } from '../models/user.model';
+import { accountLocked } from '../utils/account';
 import { forbidden, HttpError } from '../utils/http-error';
 import { verifyToken } from '../utils/jwt';
 
@@ -32,9 +33,10 @@ async function resolveUser(token: string): Promise<AuthUser> {
   } catch {
     throw unauthorized('Token không hợp lệ hoặc đã hết hạn');
   }
-  const user = await prisma.user.findUnique({ where: { id }, select: { id: true, role: true } });
+  const user = await prisma.user.findUnique({ where: { id }, select: { id: true, role: true, status: true, lockedReason: true } });
   if (!user) throw unauthorized('Tài khoản không còn tồn tại');
-  return user;
+  if (user.status === 'locked') throw accountLocked(user.lockedReason);
+  return { id: user.id, role: user.role };
 }
 
 export const requireAuth: RequestHandler = async (req, _res, next) => {

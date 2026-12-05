@@ -1,3 +1,4 @@
+import { accountLocked } from '../utils/account';
 import bcrypt from 'bcryptjs';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
@@ -32,6 +33,7 @@ export async function register(input: RegisterInput) {
 export async function login(input: LoginInput) {
   const user = await prisma.user.findUnique({ where: { email: input.email } });
   if (!user || !(await bcrypt.compare(input.password, user.passwordHash))) throw invalidCredentials();
+  if (user.status === 'locked') throw accountLocked(user.lockedReason);
   return { user: toPublicUser(user), token: signToken(user) };
 }
 
