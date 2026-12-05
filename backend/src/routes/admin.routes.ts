@@ -6,7 +6,7 @@ import { requireAuth, requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import type { Notifier } from '../services/notifier.service';
 import { idParams } from '../utils/pagination';
-import { listAdminBookingsQuery, listAdminHomestaysQuery, listUsersQuery, requiredReasonSchema } from '../validators/admin.validator';
+import { listAdminBookingsQuery, listAdminHomestaysQuery, listAdminReviewsQuery, listUsersQuery, requiredReasonSchema } from '../validators/admin.validator';
 import { listChatLogsQuery } from '../validators/internal.validator';
 
 /** /api/v1/admin */
@@ -28,5 +28,9 @@ export function adminRoutes(notifier: Notifier): Router {
   r.get('/bookings', validate({ query: listAdminBookingsQuery }), c.listBookings);
   r.get('/bookings/:id', validate({ params: idParams }), c.getBooking);
   r.post('/bookings/:id/cancel', validate({ params: idParams, body: requiredReasonSchema }), c.cancelBooking);
+
+  r.get('/reviews', validate({ query: listAdminReviewsQuery }), c.listReviews);
+  r.post('/reviews/:id/hide', validate({ params: idParams, body: requiredReasonSchema }), c.hideReview);
+  r.post('/reviews/:id/unhide', validate({ params: idParams }), c.unhideReview);
   return r;
 }

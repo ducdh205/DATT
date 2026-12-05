@@ -36,3 +36,11 @@ export const listAdminBookingsQuery = z.object({
 });
 
 export type ListAdminBookingsQuery = z.infer<typeof listAdminBookingsQuery>;
+
+export const listAdminReviewsQuery = z.object({
+  rating: z.coerce.number().int().min(1).max(5).optional(),
+  visibility: z.enum(['visible', 'hidden']).optional(),
+  ...paginationShape,
+});
+
+export type ListAdminReviewsQuery = z.infer<typeof listAdminReviewsQuery>;
