@@ -12,3 +12,13 @@ export const calendarQuery = z.object({
   homestayId: homestayId.optional(),
 });
 export type CalendarQuery = z.infer<typeof calendarQuery>;
+
+export const hostRoomsQuery = z.object({
+  q: z.string().trim().max(100).optional(),
+  homestayId: homestayId.optional(),
+  status: z.enum(['active', 'inactive']).optional(),
+  roomType: z.string().trim().max(50).optional(),
+  sort: z.enum(['name', 'price', 'capacity', 'createdAt']).default('name'),
+  order: z.enum(['asc', 'desc']).default('asc'),
+});
+export type HostRoomsQuery = z.infer<typeof hostRoomsQuery>;

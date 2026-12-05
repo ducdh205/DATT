@@ -2,12 +2,14 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { roomInclude, serializeRoom } from '../models/room.model';
 import type { AuthUser } from '../models/user.model';
+import { foldVi } from '../utils/fold-vi';
 import { HttpError, notFound } from '../utils/http-error';
 import { assertNoFutureBookings } from '../utils/overlap';
-import { assertCanManage } from '../utils/ownership';
+import { assertCanManage, managedHomestaysWhere } from '../utils/ownership';
 import { findHomestay } from './homestay.service';
 import type { Notifier } from './notifier.service';
 import type { CreateRoomInput, UpdateRoomInput } from '../validators/room.validator';
+import type { HostRoomsQuery } from '../validators/host.validator';
 
 async function amenityIds(tx: Prisma.TransactionClient, codes: string[]): Promise<number[]> {
   const unique = [...new Set(codes)];
@@ -64,4 +66,41 @@ export async function deleteRoom(user: AuthUser, id: number, notifier: Notifier)
   await prisma.room.update({ where: { id }, data: { deletedAt: new Date() } });
   notifier.syncHomestay(existing.homestayId);
   return { id, deleted: true };
+}
+
+const ROOM_SORT = { name: 'name', price: 'pricePerNight', capacity: 'capacity', createdAt: 'createdAt' } as const;
+
+/**
+ * The host's live rooms with homestay and cover photo, searched by name (case/accent-insensitive, đ = d; filtered
+ * in memory because MySQL collations keep đ apart from d — a host has few rooms),
+ * filtered and sorted. `meta.summary` counts the rooms of the property in scope, ignoring search/status/type filters.
+ */
+export async function listHostRooms(user: AuthUser, q: HostRoomsQuery) {
+  const base = {
+    deletedAt: null,
+    homestay: { ...managedHomestaysWhere(user), ...(q.homestayId ? { id: q.homestayId } : {}) },
+  } satisfies Prisma.RoomWhereInput;
+  const where: Prisma.RoomWhereInput = {
+    ...base,
+    ...(q.status ? { status: q.status } : {}),
+    ...(q.roomType ? { roomType: q.roomType } : {}),
+  };
+  const [rows, byStatus] = await Promise.all([
+    prisma.room.findMany({
+      where,
+      include: { ...roomInclude, homestay: { select: { id: true, name: true } } },
+      orderBy: [{ [ROOM_SORT[q.sort]]: q.order }, { id: 'asc' }],
+    }),
+    prisma.room.groupBy({ by: ['status'], where: base, _count: { _all: true } }),
+  ]);
+  const needle = q.q ? foldVi(q.q) : '';
+  const matches = needle ? rows.filter((r) => foldVi(r.name).includes(needle)) : rows;
+  const count = (s: 'active' | 'inactive') => byStatus.find((g) => g.status === s)?._count._all ?? 0;
+  return {
+    data: matches.map(({ homestay, ...room }) => {
+      const r = serializeRoom(room);
+      return { ...r, homestay, coverImage: r.images[0]?.url ?? null };
+    }),
+    meta: { summary: { total: count('active') + count('inactive'), active: count('active'), inactive: count('inactive') } },
+  };
 }
