@@ -1,9 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { BedDouble, CalendarClock, Check, Maximize, MapPin, ScrollText, ShieldCheck, Star, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { useAuth } from '../auth/AuthContext'
-import BookingForm from '../components/BookingForm'
+import { useLocation, useParams, useSearchParams } from 'react-router-dom'
+import BookingPanel from '../components/BookingPanel'
 import Gallery from '../components/Gallery'
 import SafeImage from '../components/SafeImage'
 import { Alert, Badge, Button, Card } from '../components/ui'
@@ -31,7 +30,6 @@ export default function HomestayDetailPage() {
   const { id } = useParams()
   const [params] = useSearchParams()
   const { hash } = useLocation()
-  const { user } = useAuth()
   const [picked, setPicked] = useState<number | null>(null)
   const homestay = useQuery({ queryKey: ['homestay', id], queryFn: () => apiFetch<Homestay>(`/homestays/${id}`) })
 
@@ -149,33 +147,13 @@ export default function HomestayDetailPage() {
         <aside>
           <Card className="space-y-4 p-5 lg:sticky lg:top-24">
             {selected ? (
-              <>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-faint">Đặt phòng</p>
-                  <p className="font-semibold text-ink">{selected.name}</p>
-                  <p>
-                    <span className="text-2xl font-bold text-navy-900">{formatVnd(selected.pricePerNight)}</span>
-                    <span className="text-sm text-muted"> / đêm</span>
-                  </p>
-                </div>
-                {user?.role === 'guest' ? (
-                  <BookingForm
-                    key={selected.id}
-                    room={selected}
-                    initialCheckIn={params.get('checkIn') ?? undefined}
-                    initialCheckOut={params.get('checkOut') ?? undefined}
-                  />
-                ) : user ? (
-                  <p className="text-sm text-muted">Chỉ tài khoản khách mới đặt phòng được.</p>
-                ) : (
-                  <p className="text-sm text-muted">
-                    <Link to={`/login?next=/homestays/${h.id}`} className="font-semibold text-ocean-500 hover:underline">
-                      Đăng nhập
-                    </Link>{' '}
-                    để đặt phòng.
-                  </p>
-                )}
-              </>
+              <BookingPanel
+                key={selected.id}
+                room={selected}
+                homestay={h}
+                initialCheckIn={params.get('checkIn') ?? undefined}
+                initialCheckOut={params.get('checkOut') ?? undefined}
+              />
             ) : (
               <p className="text-sm text-muted">Homestay này chưa có phòng đang mở.</p>
             )}
