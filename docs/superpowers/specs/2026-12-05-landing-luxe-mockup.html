@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b2a5b;--navy7:#1d4ea3;--ocean:#2f6fd6;--mist3:#9db8e6;--mist1:#eef3fb;--silver:#c9d3e0;--line:#e3e9f2;--canvas:#f7f9fc;--ink:#0f1f3a;--muted:#51627e;--faint:#8592a8}
+*{box-sizing:border-box}body{margin:0;font-family:'Be Vietnam Pro',sans-serif;color:var(--ink);background:var(--canvas)}
+.note{background:#fffbe6;border-bottom:1px solid #eadf9f;padding:10px 20px;font-size:13px;color:#5a4b00}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+/* header over hero */
+.hdr{position:absolute;top:0;left:0;right:0;z-index:5;border-bottom:1px solid rgba(255,255,255,.18)}
+.hdr .wrap{display:flex;align-items:center;gap:28px;height:72px;color:#fff}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em}.logo b{color:var(--mist3);font-weight:800}
+.hdr nav{flex:1;display:flex;gap:26px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+.btn-ghost{border:1px solid rgba(255,255,255,.6);padding:9px 18px;border-radius:999px;font-size:13px}
+.hero{position:relative;height:640px;background:url(https://images.unsplash.com/photo-1528127269322-539801943592?w=1800&q=80&auto=format&fit=crop) center/cover;color:#fff;display:flex;align-items:center}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,42,91,.45),rgba(11,42,91,.35) 40%,rgba(11,42,91,.85))}
+.hero .wrap{position:relative;width:100%}
+.frame{position:absolute;inset:96px 24px 24px;border:1px solid rgba(255,255,255,.28);pointer-events:none}
+.eyebrow{display:flex;align-items:center;gap:14px;font-size:12px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--ocean)}
+.eyebrow:before,.eyebrow:after{content:"";height:1px;width:36px;background:var(--silver)}
+.eyebrow.light{color:var(--mist3)}.eyebrow.light:before,.eyebrow.light:after{background:rgba(255,255,255,.5)}
+.eyebrow.left:after{display:none}
+.hero h1{font-size:64px;font-weight:800;letter-spacing:-.025em;line-height:1.05;margin:18px 0 12px;max-width:720px}
+.hero p{font-size:18px;color:rgba(238,243,251,.9);max-width:520px;margin:0}
+.glass{margin-top:36px;display:flex;align-items:stretch;background:rgba(255,255,255,.14);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.35);border-radius:18px;padding:8px;max-width:880px}
+.glass .slot{flex:1;padding:8px 16px;border-right:1px solid rgba(255,255,255,.25)}
+.glass .slot small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mist3)}
+.glass .slot span{font-size:14px;font-weight:500}
+.glass button{border:0;background:#fff;color:var(--navy);font-weight:700;border-radius:12px;padding:0 28px;font-family:inherit;font-size:14px}
+.scroll{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;text-transform:uppercase;opacity:.8}
+/* trust strip */
+.trust{background:#fff;border-bottom:1px solid var(--line)}
+.trust .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.trust div{padding:26px 10px;text-align:center;border-right:1px solid var(--line)}.trust div:last-child{border:0}
+.trust strong{display:block;font-size:26px;font-weight:800;color:var(--navy)}
+.trust span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+section{padding:96px 0}
+.head{text-align:center;margin-bottom:44px}.head .eyebrow{justify-content:center}
+h2{font-size:42px;font-weight:800;letter-spacing:-.02em;color:var(--navy);margin:14px 0 8px}
+.head p{color:var(--muted);margin:0}
+/* mosaic */
+.mosaic{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:220px 220px;gap:14px}
+.tile{position:relative;border-radius:4px;overflow:hidden;background:center/cover}
+.tile:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,42,91,.85),transparent 60%)}
+.tile:before{content:"";position:absolute;inset:10px;border:1px solid rgba(255,255,255,.35);z-index:1}
+.tile .t{position:absolute;left:22px;bottom:18px;z-index:2;color:#fff}
+.tile .t b{display:block;font-size:20px}.tile .t i{font-style:normal;font-size:12px;opacity:.85}
+.big{grid-row:span 2}.big .t b{font-size:30px}.wide{grid-column:span 2}
+.more{text-align:center;margin-top:26px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--ocean);font-weight:600}
+/* wave divider */
+.wave{display:block;width:100%;height:28px}
+/* duc */
+.duc{background:var(--mist1);position:relative;overflow:hidden}
+.duc .wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;align-items:center}
+.duc .pic{height:360px;background:url(https://images.unsplash.com/photo-1660562925534-3f6948ac654f?w=900&q=80&auto=format&fit=crop) center/cover;position:relative}
+.duc .pic:after{content:"";position:absolute;inset:-16px 16px 16px -16px;border:1px solid var(--mist3);z-index:-1}
+.duc .pic{z-index:1}
+.avatar{position:absolute;right:-28px;bottom:-28px;width:96px;height:96px;border-radius:50%;background:#fff;border:4px solid var(--mist1);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--faint)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chips span{background:#fff;border:1px solid var(--silver);border-radius:999px;padding:8px 16px;font-size:13px;color:var(--navy)}
+/* quote band */
+.band{height:420px;background:url(https://images.unsplash.com/photo-1745348542881-8542e0511635?w=1800&q=80&auto=format&fit=crop) center/cover fixed;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;padding:0}
+.band:before{content:"";position:absolute;inset:0;background:rgba(11,42,91,.55)}
+.band div{position:relative;max-width:760px}
+.band q{display:block;font-size:34px;font-weight:300;line-height:1.35;quotes:"“" "”"}
+.band small{display:block;margin-top:18px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--mist3)}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}
+.step{position:relative;padding:40px 32px 8px;border-right:1px solid var(--line)}.step:last-child{border:0}
+.step .n{position:absolute;top:8px;right:24px;font-size:96px;font-weight:800;color:var(--mist1);line-height:1}
+.step h3{position:relative;font-size:19px;margin:0 0 8px}.step p{position:relative;color:var(--muted);font-size:14px;margin:0}
+.step .ic{position:relative;width:44px;height:44px;border:1px solid var(--ocean);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ocean);margin-bottom:18px}
+/* featured */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.card .img{height:240px;background:center/cover;border-radius:4px}
+.card small{display:block;margin-top:14px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ocean)}
+.card b{display:block;font-size:18px;margin:4px 0}.card span{color:var(--muted);font-size:14px}
+/* cta + footer */
+.cta{background:var(--navy);color:#fff;text-align:center;position:relative}
+.cta h2{color:#fff}.cta p{color:rgba(238,243,251,.85)}
+.cta a{display:inline-block;margin-top:22px;border:1px solid #fff;padding:14px 34px;font-size:13px;letter-spacing:.2em;text-transform:uppercase}
+.pattern{position:absolute;inset:0;opacity:.08;background-image:radial-gradient(circle at 0 100%,transparent 18px,#fff 19px,transparent 20px),radial-gradient(circle at 40px 100%,transparent 18px,#fff 19px,transparent 20px);background-size:40px 20px}
+footer{background:#071d40;color:var(--mist3);padding:56px 0 28px;font-size:13px}
+footer .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px}
+footer h4{color:#fff;font-size:11px;letter-spacing:.24em;text-transform:uppercase;margin:0 0 14px}
+.copy{border-top:1px solid rgba(255,255,255,.1);margin-top:36px;padding-top:18px;text-align:center;color:var(--faint);font-size:12px}
+.ask{max-width:1120px;margin:40px auto;padding:0 24px}
+</style></head><body>
+<div class="note">Bản mẫu hướng B, chỉ minh họa bố cục và trang trí. Ảnh thật lấy từ bộ ảnh hiện có. Cuộn xuống hết trang, cuối trang có câu hỏi.</div>
+
+<header class="hdr"><div class="wrap"><span class="logo">HS<b>T</b></span><nav><span>Tìm phòng</span><span>Điểm đến</span><span>Hỏi Đức</span></nav><span>Đăng nhập</span><span class="btn-ghost">Đăng ký</span></div></header>
+<div class="hero"><div class="frame"></div><div class="wrap">
+  <div class="eyebrow light left">Homestay chọn lọc · Việt Nam</div>
+  <h1>Ở như người bản địa</h1>
+  <p>Tám điểm đến, từ cao nguyên đá Hà Giang đến đảo ngọc Phú Quốc.</p>
+  <div class="glass"><div class="slot"><small>Đi đâu?</small><span>Mọi điểm đến</span></div><div class="slot"><small>Nhận phòng</small><span>12/12/2026</span></div><div class="slot"><small>Trả phòng</small><span>14/12/2026</span></div><div class="slot" style="border:0"><small>Số khách</small><span>2 người</span></div><button>Tìm phòng</button></div>
+  <p style="margin-top:16px;font-size:14px">hoặc hỏi Đức bằng lời của bạn →</p>
+</div><div class="scroll">Cuộn xuống ↓</div></div>
+
+<div class="trust"><div class="wrap"><div><strong>8</strong><span>điểm đến</span></div><div><strong>100%</strong><span>chủ nhà xác thực</span></div><div><strong>0đ</strong><span>phí đặt phòng</span></div><div><strong>24/7</strong><span>trợ lý Đức</span></div></div></div>
+
+<section><div class="wrap">
+  <div class="head"><div class="eyebrow">Điểm đến</div><h2>Bạn muốn đi đâu?</h2><p>Tám vùng đất, mỗi nơi một nhịp sống riêng.</p></div>
+  <div class="mosaic">
+    <div class="tile big" style="background-image:url(https://images.unsplash.com/photo-1745348542881-8542e0511635?w=900&q=80&auto=format&fit=crop)"><div class="t"><b>Đà Lạt</b><i>Thành phố sương, đồi thông</i></div></div>
+    <div class="tile" style="background-image:url(https://images.unsplash.com/photo-1728613902676-1d8b4e10eee5?w=600&q=80&auto=format&fit=crop)"><div class="t"><b>Hà Giang</b><i>Cao nguyên đá</i></div></div>
+    <div class="tile" style="background-image:url(https://images.unsplash.com/photo-1660562925534-3f6948ac654f?w=600&q=80&auto=format&fit=crop)"><div class="t"><b>Hội An</b><i>Phố cổ đèn lồng</i></div></div>
+    <div class="tile wide" style="background-image:url(https://images.unsplash.com/photo-1767553669090-6c21addbf523?w=900&q=80&auto=format&fit=crop)"><div class="t"><b>Phú Quốc</b><i>Đảo ngọc, hoàng hôn trên biển</i></div></div>
+  </div>
+  <div class="more">Xem cả 8 điểm đến →</div>
+</div></section>
+
+<svg class="wave" viewBox="0 0 1200 28" preserveAspectRatio="none"><path d="M0 14 Q 50 0 100 14 T 200 14 T 300 14 T 400 14 T 500 14 T 600 14 T 700 14 T 800 14 T 900 14 T 1000 14 T 1100 14 T 1200 14" fill="none" stroke="#c9d3e0" stroke-width="1.2"/></svg>
+
+<section class="duc"><div class="wrap">
+  <div class="pic"><div class="avatar">Đức</div></div>
+  <div><div class="eyebrow left">Trợ lý riêng</div><h2>Gặp Đức, hướng dẫn viên AI</h2><p style="color:var(--muted)">Chưa biết đi đâu? Cứ hỏi Đức như hỏi một người bạn địa phương. Đức tìm phòng hợp ngày, số người và túi tiền, rồi giúp bạn đặt luôn.</p>
+  <div class="chips"><span>Đà Lạt view đồi cho 4 người</span><span>Hội An 2 đêm, có bữa sáng</span><span>Cuối tuần này đi đâu mát?</span></div></div>
+</div></section>
+
+<div class="band"><div><q>Một căn nhà ấm, một chủ nhà hiếu khách, và cả một vùng đất để khám phá.</q><small>HST</small></div></div>
+
+<section><div class="wrap">
+  <div class="head"><div class="eyebrow">Đơn giản</div><h2>Đặt phòng trong 3 bước</h2></div>
+  <div class="steps">
+    <div class="step"><span class="n">01</span><div class="ic">⌕</div><h3>Tìm hoặc hỏi Đức</h3><p>Chọn điểm đến, ngày và số người, hoặc kể Đức nghe bạn muốn gì.</p></div>
+    <div class="step"><span class="n">02</span><div class="ic">▭</div><h3>Chọn phòng, xem tổng tiền</h3><p>Thấy ngay còn phòng hay không, tổng tiền và chính sách hủy.</p></div>
+    <div class="step"><span class="n">03</span><div class="ic">✓</div><h3>Chủ nhà xác nhận</h3><p>Gửi đơn không mất phí, chủ nhà xác nhận là xong.</p></div>
+  </div>
+</div></section>
+
+<section style="background:#fff;border-top:1px solid var(--line)"><div class="wrap">
+  <div class="head"><div class="eyebrow">Được yêu thích</div><h2>Nơi khách quay lại</h2></div>
+  <div class="cards">
+    <div class="card"><div class="img" style="background-image:url(https://images.unsplash.com/photo-1745348542881-8542e0511635?w=700&q=80&auto=format&fit=crop)"></div><small>Đà Lạt · ★ 4.9</small><b>Mây Homestay — Phòng đồi thông</b><span>từ 850.000đ / đêm</span></div>
+    <div class="card"><div class="img" style="background-image:url(https://images.unsplash.com/photo-1744623592167-0ee592485124?w=700&q=80&auto=format&fit=crop)"></div><small>Sa Pa · ★ 4.8</small><b>Nhà Mây — Phòng view ruộng</b><span>từ 700.000đ / đêm</span></div>
+    <div class="card"><div class="img" style="background-image:url(https://images.unsplash.com/photo-1557750255-c76072a7aad1?w=700&q=80&auto=format&fit=crop)"></div><small>Ninh Bình · ★ 4.8</small><b>Tràng An Lodge — Bungalow</b><span>từ 900.000đ / đêm</span></div>
+  </div>
+</div></section>
+
+<section class="cta"><div class="pattern"></div><div class="wrap" style="position:relative">
+  <div class="eyebrow light" style="justify-content:center">Sẵn sàng?</div><h2>Hành trình tiếp theo của bạn</h2><p>Chọn một điểm đến, phần còn lại để Đức lo.</p><a>Bắt đầu tìm</a>
+</div></section>
+
+<footer><div class="wrap"><div><span class="logo" style="color:#fff">HS<b>T</b></span><p>Homestay chọn lọc tại 8 điểm đến, cùng trợ lý Đức tìm và đặt phòng giúp bạn.</p></div><div><h4>Điểm đến</h4>Hà Giang · Sa Pa · Mộc Châu · Ninh Bình<br>Hội An · Đà Lạt · Vũng Tàu · Phú Quốc</div><div><h4>Hỗ trợ</h4>Hỏi Đức<br>Đơn của tôi<br>Chính sách hủy</div></div><div class="copy">Ảnh minh họa: Unsplash · © 2026 HST</div></footer>
+
+<div class="ask">
+  <h3 style="color:var(--navy)">Hướng này đã đúng cảm giác "sang" bạn muốn chưa?</h3>
+  <div class="options">
+    <div class="option" data-choice="ok" onclick="toggleSelect(this)"><div class="letter">1</div><div class="content"><h3>Đúng rồi, làm như này</h3></div></div>
+    <div class="option" data-choice="more" onclick="toggleSelect(this)"><div class="letter">2</div><div class="content"><h3>Sang hơn nữa: thêm trang trí và khoảng trắng</h3></div></div>
+    <div class="option" data-choice="less" onclick="toggleSelect(this)"><div class="letter">3</div><div class="content"><h3>Hơi nhiều, bớt trang trí đi</h3></div></div>
+  </div>
+</div>
+</body></html>

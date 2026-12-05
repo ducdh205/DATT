@@ -1,11 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom'
+import type { ReactNode } from 'react'
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import { RequireRole } from './auth/RequireRole'
 import ChatWidget from './chat/ChatWidget'
 import Layout from './components/Layout'
 import ApprovalsPage from './pages/ApprovalsPage'
 import ComingSoon from './pages/ComingSoon'
+import HomePage from './pages/HomePage'
 import HomestayDetailPage from './pages/HomestayDetailPage'
 import LoginPage from './pages/LoginPage'
 import MyBookingsPage from './pages/MyBookingsPage'
@@ -15,14 +17,26 @@ import ChatLogsPage from './pages/admin/ChatLogsPage'
 import KnowledgeDocsPage from './pages/admin/KnowledgeDocsPage'
 import HostBookingsPage from './pages/host/HostBookingsPage'
 import HostRoomsPage from './pages/host/HostRoomsPage'
+import { SEARCH_PATH } from './lib/routes'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } })
+
+const FILTER_KEYS = ['province', 'checkIn', 'checkOut', 'guests', 'minPrice', 'maxPrice', 'amenities']
+
+/** Old home links carried search filters (`/?province=...`); send those to the search page, query intact. */
+function LegacyHomeRedirect({ children }: { children: ReactNode }) {
+  const { search } = useLocation()
+  const params = new URLSearchParams(search)
+  if (FILTER_KEYS.some((k) => params.has(k))) return <Navigate to={SEARCH_PATH + search} replace />
+  return children
+}
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout chat={<ChatWidget />} />}>
-        <Route path="/" element={<SearchPage />} />
+        <Route path="/" element={<LegacyHomeRedirect><HomePage /></LegacyHomeRedirect>} />
+        <Route path={SEARCH_PATH} element={<SearchPage />} />
         <Route path="/homestays/:id" element={<HomestayDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />

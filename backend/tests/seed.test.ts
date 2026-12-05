@@ -46,13 +46,13 @@ describe('seed', () => {
     expect(room.amenities.map((a) => a.amenity.code).sort()).toEqual(['air_conditioning', 'sea_view', 'wifi']);
 
     const app = createApp();
-    const guest = await request(app).post('/api/v1/auth/login').send({ email: 'guest1@homestay.local', password: 'Demo@123' });
+    const guest = await request(app).post('/api/v1/auth/login').send({ email: 'khach@gmail.com', password: 'Demo@123456' });
     expect(guest.status).toBe(200);
-    const host = await request(app).post('/api/v1/auth/login').send({ email: 'host1@homestay.local', password: 'Demo@123' });
+    const host = await request(app).post('/api/v1/auth/login').send({ email: 'chunha@gmail.com', password: 'Demo@123456' });
     expect(host.body.data.user.role).toBe('host');
     const admin = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'admin@homestay.local', password: process.env.SEED_ADMIN_PASSWORD });
+      .send({ email: 'admin@gmail.com', password: process.env.SEED_ADMIN_PASSWORD });
     expect(admin.body.data.user.role).toBe('admin');
 
     // auto-increment continues after the explicit ids

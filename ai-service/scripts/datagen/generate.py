@@ -115,13 +115,17 @@ def _pick(items: list, i: int):
 # ------------------------------------------------------------------ users / homestays / rooms
 
 
+# The first host and guest get short, memorable logins for demos; everyone else keeps <role><n>@homestay.local.
+DEMO_EMAILS = {("host", 1): "chunha@gmail.com", ("guest", 1): "khach@gmail.com"}
+
+
 def make_users(cfg: GenConfig, rng: random.Random) -> list[UserRec]:
-    users = [UserRec(id=1, name="Quản trị viên", email="admin@homestay.local", role="admin")]
+    users = [UserRec(id=1, name="Quản trị viên", email="admin@gmail.com", role="admin")]
     for role, count in (("host", cfg.hosts), ("guest", cfg.guests)):
         for i in range(1, count + 1):
             name = _name(rng)  # name before phone: keeps the seeded RNG sequence (and the dataset) unchanged
             phone = f"09{rng.randrange(10**8):08d}"
-            users.append(UserRec(id=len(users) + 1, name=name, email=f"{role}{i}@homestay.local", phone=phone, role=role))
+            users.append(UserRec(id=len(users) + 1, name=name, email=DEMO_EMAILS.get((role, i), f"{role}{i}@homestay.local"), phone=phone, role=role))
     return users
 
 

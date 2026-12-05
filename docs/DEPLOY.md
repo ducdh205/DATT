@@ -60,7 +60,7 @@ docker run --rm --network homestay_default -v "$PWD":/src -w /src/backend --env-
 docker compose --env-file .env -f infra/docker-compose.prod.yml exec ai-service python -m app.ingest.pipeline --full
 ```
 
-Mở `https://<DOMAIN>/`, đăng nhập `guest1@homestay.local` / `Demo@123` và thử chat.
+Mở `https://<DOMAIN>/`, đăng nhập `khach@gmail.com` / `Demo@123456` và thử chat.
 
 ## 5. Bật triển khai tự động
 

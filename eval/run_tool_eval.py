@@ -26,7 +26,7 @@ from common import DATASETS, RESULTS, ROOT, ResultWriter, _status_of, is_retryab
 CASES = DATASETS / "tool_cases.yaml"
 OUT_JSONL = RESULTS / "tool_eval.jsonl"
 _REL_DATE = re.compile(r"\{today\+(\d+)\}")
-DEMO_PASSWORD = "Demo@123"
+DEMO_PASSWORD = "Demo@123456"
 
 
 # ---------- pure helpers (unit tested) ----------
@@ -351,7 +351,7 @@ def report_self_resolution() -> None:
 
     s = get_settings()
     env = _dotenv()
-    admin = login(s.backend_url, env.get("EVAL_ADMIN_EMAIL", "admin@homestay.local"), env["SEED_ADMIN_PASSWORD"])
+    admin = login(s.backend_url, env.get("EVAL_ADMIN_EMAIL", "admin@gmail.com"), env["SEED_ADMIN_PASSWORD"])
     with httpx.Client(base_url=f"{s.backend_url}/api/v1", timeout=30) as client:
         logs = _pages(client, "/admin/chat-logs", admin["token"])
         approvals = _pages(client, "/approvals", admin["token"])

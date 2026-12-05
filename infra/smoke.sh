@@ -9,8 +9,8 @@ set -euo pipefail
 
 BASE=${1:-${BASE_URL:-http://localhost:8080}}
 BASE=${BASE%/}
-EMAIL=${SMOKE_EMAIL:-guest1@homestay.local}
-PASSWORD=${SMOKE_PASSWORD:-Demo@123}
+EMAIL=${SMOKE_EMAIL:-khach@gmail.com}
+PASSWORD=${SMOKE_PASSWORD:-Demo@123456}
 WAIT=${SMOKE_WAIT:-600} # seconds; ai-service loads embedding + reranker models on start
 
 fail() { echo "SMOKE FAIL: $*" >&2; exit 1; }

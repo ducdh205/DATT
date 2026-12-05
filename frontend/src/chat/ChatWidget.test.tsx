@@ -8,7 +8,7 @@ import { mockApi, renderWithProviders } from '../test/render'
 import ChatWidget from './ChatWidget'
 import { useDuc } from './DucContext'
 
-const guest = { id: 11, name: 'Hồ Văn Hà', email: 'guest1@homestay.local', role: 'guest' }
+const guest = { id: 11, name: 'Hồ Văn Hà', email: 'khach@gmail.com', role: 'guest' }
 
 function sse(...events: [string, unknown][]): Response {
   const body = events.map(([e, d]) => `event: ${e}\r\ndata: ${JSON.stringify(d)}\r\n\r\n`).join('')

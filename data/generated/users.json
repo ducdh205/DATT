@@ -2,14 +2,14 @@
  {
   "id": 1,
   "name": "Quản trị viên",
-  "email": "admin@homestay.local",
+  "email": "admin@gmail.com",
   "phone": null,
   "role": "admin"
  },
  {
   "id": 2,
   "name": "Bùi Thị An",
-  "email": "host1@homestay.local",
+  "email": "chunha@gmail.com",
   "phone": "0999529223",
   "role": "host"
  },
@@ -72,7 +72,7 @@
  {
   "id": 11,
   "name": "Hồ Văn Hà",
-  "email": "guest1@homestay.local",
+  "email": "khach@gmail.com",
   "phone": "0993702683",
   "role": "guest"
  },

@@ -1,14 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { SlidersHorizontal, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import DucAvatar from '../chat/DucAvatar'
 import { useDuc } from '../chat/DucContext'
 import CategoryChips from '../components/home/CategoryChips'
-import DestinationTiles from '../components/home/DestinationTiles'
-import Hero from '../components/home/Hero'
 import RoomTile from '../components/RoomTile'
 import SearchFilters from '../components/SearchFilters'
-import { Alert, Button } from '../components/ui'
+import { Alert, Button, Card } from '../components/ui'
 import { apiFetch, errorMessage } from '../lib/api'
 import { filtersToQuery, readFilters, type RoomFilters } from '../lib/filters'
 import { AMENITY_LABELS, formatDate } from '../lib/format'
@@ -55,28 +53,19 @@ export default function SearchPage() {
   const total = rooms.data ? (rooms.data.meta?.total ?? rooms.data.data.length) : 0
 
   return (
-    <div className="space-y-10">
-      <Hero />
-      <DestinationTiles selected={filters.province} onSelect={(province) => update({ province })} />
-
+    <div className="space-y-6">
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="font-display text-2xl font-bold text-navy-900">{filters.province ? `Homestay ở ${filters.province}` : 'Tìm homestay'}</h2>
+            <h1 className="font-display text-3xl font-bold text-navy-900">{filters.province ? `Homestay ở ${filters.province}` : 'Tìm homestay'}</h1>
             {rooms.data && <p className="text-sm text-muted">{total} phòng phù hợp</p>}
           </div>
           <CategoryChips selected={filters.amenities ?? []} onToggle={toggleAmenity} />
         </div>
 
-        <details className="group rounded-2xl border border-line bg-white" open={Boolean(filters.checkIn || filters.guests || filters.minPrice || filters.maxPrice)}>
-          <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-navy-900">
-            <SlidersHorizontal aria-hidden className="size-4" strokeWidth={1.8} />
-            Lọc theo ngày, số khách, giá
-          </summary>
-          <div className="border-t border-line p-4">
-            <SearchFilters key={query} initial={filters} onSearch={(f) => setParams(filtersToQuery(f))} />
-          </div>
-        </details>
+        <Card className="p-4">
+          <SearchFilters key={query} initial={filters} onSearch={(f) => setParams(filtersToQuery(f))} />
+        </Card>
 
         {rooms.isLoading && <SkeletonGrid />}
         {rooms.isError && <Alert>{errorMessage(rooms.error)}</Alert>}

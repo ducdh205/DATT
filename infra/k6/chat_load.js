@@ -12,8 +12,8 @@ import { Rate, Trend } from 'k6/metrics';
 
 const BASE = (__ENV.BASE_URL || 'http://127.0.0.1:5173').replace(/\/$/, '');
 const MODE = __ENV.MODE || 'fake';
-const EMAIL = __ENV.EMAIL || 'guest1@homestay.local';
-const PASSWORD = __ENV.PASSWORD || 'Demo@123';
+const EMAIL = __ENV.EMAIL || 'khach@gmail.com';
+const PASSWORD = __ENV.PASSWORD || 'Demo@123456';
 
 const firstToken = new Trend('first_token_ms', true);
 const chatMs = new Trend('chat_ms', true);
