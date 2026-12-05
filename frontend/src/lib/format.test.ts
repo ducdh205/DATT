@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AMENITY_LABELS, PROVINCES, addDays, formatDate, formatRating, formatVnd, nightsBetween, ratingLabel } from './format'
+import { AMENITY_LABELS, PROVINCES, STATUS_LABELS, STATUS_TONES, addDays, formatDate, formatRating, formatTime, formatVnd, nightsBetween, ratingLabel } from './format'
 
 describe('format', () => {
   it('formats ratings with one decimal and a comma', () => {
@@ -36,5 +36,17 @@ describe('format', () => {
   it('date helpers', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
     expect(nightsBetween('2026-12-20', '2026-12-22')).toBe(2)
+  })
+})
+
+describe('host stay labels', () => {
+  it('labels checked_in as "Đang ở"', () => {
+    expect(STATUS_LABELS.checked_in).toBe('Đang ở')
+    expect(STATUS_TONES.checked_in).toBe('sky')
+    expect(STATUS_TONES.completed).toBe('slate')
+  })
+
+  it('formatTime shows Vietnam clock time and date', () => {
+    expect(formatTime('2026-12-05T07:30:00.000Z')).toBe('14:30 05/12')
   })
 })

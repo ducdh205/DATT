@@ -33,6 +33,16 @@ export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short' })
 }
 
+/** ISO datetime → Vietnam clock time and day: '14:30 05/12'. */
+export function formatTime(iso: string): string {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', hour12: false })
+      .formatToParts(new Date(iso))
+      .map((x) => [x.type, x.value]),
+  )
+  return `${p.hour}:${p.minute} ${p.day}/${p.month}`
+}
+
 /** Today in Vietnam as 'YYYY-MM-DD'. */
 export function todayVn(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date())
@@ -68,6 +78,7 @@ export const AMENITY_LABELS: Record<AmenityCode, string> = {
 export const STATUS_LABELS: Record<BookingStatus, string> = {
   pending: 'Chờ xác nhận',
   confirmed: 'Đã xác nhận',
+  checked_in: 'Đang ở',
   cancelled: 'Đã hủy',
   completed: 'Đã hoàn thành',
   rejected: 'Bị từ chối',
@@ -76,8 +87,9 @@ export const STATUS_LABELS: Record<BookingStatus, string> = {
 export const STATUS_TONES: Record<BookingStatus, 'amber' | 'emerald' | 'slate' | 'sky' | 'rose'> = {
   pending: 'amber',
   confirmed: 'emerald',
+  checked_in: 'sky',
   cancelled: 'slate',
-  completed: 'sky',
+  completed: 'slate',
   rejected: 'rose',
 }
 

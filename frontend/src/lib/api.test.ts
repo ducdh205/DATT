@@ -42,3 +42,15 @@ describe('apiFetch', () => {
     expect(err.code).toBe('NETWORK')
   })
 })
+
+describe('apiFetch with FormData', () => {
+  it('sends a FormData body as-is so the browser sets the multipart boundary', async () => {
+    const spy = mockFetch(201, { data: [] })
+    const form = new FormData()
+    form.append('files', new Blob(['x'], { type: 'image/png' }), 'a.png')
+    await apiFetch('/rooms/1/images', { method: 'POST', body: form })
+    const [, init] = spy.mock.calls[0]
+    expect(init?.body).toBe(form)
+    expect(new Headers(init?.headers).get('Content-Type')).toBeNull()
+  })
+})

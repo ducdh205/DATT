@@ -1,4 +1,4 @@
-import { BookOpen, CalendarCheck, ClipboardCheck, Compass, Inbox, MessagesSquare, BedDouble, ShieldCheck, type LucideIcon } from 'lucide-react'
+import { BookOpen, CalendarCheck, ClipboardCheck, Compass, Inbox, LayoutDashboard, MessagesSquare, BedDouble, ShieldCheck, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
@@ -11,9 +11,10 @@ import { useScrolledPast } from '../lib/useScrolledPast'
 import { Button } from './ui'
 import { DucProvider, useDuc } from '../chat/DucContext'
 
-const NAV: { to: string; label: string; icon: LucideIcon; roles: (Role | 'anon')[] }[] = [
+const NAV: { to: string; label: string; icon: LucideIcon; roles: (Role | 'anon')[]; end?: boolean }[] = [
   { to: SEARCH_PATH, label: 'Tìm phòng', icon: Compass, roles: ['anon', 'guest', 'host', 'admin'] },
   { to: '/bookings', label: 'Đơn của tôi', icon: CalendarCheck, roles: ['guest'] },
+  { to: '/host', label: 'Tổng quan', icon: LayoutDashboard, roles: ['host'], end: true },
   { to: '/host/rooms', label: 'Phòng', icon: BedDouble, roles: ['host'] },
   { to: '/host/bookings', label: 'Đơn đặt', icon: Inbox, roles: ['host'] },
   { to: '/host/approvals', label: 'Yêu cầu duyệt', icon: ClipboardCheck, roles: ['host'] },
@@ -58,6 +59,7 @@ function Header({ overlay, landing }: { overlay: boolean; landing: boolean }) {
             <NavLink
               key={n.to}
               to={n.to}
+              end={n.end}
               className={({ isActive }) =>
                 cx(
                   'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm',

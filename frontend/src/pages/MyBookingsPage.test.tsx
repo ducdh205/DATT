@@ -72,4 +72,16 @@ describe('MyBookingsPage', () => {
     expect(await screen.findByText('Đã hủy')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Hủy đơn' })).not.toBeInTheDocument()
   })
+
+  it('shows an in-house stay as "Đang ở" without a cancel button', async () => {
+    localStorage.setItem('token', 'tok')
+    const list = [{ ...booking, status: 'checked_in' }]
+    mockApi({
+      'GET /api/auth/me': { id: 11, name: 'Hà', email: 'g@x.vn', role: 'guest' },
+      'GET /api/bookings/mine': () => json(200, { data: list, meta: { page: 1, limit: 20, total: 1 } }),
+    })
+    renderWithProviders(<MyBookingsPage />)
+    expect(await screen.findByText('Đang ở')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Hủy đơn/ })).not.toBeInTheDocument()
+  })
 })

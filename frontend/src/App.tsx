@@ -46,7 +46,10 @@ export function AppRoutes() {
           <Route path="/bookings" element={<MyBookingsPage />} />
         </Route>
         <Route element={<RequireRole roles={['host']}><Outlet /></RequireRole>}>
+          <Route path="/host" element={<ComingSoon title="Tổng quan" />} />
           <Route path="/host/rooms" element={<HostRoomsPage />} />
+          <Route path="/host/rooms/new" element={<ComingSoon title="Thêm phòng" />} />
+          <Route path="/host/rooms/:id" element={<ComingSoon title="Sửa phòng" />} />
           <Route path="/host/bookings" element={<HostBookingsPage />} />
           <Route path="/host/approvals" element={<ApprovalsPage />} />
         </Route>

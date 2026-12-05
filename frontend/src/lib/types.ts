@@ -93,7 +93,7 @@ export type Homestay = {
   reviewCount?: number
 }
 
-export type BookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'rejected'
+export type BookingStatus = 'pending' | 'confirmed' | 'checked_in' | 'cancelled' | 'completed' | 'rejected'
 
 export type Booking = {
   id: number
@@ -107,10 +107,43 @@ export type Booking = {
   status: BookingStatus
   note?: string | null
   statusReason?: string | null
+  /** When the host pressed "Đã nhận phòng" / "Đã trả phòng" (ISO). */
+  checkedInAt?: string | null
+  checkedOutAt?: string | null
   createdAt: string
   room?: { id: number; name: string; homestay?: HomestaySummary; coverImage?: string | null }
-  guest?: { id: number; name: string; email: string }
+  guest?: { id: number; name: string; email?: string; phone?: string | null }
+  /** Host desk warnings (overview only). */
+  flags?: StayFlags
 }
+
+export type StayFlags = { lateArrival: boolean; overdueCheckout: boolean }
+
+export type RoomImage = { id: number; url: string; sortOrder: number }
+
+/** GET /host/overview */
+export type HostOverview = {
+  date: string
+  arrivals: Booking[]
+  inHouse: Booking[]
+  departures: Booking[]
+  pendingCount: number
+  staleConfirmedCount: number
+  freeTonight: number
+  totalActiveRooms: number
+}
+
+export type CalendarBooking = { id: number; code: string; status: BookingStatus; checkIn: string; checkOut: string; guestName: string }
+
+/** GET /host/calendar */
+export type HostCalendar = {
+  days: string[]
+  rooms: { id: number; name: string; status: 'active' | 'inactive'; homestay: { id: number; name: string }; bookings: CalendarBooking[] }[]
+}
+
+/** GET /host/rooms item; meta.summary carries the counts. */
+export type HostRoom = Room & { homestay: { id: number; name: string }; coverImage: string | null }
+export type RoomSummary = { total: number; active: number; inactive: number }
 
 export type Availability = { available: boolean; nights: number; totalPrice: number }
 
