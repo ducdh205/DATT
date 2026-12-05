@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { dateString } from '../utils/dates';
 import { paginationShape } from '../utils/pagination';
 
 /** Every strong admin action (lock, hide, cancel) must say why. */
@@ -24,3 +25,14 @@ export const listAdminHomestaysQuery = z.object({
 });
 
 export type ListAdminHomestaysQuery = z.infer<typeof listAdminHomestaysQuery>;
+
+export const listAdminBookingsQuery = z.object({
+  q: z.string().trim().max(100).optional(),
+  status: z.enum(['pending', 'confirmed', 'checked_in', 'cancelled', 'completed', 'rejected']).optional(),
+  from: dateString.optional(),
+  to: dateString.optional(),
+  lockedHost: z.enum(['true', 'false']).optional(),
+  ...paginationShape,
+});
+
+export type ListAdminBookingsQuery = z.infer<typeof listAdminBookingsQuery>;

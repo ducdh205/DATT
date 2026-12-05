@@ -15,7 +15,7 @@ import type { CreateBookingInput, ListBookingsQuery, UpdateBookingInput } from '
 
 const overlapError = () => new HttpError(409, 'BOOKING_OVERLAP', 'Phòng đã có người đặt trong khoảng ngày này');
 const overCapacity = (cap: number) => new HttpError(400, 'OVER_CAPACITY', `Phòng chỉ chứa tối đa ${cap} khách`);
-const invalidStatus = (status: string) =>
+export const invalidStatus = (status: string) =>
   new HttpError(409, 'INVALID_STATUS', `Không thể thực hiện với đơn ở trạng thái ${status}`);
 const bookingNotFound = () => notFound('Không tìm thấy đơn đặt phòng');
 

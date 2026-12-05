@@ -1,5 +1,6 @@
 import { ah } from '../utils/async-handler';
 import type { Notifier } from '../services/notifier.service';
+import * as bookings from '../services/admin-booking.service';
 import * as homestays from '../services/admin-homestay.service';
 import * as users from '../services/admin-user.service';
 
@@ -24,6 +25,15 @@ export function adminController(notifier: Notifier) {
     }),
     unhideHomestay: ah(async (req, res) => {
       res.json({ data: await homestays.unhideHomestay(id(req), notifier) });
+    }),
+    listBookings: ah(async (req, res) => {
+      res.json(await bookings.listBookings(req.query as never));
+    }),
+    getBooking: ah(async (req, res) => {
+      res.json({ data: await bookings.getBooking(id(req)) });
+    }),
+    cancelBooking: ah(async (req, res) => {
+      res.json({ data: await bookings.adminCancelBooking(req.user!, id(req), req.body.reason) });
     }),
   };
 }
