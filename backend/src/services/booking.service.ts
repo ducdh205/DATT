@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { Prisma, type ApprovalRequest } from '@prisma/client';
+import { Prisma, type ApprovalRequest, type BookingStatus } from '@prisma/client';
 import { isFreeCancellation } from '../utils/cancellation';
 import { prisma } from '../config/prisma';
 import { ACTIVE_STATUSES, bookingInclude, type BookingWithRoom, serializeBooking } from '../models/booking.model';
@@ -155,6 +155,48 @@ async function decide(user: AuthUser, id: number, to: 'confirmed' | 'rejected', 
   });
   if (count === 0) throw invalidStatus((await prisma.booking.findUniqueOrThrow({ where: { id } })).status);
   return serializeBooking(await prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude }));
+}
+
+const tooEarly = (message: string) => new HttpError(409, 'TOO_EARLY', message);
+export const NO_SHOW_REASON = 'Khách không đến';
+
+/** Load a booking the user manages (404 otherwise, like other host actions). */
+async function managedBooking(user: AuthUser, id: number) {
+  const b = await prisma.booking.findUnique({ where: { id }, include: bookingInclude });
+  if (!b || !canManage(user, b.room.homestay)) throw bookingNotFound();
+  return b;
+}
+
+/** Conditional update from `from`: a concurrent press cannot transition twice. */
+async function transition(id: number, from: BookingStatus, data: Prisma.BookingUpdateManyMutationInput) {
+  const { count } = await prisma.booking.updateMany({ where: { id, status: from }, data });
+  if (count === 0) throw invalidStatus((await prisma.booking.findUniqueOrThrow({ where: { id } })).status);
+  return serializeBooking(await prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude }));
+}
+
+/** Host presses "Đã nhận phòng": confirmed → checked_in, from the check-in date until the day before check-out. */
+export async function checkInBooking(user: AuthUser, id: number, now: Date = new Date()) {
+  const b = await managedBooking(user, id);
+  const today = todayVN(now);
+  if (b.status !== 'confirmed' || today >= toDateString(b.checkOut)) throw invalidStatus(b.status);
+  if (today < toDateString(b.checkIn)) throw tooEarly('Chưa đến ngày nhận phòng');
+  return transition(id, 'confirmed', { status: 'checked_in', checkedInAt: now });
+}
+
+/** Host presses "Đã trả phòng": checked_in (or a started confirmed stay whose check-in was never pressed) → completed. */
+export async function checkOutBooking(user: AuthUser, id: number, now: Date = new Date()) {
+  const b = await managedBooking(user, id);
+  if (b.status === 'confirmed' && todayVN(now) < toDateString(b.checkIn)) throw tooEarly('Chưa đến ngày nhận phòng');
+  if (b.status !== 'checked_in' && b.status !== 'confirmed') throw invalidStatus(b.status);
+  return transition(id, b.status, { status: 'completed', checkedOutAt: now });
+}
+
+/** Host presses "Khách không đến": confirmed → cancelled with a fixed reason, from the check-in date. */
+export async function markNoShow(user: AuthUser, id: number, now: Date = new Date()) {
+  const b = await managedBooking(user, id);
+  if (b.status !== 'confirmed') throw invalidStatus(b.status);
+  if (todayVN(now) < toDateString(b.checkIn)) throw tooEarly('Chưa đến ngày nhận phòng');
+  return transition(id, 'confirmed', { status: 'cancelled', statusReason: NO_SHOW_REASON });
 }
 
 export const confirmBooking = (user: AuthUser, id: number) => decide(user, id, 'confirmed');

@@ -35,3 +35,15 @@ export const cancel = ah(async (req, res) => {
 export const reject = ah(async (req, res) => {
   res.json({ data: await bookingService.rejectBooking(req.user!, Number(req.params.id), req.body.reason) });
 });
+
+export const checkIn = ah(async (req, res) => {
+  res.json({ data: await bookingService.checkInBooking(req.user!, Number(req.params.id)) });
+});
+
+export const checkOut = ah(async (req, res) => {
+  res.json({ data: await bookingService.checkOutBooking(req.user!, Number(req.params.id)) });
+});
+
+export const noShow = ah(async (req, res) => {
+  res.json({ data: await bookingService.markNoShow(req.user!, Number(req.params.id)) });
+});

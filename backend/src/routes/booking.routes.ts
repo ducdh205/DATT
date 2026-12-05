@@ -21,6 +21,9 @@ export function bookingRoutes(): Router {
   r.patch('/:id', ...guestOnly, validate({ params: idParams, body: updateBookingSchema }), booking.update);
   r.post('/:id/confirm', ...hostOrAdmin, validate({ params: idParams }), booking.confirm);
   r.post('/:id/reject', ...hostOrAdmin, validate({ params: idParams, body: reasonSchema }), booking.reject);
+  r.post('/:id/check-in', ...hostOrAdmin, validate({ params: idParams }), booking.checkIn);
+  r.post('/:id/check-out', ...hostOrAdmin, validate({ params: idParams }), booking.checkOut);
+  r.post('/:id/no-show', ...hostOrAdmin, validate({ params: idParams }), booking.noShow);
   r.post('/:id/cancel', ...guestOnly, validate({ params: idParams, body: reasonSchema }), booking.cancel);
   return r;
 }

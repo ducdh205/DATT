@@ -57,3 +57,107 @@ describe('checked_in status', () => {
     expect(r.body.data.revenue).toBe(1_000_000);
   });
 });
+
+const act = (u: U, id: number, action: 'check-in' | 'check-out' | 'no-show') =>
+  request(app).post(`/api/v1/bookings/${id}/${action}`).set(auth(u.token)).send();
+
+describe('host check-in / check-out / no-show', () => {
+  it('host checks a guest in on the check-in day', async () => {
+    const b = await makeBooking(roomId, guestA.user.id, D(0), D(2));
+    const r = await act(host, b.id, 'check-in');
+    expect(r.status).toBe(200);
+    expect(r.body.data.status).toBe('checked_in');
+    expect(r.body.data.checkedInAt).not.toBeNull();
+  });
+
+  it('check-in before the check-in date → 409 TOO_EARLY', async () => {
+    const b = await makeBooking(roomId, guestA.user.id, D(1), D(3));
+    const r = await act(host, b.id, 'check-in');
+    expect(r.status).toBe(409);
+    expect(r.body.error.code).toBe('TOO_EARLY');
+  });
+
+  it('check-in on or after the check-out date → 409 INVALID_STATUS', async () => {
+    const b = await makeBooking(roomId, guestA.user.id, D(-2), D(0));
+    const r = await act(host, b.id, 'check-in');
+    expect(r.status).toBe(409);
+    expect(r.body.error.code).toBe('INVALID_STATUS');
+  });
+
+  it('check-in of a pending booking → 409 INVALID_STATUS', async () => {
+    const b = await makeBooking(roomId, guestA.user.id, D(0), D(2), { status: 'pending' });
+    const r = await act(host, b.id, 'check-in');
+    expect(r.status).toBe(409);
+    expect(r.body.error.code).toBe('INVALID_STATUS');
+  });
+
+  it('check-out moves checked_in to completed and the guest can then review', async () => {
+    const b = await makeBooking(roomId, guestA.user.id, D(-2), D(0), { status: 'checked_in', checkedInAt: new Date() });
+    const r = await act(host, b.id, 'check-out');
+    expect(r.status).toBe(200);
+    expect(r.body.data.status).toBe('completed');
+    expect(r.body.data.checkedOutAt).not.toBeNull();
+    const rv = await request(app)
+      .post('/api/v1/reviews')
+      .set(auth(guestA.token))
+      .send({ bookingId: b.id, rating: 5, comment: 'Rất tốt' });
+    expect(rv.status).toBe(201);
+  });
+
+  it('check-out straight from confirmed after the check-in date (forgotten check-in)', async () => {
+    const b = await makeBooking(roomId, guestA.user.id, D(-3), D(-1));
+    const r = await act(host, b.id, 'check-out');
+    expect(r.status).toBe(200);
+    expect(r.body.data.status).toBe('completed');
+    expect(r.body.data.checkedInAt).toBeNull();
+  });
+
+  it('check-out of a confirmed booking that has not started → 409 TOO_EARLY', async () => {
+    const b = await makeBooking(roomId, guestA.user.id, D(2), D(4));
+    const r = await act(host, b.id, 'check-out');
+    expect(r.status).toBe(409);
+    expect(r.body.error.code).toBe('TOO_EARLY');
+  });
+
+  it('early check-out frees the remaining nights', async () => {
+    const b = await makeBooking(roomId, guestB.user.id, D(0), D(3), { status: 'checked_in' });
+    expect((await act(host, b.id, 'check-out')).status).toBe(200);
+    const r = await request(app)
+      .post('/api/v1/bookings')
+      .set(auth(guestA.token))
+      .send({ roomId, checkIn: D(1), checkOut: D(2), numGuests: 1 });
+    expect(r.status).toBe(201);
+  });
+
+  it('no-show cancels with reason "Khách không đến"', async () => {
+    const b = await makeBooking(roomId, guestA.user.id, D(0), D(2));
+    const r = await act(host, b.id, 'no-show');
+    expect(r.status).toBe(200);
+    expect(r.body.data).toMatchObject({ status: 'cancelled', statusReason: 'Khách không đến' });
+  });
+
+  it('no-show before the check-in date → 409 TOO_EARLY', async () => {
+    const b = await makeBooking(roomId, guestA.user.id, D(1), D(2));
+    const r = await act(host, b.id, 'no-show');
+    expect(r.status).toBe(409);
+    expect(r.body.error.code).toBe('TOO_EARLY');
+  });
+
+  it('another host gets 404 on check-in, check-out and no-show', async () => {
+    const b = await makeBooking(roomId, guestA.user.id, D(0), D(2));
+    for (const a of ['check-in', 'check-out', 'no-show'] as const) {
+      expect((await act(otherHost, b.id, a)).status).toBe(404);
+    }
+    expect((await prisma.booking.findUniqueOrThrow({ where: { id: b.id } })).status).toBe('confirmed');
+  });
+
+  it('admin can check in', async () => {
+    const b = await makeBooking(roomId, guestA.user.id, D(0), D(2));
+    expect((await act(admin, b.id, 'check-in')).status).toBe(200);
+  });
+
+  it('guest calling check-in → 403', async () => {
+    const b = await makeBooking(roomId, guestA.user.id, D(0), D(2));
+    expect((await act(guestA, b.id, 'check-in')).status).toBe(403);
+  });
+});
