@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { AMENITY_LABELS, roomAmenityCodes } from '../lib/format'
+import { AMENITY_LABELS, ROOM_TYPES, roomAmenityCodes } from '../lib/format'
 import type { AmenityCode, Room } from '../lib/types'
 import { Button, Field, Input, Select, Textarea } from './ui'
 
@@ -14,8 +14,6 @@ export type RoomInput = {
   status: 'active' | 'inactive'
   amenityCodes: AmenityCode[]
 }
-
-const ROOM_TYPES = ['single', 'double', 'twin', 'family', 'dorm', 'bungalow', 'villa']
 
 export default function RoomForm({ room, busy, onSubmit, onCancel }: { room?: Room; busy?: boolean; onSubmit: (input: RoomInput) => void; onCancel: () => void }) {
   const [f, setF] = useState({

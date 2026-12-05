@@ -104,3 +104,6 @@ export const DOC_TYPE_LABELS: Record<KnowledgeDocType, string> = {
   local_guide: 'Cẩm nang du lịch',
   platform_policy: 'Chính sách nền tảng',
 }
+
+/** Room types a host can pick (stored as these codes). */
+export const ROOM_TYPES = ['single', 'double', 'twin', 'family', 'dorm', 'bungalow', 'villa']
