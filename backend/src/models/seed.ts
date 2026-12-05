@@ -13,7 +13,28 @@ import type { Prisma, PrismaClient } from '@prisma/client';
 import { roomImageUrls } from '../utils/room-images';
 import { prisma as defaultClient } from '../config/prisma';
 import { AMENITIES } from '../utils/amenities';
-import { dateOnly } from '../utils/dates';
+import { dateOnly, todayVN } from '../utils/dates';
+
+/** Demo host whose overview should not be empty right after seeding. */
+const DEMO_HOST_EMAIL = 'chunha@gmail.com';
+
+/**
+ * Demo touch: mark up to 2 of the host's confirmed stays that cover `today` as checked in
+ * (at 14:30 Vietnam time on their check-in day), so the host overview has guests in house.
+ */
+export async function markInHouse(client: PrismaClient, hostEmail: string, today: string): Promise<number> {
+  const day = dateOnly(today);
+  const stays = await client.booking.findMany({
+    where: { status: 'confirmed', checkIn: { lte: day }, checkOut: { gt: day }, room: { homestay: { host: { email: hostEmail } } } },
+    orderBy: { id: 'asc' },
+    take: 2,
+  });
+  for (const b of stays) {
+    const at = new Date(b.checkIn.getTime() + (14 * 60 + 30 - 7 * 60) * 60_000); // 14:30 UTC+7
+    await client.booking.update({ where: { id: b.id }, data: { status: 'checked_in', checkedInAt: at } });
+  }
+  return stays.length;
+}
 
 export const DEMO_PASSWORD = 'Demo@123456';
 const DEFAULT_DATA_DIR = path.resolve(__dirname, '../../../data/generated');
@@ -162,6 +183,8 @@ export async function seed(dataDir: string = DEFAULT_DATA_DIR, client: PrismaCli
     },
     { timeout: 120_000, maxWait: 10_000 },
   );
+
+  await markInHouse(client, DEMO_HOST_EMAIL, todayVN());
 
   return {
     users: users.length,

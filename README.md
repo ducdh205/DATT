@@ -125,8 +125,21 @@ uv run pytest                                 # test
 ```bash
 cd frontend
 npm install
-npm run dev                   # http://localhost:5173, proxy /api → backend, /ai → ai-service
+npm run dev                   # http://localhost:5173, proxy /api → backend, /ai → ai-service, /uploads → backend
 ```
+
+## Trang chủ nhà
+
+Chủ nhà đăng nhập là vào thẳng **Tổng quan** (`/host`):
+
+- **Hôm nay**: khách sắp đến, đang ở, trả phòng hôm nay, số đơn chờ duyệt, số phòng trống tối nay. Nút **Đã nhận phòng** (đơn đã xác nhận, từ ngày nhận phòng), **Đã trả phòng** (đơn đang ở, hoặc đơn đã xác nhận mà quên bấm nhận phòng) và **Khách không đến** (hủy đơn với lý do "Khách không đến"). Cờ "Chưa đến" (quá giờ nhận phòng 4 tiếng) và "Quá giờ trả" chỉ để nhắc, không tính phí.
+- **Lịch phòng**: lưới phòng × 14 ngày (‹ / › để lùi, tiến), bấm vào một đơn để mở nó ở trang Đơn đặt.
+
+Trạng thái đơn: `pending` → `confirmed` → `checked_in` (Đang ở) → `completed`. Đơn đang ở vẫn giữ phòng và khách không tự hủy được; khách đánh giá được sau khi trả phòng.
+
+Trang **Phòng** (`/host/rooms`): số phòng tổng / đang mở / tạm ngưng, tìm theo tên (không cần dấu), lọc homestay, trạng thái, loại phòng, sắp xếp theo tên, giá, sức chứa; sửa giờ nhận/trả phòng của từng homestay. Sửa phòng ở `/host/rooms/:id`, kèm quản lý ảnh: tải lên (JPG/PNG/WebP, ≤ 5 MB, tối đa 20 ảnh mỗi phòng), kéo thả hoặc mũi tên để đổi thứ tự, ảnh đầu tiên là ảnh bìa, xóa ảnh.
+
+Ảnh tải lên được lưu ở thư mục `UPLOAD_DIR` của backend (mặc định `backend/uploads/`, đã git-ignore) và phục vụ tại `/uploads/...` (Vite proxy khi dev, nginx khi chạy Docker). Trong Docker, `UPLOAD_DIR=/app/uploads` nằm trên volume `uploads` nên ảnh còn nguyên khi deploy lại. `bash infra/smoke.sh` có thêm bước tải thử một ảnh bằng tài khoản `chunha@gmail.com` rồi xóa đi.
 
 ## Đánh giá
 

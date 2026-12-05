@@ -3,7 +3,8 @@ import path from 'path';
 import request from 'supertest';
 import { createApp } from '../src/app';
 import { prisma } from '../src/config/prisma';
-import { seed } from '../src/models/seed';
+import { markInHouse, seed } from '../src/models/seed';
+import { daysFromNow as D, makeBooking, makeHomestay, makeRoom, makeUser } from './helpers';
 
 const MINI = path.resolve(__dirname, '../../data/fixtures/mini');
 const count = (name: string) => JSON.parse(fs.readFileSync(path.join(MINI, `${name}.json`), 'utf8')).length;
@@ -58,5 +59,28 @@ describe('seed', () => {
     // auto-increment continues after the explicit ids
     const created = await prisma.user.create({ data: { name: 'x', email: 'new@x.vn', passwordHash: 'h', role: 'guest' } });
     expect(created.id).toBeGreaterThan(count('users'));
+  });
+
+  it('marks up to 2 confirmed stays of the demo host covering today as in-house', async () => {
+    await seed(MINI);
+    const host = await prisma.user.findUniqueOrThrow({ where: { email: 'chunha@gmail.com' } });
+    const guest = await prisma.user.findUniqueOrThrow({ where: { email: 'khach@gmail.com' } });
+    const rooms = await prisma.room.findMany({ where: { homestay: { hostId: host.id } }, orderBy: { id: 'asc' } });
+    const a = await makeBooking(rooms[0].id, guest.id, D(-1), D(2));
+    const b = await makeBooking(rooms[1].id, guest.id, D(0), D(1));
+    const c = await makeBooking(rooms[2].id, guest.id, D(-2), D(1));
+    const future = await makeBooking(rooms[0].id, guest.id, D(5), D(6));
+    const other = await makeUser('host');
+    const elsewhere = await makeBooking((await makeRoom((await makeHomestay(other.user.id)).id)).id, guest.id, D(0), D(1));
+
+    await markInHouse(prisma, 'chunha@gmail.com', D(0));
+
+    const status = async (id: number) => (await prisma.booking.findUniqueOrThrow({ where: { id } })).status;
+    const changed = [await status(a.id), await status(b.id), await status(c.id)].filter((x) => x === 'checked_in');
+    expect(changed).toHaveLength(2);
+    expect(await status(future.id)).toBe('confirmed');
+    expect(await status(elsewhere.id)).toBe('confirmed');
+    const inHouse = await prisma.booking.findFirstOrThrow({ where: { status: 'checked_in' } });
+    expect(inHouse.checkedInAt).not.toBeNull();
   });
 });
