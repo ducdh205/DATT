@@ -1,0 +1,62 @@
+import { act, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import SectionNav from './SectionNav'
+
+const SECTIONS = [
+  { id: 'rooms', label: 'Phòng' },
+  { id: 'reviews', label: 'Đánh giá' },
+  { id: 'amenities', label: 'Tiện ích' },
+]
+
+/** Sections in the DOM so the nav has something to observe. */
+function renderNav(onAsk = vi.fn()) {
+  render(
+    <>
+      <SectionNav sections={SECTIONS} onAsk={onAsk} />
+      {SECTIONS.map((s) => (
+        <section key={s.id} id={s.id} />
+      ))}
+    </>,
+  )
+  return onAsk
+}
+
+describe('SectionNav', () => {
+  it('links every section and has an ask button', async () => {
+    const onAsk = renderNav()
+    const nav = screen.getByRole('navigation', { name: 'Mục trên trang' })
+    const links = within(nav).getAllByRole('link')
+    expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Phòng', '#rooms'],
+      ['Đánh giá', '#reviews'],
+      ['Tiện ích', '#amenities'],
+    ])
+    await userEvent.click(screen.getByRole('button', { name: 'Hỏi về chỗ này' }))
+    expect(onAsk).toHaveBeenCalledTimes(1)
+  })
+
+  it('marks the section in view as current', () => {
+    let report: IntersectionObserverCallback = () => {}
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: IntersectionObserverCallback) {
+          report = cb
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    renderNav()
+    const link = (name: string) => screen.getByRole('link', { name })
+    expect(link('Phòng')).toHaveAttribute('aria-current', 'true')
+
+    const amenities = document.getElementById('amenities')!
+    act(() => report([{ target: amenities, isIntersecting: true } as unknown as IntersectionObserverEntry], {} as IntersectionObserver))
+    expect(link('Tiện ích')).toHaveAttribute('aria-current', 'true')
+    expect(link('Phòng')).not.toHaveAttribute('aria-current')
+    vi.unstubAllGlobals()
+  })
+})
