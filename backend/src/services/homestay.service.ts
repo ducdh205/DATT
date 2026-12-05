@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
+import { BLOCKING_STATUSES } from '../models/booking.model';
 import { homestayDetailInclude, serializeHomestayDetail } from '../models/homestay.model';
 import type { AuthUser } from '../models/user.model';
 import { notFound } from '../utils/http-error';
@@ -37,19 +38,29 @@ export async function listForHost(user: AuthUser) {
 /** Public sees only published homestays; the owner and admins also see hidden/pending ones. */
 export async function getHomestay(id: number, user?: AuthUser) {
   const found = await prisma.homestay.findUnique({ where: { id }, include: { ...homestayDetailInclude, ...HOST_STATUS_SELECT } });
-  if (!found || !isVisible(found, user)) throw notFound('Không tìm thấy homestay');
+  if (!found || !(await isVisible(found, user))) throw notFound('Không tìm thấy homestay');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { host, ...h } = found;
   return { ...serializeHomestayDetail(h), ...(await homestayRating(h.id)) };
 }
 
-const isVisible = (h: Parameters<typeof isPublicHomestay>[0] & { hostId: number }, user?: AuthUser) =>
-  isPublicHomestay(h) || canManage(user, h);
+/**
+ * Public homestays, plus the owner/admins, plus a guest with a still-active booking there (an admin hide or a
+ * host lock keeps existing bookings, and the guest must still find the address and check-in time).
+ */
+async function isVisible(h: Parameters<typeof isPublicHomestay>[0] & { id: number; hostId: number }, user?: AuthUser) {
+  if (isPublicHomestay(h) || canManage(user, h)) return true;
+  if (user?.role !== 'guest') return false;
+  const active = await prisma.booking.count({
+    where: { guestId: user.id, status: { in: [...BLOCKING_STATUSES] }, room: { homestayId: h.id } },
+  });
+  return active > 0;
+}
 
 /** The homestay if this visitor may see it (published, or they own/admin it); 404 otherwise. */
 export async function findVisibleHomestay(id: number, user?: AuthUser) {
   const found = await prisma.homestay.findUnique({ where: { id }, include: HOST_STATUS_SELECT });
-  if (!found || !isVisible(found, user)) throw notFound('Không tìm thấy homestay');
+  if (!found || !(await isVisible(found, user))) throw notFound('Không tìm thấy homestay');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { host, ...h } = found;
   return h;

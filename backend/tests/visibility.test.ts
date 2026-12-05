@@ -86,3 +86,18 @@ describe('public visibility', () => {
     expect(docs).toContain('Tuyệt vời');
   });
 });
+
+describe('guests with a kept booking', () => {
+  it('a guest with an upcoming booking can still open an admin-hidden homestay (address, times); other guests cannot', async () => {
+    await makeBooking(roomId, guest.user.id, D(10), D(12), { status: 'confirmed' });
+    await prisma.homestay.update({ where: { id: homestayId }, data: { adminHiddenAt: new Date() } });
+    expect((await detail(guest.token)).status).toBe(200);
+    const other = await makeUser('guest');
+    expect((await detail(other.token)).status).toBe(404);
+  });
+
+  it('only active bookings count: a guest whose stays are all completed gets 404', async () => {
+    await prisma.homestay.update({ where: { id: homestayId }, data: { adminHiddenAt: new Date() } });
+    expect((await detail(guest.token)).status).toBe(404); // guest only has completed bookings from beforeEach
+  });
+});
