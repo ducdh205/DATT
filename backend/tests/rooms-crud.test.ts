@@ -88,6 +88,16 @@ describe('rooms CRUD', () => {
     expect((await request(app).delete(`/api/v1/rooms/${room.id}`).set(auth(b.token))).status).toBe(403);
   });
 
+  it('DELETE room while a guest checked in yesterday is still staying → 409 ROOM_HAS_FUTURE_BOOKINGS', async () => {
+    const h = await makeUser('host');
+    const g = await makeUser('guest');
+    const room = await makeRoom((await makeHomestay(h.user.id)).id);
+    await makeBooking(room.id, g.user.id, daysFromNow(-1), daysFromNow(2), { status: 'checked_in' });
+    const r = await request(app).delete(`/api/v1/rooms/${room.id}`).set(auth(h.token));
+    expect(r.status).toBe(409);
+    expect(r.body.error.code).toBe('ROOM_HAS_FUTURE_BOOKINGS');
+  });
+
   it('DELETE room with a future confirmed booking → 409 ROOM_HAS_FUTURE_BOOKINGS', async () => {
     const h = await makeUser('host');
     const g = await makeUser('guest');

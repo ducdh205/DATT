@@ -18,12 +18,16 @@ export default function HostBookingsPage() {
   const code = params.get('code')
   const status = (params.get('status') ?? (code ? '' : 'pending')) as BookingStatus | ''
   const [error, setError] = useState<string | null>(null)
+  // a ?code= link loads that one booking directly (it may be outside the first 50 of the list)
   const list = useQuery({
-    queryKey: ['host', 'bookings', status],
-    queryFn: () => apiFetch<Booking[]>(`/host/bookings?limit=50${status ? `&status=${status}` : ''}`),
+    queryKey: ['host', 'bookings', code ? `code:${code}` : status],
+    queryFn: () =>
+      code
+        ? apiFetch<Booking>(`/bookings/${encodeURIComponent(code)}`).then((r) => ({ data: [r.data] }))
+        : apiFetch<Booking[]>(`/host/bookings?limit=50${status ? `&status=${status}` : ''}`),
   })
   const today = todayVn()
-  const shown = (list.data?.data ?? []).filter((b) => !code || b.code === code)
+  const shown = list.data?.data ?? []
 
   const act = useMutation({
     mutationFn: ({ id, action, reason }: { id: number; action: 'confirm' | 'reject'; reason?: string }) =>

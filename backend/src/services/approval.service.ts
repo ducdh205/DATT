@@ -66,10 +66,15 @@ async function decide(user: AuthUser, id: number, to: 'approved' | 'rejected', r
 
     if (to === 'approved' && ar.type === 'late_cancellation') {
       const p = ar.payload as LateCancellationPayload;
-      await tx.booking.updateMany({
+      const cancelled = await tx.booking.updateMany({
         where: { id: p.bookingId, status: { in: ['pending', 'confirmed'] } },
         data: { status: 'cancelled', statusReason: p.reason ?? 'Hủy muộn đã được duyệt' },
       });
+      // e.g. the guest has checked in meanwhile: nothing to cancel, keep the request pending (the host can reject it)
+      if (cancelled.count === 0) {
+        const b = await tx.booking.findUnique({ where: { id: p.bookingId }, select: { status: true } });
+        throw new HttpError(409, 'INVALID_STATUS', `Không thể hủy: đơn đang ở trạng thái ${b?.status ?? 'không tồn tại'}`);
+      }
     }
     if (to === 'approved' && ar.type === 'homestay_publish' && ar.homestayId) {
       await tx.homestay.update({ where: { id: ar.homestayId }, data: { status: 'published' } });

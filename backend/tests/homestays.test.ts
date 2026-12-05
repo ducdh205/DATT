@@ -166,6 +166,17 @@ describe('homestays', () => {
     expect(notifier.calls).toContainEqual({ method: 'syncHomestay', homestayId: hs.id });
   });
 
+  it('DELETE homestay while a guest checked in yesterday is still staying → 409 HOMESTAY_HAS_FUTURE_BOOKINGS', async () => {
+    const h = await makeUser('host');
+    const g = await makeUser('guest');
+    const hs = await makeHomestay(h.user.id);
+    const room = await makeRoom(hs.id);
+    await makeBooking(room.id, g.user.id, daysFromNow(-1), daysFromNow(2), { status: 'checked_in' });
+    const r = await request(app).delete(`/api/v1/homestays/${hs.id}`).set(auth(h.token));
+    expect(r.status).toBe(409);
+    expect(r.body.error.code).toBe('HOMESTAY_HAS_FUTURE_BOOKINGS');
+  });
+
   it('DELETE homestay with a future confirmed booking → 409 HOMESTAY_HAS_FUTURE_BOOKINGS', async () => {
     const h = await makeUser('host');
     const g = await makeUser('guest');

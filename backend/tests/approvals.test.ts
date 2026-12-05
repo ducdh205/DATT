@@ -63,6 +63,19 @@ describe('POST /bookings/:id/cancel', () => {
     expect((await prisma.booking.findUniqueOrThrow({ where: { id: b.id } })).status).toBe('cancelled');
   });
 
+  it('approving a late cancel after the guest checked in → 409 INVALID_STATUS, request stays pending', async () => {
+    const b = await makeBooking(roomId, guest.user.id, D(2), D(4));
+    const r = await cancel(guest, b.id, { reason: 'ốm' });
+    expect(r.status).toBe(202);
+    await prisma.booking.update({ where: { id: b.id }, data: { status: 'checked_in' } });
+    const id = r.body.data.approvalRequest.id;
+    const ok = await request(app).post(`/api/v1/approvals/${id}/approve`).set(auth(host.token));
+    expect(ok.status).toBe(409);
+    expect(ok.body.error.code).toBe('INVALID_STATUS');
+    expect((await prisma.approvalRequest.findUniqueOrThrow({ where: { id } })).status).toBe('pending');
+    expect((await prisma.booking.findUniqueOrThrow({ where: { id: b.id } })).status).toBe('checked_in');
+  });
+
   it('second late cancel while one is pending → 409 APPROVAL_PENDING', async () => {
     const b = await makeBooking(roomId, guest.user.id, D(2), D(4));
     expect((await cancel(guest, b.id)).status).toBe(202);

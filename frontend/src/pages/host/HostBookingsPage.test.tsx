@@ -77,11 +77,10 @@ describe('HostBookingsPage stay actions', () => {
     expect(await screen.findByRole('button', { name: 'Đã trả phòng' })).toBeInTheDocument()
   })
 
-  it('a ?code= link narrows the list to that booking', async () => {
-    setup([
-      { ...base, status: 'confirmed', checkIn: '2026-12-08', checkOut: '2026-12-09' },
-      { ...base, id: 32, code: 'HSOTHER1', status: 'confirmed', checkIn: '2026-12-10', checkOut: '2026-12-11' },
-    ])
+  it('a ?code= link shows that booking even when it is not among the first 50', async () => {
+    setup([{ ...base, status: 'confirmed', checkIn: '2026-12-08', checkOut: '2026-12-09' }], {
+      'GET /api/bookings/HSOTHER1': { ...base, id: 32, code: 'HSOTHER1', status: 'confirmed', checkIn: '2026-12-10', checkOut: '2026-12-11' },
+    })
     renderWithProviders(<HostBookingsPage />, '/host/bookings?code=HSOTHER1')
     expect(await screen.findByText('HSOTHER1')).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByText('HS7K2P9Q')).not.toBeInTheDocument())
