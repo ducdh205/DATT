@@ -21,8 +21,10 @@ function Slot({ label, htmlFor, children }: { label: string; htmlFor: string; ch
   )
 }
 
-// White text on the glass bar; the dark colour-scheme makes the date pickers' icons white too.
-const field = 'w-full bg-transparent text-sm font-medium text-white [color-scheme:dark] placeholder:text-white/60 focus:outline-none [&>option]:text-ink'
+// White text on the glass bar. The province list opens light (white options, ink text); only the date pickers
+// use the dark colour scheme so their calendar icons turn white.
+const field = 'w-full bg-transparent text-sm font-medium text-white placeholder:text-white/60 focus:outline-none [&>option]:bg-white [&>option]:text-ink'
+const dateField = `${field} [color-scheme:dark]`
 
 /** Landing hero: full-bleed photo, tagline and the search bar (place, dates, guests). Đức is the secondary way in. */
 export default function HeroSearch() {
@@ -85,10 +87,10 @@ export default function HeroSearch() {
             </select>
           </Slot>
           <Slot label="Nhận phòng" htmlFor="hero-checkin">
-            <input id="hero-checkin" type="date" min={todayVn()} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className={field} />
+            <input id="hero-checkin" type="date" min={todayVn()} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className={dateField} />
           </Slot>
           <Slot label="Trả phòng" htmlFor="hero-checkout">
-            <input id="hero-checkout" type="date" min={checkIn || todayVn()} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className={field} />
+            <input id="hero-checkout" type="date" min={checkIn || todayVn()} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className={dateField} />
           </Slot>
           <Slot label="Số khách" htmlFor="hero-guests">
             <input id="hero-guests" type="number" min={1} max={50} placeholder="2" value={guests} onChange={(e) => setGuests(e.target.value)} className={field} />

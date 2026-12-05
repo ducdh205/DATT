@@ -111,7 +111,7 @@ body {
     radial-gradient(circle at 40px 100%, transparent 18px, #fff 19px, transparent 20px);
   background-size: 40px 20px;
 }
-/* Photo stays put while the page scrolls, on large screens only (mobile handles fixed backgrounds badly). */
-@media (min-width: 1024px) {
+/* Photo stays put while the page scrolls, on large screens only (mobile handles fixed backgrounds badly), and not under reduced motion. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   .parallax { background-attachment: fixed; }
 }

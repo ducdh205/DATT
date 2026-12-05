@@ -37,6 +37,19 @@ describe('Layout', () => {
     expect(header()).toHaveAttribute('data-overlay', 'false')
   })
 
+  it('footer hides "Đơn của tôi" from hosts, who cannot open guest bookings', async () => {
+    localStorage.setItem('token', 'tok')
+    mockApi({
+      'GET /api/auth/me': { id: 5, name: 'Chủ Nhà', email: 'chunha@gmail.com', role: 'host' },
+      'GET /api/rooms/search': [],
+      'POST /ai/chat': () => new Promise<Response>(() => {}),
+    })
+    renderWithProviders(<AppRoutes />, '/')
+    await screen.findByTestId('current-user')
+    expect(within(screen.getByRole('contentinfo')).queryByRole('link', { name: 'Đơn của tôi' })).toBeNull()
+    localStorage.removeItem('token')
+  })
+
   it('footer support links go to existing places and can open Đức', async () => {
     renderAt('/')
     const footer = within(screen.getByRole('contentinfo'))

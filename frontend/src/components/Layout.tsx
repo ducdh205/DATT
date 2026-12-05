@@ -118,6 +118,9 @@ const footHead = 'mb-3.5 text-[11px] font-semibold uppercase tracking-[0.24em] t
 
 function Footer({ gap }: { gap: boolean }) {
   const { setOpen } = useDuc()
+  // "Đơn của tôi" is the guest bookings page; anonymous visitors get sent to login, hosts and admins cannot open it.
+  const { user } = useAuth()
+  const showBookings = !user || user.role === 'guest'
   return (
     <footer className={cx('bg-navy-950 text-mist-300', gap && 'mt-12')}>
       <div className="mx-auto grid max-w-6xl gap-8 px-4 pt-14 text-sm sm:grid-cols-[1.4fr_1fr_1fr]">
@@ -145,11 +148,13 @@ function Footer({ gap }: { gap: boolean }) {
                 Tìm phòng
               </Link>
             </li>
-            <li>
-              <Link to="/bookings" className="hover:text-white">
-                Đơn của tôi
-              </Link>
-            </li>
+            {showBookings && (
+              <li>
+                <Link to="/bookings" className="hover:text-white">
+                  Đơn của tôi
+                </Link>
+              </li>
+            )}
             <li>
               <button type="button" onClick={() => setOpen(true)} className="hover:text-white">
                 Trò chuyện với Đức

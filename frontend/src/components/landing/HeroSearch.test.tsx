@@ -23,6 +23,12 @@ function renderHero() {
 const setDate = (label: string, v: string) => fireEvent.change(screen.getByLabelText(label), { target: { value: v } })
 
 describe('HeroSearch', () => {
+  it('keeps the province list light: only the date pickers use the dark colour scheme', () => {
+    renderHero()
+    expect(screen.getByLabelText('Đi đâu?').className).not.toMatch(/color-scheme:dark/)
+    expect(screen.getByLabelText('Nhận phòng').className).toMatch(/color-scheme:dark/)
+  })
+
   it('searches with the chosen place, dates and guests', async () => {
     renderHero()
     await userEvent.selectOptions(screen.getByLabelText('Đi đâu?'), 'Hội An')
