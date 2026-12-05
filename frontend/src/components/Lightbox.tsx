@@ -1,0 +1,117 @@
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { cx } from '../lib/cx'
+
+const ARROW = 'absolute top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy-900 shadow hover:bg-white'
+
+/**
+ * Photos in a modal <dialog>: the big photo with ‹ ›, a thumbnail strip below, "2 / 23" counter.
+ * Open while `index` is a number (the photo to start at). ← → move (wrapping), Esc / ✕ / backdrop close.
+ */
+export default function Lightbox({
+  images,
+  name,
+  index,
+  onClose,
+}: {
+  images: string[]
+  name: string
+  index: number | null
+  onClose: () => void
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const strip = useRef<HTMLDivElement>(null)
+  const [current, setCurrent] = useState(index ?? 0)
+  const open = index !== null
+  const total = images.length
+
+  // Open/close the native dialog with `index`; lock page scroll while it is open.
+  useEffect(() => {
+    const d = dialog.current
+    if (!d || !open) return
+    setCurrent(index)
+    if (!d.open) d.showModal()
+    const before = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = before
+      if (d.open) d.close()
+    }
+  }, [open, index])
+
+  useEffect(() => {
+    strip.current?.children[current]?.scrollIntoView({ inline: 'center', block: 'nearest' })
+  }, [current])
+
+  const go = (step: number) => setCurrent((i) => (i + step + total) % total)
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowRight') go(1)
+    else if (e.key === 'ArrowLeft') go(-1)
+  }
+  // A click on the dialog element itself (not its content) is a click on the backdrop.
+  const onBackdrop = (e: MouseEvent) => {
+    if (e.target === e.currentTarget) onClose()
+  }
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-label={`Ảnh của ${name}`}
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
+      onKeyDown={onKeyDown}
+      onClick={onBackdrop}
+      className="m-auto w-[min(64rem,94vw)] max-w-none rounded-3xl bg-white p-4 shadow-2xl backdrop:bg-navy-950/80 sm:p-6"
+    >
+      {open && total > 0 && (
+        <div className="space-y-4">
+          <div className="relative">
+            <img
+              src={images[current]}
+              alt={`${name}, ảnh ${current + 1} / ${total}`}
+              className="h-[min(60vh,34rem)] w-full rounded-2xl bg-mist-100 object-contain"
+            />
+            <button type="button" aria-label="Đóng" onClick={onClose} className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-white/90 text-navy-900 shadow hover:bg-white">
+              <X aria-hidden className="size-5" strokeWidth={1.8} />
+            </button>
+            {total > 1 && (
+              <>
+                <button type="button" aria-label="Ảnh trước" onClick={() => go(-1)} className={cx(ARROW, 'left-3')}>
+                  <ChevronLeft aria-hidden className="size-5" strokeWidth={1.8} />
+                </button>
+                <button type="button" aria-label="Ảnh sau" onClick={() => go(1)} className={cx(ARROW, 'right-3')}>
+                  <ChevronRight aria-hidden className="size-5" strokeWidth={1.8} />
+                </button>
+              </>
+            )}
+            <p aria-live="polite" className="absolute bottom-3 left-3 rounded-full bg-navy-950/70 px-3 py-1 text-xs font-semibold text-white">
+              {current + 1} / {total}
+            </p>
+          </div>
+          {total > 1 && (
+            <div ref={strip} className="flex gap-2 overflow-x-auto pb-1">
+              {images.map((url, i) => (
+                <button
+                  key={url}
+                  type="button"
+                  aria-label={`Xem ảnh ${i + 1}`}
+                  aria-current={i === current ? 'true' : undefined}
+                  onClick={() => setCurrent(i)}
+                  className={cx(
+                    'h-16 w-24 shrink-0 overflow-hidden rounded-xl transition',
+                    i === current ? 'ring-2 ring-ocean-500 ring-offset-2' : 'opacity-70 hover:opacity-100',
+                  )}
+                >
+                  <img src={url} alt="" loading="lazy" className="size-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </dialog>
+  )
+}
