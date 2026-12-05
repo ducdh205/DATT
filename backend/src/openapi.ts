@@ -13,7 +13,7 @@ import {
   updateBookingSchema,
 } from './validators/booking.validator';
 import { decisionSchema, listApprovalsQuery } from './validators/approval.validator';
-import { createReviewSchema, hostStatsRange } from './validators/review.validator';
+import { createReviewSchema, hostStatsRange, listReviewsQuery } from './validators/review.validator';
 import {
   createKnowledgeDocSchema,
   listKnowledgeDocsQuery,
@@ -47,6 +47,7 @@ const endpoints: Endpoint[] = [
 
   { method: 'get', path: `${V1}/homestays`, tag: 'homestays', summary: 'Danh sách homestay đã công khai', auth: 'public', query: listHomestaysQuery },
   { method: 'get', path: `${V1}/homestays/{id}`, tag: 'homestays', summary: 'Chi tiết homestay kèm phòng (ảnh từng phòng), điểm đánh giá trung bình rating và reviewCount', auth: 'optional', params: idParams },
+  { method: 'get', path: `${V1}/homestays/{id}/reviews`, tag: 'reviews', summary: 'Đánh giá của một homestay (mới nhất trước, tên khách rút gọn), meta.distribution đếm số đánh giá theo số sao', auth: 'optional', params: idParams, query: listReviewsQuery },
   { method: 'post', path: `${V1}/homestays`, tag: 'homestays', summary: 'Chủ nhà tạo homestay (trạng thái pending_review, kèm yêu cầu duyệt homestay_publish cho admin)', auth: 'host', body: createHomestaySchema, status: 201 },
   { method: 'patch', path: `${V1}/homestays/{id}`, tag: 'homestays', summary: 'Sửa homestay (chủ sở hữu/admin)', auth: 'host|admin', params: idParams, body: updateHomestaySchema },
   { method: 'delete', path: `${V1}/homestays/{id}`, tag: 'homestays', summary: 'Ẩn homestay và xóa mềm phòng', auth: 'host|admin', params: idParams, errors: ['409 HOMESTAY_HAS_FUTURE_BOOKINGS'] },

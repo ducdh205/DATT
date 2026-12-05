@@ -2,8 +2,47 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import type { AuthUser } from '../models/user.model';
 import { HttpError, notFound } from '../utils/http-error';
+import { pageArgs, pageMeta } from '../utils/pagination';
+import { shortName } from '../utils/short-name';
 import type { Notifier } from './notifier.service';
 import type { CreateReviewInput } from '../validators/review.validator';
+
+const STARS = ['5', '4', '3', '2', '1'] as const;
+export type StarDistribution = Record<(typeof STARS)[number], number>;
+
+/**
+ * Public reviews of a homestay, newest first, with the room name and a short guest name (never the
+ * email). `meta.distribution` counts every review of the homestay by star, not just this page.
+ */
+export async function listHomestayReviews(homestayId: number, q: { page: number; limit: number }) {
+  const where: Prisma.ReviewWhereInput = { booking: { room: { homestayId } } };
+  const [rows, total, groups] = await Promise.all([
+    prisma.review.findMany({
+      where,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      include: { booking: { select: { room: { select: { name: true } }, guest: { select: { name: true } } } } },
+      ...pageArgs(q),
+    }),
+    prisma.review.count({ where }),
+    prisma.review.groupBy({ by: ['rating'], where, _count: { _all: true } }),
+  ]);
+  const distribution = Object.fromEntries(STARS.map((s) => [s, 0])) as StarDistribution;
+  for (const g of groups) {
+    const key = String(g.rating) as keyof StarDistribution;
+    if (key in distribution) distribution[key] = g._count._all;
+  }
+  return {
+    data: rows.map((r) => ({
+      id: r.id,
+      rating: r.rating,
+      comment: r.comment,
+      createdAt: r.createdAt,
+      roomName: r.booking.room.name,
+      guestName: shortName(r.booking.guest.name),
+    })),
+    meta: { ...pageMeta(q, total), distribution },
+  };
+}
 
 /** One review per completed booking, by the guest who made it. The homestay's reviews doc is re-indexed. */
 export async function createReview(user: AuthUser, input: CreateReviewInput, notifier: Notifier) {

@@ -1,6 +1,7 @@
 import { ah } from '../utils/async-handler';
 import type { Notifier } from '../services/notifier.service';
 import * as homestayService from '../services/homestay.service';
+import * as reviewService from '../services/review.service';
 import * as roomService from '../services/room.service';
 
 /** GET /host/homestays — read-only, no notifier needed. */
@@ -17,6 +18,12 @@ export function homestayController(notifier: Notifier) {
 
     get: ah(async (req, res) => {
       res.json({ data: await homestayService.getHomestay(Number(req.params.id), req.user) });
+    }),
+
+    reviews: ah(async (req, res) => {
+      const id = Number(req.params.id);
+      await homestayService.findVisibleHomestay(id, req.user);
+      res.json(await reviewService.listHomestayReviews(id, req.query as never));
     }),
 
     create: ah(async (req, res) => {

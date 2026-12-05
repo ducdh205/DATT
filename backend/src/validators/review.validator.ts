@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { dateOnly, dateString } from '../utils/dates';
+import { paginationShape } from '../utils/pagination';
 import { nightsBetween } from '../utils/pricing';
 
 export const createReviewSchema = z.object({
@@ -7,6 +8,9 @@ export const createReviewSchema = z.object({
   rating: z.coerce.number().int().min(1).max(5),
   comment: z.string().trim().min(1).max(2000),
 });
+
+/** GET /homestays/:id/reviews — 6 cards per page, like the detail page shows them. */
+export const listReviewsQuery = z.object({ ...paginationShape, limit: paginationShape.limit.removeDefault().default(6) });
 
 const MAX_STATS_DAYS = 366;
 

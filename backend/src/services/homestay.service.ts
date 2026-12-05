@@ -36,8 +36,17 @@ export async function listForHost(user: AuthUser) {
 /** Public sees only published homestays; the owner and admins also see hidden/pending ones. */
 export async function getHomestay(id: number, user?: AuthUser) {
   const h = await prisma.homestay.findUnique({ where: { id }, include: homestayDetailInclude });
-  if (!h || (h.status !== 'published' && !canManage(user, h))) throw notFound('Không tìm thấy homestay');
+  if (!h || !isVisible(h, user)) throw notFound('Không tìm thấy homestay');
   return { ...serializeHomestayDetail(h), ...(await homestayRating(h.id)) };
+}
+
+const isVisible = (h: { status: string; hostId: number }, user?: AuthUser) => h.status === 'published' || canManage(user, h);
+
+/** The homestay if this visitor may see it (published, or they own/admin it); 404 otherwise. */
+export async function findVisibleHomestay(id: number, user?: AuthUser) {
+  const h = await prisma.homestay.findUnique({ where: { id } });
+  if (!h || !isVisible(h, user)) throw notFound('Không tìm thấy homestay');
+  return h;
 }
 
 export async function findHomestay(id: number) {
