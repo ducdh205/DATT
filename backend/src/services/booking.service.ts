@@ -103,8 +103,16 @@ async function list(where: Prisma.BookingWhereInput, q: ListBookingsQuery) {
 
 export const listMine = (user: AuthUser, q: ListBookingsQuery) => list({ guestId: user.id }, q);
 
-export const listForHost = (user: AuthUser, q: ListBookingsQuery) =>
-  list({ room: { homestay: managedHomestaysWhere(user) } }, q);
+/** Host view: like `list`, plus the guest's name and phone for check-in. */
+export async function listForHost(user: AuthUser, q: ListBookingsQuery) {
+  const where = { room: { homestay: managedHomestaysWhere(user) }, ...(q.status ? { status: q.status } : {}) };
+  const include = { ...bookingInclude, guest: { select: { id: true, name: true, phone: true } } } satisfies Prisma.BookingInclude;
+  const [items, total] = await Promise.all([
+    prisma.booking.findMany({ where, include, orderBy: { checkIn: 'desc' }, ...pageArgs(q) }),
+    prisma.booking.count({ where }),
+  ]);
+  return { data: items.map((b) => ({ ...serializeBooking(b), guest: b.guest })), meta: pageMeta(q, total) };
+}
 
 export async function updateBooking(user: AuthUser, id: number, input: UpdateBookingInput) {
   const b = await prisma.booking.findUnique({ where: { id }, include: bookingInclude });

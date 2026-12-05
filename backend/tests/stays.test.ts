@@ -156,6 +156,14 @@ describe('host check-in / check-out / no-show', () => {
     expect((await act(admin, b.id, 'check-in')).status).toBe(200);
   });
 
+  it('host bookings list carries the guest name and phone', async () => {
+    await prisma.user.update({ where: { id: guestA.user.id }, data: { name: 'Khách Hà', phone: '0900000001' } });
+    await makeBooking(roomId, guestA.user.id, D(0), D(2));
+    const r = await request(app).get('/api/v1/host/bookings').set(auth(host.token));
+    expect(r.status).toBe(200);
+    expect(r.body.data[0].guest).toMatchObject({ id: guestA.user.id, name: 'Khách Hà', phone: '0900000001' });
+  });
+
   it('guest calling check-in → 403', async () => {
     const b = await makeBooking(roomId, guestA.user.id, D(0), D(2));
     expect((await act(guestA, b.id, 'check-in')).status).toBe(403);
