@@ -10,6 +10,18 @@ export type User = {
 
 export type Meta = { page: number; limit: number; total: number }
 
+/** GET /homestays/:id/similar: a homestay in the same province, with its cheapest open room. */
+export type SimilarHomestay = {
+  id: number
+  name: string
+  province: string
+  district: string | null
+  coverImage: string | null
+  minPrice: number
+  rating: number | null
+  reviewCount: number
+}
+
 /** GET /homestays/:id/reviews: one card. */
 export type HomestayReview = { id: number; rating: number; comment: string; createdAt: string; roomName: string; guestName: string }
 export type StarDistribution = Record<'1' | '2' | '3' | '4' | '5', number>
