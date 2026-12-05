@@ -6,13 +6,14 @@ import { useDuc } from '../../chat/DucContext'
 import { HERO_IMAGE } from '../../lib/destinations'
 import { searchHref } from '../../lib/filters'
 import { PROVINCES, todayVn } from '../../lib/format'
+import Eyebrow from './Eyebrow'
 
 const delay = (ms: number) => ({ '--reveal-delay': `${ms}ms` }) as CSSProperties
 
 function Slot({ label, htmlFor, children }: { label: string; htmlFor: string; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col px-3 py-2">
-      <label htmlFor={htmlFor} className="text-[11px] font-semibold uppercase tracking-wide text-faint">
+    <div className="flex min-w-0 flex-1 flex-col px-4 py-2">
+      <label htmlFor={htmlFor} className="text-[10px] font-semibold uppercase tracking-[0.2em] text-mist-300">
         {label}
       </label>
       {children}
@@ -20,7 +21,8 @@ function Slot({ label, htmlFor, children }: { label: string; htmlFor: string; ch
   )
 }
 
-const field = 'w-full bg-transparent text-sm font-medium text-ink focus:outline-none'
+// White text on the glass bar; the dark colour-scheme makes the date pickers' icons white too.
+const field = 'w-full bg-transparent text-sm font-medium text-white [color-scheme:dark] placeholder:text-white/60 focus:outline-none [&>option]:text-ink'
 
 /** Landing hero: full-bleed photo, tagline and the search bar (place, dates, guests). Đức is the secondary way in. */
 export default function HeroSearch() {
@@ -50,22 +52,28 @@ export default function HeroSearch() {
   }
 
   return (
-    <section className="relative isolate flex min-h-[88vh] items-center overflow-hidden bg-navy-900">
+    <section className="relative isolate flex min-h-[92vh] items-center overflow-hidden bg-navy-900 pt-24 pb-20">
       <img src={HERO_IMAGE} alt="" aria-hidden className="ken-burns absolute inset-0 -z-10 size-full object-cover" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-900/30 via-navy-900/45 to-navy-900/90" />
-      <div className="mx-auto w-full max-w-6xl px-4 py-20 text-white">
-        <h1 className="rise-in font-display text-4xl leading-tight sm:text-6xl" style={delay(0)}>
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-900/45 via-navy-900/35 to-navy-900/85" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-4 top-24 bottom-4 border border-white/30 sm:inset-x-6 sm:bottom-6" />
+      <div className="mx-auto w-full max-w-6xl px-4 py-12 text-white sm:px-10">
+        <div className="rise-in" style={delay(0)}>
+          <Eyebrow light align="left">
+            Homestay chọn lọc · Việt Nam
+          </Eyebrow>
+        </div>
+        <h1 className="rise-in mt-5 font-display text-4xl leading-[1.05] sm:text-6xl" style={delay(60)}>
           Ở như người bản địa
         </h1>
-        <p className="rise-in mt-3 max-w-xl text-lg text-mist-100/90" style={delay(120)}>
-          Homestay chọn lọc tại 8 điểm đến, từ Hà Giang đến Phú Quốc
+        <p className="rise-in mt-4 max-w-xl text-lg text-mist-100/90" style={delay(120)}>
+          Tám điểm đến, từ cao nguyên đá Hà Giang đến đảo ngọc Phú Quốc.
         </p>
 
         <form
           onSubmit={submit}
           aria-label="Tìm homestay"
           noValidate
-          className="rise-in mt-8 flex max-w-4xl flex-col divide-y divide-line rounded-2xl bg-white p-2 shadow-2xl shadow-navy-900/30 sm:flex-row sm:items-center sm:divide-x sm:divide-y-0"
+          className="rise-in mt-9 flex max-w-4xl flex-col divide-y divide-white/25 rounded-2xl border border-white/35 bg-white/15 p-2 shadow-2xl shadow-navy-900/30 backdrop-blur-md sm:flex-row sm:items-stretch sm:divide-x sm:divide-y-0"
           style={delay(240)}
         >
           <Slot label="Đi đâu?" htmlFor="hero-province">
@@ -88,29 +96,34 @@ export default function HeroSearch() {
           <div className="p-1 sm:pl-2">
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-ocean-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-navy-700"
+              className="flex h-full w-full items-center justify-center gap-2 rounded-xl bg-white px-7 py-3 font-semibold text-navy-900 transition-colors hover:bg-mist-100"
             >
               <Search aria-hidden className="size-4" strokeWidth={1.8} />
-              Tìm
+              Tìm phòng
             </button>
           </div>
         </form>
         {error && (
-          <p role="alert" className="mt-2 text-sm font-medium text-white">
+          <p role="alert" className="mt-3 inline-block rounded-lg bg-navy-900/70 px-3 py-1.5 text-sm font-medium text-white">
             {error}
           </p>
         )}
 
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="rise-in mt-4 inline-flex items-center gap-2 text-sm text-mist-100 underline-offset-4 hover:underline"
-          style={delay(360)}
-        >
-          <DucAvatar decorative size={24} />
-          hoặc hỏi Đức bằng lời của bạn
-        </button>
+        <div>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="rise-in mt-4 inline-flex items-center gap-2 text-sm text-mist-100 underline-offset-4 hover:underline"
+            style={delay(360)}
+          >
+            <DucAvatar decorative size={24} />
+            hoặc hỏi Đức bằng lời của bạn
+          </button>
+        </div>
       </div>
+      <span aria-hidden className="absolute bottom-10 left-1/2 hidden -translate-x-1/2 text-[11px] uppercase tracking-[0.3em] text-white/80 sm:block">
+        Cuộn xuống ↓
+      </span>
     </section>
   )
 }

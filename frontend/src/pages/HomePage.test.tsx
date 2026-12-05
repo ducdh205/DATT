@@ -43,6 +43,12 @@ describe('HomePage (landing)', () => {
     expect(await screen.findByRole('heading', { name: 'Được yêu thích' })).toBeInTheDocument()
   })
 
+  it('shows the trust strip under the hero', () => {
+    renderHome()
+    expect(screen.getByText('chủ nhà xác thực')).toBeInTheDocument()
+    expect(screen.getByText('100%')).toBeInTheDocument()
+  })
+
   it('a destination tile opens the search page for that province', async () => {
     renderHome()
     await userEvent.click(within(screen.getByRole('group', { name: 'Điểm đến' })).getByRole('link', { name: /Hội An/ }))

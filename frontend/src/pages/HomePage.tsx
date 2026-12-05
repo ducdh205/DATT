@@ -4,13 +4,17 @@ import FinalCta from '../components/landing/FinalCta'
 import HeroSearch from '../components/landing/HeroSearch'
 import MeetDuc from '../components/landing/MeetDuc'
 import Steps from '../components/landing/Steps'
+import TrustStrip from '../components/landing/TrustStrip'
+import WaveDivider from '../components/landing/WaveDivider'
 
 /** Landing page: search first, then a short story — where to go, meet Đức, how booking works, favourites. */
 export default function HomePage() {
   return (
     <>
       <HeroSearch />
+      <TrustStrip />
       <Destinations />
+      <WaveDivider />
       <MeetDuc />
       <Steps />
       <Featured />
