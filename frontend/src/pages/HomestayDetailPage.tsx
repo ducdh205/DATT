@@ -1,12 +1,32 @@
 import { useQuery } from '@tanstack/react-query'
-import { BedDouble, CalendarClock, Check, ChevronDown, Maximize, MapPin, ScrollText, ShieldCheck, Star, Users } from 'lucide-react'
+import {
+  BedDouble,
+  Check,
+  ChevronDown,
+  ExternalLink,
+  Images,
+  LogIn,
+  LogOut,
+  Maximize,
+  MapPin,
+  MessageCircleQuestion,
+  ScrollText,
+  ShieldCheck,
+  Star,
+  Users,
+} from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { useDuc } from '../chat/DucContext'
 import BookingPanel from '../components/BookingPanel'
+import AmenityGrid from '../components/detail/AmenityGrid'
+import ReviewsSection from '../components/detail/ReviewsSection'
+import SectionNav, { type NavSection } from '../components/detail/SectionNav'
+import SimilarHomestays from '../components/detail/SimilarHomestays'
 import Gallery from '../components/Gallery'
+import Lightbox from '../components/Lightbox'
 import SafeImage from '../components/SafeImage'
 import { Alert, Badge, Button, Card } from '../components/ui'
-import { AMENITY_ICONS } from '../lib/amenityIcons'
 import { apiFetch, errorMessage } from '../lib/api'
 import { cx } from '../lib/cx'
 import { AMENITY_LABELS, POLICY_LABELS, formatRating, formatVnd, roomAmenityCodes } from '../lib/format'
@@ -14,6 +34,25 @@ import { galleryImages } from '../lib/gallery'
 import type { AmenityCode, Homestay, Room } from '../lib/types'
 
 const INTRO_CLAMP = 240
+
+const SECTIONS: NavSection[] = [
+  { id: 'rooms', label: 'Phòng' },
+  { id: 'reviews', label: 'Đánh giá' },
+  { id: 'amenities', label: 'Tiện ích' },
+  { id: 'intro', label: 'Giới thiệu' },
+  { id: 'checkin', label: 'Nhận–trả phòng' },
+  { id: 'rules', label: 'Chính sách' },
+]
+
+/** A page section the nav jumps to; scroll-mt keeps its title clear of the sticky header and nav. */
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-36 space-y-4">
+      <h2 className="font-display text-2xl text-navy-900">{title}</h2>
+      {children}
+    </section>
+  )
+}
 
 function InfoBlock({ icon: Icon, title, children }: { icon: typeof ScrollText; title: string; children: ReactNode }) {
   return (
@@ -34,22 +73,41 @@ function Intro({ text }: { text: string }) {
   const [open, setOpen] = useState(false)
   const long = text.length > INTRO_CLAMP
   return (
-    <section>
-      <h2 className="mb-2 font-display text-2xl text-navy-900">Giới thiệu</h2>
+    <div>
       <p className={cx('whitespace-pre-line leading-relaxed text-ink', long && !open && 'line-clamp-3')}>{text}</p>
       {long && (
         <button type="button" onClick={() => setOpen((v) => !v)} className="mt-1 text-sm font-semibold text-ocean-500 hover:underline">
           {open ? 'Thu gọn' : 'Xem thêm'}
         </button>
       )}
-    </section>
+    </div>
+  )
+}
+
+/** The room's photo; with photos it is a button that opens them in the lightbox, with a count when there are several. */
+function RoomPhoto({ room }: { room: Room }) {
+  const [open, setOpen] = useState<number | null>(null)
+  const urls = [...(room.images ?? [])].sort((a, b) => a.sortOrder - b.sortOrder).map((i) => i.url)
+  if (urls.length === 0) return <SafeImage alt={room.name} className="w-28 shrink-0 sm:w-40" />
+  return (
+    <>
+      <button type="button" aria-label={`Xem ảnh phòng ${room.name}`} onClick={() => setOpen(0)} className="group relative w-28 shrink-0 overflow-hidden sm:w-40">
+        <SafeImage src={urls[0]} alt={room.name} className="h-full transition-transform duration-300 group-hover:scale-[1.03]" />
+        {urls.length > 1 && (
+          <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-navy-950/70 px-2 py-0.5 text-xs font-semibold text-white">
+            <Images aria-hidden className="size-3.5" strokeWidth={1.8} />
+            {urls.length}
+          </span>
+        )}
+      </button>
+      <Lightbox images={urls} name={room.name} index={open} onClose={() => setOpen(null)} />
+    </>
   )
 }
 
 /** A room to choose: photo, name, guests, price; type, size, amenities and description behind "Chi tiết". */
 function RoomOption({ room, selected, onPick }: { room: Room; selected: boolean; onPick: () => void }) {
   const [details, setDetails] = useState(false)
-  const cover = [...(room.images ?? [])].sort((a, b) => a.sortOrder - b.sortOrder)[0]?.url
   return (
     <div
       id={`room-${room.id}`}
@@ -57,7 +115,7 @@ function RoomOption({ room, selected, onPick }: { room: Room; selected: boolean;
       className={cx('overflow-hidden rounded-2xl border bg-white', selected ? 'border-ocean-500 ring-2 ring-ocean-500/20' : 'border-line')}
     >
       <div className="flex gap-4">
-        <SafeImage src={cover} alt={room.name} className="w-28 shrink-0 sm:w-40" />
+        <RoomPhoto room={room} />
         <div className="flex flex-1 flex-col gap-1 py-3 pr-4">
           <h3 className="font-semibold text-ink">{room.name}</h3>
           <p className="flex items-center gap-1 text-sm text-muted">
@@ -124,6 +182,7 @@ export default function HomestayDetailPage() {
   const [params] = useSearchParams()
   const { hash } = useLocation()
   const [picked, setPicked] = useState<number | null>(null)
+  const { ask } = useDuc()
   // Dates live here (seeded from the URL) so switching rooms, which remounts the booking panel, keeps them.
   const [stay, setStay] = useState({ checkIn: params.get('checkIn') ?? undefined, checkOut: params.get('checkOut') ?? undefined })
   const homestay = useQuery({ queryKey: ['homestay', id], queryFn: () => apiFetch<Homestay>(`/homestays/${id}`) })
@@ -134,85 +193,100 @@ export default function HomestayDetailPage() {
   const rooms = (h.rooms ?? []).filter((r) => r.status === 'active')
   const fromLink = Number(hash.match(/^#room-(\d+)$/)?.[1])
   const selected = rooms.find((r) => r.id === (picked ?? fromLink)) ?? rooms[0]
-  const keyAmenities = [...new Set(rooms.flatMap((r) => roomAmenityCodes(r)))].slice(0, 6) as AmenityCode[]
+  const amenities = [...new Set(rooms.flatMap((r) => roomAmenityCodes(r)))] as AmenityCode[]
+  const address = [h.address, h.district, h.province].filter(Boolean).join(', ')
+  const askAbout = () => ask(`Cho mình hỏi về homestay ${h.name}`)
+  const sections = SECTIONS.filter((s) => s.id !== 'amenities' || amenities.length > 0)
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-2">
-        <h1 className="font-display text-3xl text-navy-900 sm:text-4xl">{h.name}</h1>
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-          <span className="flex items-center gap-1">
-            <Star aria-hidden className="size-4 fill-ocean-500 text-ocean-500" strokeWidth={1.8} />
-            {h.rating != null && (h.reviewCount ?? 0) > 0 ? (
-              <>
-                <b className="text-ink">{formatRating(h.rating)}</b> ({h.reviewCount} đánh giá)
-              </>
-            ) : (
-              <b className="text-ink">Mới</b>
-            )}
-          </span>
-          <span className="flex items-center gap-1">
-            <MapPin aria-hidden className="size-4" strokeWidth={1.8} />
-            {h.province}
-            {h.district ? ` · ${h.district}` : ''}
-          </span>
+    <div className="space-y-6">
+      <Gallery images={galleryImages(rooms)} name={h.name} />
+
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+        <div className="min-w-0 space-y-2">
+          <h1 className="font-display text-3xl text-navy-900 sm:text-4xl">{h.name}</h1>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-ink">
+            <span className="flex items-center gap-1.5">
+              <MapPin aria-hidden className="size-4 shrink-0 text-navy-700" strokeWidth={1.8} />
+              {address}
+            </span>
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-1 text-sm font-semibold text-ocean-500 hover:underline"
+            >
+              Xem bản đồ
+              <ExternalLink aria-hidden className="size-3.5" strokeWidth={1.8} />
+            </a>
+          </p>
+        </div>
+        <p className="flex items-center gap-1.5 text-ink">
+          <Star aria-hidden className="size-5 fill-ocean-500 text-ocean-500" strokeWidth={1.8} />
+          {h.rating != null && (h.reviewCount ?? 0) > 0 ? (
+            <>
+              <b className="text-lg">{formatRating(h.rating)}</b>
+              <span className="text-muted">({h.reviewCount} đánh giá)</span>
+            </>
+          ) : (
+            <b>Mới</b>
+          )}
         </p>
       </div>
 
-      <Gallery images={galleryImages(rooms)} name={h.name} />
+      <SectionNav sections={sections} onAsk={askAbout} />
 
       <div className="grid gap-8 lg:grid-cols-3">
-        <div className="space-y-8 lg:col-span-2">
-          {keyAmenities.length > 0 && (
-            <ul aria-label="Tiện ích chính" className="flex flex-wrap gap-x-6 gap-y-3 border-b border-line pb-6">
-              {keyAmenities.map((a) => {
-                const Icon = AMENITY_ICONS[a]
-                return (
-                  <li key={a} className="flex items-center gap-2 text-sm text-ink">
-                    {Icon && <Icon aria-hidden className="size-5 text-navy-700" strokeWidth={1.8} />}
-                    {AMENITY_LABELS[a] ?? a}
-                  </li>
-                )
-              })}
-            </ul>
+        <div className="space-y-12 lg:col-span-2">
+          <Section id="rooms" title={`Danh sách phòng (${rooms.length})`}>
+            <div className="space-y-3">
+              {rooms.map((r) => (
+                <RoomOption key={r.id} room={r} selected={selected?.id === r.id} onPick={() => setPicked(r.id)} />
+              ))}
+            </div>
+          </Section>
+
+          <Section id="reviews" title="Đánh giá">
+            <ReviewsSection homestayId={h.id} rating={h.rating ?? null} reviewCount={h.reviewCount ?? 0} />
+          </Section>
+
+          {amenities.length > 0 && (
+            <Section id="amenities" title="Tiện ích">
+              <AmenityGrid codes={amenities} />
+            </Section>
           )}
 
-          <Intro text={h.description} />
+          <Section id="intro" title="Giới thiệu">
+            <Intro text={h.description} />
+          </Section>
 
-          <section className="space-y-3">
-            <h2 className="font-display text-2xl text-navy-900">Chọn phòng ({rooms.length})</h2>
-            {rooms.map((r) => (
-              <RoomOption key={r.id} room={r} selected={selected?.id === r.id} onPick={() => setPicked(r.id)} />
-            ))}
-          </section>
-
-          <details className="group rounded-2xl border border-line bg-white">
-            <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 font-display text-xl text-navy-900">
-              <span>Nội quy & chính sách</span>
-              <ChevronDown aria-hidden className="size-5 transition-transform group-open:rotate-180" strokeWidth={1.8} />
-            </summary>
-            <div className="grid gap-5 border-t border-line p-5 sm:grid-cols-2">
-              <InfoBlock icon={CalendarClock} title="Giờ nhận/trả phòng">
-                Nhận phòng từ {h.checkInTime ?? '14:00'}, trả phòng trước {h.checkOutTime ?? '12:00'}
+          <Section id="checkin" title="Nhận–trả phòng">
+            <div className="grid gap-5 sm:grid-cols-3">
+              <InfoBlock icon={LogIn} title="Nhận phòng">
+                Nhận phòng từ {h.checkInTime ?? '14:00'}
+              </InfoBlock>
+              <InfoBlock icon={LogOut} title="Trả phòng">
+                Trả phòng trước {h.checkOutTime ?? '12:00'}
               </InfoBlock>
               <InfoBlock icon={ShieldCheck} title="Chính sách hủy">
                 {POLICY_LABELS[h.cancellationPolicy] ?? h.cancellationPolicy}
               </InfoBlock>
-              <div className="sm:col-span-2">
-                <InfoBlock icon={ScrollText} title="Nội quy">
-                  <p className="whitespace-pre-line">{h.houseRules}</p>
-                </InfoBlock>
-              </div>
             </div>
-          </details>
+          </Section>
 
-          <section>
-            <h2 className="mb-2 font-display text-2xl text-navy-900">Vị trí</h2>
-            <p className="flex items-center gap-2 text-ink">
-              <MapPin aria-hidden className="size-4 text-navy-700" strokeWidth={1.8} />
-              {[h.address, h.district, h.province].filter(Boolean).join(', ')}
-            </p>
-          </section>
+          <Section id="rules" title="Chính sách homestay">
+            <InfoBlock icon={ScrollText} title="Nội quy">
+              <p className="whitespace-pre-line">{h.houseRules}</p>
+            </InfoBlock>
+          </Section>
+
+          <div className="space-y-3 rounded-2xl border border-line bg-white p-5">
+            <p className="text-ink">Bạn có thắc mắc? Hỏi trợ lý Đức về homestay này.</p>
+            <Button variant="secondary" onClick={askAbout}>
+              <MessageCircleQuestion aria-hidden className="size-4" strokeWidth={1.8} />
+              Hỏi Đức
+            </Button>
+          </div>
         </div>
 
         <aside>
@@ -231,6 +305,10 @@ export default function HomestayDetailPage() {
             )}
           </Card>
         </aside>
+      </div>
+
+      <div className="pt-6">
+        <SimilarHomestays homestayId={h.id} />
       </div>
     </div>
   )

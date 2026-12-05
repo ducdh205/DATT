@@ -1,8 +1,8 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { AppRoutes } from '../App'
-import { mockApi, renderWithProviders } from '../test/render'
+import { json, mockApi, renderWithProviders } from '../test/render'
 
 const mkRoom = (id: number, amenities: string[]) => ({
   id,
@@ -33,13 +33,19 @@ const homestay = {
   rooms: [mkRoom(7, ['wifi', 'pool']), mkRoom(8, ['breakfast'])],
 }
 
-function renderDetail() {
-  mockApi({
-    'GET /api/homestays/3': homestay,
+const review = { id: 1, rating: 5, comment: 'Rất thích view đồi', createdAt: '2026-12-01T00:00:00Z', roomName: 'Phòng 7', guestName: 'L. V. Tám' }
+
+function renderDetail(rooms: unknown[] = homestay.rooms) {
+  const spy = mockApi({
+    'GET /api/homestays/3/reviews': () =>
+      json(200, { data: [review], meta: { page: 1, limit: 6, total: 1, distribution: { '5': 1, '4': 0, '3': 0, '2': 0, '1': 0 } } }),
+    'GET /api/homestays/3/similar': [],
+    'GET /api/homestays/3': { ...homestay, rooms },
     'GET /api/rooms/': { available: true, nights: 1, totalPrice: 650000 },
     'POST /ai/chat': () => new Promise<Response>(() => {}),
   })
   renderWithProviders(<AppRoutes />, '/homestays/3#room-8')
+  return spy
 }
 
 describe('HomestayDetailPage', () => {
@@ -53,13 +59,41 @@ describe('HomestayDetailPage', () => {
     expect(screen.getByLabelText('Trả phòng')).toHaveValue('2099-03-12')
   })
 
-  it('shows the key amenities row, a clamped intro and a collapsed rules section', async () => {
+  it('shows the address with a map link and every section in order, rules laid open', async () => {
     renderDetail()
-    const row = await screen.findByRole('list', { name: 'Tiện ích chính' })
-    expect(within(row).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Wi-Fi', 'Hồ bơi', 'Bữa sáng'])
+    expect(await screen.findByText('1 Hồ Tuyền Lâm, Phường 3, Đà Lạt')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Xem bản đồ/ }).getAttribute('href')).toContain('query=1%20H%E1%BB%93')
+    const nav = screen.getByRole('navigation', { name: 'Mục trên trang' })
+    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Phòng', 'Đánh giá', 'Tiện ích', 'Giới thiệu', 'Nhận–trả phòng', 'Chính sách'])
+    const amenities = screen.getByRole('list', { name: 'Tiện ích' })
+    expect(within(amenities).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Wi-Fi', 'Hồ bơi', 'Bữa sáng'])
     expect(screen.getByRole('button', { name: 'Xem thêm' })).toBeInTheDocument()
-    expect(screen.getByText('Nội quy & chính sách').closest('details')).not.toHaveAttribute('open')
-    expect(screen.getByText('1 Hồ Tuyền Lâm, Phường 3, Đà Lạt')).toBeInTheDocument()
+    expect(screen.getByText('Nhận phòng từ 14:00')).toBeVisible()
+    expect(screen.getByText('Không hút thuốc trong phòng')).toBeVisible()
+    expect(await screen.findByText('Rất thích view đồi')).toBeInTheDocument()
+    expect(document.querySelector('details')).toBeNull()
+  })
+
+  it('the ask button opens Đức with a question about this homestay', async () => {
+    const spy = renderDetail()
+    await userEvent.click(await screen.findByRole('button', { name: 'Hỏi về chỗ này' }))
+    await waitFor(() => {
+      const chat = spy.mock.calls.find(([u, init]) => String(u).endsWith('/ai/chat') && init?.method === 'POST')
+      expect(String(chat?.[1]?.body)).toContain('Mây Homestay')
+    })
+  })
+
+  it("a room photo opens the lightbox with that room's photos", async () => {
+    const withPhotos = {
+      ...mkRoom(7, ['wifi']),
+      images: [
+        { id: 1, url: 'r7a', sortOrder: 0 },
+        { id: 2, url: 'r7b', sortOrder: 1 },
+      ],
+    }
+    renderDetail([withPhotos, mkRoom(8, [])])
+    await userEvent.click(await screen.findByRole('button', { name: 'Xem ảnh phòng Phòng 7' }))
+    expect(screen.getByRole('img', { name: 'Phòng 7, ảnh 1 / 2' })).toHaveAttribute('src', 'r7a')
   })
 
   it('room descriptions stay hidden until "Chi tiết"; the room from the link is preselected', async () => {
