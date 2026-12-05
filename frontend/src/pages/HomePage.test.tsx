@@ -76,6 +76,13 @@ describe('HomePage (landing)', () => {
     expect(screen.queryByText('Phòng 1')).toBeNull()
   })
 
+  it('featured carries its eyebrow label and the CTA its new line', async () => {
+    renderHome()
+    expect(await screen.findByText('Gợi ý cho bạn')).toBeInTheDocument()
+    expect(screen.getByText('Chọn một điểm đến, phần còn lại để Đức lo.')).toBeInTheDocument()
+    expect(screen.getByText('Sẵn sàng?')).toBeInTheDocument()
+  })
+
   it('featured hides when there are no rooms', async () => {
     renderHome([])
     await screen.findByRole('heading', { name: 'Hành trình tiếp theo của bạn' })

@@ -1,14 +1,20 @@
 import { Link } from 'react-router-dom'
 import { SEARCH_PATH } from '../../lib/routes'
 import Reveal from '../Reveal'
+import Eyebrow from './Eyebrow'
 
 export default function FinalCta() {
   return (
-    <section className="bg-gradient-to-br from-navy-900 to-navy-700">
-      <Reveal className="mx-auto flex max-w-6xl flex-col items-center gap-5 px-4 py-16 text-center sm:py-20">
-        <h2 className="font-display text-3xl text-white sm:text-4xl">Hành trình tiếp theo của bạn</h2>
+    <section className="relative isolate overflow-hidden bg-navy-900">
+      <div aria-hidden className="wave-pattern absolute inset-0 -z-10" />
+      <Reveal className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 py-20 text-center sm:py-24">
+        <Eyebrow light>Sẵn sàng?</Eyebrow>
+        <h2 className="font-display text-3xl text-white sm:text-[42px]">Hành trình tiếp theo của bạn</h2>
         <p className="max-w-xl text-mist-100/85">Chọn một điểm đến, phần còn lại để Đức lo.</p>
-        <Link to={SEARCH_PATH} className="rounded-xl bg-white px-6 py-3 font-semibold text-navy-900 transition hover:-translate-y-0.5 hover:bg-mist-100">
+        <Link
+          to={SEARCH_PATH}
+          className="mt-4 border border-white px-8 py-3.5 text-sm font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-white hover:text-navy-900"
+        >
           Bắt đầu tìm
         </Link>
       </Reveal>
