@@ -25,25 +25,27 @@ const renderTile = (r: RoomSearchItem) =>
   )
 
 describe('RoomTile', () => {
-  it('shows the photo, rating with review count and nightly price', () => {
+  it('shows room name, homestay line, rating badge and nightly price', () => {
     renderTile(room)
     expect(screen.getByRole('img', { name: 'Nhà gỗ đồi thông' })).toBeInTheDocument()
-    expect(screen.getByText('4,8')).toBeInTheDocument()
-    expect(screen.getByText('(12 đánh giá)')).toBeInTheDocument()
+    expect(screen.getByText('Nhà gỗ đồi thông')).toBeInTheDocument()
+    expect(screen.getByText('Mây Lưng Đồi · Đà Lạt · tối đa 4 khách')).toBeInTheDocument()
+    expect(screen.getByTestId('rating-badge')).toHaveTextContent('4,8')
+    expect(screen.queryByText(/đánh giá/)).toBeNull()
+    expect(screen.queryByText(/Wi-Fi/)).toBeNull()
     expect(screen.getByText('850.000đ')).toBeInTheDocument()
     expect(screen.getByRole('link')).toHaveAttribute('href', '/homestays/2#room-5')
   })
 
   it('says "Mới" for a room without reviews, never NaN or 0', () => {
     renderTile({ ...room, rating: null, reviewCount: 0, coverImage: null })
-    expect(screen.getByText('Mới')).toBeInTheDocument()
+    expect(screen.getByTestId('rating-badge')).toHaveTextContent('Mới')
     expect(screen.queryByText(/NaN/)).toBeNull()
-    expect(screen.queryByText(/đánh giá/)).toBeNull()
   })
 
-  it('shows the total for a stay when dates were given', () => {
+  it('adds the stay total next to the nightly price when dates were given', () => {
     renderTile({ ...room, nights: 2, totalPrice: 1700000 })
-    expect(screen.getByText('1.700.000đ')).toBeInTheDocument()
-    expect(screen.getByText('/ 2 đêm')).toBeInTheDocument()
+    expect(screen.getByText('850.000đ')).toBeInTheDocument()
+    expect(screen.getByText('· tổng 1.700.000đ')).toBeInTheDocument()
   })
 })
