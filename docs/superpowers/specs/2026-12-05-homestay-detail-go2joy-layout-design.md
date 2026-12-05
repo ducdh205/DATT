@@ -104,15 +104,14 @@ Mọi người cũng xem  (toàn chiều rộng, hàng ngang 4 thẻ, cuộn nga
 
 `GET /api/v1/homestays/:id/reviews?page=1&limit=6` — công khai (`optionalAuth`, cùng điều kiện hiển thị như `getHomestay`: homestay chưa publish thì 404 với người ngoài).
 
-Trả về theo dạng phân trang sẵn có (`{ data, meta }` với `pageArgs`/`pageMeta`), thêm `distribution`:
+Trả về theo dạng phân trang sẵn có (`{ data, meta }` với `pageArgs`/`pageMeta`), trong `meta` có thêm `distribution` (vì `apiFetch` ở frontend chỉ giữ `data` và `meta`):
 
 ```json
 {
   "data": [
     { "id": 1, "rating": 5, "comment": "...", "createdAt": "2026-12-04T...", "roomName": "Phòng Đôi Hướng Biển", "guestName": "H. P. Thảo" }
   ],
-  "meta": { "page": 1, "limit": 6, "total": 12 },
-  "distribution": { "5": 9, "4": 2, "3": 1, "2": 0, "1": 0 }
+  "meta": { "page": 1, "limit": 6, "total": 12, "distribution": { "5": 9, "4": 2, "3": 1, "2": 0, "1": 0 } }
 }
 ```
 
