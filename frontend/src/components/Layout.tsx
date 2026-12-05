@@ -1,6 +1,6 @@
 import { BookOpen, CalendarCheck, ClipboardCheck, Compass, Inbox, MessagesSquare, BedDouble, ShieldCheck, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { cx } from '../lib/cx'
 import { DESTINATIONS } from '../lib/destinations'
@@ -36,6 +36,8 @@ export default function Layout({ chat }: { chat?: ReactNode }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const who = user?.role ?? 'anon'
+  // The landing page is full-bleed and handles its own containers.
+  const fullBleed = useLocation().pathname === '/'
 
   return (
     <DucProvider>
@@ -87,10 +89,10 @@ export default function Layout({ chat }: { chat?: ReactNode }) {
           )}
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+      <main className={fullBleed ? 'flex-1' : 'mx-auto w-full max-w-6xl flex-1 px-4 py-6'}>
         <Outlet />
       </main>
-      <footer className="mt-12 bg-navy-900 text-mist-300">
+      <footer className={cx('bg-navy-900 text-mist-300', !fullBleed && 'mt-12')}>
         <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm sm:grid-cols-3">
           <div className="space-y-2">
             <Logo light />

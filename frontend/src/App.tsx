@@ -7,6 +7,7 @@ import ChatWidget from './chat/ChatWidget'
 import Layout from './components/Layout'
 import ApprovalsPage from './pages/ApprovalsPage'
 import ComingSoon from './pages/ComingSoon'
+import HomePage from './pages/HomePage'
 import HomestayDetailPage from './pages/HomestayDetailPage'
 import LoginPage from './pages/LoginPage'
 import MyBookingsPage from './pages/MyBookingsPage'
@@ -34,7 +35,7 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout chat={<ChatWidget />} />}>
-        <Route path="/" element={<LegacyHomeRedirect><SearchPage /></LegacyHomeRedirect>} />
+        <Route path="/" element={<LegacyHomeRedirect><HomePage /></LegacyHomeRedirect>} />
         <Route path={SEARCH_PATH} element={<SearchPage />} />
         <Route path="/homestays/:id" element={<HomestayDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
