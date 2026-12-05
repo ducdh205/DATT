@@ -117,22 +117,22 @@ export default function ChatWidget() {
         </button>
       </header>
 
-      <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+      <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto bg-gradient-to-b from-mist-100/70 to-canvas px-4 py-5" aria-live="polite">
         {chat.messages.length === 0 && (
           <div className="space-y-3">
-            <div className="flex items-start gap-2">
-              <DucAvatar decorative animated size={28} />
-              <p className="rounded-2xl rounded-tl-sm border border-line bg-white px-3 py-2 text-sm">
+            <div className="chat-msg-in flex items-start gap-2.5">
+              <DucAvatar decorative animated size={30} />
+              <p className="chat-bubble rounded-[20px] rounded-tl-md bg-white px-3.5 py-2.5 text-sm leading-relaxed">
                 Chào bạn, mình là <b>Đức</b>! Mình tìm phòng, so sánh giá, giải thích chính sách và đặt phòng giúp bạn. Bạn muốn đi đâu nè?
               </p>
             </div>
-            <div role="group" aria-label="Gợi ý" className="flex flex-wrap gap-2 pl-9">
+            <div role="group" aria-label="Gợi ý" className="chat-msg-in flex flex-wrap gap-2 pl-10" style={{ animationDelay: '120ms' }}>
               {SUGGESTIONS.map((s) => (
                 <button
                   key={s.label}
                   type="button"
                   onClick={() => chat.send(s.text)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-silver-200 bg-white px-3 py-1.5 text-xs font-medium text-navy-900 hover:border-ocean-500 hover:bg-mist-100"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-silver-200 bg-white px-3 py-1.5 text-xs font-medium text-navy-900 transition hover:-translate-y-px hover:border-ocean-500 hover:bg-mist-100"
                 >
                   <s.icon aria-hidden className="size-3.5" strokeWidth={1.8} />
                   {s.label}
@@ -154,8 +154,8 @@ export default function ChatWidget() {
         ))}
       </div>
 
-      <form onSubmit={submit} className="border-t border-line bg-white px-4 pb-4 pt-3">
-        <div className="flex items-end gap-2 rounded-2xl border border-silver-200 bg-white px-3 py-2 focus-within:border-ocean-500 focus-within:ring-2 focus-within:ring-ocean-500/20">
+      <form onSubmit={submit} className="bg-canvas px-4 pb-4 pt-2">
+        <div className="flex items-end gap-2 rounded-[22px] border border-silver-200 bg-white py-1.5 pl-4 pr-1.5 shadow-[0_4px_16px_rgba(11,42,91,0.06)] transition focus-within:border-ocean-500 focus-within:ring-4 focus-within:ring-ocean-500/10">
           <textarea
             ref={inputRef}
             aria-label="Tin nhắn"
@@ -165,9 +165,9 @@ export default function ChatWidget() {
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKey}
             placeholder="Nhắn cho Đức…"
-            className="max-h-32 flex-1 resize-none bg-transparent py-1 text-sm text-ink placeholder:text-faint focus:outline-none"
+            className="field-sizing-content max-h-32 flex-1 resize-none bg-transparent py-1.5 text-sm leading-relaxed text-ink placeholder:text-faint focus:outline-none"
           />
-          <button type="submit" aria-label="Gửi" disabled={chat.streaming || !draft.trim()} className="rounded-xl bg-navy-900 p-2 text-white hover:bg-navy-700 disabled:opacity-40">
+          <button type="submit" aria-label="Gửi" disabled={chat.streaming || !draft.trim()} className="grid size-9 shrink-0 place-items-center rounded-full bg-navy-900 text-white transition hover:bg-navy-700 active:scale-95 disabled:bg-silver-200">
             <SendHorizontal aria-hidden className="size-4" strokeWidth={1.8} />
           </button>
         </div>
