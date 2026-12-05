@@ -3,6 +3,7 @@ import Featured from '../components/landing/Featured'
 import FinalCta from '../components/landing/FinalCta'
 import HeroSearch from '../components/landing/HeroSearch'
 import MeetDuc from '../components/landing/MeetDuc'
+import QuoteBand from '../components/landing/QuoteBand'
 import Steps from '../components/landing/Steps'
 import TrustStrip from '../components/landing/TrustStrip'
 import WaveDivider from '../components/landing/WaveDivider'
@@ -16,6 +17,7 @@ export default function HomePage() {
       <Destinations />
       <WaveDivider />
       <MeetDuc />
+      <QuoteBand />
       <Steps />
       <Featured />
       <FinalCta />

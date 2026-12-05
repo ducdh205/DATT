@@ -1,22 +1,31 @@
 import { MessageCircle } from 'lucide-react'
 import DucAvatar from '../../chat/DucAvatar'
 import { useDuc } from '../../chat/DucContext'
+import { DESTINATIONS } from '../../lib/destinations'
 import Reveal from '../Reveal'
+import SafeImage from '../SafeImage'
+import Eyebrow from './Eyebrow'
 
 const SAMPLES = ['Homestay Đà Lạt view đồi cho 4 người, dưới 1 triệu', 'Hội An 2 đêm, có bữa sáng', 'Cuối tuần này đi đâu mát?']
+const PHOTO = DESTINATIONS.find((d) => d.province === 'Hội An')!.image
 
-/** Introduces Đức; each sample question opens his drawer with it. */
+/** Introduces Đức beside a framed photo; each sample question opens his drawer with it. */
 export default function MeetDuc() {
   const { ask } = useDuc()
   return (
-    <section className="bg-mist-100">
-      <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-16 sm:grid-cols-[auto_1fr] sm:py-20">
-        <Reveal className="flex justify-center">
-          <DucAvatar decorative size={112} />
+    <section className="overflow-hidden bg-mist-100">
+      <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 py-20 sm:grid-cols-[1fr_1.2fr] sm:py-24">
+        <Reveal className="relative mx-4 sm:mx-0">
+          <div aria-hidden className="absolute inset-0 -translate-x-4 translate-y-4 border border-mist-300" />
+          <SafeImage src={PHOTO} alt="" className="relative h-72 sm:h-[360px]" />
+          <span className="absolute -right-4 -bottom-6 flex size-24 items-center justify-center rounded-full border-4 border-mist-100 bg-white shadow-lg sm:-right-7">
+            <DucAvatar decorative size={80} />
+          </span>
         </Reveal>
         <Reveal delay={100}>
-          <h2 className="font-display text-3xl text-navy-900 sm:text-4xl">Gặp Đức, hướng dẫn viên AI</h2>
-          <p className="mt-2 max-w-2xl text-muted">
+          <Eyebrow align="left">Trợ lý riêng</Eyebrow>
+          <h2 className="mt-3.5 font-display text-3xl text-navy-900 sm:text-[42px]">Gặp Đức, hướng dẫn viên AI</h2>
+          <p className="mt-3 max-w-2xl text-muted">
             Chưa biết đi đâu? Cứ hỏi Đức như hỏi một người bạn địa phương. Đức tìm phòng hợp ngày, số người và túi tiền, rồi giúp bạn đặt luôn.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">

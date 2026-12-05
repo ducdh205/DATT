@@ -49,6 +49,13 @@ describe('HomePage (landing)', () => {
     expect(screen.getByText('100%')).toBeInTheDocument()
   })
 
+  it('quotes the brand promise over a full-width photo, and keeps all 8 destinations', () => {
+    renderHome()
+    const quote = screen.getByText('Một căn nhà ấm, một chủ nhà hiếu khách, và cả một vùng đất để khám phá.')
+    expect(quote.closest('blockquote')).not.toBeNull()
+    expect(within(screen.getByRole('group', { name: 'Điểm đến' })).getAllByRole('link')).toHaveLength(8)
+  })
+
   it('a destination tile opens the search page for that province', async () => {
     renderHome()
     await userEvent.click(within(screen.getByRole('group', { name: 'Điểm đến' })).getByRole('link', { name: /Hội An/ }))
