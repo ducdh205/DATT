@@ -40,6 +40,8 @@ Grafana ở `http://localhost/grafana` (admin / `admin`). Bản production trên
 
 Người chưa đăng nhập vẫn chat hỏi đáp và tìm phòng được; đặt/sửa/hủy đơn cần đăng nhập.
 
+Admin đăng nhập vào khu `/admin`: tổng quan số liệu, khóa/mở khóa tài khoản, ẩn homestay hoặc đánh giá vi phạm, tra cứu và hủy đơn (kèm lý do), duyệt homestay mới, log chat AI và tài liệu AI.
+
 ### Biến môi trường chính (`.env`)
 
 | Biến | Dùng cho |
