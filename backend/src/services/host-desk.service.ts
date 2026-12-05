@@ -2,10 +2,11 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { BLOCKING_STATUSES, bookingInclude, serializeBooking } from '../models/booking.model';
 import type { AuthUser } from '../models/user.model';
-import { dateOnly, todayVN } from '../utils/dates';
+import { DAY_MS, dateOnly, toDateString, todayVN } from '../utils/dates';
 import { managedHomestaysWhere } from '../utils/ownership';
+import { overlapWhere } from '../utils/overlap';
 import { stayFlags } from '../utils/stay-flags';
-import type { OverviewQuery } from '../validators/host.validator';
+import type { CalendarQuery, OverviewQuery } from '../validators/host.validator';
 
 /** Booking shape used by the host desk: the usual booking plus guest contact and stay flags. */
 const deskInclude = {
@@ -70,5 +71,42 @@ export async function hostOverview(user: AuthUser, q: OverviewQuery, now: Date =
     staleConfirmedCount,
     freeTonight: totalActiveRooms - occupiedRooms,
     totalActiveRooms,
+  };
+}
+
+/**
+ * Read-only room × day grid: `days` dates from `from` (default today in Vietnam), every non-deleted room in scope
+ * (ordered by homestay, then room name) with its blocking bookings that intersect [from, from + days).
+ */
+export async function hostCalendar(user: AuthUser, q: CalendarQuery, now: Date = new Date()) {
+  const start = dateOnly(q.from ?? todayVN(now));
+  const days = Array.from({ length: q.days }, (_, i) => toDateString(new Date(start.getTime() + i * DAY_MS)));
+  const end = new Date(start.getTime() + q.days * DAY_MS);
+  const rooms = await prisma.room.findMany({
+    where: { deletedAt: null, homestay: scope(user, q.homestayId) },
+    orderBy: [{ homestay: { name: 'asc' } }, { name: 'asc' }],
+    select: {
+      id: true,
+      name: true,
+      status: true,
+      homestay: { select: { id: true, name: true } },
+      bookings: {
+        where: overlapWhere(start, end),
+        orderBy: { checkIn: 'asc' },
+        select: { id: true, code: true, status: true, checkIn: true, checkOut: true, guest: { select: { name: true } } },
+      },
+    },
+  });
+  return {
+    days,
+    rooms: rooms.map(({ bookings, ...r }) => ({
+      ...r,
+      bookings: bookings.map(({ guest, checkIn, checkOut, ...b }) => ({
+        ...b,
+        checkIn: toDateString(checkIn),
+        checkOut: toDateString(checkOut),
+        guestName: guest.name,
+      })),
+    })),
   };
 }

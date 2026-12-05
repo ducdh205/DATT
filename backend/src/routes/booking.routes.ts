@@ -12,7 +12,7 @@ import {
   reasonSchema,
   updateBookingSchema,
 } from '../validators/booking.validator';
-import { overviewQuery } from '../validators/host.validator';
+import { calendarQuery, overviewQuery } from '../validators/host.validator';
 
 /** /api/v1/bookings */
 export function bookingRoutes(): Router {
@@ -36,5 +36,6 @@ export function hostRoutes(): Router {
   r.get('/bookings', ...hostOrAdmin, validate({ query: listBookingsQuery }), booking.listForHost);
   r.get('/homestays', ...hostOrAdmin, listHostHomestays);
   r.get('/overview', ...hostOrAdmin, validate({ query: overviewQuery }), host.overview);
+  r.get('/calendar', ...hostOrAdmin, validate({ query: calendarQuery }), host.calendar);
   return r;
 }

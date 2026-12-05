@@ -13,7 +13,7 @@ import {
   updateBookingSchema,
 } from './validators/booking.validator';
 import { decisionSchema, listApprovalsQuery } from './validators/approval.validator';
-import { overviewQuery } from './validators/host.validator';
+import { calendarQuery, overviewQuery } from './validators/host.validator';
 import { createReviewSchema, hostStatsRange, listReviewsQuery } from './validators/review.validator';
 import {
   createKnowledgeDocSchema,
@@ -74,6 +74,7 @@ const endpoints: Endpoint[] = [
   { method: 'get', path: `${V1}/host/bookings`, tag: 'bookings', summary: 'Đơn thuộc các homestay của chủ nhà', auth: 'host|admin', query: listBookingsQuery },
   { method: 'get', path: `${V1}/host/homestays`, tag: 'homestays', summary: 'Homestay của chủ nhà (mọi trạng thái, kèm phòng)', auth: 'host|admin' },
   { method: 'get', path: `${V1}/host/overview`, tag: 'host', summary: 'Bảng hôm nay: khách sắp đến / đang ở / trả phòng, số đơn chờ duyệt, phòng trống tối nay', auth: 'host|admin', query: overviewQuery },
+  { method: 'get', path: `${V1}/host/calendar`, tag: 'host', summary: 'Lịch phòng × ngày (mặc định 14 ngày từ hôm nay, tối đa 31): đơn pending/confirmed/checked_in', auth: 'host|admin', query: calendarQuery },
 
   { method: 'get', path: `${V1}/approvals`, tag: 'approvals', summary: 'Hàng đợi duyệt (host: của mình, admin: tất cả)', auth: 'host|admin', query: listApprovalsQuery },
   { method: 'post', path: `${V1}/approvals/{id}/approve`, tag: 'approvals', summary: 'Duyệt yêu cầu', auth: 'host|admin', params: idParams, errors: ['409 APPROVAL_DECIDED'] },
