@@ -6,7 +6,7 @@ import { requireAuth, requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import type { Notifier } from '../services/notifier.service';
 import { idParams } from '../utils/pagination';
-import { listUsersQuery, requiredReasonSchema } from '../validators/admin.validator';
+import { listAdminHomestaysQuery, listUsersQuery, requiredReasonSchema } from '../validators/admin.validator';
 import { listChatLogsQuery } from '../validators/internal.validator';
 
 /** /api/v1/admin */
@@ -20,5 +20,9 @@ export function adminRoutes(notifier: Notifier): Router {
   r.get('/users', validate({ query: listUsersQuery }), c.listUsers);
   r.post('/users/:id/lock', validate({ params: idParams, body: requiredReasonSchema }), c.lockUser);
   r.post('/users/:id/unlock', validate({ params: idParams }), c.unlockUser);
+
+  r.get('/homestays', validate({ query: listAdminHomestaysQuery }), c.listHomestays);
+  r.post('/homestays/:id/hide', validate({ params: idParams, body: requiredReasonSchema }), c.hideHomestay);
+  r.post('/homestays/:id/unhide', validate({ params: idParams }), c.unhideHomestay);
   return r;
 }

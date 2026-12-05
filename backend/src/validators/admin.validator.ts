@@ -12,3 +12,15 @@ export const listUsersQuery = z.object({
 });
 
 export type ListUsersQuery = z.infer<typeof listUsersQuery>;
+
+export const ADMIN_HOMESTAY_STATES = ['published', 'pending_review', 'admin_hidden', 'deleted'] as const;
+export type AdminHomestayState = (typeof ADMIN_HOMESTAY_STATES)[number];
+
+export const listAdminHomestaysQuery = z.object({
+  q: z.string().trim().max(100).optional(),
+  state: z.enum(ADMIN_HOMESTAY_STATES).optional(),
+  province: z.string().trim().max(100).optional(),
+  ...paginationShape,
+});
+
+export type ListAdminHomestaysQuery = z.infer<typeof listAdminHomestaysQuery>;

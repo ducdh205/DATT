@@ -20,7 +20,7 @@ import {
   listKnowledgeDocsQuery,
   updateKnowledgeDocSchema,
 } from './validators/knowledge-doc.validator';
-import { listUsersQuery, requiredReasonSchema } from './validators/admin.validator';
+import { listAdminHomestaysQuery, listUsersQuery, requiredReasonSchema } from './validators/admin.validator';
 import { createChatLogSchema, feedbackSchema, internalDocsQuery, listChatLogsQuery } from './validators/internal.validator';
 
 extendZodWithOpenApi(z);
@@ -98,6 +98,9 @@ const endpoints: Endpoint[] = [
   { method: 'get', path: `${V1}/admin/users`, tag: 'admin', summary: 'Danh sách người dùng (tìm tên/email, lọc vai trò, trạng thái)', auth: 'admin', query: listUsersQuery },
   { method: 'post', path: `${V1}/admin/users/{id}/lock`, tag: 'admin', summary: 'Khóa tài khoản (bắt buộc lý do); không khóa được admin', auth: 'admin', params: idParams, body: requiredReasonSchema, errors: ['403 FORBIDDEN', '404 NOT_FOUND'] },
   { method: 'post', path: `${V1}/admin/users/{id}/unlock`, tag: 'admin', summary: 'Mở khóa tài khoản', auth: 'admin', params: idParams, errors: ['404 NOT_FOUND'] },
+  { method: 'get', path: `${V1}/admin/homestays`, tag: 'admin', summary: 'Danh sách homestay toàn hệ thống (state: published | pending_review | admin_hidden | deleted)', auth: 'admin', query: listAdminHomestaysQuery },
+  { method: 'post', path: `${V1}/admin/homestays/{id}/hide`, tag: 'admin', summary: 'Admin ẩn homestay (bắt buộc lý do); 409 nếu chủ nhà đã xóa', auth: 'admin', params: idParams, body: requiredReasonSchema, errors: ['404 NOT_FOUND', '409 INVALID_STATUS'] },
+  { method: 'post', path: `${V1}/admin/homestays/{id}/unhide`, tag: 'admin', summary: 'Bỏ ẩn homestay; 409 nếu không bị admin ẩn', auth: 'admin', params: idParams, errors: ['404 NOT_FOUND', '409 INVALID_STATUS'] },
 
   { method: 'get', path: '/internal/docs', tag: 'internal', summary: 'SourceDoc[] cho ai-service (homestayId | docIds | toàn bộ)', auth: 'service', query: internalDocsQuery },
   { method: 'post', path: '/internal/chat-logs', tag: 'internal', summary: 'ai-service ghi log hội thoại', auth: 'service', body: createChatLogSchema, status: 201 },
