@@ -6,7 +6,7 @@ import { Button } from '../ui'
 type Action = 'check-in' | 'check-out' | 'no-show'
 
 /** Which stay buttons the backend accepts for this booking today (same rules as the API). */
-export function stayActionsFor(b: Pick<Booking, 'status' | 'checkIn' | 'checkOut'>, today: string): Action[] {
+function stayActionsFor(b: Pick<Booking, 'status' | 'checkIn' | 'checkOut'>, today: string): Action[] {
   if (b.status === 'checked_in') return ['check-out']
   if (b.status !== 'confirmed' || today < b.checkIn) return []
   return today < b.checkOut ? ['check-in', 'no-show'] : ['check-out', 'no-show']
