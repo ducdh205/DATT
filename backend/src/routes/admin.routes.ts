@@ -1,15 +1,24 @@
 import { Router } from 'express';
+import { adminController } from '../controllers/admin.controller';
 import * as internal from '../controllers/internal.controller';
 import { reindexAll } from '../controllers/knowledge-doc.controller';
 import { requireAuth, requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
+import type { Notifier } from '../services/notifier.service';
+import { idParams } from '../utils/pagination';
+import { listUsersQuery, requiredReasonSchema } from '../validators/admin.validator';
 import { listChatLogsQuery } from '../validators/internal.validator';
 
 /** /api/v1/admin */
-export function adminRoutes(): Router {
+export function adminRoutes(notifier: Notifier): Router {
   const r = Router();
+  const c = adminController(notifier);
   r.use(requireAuth, requireRole('admin'));
   r.get('/chat-logs', validate({ query: listChatLogsQuery }), internal.listChatLogs);
   r.post('/reindex', reindexAll);
+
+  r.get('/users', validate({ query: listUsersQuery }), c.listUsers);
+  r.post('/users/:id/lock', validate({ params: idParams, body: requiredReasonSchema }), c.lockUser);
+  r.post('/users/:id/unlock', validate({ params: idParams }), c.unlockUser);
   return r;
 }

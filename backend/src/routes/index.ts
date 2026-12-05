@@ -21,7 +21,7 @@ export function apiRoutes({ notifier }: RouteDeps): Router {
   r.use('/host', hostRoutes());
   r.use('/approvals', approvalRoutes(notifier));
   r.use('/knowledge-docs', knowledgeDocRoutes(notifier));
-  r.use('/admin', adminRoutes());
+  r.use('/admin', adminRoutes(notifier));
   r.use('/reviews', reviewRoutes(notifier));
   r.use('/stats', statsRoutes());
   return r;
