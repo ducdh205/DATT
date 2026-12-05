@@ -3,6 +3,7 @@ import { prisma } from '../config/prisma';
 import { dateOnly, todayVN } from '../utils/dates';
 import { HttpError, notFound } from '../utils/http-error';
 import { canManage } from '../utils/ownership';
+import { HOST_STATUS_SELECT, isPublicHomestay, PUBLIC_HOMESTAY_WHERE } from '../utils/visibility';
 import { overlapWhere } from '../utils/overlap';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import { assertValidStay, calcTotalPrice } from '../utils/pricing';
@@ -31,7 +32,7 @@ export async function searchRooms(q: SearchRoomsQuery) {
   const where: Prisma.RoomWhereInput = {
     deletedAt: null,
     status: 'active',
-    homestay: { status: 'published', ...(q.province ? { province: q.province } : {}) },
+    homestay: { ...PUBLIC_HOMESTAY_WHERE, ...(q.province ? { province: q.province } : {}) },
     ...(q.guests ? { capacity: { gte: q.guests } } : {}),
     pricePerNight: { gte: q.minPrice, lte: q.maxPrice }, // undefined bounds are ignored by Prisma
     AND: q.amenities.map((code) => ({ amenities: { some: { amenity: { code } } } })),
@@ -67,9 +68,9 @@ export async function searchRooms(q: SearchRoomsQuery) {
 async function visibleRoom(id: number, user?: AuthUser) {
   const room = await prisma.room.findFirst({
     where: { id, deletedAt: null },
-    include: { ...roomInclude, homestay: true },
+    include: { ...roomInclude, homestay: { include: HOST_STATUS_SELECT } },
   });
-  if (!room || (room.homestay.status !== 'published' && !canManage(user, room.homestay))) {
+  if (!room || (!isPublicHomestay(room.homestay) && !canManage(user, room.homestay))) {
     throw notFound('Không tìm thấy phòng');
   }
   return room;

@@ -2,6 +2,7 @@ import type { Amenity, CancellationPolicy, Homestay, KnowledgeDoc, Room, RoomAme
 import { prisma } from '../config/prisma';
 import type { DocType, SourceDoc } from '../models/source-doc.model';
 import { FREE_CANCELLATION_DAYS } from '../utils/cancellation';
+import { PUBLIC_HOMESTAY_WHERE, VISIBLE_REVIEW_WHERE } from '../utils/visibility';
 
 export type HomestayForDocs = Homestay & {
   rooms: (Room & { amenities: (RoomAmenity & { amenity: Amenity })[] })[];
@@ -117,13 +118,13 @@ export function buildKnowledgeDoc(k: KnowledgeDoc): SourceDoc {
 /** Published homestays (optionally restricted to `ids`) with everything the builders need. */
 async function loadHomestays(ids?: number[]): Promise<HomestayForDocs[]> {
   const homestays = await prisma.homestay.findMany({
-    where: { status: 'published', ...(ids ? { id: { in: ids } } : {}) },
+    where: { ...PUBLIC_HOMESTAY_WHERE, ...(ids ? { id: { in: ids } } : {}) },
     include: { rooms: { include: { amenities: { include: { amenity: true } } }, orderBy: { id: 'asc' } } },
     orderBy: { id: 'asc' },
   });
   if (!homestays.length) return [];
   const reviews = await prisma.review.findMany({
-    where: { booking: { room: { homestayId: { in: homestays.map((h) => h.id) } } } },
+    where: { ...VISIBLE_REVIEW_WHERE, booking: { room: { homestayId: { in: homestays.map((h) => h.id) } } } },
     select: { rating: true, comment: true, createdAt: true, booking: { select: { room: { select: { homestayId: true } } } } },
     orderBy: { createdAt: 'asc' },
   });

@@ -4,6 +4,7 @@ import type { AuthUser } from '../models/user.model';
 import { HttpError, notFound } from '../utils/http-error';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import { shortName } from '../utils/short-name';
+import { VISIBLE_REVIEW_WHERE } from '../utils/visibility';
 import type { Notifier } from './notifier.service';
 import type { CreateReviewInput } from '../validators/review.validator';
 
@@ -15,7 +16,7 @@ export type StarDistribution = Record<(typeof STARS)[number], number>;
  * email). `meta.distribution` counts every review of the homestay by star, not just this page.
  */
 export async function listHomestayReviews(homestayId: number, q: { page: number; limit: number }) {
-  const where: Prisma.ReviewWhereInput = { booking: { room: { homestayId } } };
+  const where: Prisma.ReviewWhereInput = { ...VISIBLE_REVIEW_WHERE, booking: { room: { homestayId } } };
   const [rows, total, groups] = await Promise.all([
     prisma.review.findMany({
       where,

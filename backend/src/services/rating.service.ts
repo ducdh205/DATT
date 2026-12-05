@@ -14,7 +14,7 @@ export async function roomRatings(roomIds: number[]): Promise<Map<number, Rating
   const rows = await prisma.$queryRaw<{ roomId: number; avg: unknown; cnt: unknown }[]>`
     SELECT b.room_id AS roomId, AVG(r.rating) AS avg, COUNT(*) AS cnt
     FROM reviews r JOIN bookings b ON b.id = r.booking_id
-    WHERE b.room_id IN (${Prisma.join(roomIds)})
+    WHERE r.hidden_at IS NULL AND b.room_id IN (${Prisma.join(roomIds)})
     GROUP BY b.room_id`;
   return new Map(rows.map((r) => [Number(r.roomId), { rating: round1(Number(r.avg)), reviewCount: Number(r.cnt) }]));
 }
@@ -25,7 +25,7 @@ export async function homestayRatings(homestayIds: number[]): Promise<Map<number
   const rows = await prisma.$queryRaw<{ homestayId: number; avg: unknown; cnt: unknown }[]>`
     SELECT m.homestay_id AS homestayId, AVG(r.rating) AS avg, COUNT(*) AS cnt
     FROM reviews r JOIN bookings b ON b.id = r.booking_id JOIN rooms m ON m.id = b.room_id
-    WHERE m.homestay_id IN (${Prisma.join(homestayIds)})
+    WHERE r.hidden_at IS NULL AND m.homestay_id IN (${Prisma.join(homestayIds)})
     GROUP BY m.homestay_id`;
   return new Map(rows.map((r) => [Number(r.homestayId), { rating: round1(Number(r.avg)), reviewCount: Number(r.cnt) }]));
 }
@@ -35,7 +35,7 @@ export async function homestayRating(homestayId: number): Promise<RatingSummary>
   const [row] = await prisma.$queryRaw<{ avg: unknown; cnt: unknown }[]>`
     SELECT AVG(r.rating) AS avg, COUNT(*) AS cnt
     FROM reviews r JOIN bookings b ON b.id = r.booking_id JOIN rooms m ON m.id = b.room_id
-    WHERE m.homestay_id = ${homestayId}`;
+    WHERE r.hidden_at IS NULL AND m.homestay_id = ${homestayId}`;
   const count = Number(row?.cnt ?? 0);
   return count === 0 ? NO_RATING : { rating: round1(Number(row.avg)), reviewCount: count };
 }

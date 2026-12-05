@@ -10,6 +10,7 @@ import { canManage, managedHomestaysWhere } from '../utils/ownership';
 import { overlapWhere } from '../utils/overlap';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import { assertValidStay, calcTotalPrice } from '../utils/pricing';
+import { HOST_STATUS_SELECT, isPublicHomestay } from '../utils/visibility';
 import type { CreateBookingInput, ListBookingsQuery, UpdateBookingInput } from '../validators/booking.validator';
 
 const overlapError = () => new HttpError(409, 'BOOKING_OVERLAP', 'Phòng đã có người đặt trong khoảng ngày này');
@@ -41,8 +42,8 @@ async function withRoomLock<T>(roomId: number, fn: (tx: Prisma.TransactionClient
 
 export async function createBooking(user: AuthUser, input: CreateBookingInput) {
   assertValidStay(input.checkIn, input.checkOut, todayVN());
-  const room = await prisma.room.findFirst({ where: { id: input.roomId, deletedAt: null }, include: { homestay: true } });
-  if (!room || room.homestay.status !== 'published') throw notFound('Không tìm thấy phòng');
+  const room = await prisma.room.findFirst({ where: { id: input.roomId, deletedAt: null }, include: { homestay: { include: HOST_STATUS_SELECT } } });
+  if (!room || !isPublicHomestay(room.homestay)) throw notFound('Không tìm thấy phòng');
   if (room.status !== 'active') throw new HttpError(409, 'ROOM_UNAVAILABLE', 'Phòng tạm ngưng nhận khách');
   if (input.numGuests > room.capacity) throw overCapacity(room.capacity);
   const { total } = calcTotalPrice(room, input.checkIn, input.checkOut);

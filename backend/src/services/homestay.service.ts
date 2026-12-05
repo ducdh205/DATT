@@ -6,13 +6,14 @@ import { notFound } from '../utils/http-error';
 import { assertNoFutureBookings } from '../utils/overlap';
 import { assertCanManage, canManage, managedHomestaysWhere } from '../utils/ownership';
 import { pageArgs, pageMeta } from '../utils/pagination';
+import { HOST_STATUS_SELECT, isPublicHomestay, PUBLIC_HOMESTAY_WHERE } from '../utils/visibility';
 import type { Notifier } from './notifier.service';
 import type { CreateHomestayInput, ListHomestaysQuery, UpdateHomestayInput } from '../validators/homestay.validator';
 import { NO_RATING, homestayRating, homestayRatings } from './rating.service';
 
 export async function listHomestays(q: ListHomestaysQuery) {
   const where: Prisma.HomestayWhereInput = {
-    status: 'published',
+    ...PUBLIC_HOMESTAY_WHERE,
     ...(q.province ? { province: q.province } : {}),
     ...(q.q ? { OR: [{ name: { contains: q.q } }, { description: { contains: q.q } }] } : {}),
   };
@@ -35,17 +36,22 @@ export async function listForHost(user: AuthUser) {
 
 /** Public sees only published homestays; the owner and admins also see hidden/pending ones. */
 export async function getHomestay(id: number, user?: AuthUser) {
-  const h = await prisma.homestay.findUnique({ where: { id }, include: homestayDetailInclude });
-  if (!h || !isVisible(h, user)) throw notFound('Không tìm thấy homestay');
+  const found = await prisma.homestay.findUnique({ where: { id }, include: { ...homestayDetailInclude, ...HOST_STATUS_SELECT } });
+  if (!found || !isVisible(found, user)) throw notFound('Không tìm thấy homestay');
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { host, ...h } = found;
   return { ...serializeHomestayDetail(h), ...(await homestayRating(h.id)) };
 }
 
-const isVisible = (h: { status: string; hostId: number }, user?: AuthUser) => h.status === 'published' || canManage(user, h);
+const isVisible = (h: Parameters<typeof isPublicHomestay>[0] & { hostId: number }, user?: AuthUser) =>
+  isPublicHomestay(h) || canManage(user, h);
 
 /** The homestay if this visitor may see it (published, or they own/admin it); 404 otherwise. */
 export async function findVisibleHomestay(id: number, user?: AuthUser) {
-  const h = await prisma.homestay.findUnique({ where: { id } });
-  if (!h || !isVisible(h, user)) throw notFound('Không tìm thấy homestay');
+  const found = await prisma.homestay.findUnique({ where: { id }, include: HOST_STATUS_SELECT });
+  if (!found || !isVisible(found, user)) throw notFound('Không tìm thấy homestay');
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { host, ...h } = found;
   return h;
 }
 
@@ -58,7 +64,7 @@ const SIMILAR_MAX = 8;
 export async function similarHomestays(id: number, user?: AuthUser) {
   const base = await findVisibleHomestay(id, user);
   const candidates = await prisma.homestay.findMany({
-    where: { status: 'published', province: base.province, id: { not: id }, rooms: { some: { status: 'active' } } },
+    where: { ...PUBLIC_HOMESTAY_WHERE, province: base.province, id: { not: id }, rooms: { some: { status: 'active' } } },
     select: {
       id: true,
       name: true,
