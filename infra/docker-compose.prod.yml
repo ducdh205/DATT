@@ -54,6 +54,8 @@ services:
       DATABASE_URL: mysql://app:${MYSQL_PASSWORD}@mysql:3306/homestay
       AI_SERVICE_URL: http://ai-service:8000
       PORT: "4000"
+    volumes:
+      - uploads:/app/uploads
     depends_on:
       mysql:
         condition: service_healthy
@@ -144,6 +146,7 @@ services:
       - prometheus
 
 volumes:
+  uploads:
   mysql_data:
   qdrant_data:
   redis_data:

@@ -22,6 +22,9 @@ COPY src/models/schema.prisma ./src/models/schema.prisma
 COPY src/migrations ./src/migrations
 RUN npx prisma generate
 COPY --from=build /app/dist ./dist
+# uploaded room photos; production mounts a named volume here
+ENV UPLOAD_DIR=/app/uploads
+RUN mkdir -p /app/uploads && chown node:node /app/uploads
 USER node
 EXPOSE 4000
 CMD ["sh", "-c", "npx prisma migrate deploy && node dist/server.js"]

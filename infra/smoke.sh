@@ -44,4 +44,24 @@ printf '%s' "$out" | grep -q '^event: done' || fail "chat stream did not end wit
 tokens=$(printf '%s' "$out" | grep -c '^event: token' || true)
 echo "ok   : chat ($tokens token events)"
 
+# room photo upload as the demo host: upload a 1x1 PNG, fetch it back through /uploads, then delete it
+HOST_EMAIL=${SMOKE_HOST_EMAIL:-chunha@gmail.com}
+hlogin=$(curl -sf --max-time 15 -X POST "$BASE/api/auth/login" -H 'Content-Type: application/json' \
+  -d "{\"email\":\"$HOST_EMAIL\",\"password\":\"$PASSWORD\"}") || fail "login as $HOST_EMAIL failed (seeded?)"
+htoken=$(printf '%s' "$hlogin" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+room=$(curl -sf --max-time 15 "$BASE/api/host/rooms" -H "Authorization: Bearer $htoken" | sed -n 's/^{"data":\[{"id":\([0-9]*\).*/\1/p')
+[ -n "$room" ] || fail "host $HOST_EMAIL has no rooms"
+png=$(mktemp --suffix=.png)
+printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=' | base64 -d > "$png"
+up=$(curl -sf --max-time 30 -X POST "$BASE/api/rooms/$room/images" -H "Authorization: Bearer $htoken" -F "files=@$png;type=image/png") \
+  || { rm -f "$png"; fail "photo upload to room $room failed"; }
+rm -f "$png"
+url=$(printf '%s' "$up" | grep -o '"url":"/uploads/[^"]*"' | tail -1 | cut -d'"' -f4)
+img=$(printf '%s' "$up" | grep -o '{"id":[0-9]*,"url":"/uploads/[^"]*"' | tail -1 | sed 's/{"id":\([0-9]*\).*/\1/')
+[ -n "$url" ] && [ -n "$img" ] || fail "upload response has no /uploads url"
+curl -sf -o /dev/null --max-time 15 "$BASE$url" || fail "uploaded photo not served at $url"
+curl -sf -o /dev/null --max-time 15 -X DELETE "$BASE/api/rooms/$room/images/$img" -H "Authorization: Bearer $htoken" \
+  || fail "could not delete smoke photo $img"
+echo "ok   : photo upload ($url)"
+
 echo "SMOKE OK"

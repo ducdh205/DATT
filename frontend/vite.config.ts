@@ -3,7 +3,8 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// Dev server proxies the same paths nginx serves in production: /api → backend, /ai → ai-service.
+// Dev server proxies the same paths nginx serves in production: /api → backend, /ai → ai-service,
+// /uploads → backend (uploaded room photos).
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
@@ -11,6 +12,7 @@ export default defineConfig({
     proxy: {
       '/api': { target: 'http://localhost:4000', rewrite: (p) => p.replace(/^\/api/, '/api/v1') },
       '/ai': { target: 'http://localhost:8000', rewrite: (p) => p.replace(/^\/ai/, '') },
+      '/uploads': { target: 'http://localhost:4000' },
     },
   },
   test: {
