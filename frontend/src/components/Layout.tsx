@@ -4,12 +4,14 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { cx } from '../lib/cx'
 import { DESTINATIONS } from '../lib/destinations'
+import { searchHref } from '../lib/filters'
+import { SEARCH_PATH } from '../lib/routes'
 import type { Role } from '../lib/types'
 import { Button } from './ui'
 import { DucProvider } from '../chat/DucContext'
 
 const NAV: { to: string; label: string; icon: LucideIcon; roles: (Role | 'anon')[] }[] = [
-  { to: '/', label: 'Tìm phòng', icon: Compass, roles: ['anon', 'guest', 'host', 'admin'] },
+  { to: SEARCH_PATH, label: 'Tìm phòng', icon: Compass, roles: ['anon', 'guest', 'host', 'admin'] },
   { to: '/bookings', label: 'Đơn của tôi', icon: CalendarCheck, roles: ['guest'] },
   { to: '/host/rooms', label: 'Phòng', icon: BedDouble, roles: ['host'] },
   { to: '/host/bookings', label: 'Đơn đặt', icon: Inbox, roles: ['host'] },
@@ -48,7 +50,6 @@ export default function Layout({ chat }: { chat?: ReactNode }) {
               <NavLink
                 key={n.to}
                 to={n.to}
-                end={n.to === '/'}
                 className={({ isActive }) =>
                   cx('inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm', isActive ? 'bg-mist-100 font-semibold text-navy-900' : 'text-muted hover:bg-mist-100 hover:text-navy-900')
                 }
@@ -100,7 +101,7 @@ export default function Layout({ chat }: { chat?: ReactNode }) {
             <ul className="grid grid-cols-2 gap-1">
               {DESTINATIONS.map((d) => (
                 <li key={d.province}>
-                  <Link to={`/?province=${encodeURIComponent(d.province)}`} className="hover:text-white">
+                  <Link to={searchHref({ province: d.province })} className="hover:text-white">
                     {d.province}
                   </Link>
                 </li>

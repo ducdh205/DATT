@@ -1,4 +1,5 @@
 import type { AmenityCode } from './types'
+import { SEARCH_PATH } from './routes'
 
 /** Room search filters; they live in the URL query string so a search can be shared or reloaded. */
 export type RoomFilters = {
@@ -32,4 +33,10 @@ export function readFilters(p: URLSearchParams): RoomFilters {
     maxPrice: get('maxPrice'),
     amenities: (p.get('amenities')?.split(',').filter(Boolean) ?? []) as AmenityCode[],
   }
+}
+
+/** Link to the search page with these filters (no query string when there are none). */
+export function searchHref(f: RoomFilters): string {
+  const q = filtersToQuery(f)
+  return q ? `${SEARCH_PATH}?${q}` : SEARCH_PATH
 }
