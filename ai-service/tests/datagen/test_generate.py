@@ -163,3 +163,16 @@ def test_parallel_generation_gives_identical_files(tmp_path):
     assert fake.calls == 0  # same prompts → all served from cache
     for name in FILES:
         assert (tmp_path / "seq" / f"{name}.json").read_bytes() == (tmp_path / "par" / f"{name}.json").read_bytes()
+
+
+def test_demo_accounts_have_easy_logins():
+    import random
+
+    from scripts.datagen.generate import make_users
+
+    users = make_users(GenConfig(), random.Random(42))
+    by_email = {u.email: u.role for u in users}
+    assert by_email["admin@gmail.com"] == "admin"
+    assert by_email["chunha@gmail.com"] == "host"
+    assert by_email["khach@gmail.com"] == "guest"
+    assert "host2@homestay.local" in by_email

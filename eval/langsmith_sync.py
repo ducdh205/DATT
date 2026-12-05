@@ -26,7 +26,7 @@ RAG_DATASET = "homestay-rag"
 TOOLS_DATASET = "homestay-tools"
 PROJECT = "homestay-ai"
 SMOKE_MESSAGE = "Cho tôi xem các booking của tôi"
-SMOKE_USER = "guest1@homestay.local"
+SMOKE_USER = "khach@gmail.com"
 
 
 # ---------- pure helpers (unit tested) ----------

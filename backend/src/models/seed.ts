@@ -15,7 +15,7 @@ import { prisma as defaultClient } from '../config/prisma';
 import { AMENITIES } from '../utils/amenities';
 import { dateOnly } from '../utils/dates';
 
-export const DEMO_PASSWORD = 'Demo@123';
+export const DEMO_PASSWORD = 'Demo@123456';
 const DEFAULT_DATA_DIR = path.resolve(__dirname, '../../../data/generated');
 
 const TABLES = [

@@ -8,9 +8,9 @@ def test_rag_examples_keep_question_reference_and_type():
 
 
 def test_tool_examples_keep_the_date_templates_and_group_by_id_prefix():
-    cases = [{"id": "g-007", "role": "guest", "user": "guest1@homestay.local", "message": "Phòng {today+3}", "expect": {"tools": ["search_rooms"]}}]
+    cases = [{"id": "g-007", "role": "guest", "user": "khach@gmail.com", "message": "Phòng {today+3}", "expect": {"tools": ["search_rooms"]}}]
     ex = tool_examples(cases)[0]
-    assert ex["inputs"] == {"id": "g-007", "role": "guest", "user": "guest1@homestay.local", "message": "Phòng {today+3}"}
+    assert ex["inputs"] == {"id": "g-007", "role": "guest", "user": "khach@gmail.com", "message": "Phòng {today+3}"}
     assert ex["outputs"] == {"expect": {"tools": ["search_rooms"]}}
     assert ex["metadata"] == {"id": "g-007", "group": "g", "role": "guest"}
 
