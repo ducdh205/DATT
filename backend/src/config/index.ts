@@ -23,5 +23,9 @@ export const config = {
   get aiServiceUrl(): string {
     return process.env.AI_SERVICE_URL || 'http://localhost:8000';
   },
+  /** Where uploaded room photos are written; served at /uploads. A Docker volume in production. */
+  get uploadDir(): string {
+    return path.resolve(process.env.UPLOAD_DIR || path.resolve(__dirname, '../../uploads'));
+  },
   jwtExpiresIn: '7d' as const,
 };

@@ -4,7 +4,7 @@ import { extendZodWithOpenApi, OpenAPIRegistry, OpenApiGeneratorV3 } from '@aste
 import { idParams } from './utils/pagination';
 import { loginSchema, registerSchema } from './validators/auth.validator';
 import { createHomestaySchema, listHomestaysQuery, updateHomestaySchema } from './validators/homestay.validator';
-import { createRoomSchema, searchRoomsQuery, stayQuery, updateRoomSchema } from './validators/room.validator';
+import { createRoomSchema, reorderImagesSchema, roomImageParams, searchRoomsQuery, stayQuery, updateRoomSchema } from './validators/room.validator';
 import {
   createBookingSchema,
   idOrCodeParams,
@@ -26,7 +26,7 @@ extendZodWithOpenApi(z);
 
 type Auth = 'public' | 'optional' | 'guest' | 'host' | 'host|admin' | 'admin' | 'any' | 'service';
 type Endpoint = {
-  method: 'get' | 'post' | 'patch' | 'delete';
+  method: 'get' | 'post' | 'put' | 'patch' | 'delete';
   path: string; // OpenAPI style: /api/v1/rooms/{id}
   tag: string;
   summary: string;
@@ -60,6 +60,9 @@ const endpoints: Endpoint[] = [
   { method: 'get', path: `${V1}/rooms/{id}/availability`, tag: 'rooms', summary: 'Kiểm tra phòng trống và giá', auth: 'optional', params: idParams, query: stayQuery, errors: ['400 INVALID_DATES'] },
   { method: 'patch', path: `${V1}/rooms/{id}`, tag: 'rooms', summary: 'Sửa phòng (không đổi homestay)', auth: 'host|admin', params: idParams, body: updateRoomSchema },
   { method: 'delete', path: `${V1}/rooms/{id}`, tag: 'rooms', summary: 'Xóa mềm phòng', auth: 'host|admin', params: idParams, errors: ['409 ROOM_HAS_FUTURE_BOOKINGS'] },
+  { method: 'post', path: `${V1}/rooms/{id}/images`, tag: 'rooms', summary: 'Tải ảnh phòng (multipart, trường files, tối đa 10 ảnh JPG/PNG/WebP ≤ 5 MB; mỗi phòng ≤ 20 ảnh)', auth: 'host|admin', params: idParams, status: 201, errors: ['400 INVALID_IMAGE', '400 IMAGE_TOO_LARGE', '400 TOO_MANY_IMAGES', '400 TOO_MANY_FILES'] },
+  { method: 'put', path: `${V1}/rooms/{id}/images/order`, tag: 'rooms', summary: 'Sắp xếp lại toàn bộ ảnh phòng (ảnh đầu là ảnh bìa)', auth: 'host|admin', params: idParams, body: reorderImagesSchema, errors: ['400 INVALID_ORDER'] },
+  { method: 'delete', path: `${V1}/rooms/{id}/images/{imageId}`, tag: 'rooms', summary: 'Xóa một ảnh phòng (xóa cả file đã tải lên)', auth: 'host|admin', params: roomImageParams },
 
   { method: 'post', path: `${V1}/bookings`, tag: 'bookings', summary: 'Khách đặt phòng', auth: 'guest', body: createBookingSchema, status: 201, errors: ['409 BOOKING_OVERLAP', '400 OVER_CAPACITY', '400 INVALID_DATES'] },
   { method: 'get', path: `${V1}/bookings/mine`, tag: 'bookings', summary: 'Đơn của tôi (room.coverImage là ảnh bìa phòng)', auth: 'guest', query: listBookingsQuery },

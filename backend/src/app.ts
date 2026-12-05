@@ -1,6 +1,7 @@
 import express, { type Express } from 'express';
 import cors from 'cors';
 import swaggerUi from 'swagger-ui-express';
+import { config } from './config';
 import { buildOpenApiDocument } from './openapi';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 import { NoopNotifier, type Notifier } from './services/notifier.service';
@@ -25,6 +26,8 @@ export function createApp(deps: AppDeps = {}): Express {
   });
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(undefined, { swaggerOptions: { url: '/docs.json' } }));
 
+  // uploaded room photos (read-only; never dotfiles or directory listings)
+  app.use('/uploads', express.static(config.uploadDir, { dotfiles: 'deny', index: false, maxAge: '7d' }));
   app.use('/api/v1', apiRoutes({ notifier }));
   app.use('/internal', internalRoutes());
 

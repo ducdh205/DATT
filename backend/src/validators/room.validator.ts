@@ -39,3 +39,9 @@ export const updateRoomSchema = createRoomSchema.partial();
 
 export type CreateRoomInput = z.infer<typeof createRoomSchema>;
 export type UpdateRoomInput = z.infer<typeof updateRoomSchema>;
+
+export const roomImageParams = z.object({
+  id: z.coerce.number().int().positive(),
+  imageId: z.coerce.number().int().positive(),
+});
+export const reorderImagesSchema = z.object({ imageIds: z.array(z.number().int().positive()).min(1).max(20) });

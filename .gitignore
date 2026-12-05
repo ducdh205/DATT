@@ -8,3 +8,6 @@ data/raw/
 .pytest_cache
 coverage
 .superpowers
+
+# uploaded room photos (backend UPLOAD_DIR default)
+backend/uploads/
