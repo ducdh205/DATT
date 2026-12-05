@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as booking from '../controllers/booking.controller';
 import { listHostHomestays } from '../controllers/homestay.controller';
+import * as host from '../controllers/host.controller';
 import { guestOnly, hostOrAdmin, requireAuth } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { idParams } from '../utils/pagination';
@@ -11,6 +12,7 @@ import {
   reasonSchema,
   updateBookingSchema,
 } from '../validators/booking.validator';
+import { overviewQuery } from '../validators/host.validator';
 
 /** /api/v1/bookings */
 export function bookingRoutes(): Router {
@@ -33,5 +35,6 @@ export function hostRoutes(): Router {
   const r = Router();
   r.get('/bookings', ...hostOrAdmin, validate({ query: listBookingsQuery }), booking.listForHost);
   r.get('/homestays', ...hostOrAdmin, listHostHomestays);
+  r.get('/overview', ...hostOrAdmin, validate({ query: overviewQuery }), host.overview);
   return r;
 }

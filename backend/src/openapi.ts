@@ -13,6 +13,7 @@ import {
   updateBookingSchema,
 } from './validators/booking.validator';
 import { decisionSchema, listApprovalsQuery } from './validators/approval.validator';
+import { overviewQuery } from './validators/host.validator';
 import { createReviewSchema, hostStatsRange, listReviewsQuery } from './validators/review.validator';
 import {
   createKnowledgeDocSchema,
@@ -72,6 +73,7 @@ const endpoints: Endpoint[] = [
   { method: 'post', path: `${V1}/bookings/{id}/cancel`, tag: 'bookings', summary: 'Khách hủy đơn: 200 nếu miễn phí, 202 pending_approval nếu hủy muộn (header X-Thread-Id tùy chọn)', auth: 'guest', params: idParams, body: reasonSchema, errors: ['409 APPROVAL_PENDING', '409 INVALID_STATUS'] },
   { method: 'get', path: `${V1}/host/bookings`, tag: 'bookings', summary: 'Đơn thuộc các homestay của chủ nhà', auth: 'host|admin', query: listBookingsQuery },
   { method: 'get', path: `${V1}/host/homestays`, tag: 'homestays', summary: 'Homestay của chủ nhà (mọi trạng thái, kèm phòng)', auth: 'host|admin' },
+  { method: 'get', path: `${V1}/host/overview`, tag: 'host', summary: 'Bảng hôm nay: khách sắp đến / đang ở / trả phòng, số đơn chờ duyệt, phòng trống tối nay', auth: 'host|admin', query: overviewQuery },
 
   { method: 'get', path: `${V1}/approvals`, tag: 'approvals', summary: 'Hàng đợi duyệt (host: của mình, admin: tất cả)', auth: 'host|admin', query: listApprovalsQuery },
   { method: 'post', path: `${V1}/approvals/{id}/approve`, tag: 'approvals', summary: 'Duyệt yêu cầu', auth: 'host|admin', params: idParams, errors: ['409 APPROVAL_DECIDED'] },
