@@ -23,11 +23,8 @@ def profile_namespace(user_id: int) -> tuple[str, str]:
 
 
 def _dedupe(items: list[str]) -> list[str]:
-    seen: dict[str, None] = {}
-    for it in items:
-        if it and it not in seen:
-            seen[it] = None
-    return list(seen)
+    """Non-empty items, first occurrence kept, order preserved."""
+    return list(dict.fromkeys(it for it in items if it))
 
 
 class UserProfile(BaseModel):

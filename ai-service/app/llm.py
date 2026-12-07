@@ -27,12 +27,13 @@ def build_model(model_str: str) -> BaseChatModel:
         # OpenRouter speaks the OpenAI chat API; the model id keeps its own "vendor/model" slash.
         from langchain_openai import ChatOpenAI
 
+        s = get_settings()
         return ChatOpenAI(
             model=model_str[len(OPENROUTER_PREFIX) :],
             base_url=OPENROUTER_BASE_URL,
-            api_key=get_settings().openrouter_api_key,
+            api_key=s.openrouter_api_key,
             temperature=0,
-            max_tokens=get_settings().llm_max_tokens,
+            max_tokens=s.llm_max_tokens,
         )
     return init_chat_model(model_str, temperature=0)
 

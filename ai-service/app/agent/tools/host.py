@@ -16,12 +16,7 @@ _TIME = r"^([01]\d|2[0-3]):[0-5]\d$"
 
 def _body(fields: dict[str, Any]) -> dict[str, Any]:
     """snake_case tool args → backend camelCase body, dropping unset fields; `amenities` → `amenityCodes`."""
-    out = {}
-    for k, v in fields.items():
-        if v is None:
-            continue
-        out["amenityCodes" if k == "amenities" else to_camel(k)] = v
-    return out
+    return {("amenityCodes" if k == "amenities" else to_camel(k)): v for k, v in fields.items() if v is not None}
 
 
 class HomestayFields(ToolArgs):

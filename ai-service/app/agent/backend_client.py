@@ -47,10 +47,6 @@ class BackendClient:
         if thread_id:
             self._headers["X-Thread-Id"] = thread_id
 
-    @property
-    def authenticated(self) -> bool:
-        return "Authorization" in self._headers
-
     async def request(self, method: str, path: str, *, params: dict | None = None, json: Any = None) -> ApiResult:
         clean = {k: v for k, v in (params or {}).items() if v is not None} or None
         try:

@@ -70,6 +70,15 @@ def tool_ok(content: str) -> bool:
     return not content.startswith("LỖI") and content != CANCELLED_TOOL_RESULT
 
 
+def _room_list(content: str) -> list | None:
+    """search_rooms' JSON result as a list, or None if it is not one."""
+    try:
+        items = json.loads(content)
+    except ValueError:
+        return None
+    return items if isinstance(items, list) else None
+
+
 def _tool_events(msgs: list[BaseMessage]) -> list[Event]:
     out: list[Event] = []
     for m in msgs:
@@ -78,13 +87,8 @@ def _tool_events(msgs: list[BaseMessage]) -> list[Event]:
         content = message_text(m)
         ok = tool_ok(content)
         out.append(_ev("tool_end", {"tool": m.name, "ok": ok}))
-        if ok and m.name == "search_rooms":
-            try:
-                items = json.loads(content)
-            except ValueError:
-                items = None
-            if isinstance(items, list):
-                out.append(_ev("rooms", {"items": items}))
+        if ok and m.name == "search_rooms" and (items := _room_list(content)) is not None:
+            out.append(_ev("rooms", {"items": items}))
     return out
 
 
@@ -130,12 +134,8 @@ class _Mapper:
 
     def update(self, node: str, upd: Any) -> list[Event]:
         if node == "__interrupt__":
-            out = []
-            for intr in upd or ():
-                value = confirm_value(intr)
-                if value is not None:
-                    out.append(_ev("confirm_required", confirm_payload(value)))
-            return out
+            values = (confirm_value(intr) for intr in upd or ())
+            return [_ev("confirm_required", confirm_payload(v)) for v in values if v is not None]
         if not isinstance(upd, dict):
             return []
         msgs = upd.get("messages") or []
@@ -146,17 +146,15 @@ class _Mapper:
                     continue
                 if m.tool_calls:
                     out += [_ev("tool_start", {"tool": tc["name"], "label": TOOL_LABELS.get(tc["name"], "Đang xử lý...")}) for tc in m.tool_calls]
-                elif node not in self.streamed and message_text(m):
-                    out.append(_ev("token", {"text": message_text(m)}))
+                elif node not in self.streamed and (text := message_text(m)):
+                    out.append(_ev("token", {"text": text}))
             self.streamed.discard(node)
             if upd.get("sources"):
                 out.append(_ev("sources", {"items": [source_payload(s) for s in upd["sources"]]}))
         elif node == "tools":
             out += _tool_events(msgs)
         elif node == "output_guard":
-            for m in msgs:
-                if isinstance(m, AIMessage):
-                    out.append(_ev("replace", {"text": message_text(m)}))
+            out += [_ev("replace", {"text": message_text(m)}) for m in msgs if isinstance(m, AIMessage)]
         return out
 
 

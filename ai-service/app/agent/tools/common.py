@@ -27,6 +27,7 @@ AmenityCode = Literal[
 ]
 
 SEARCH_LIMIT = 5
+KNOWLEDGE_TOP_N = 5  # the search_knowledge description promises at most 5 passages
 
 
 class SearchKnowledgeArgs(ToolArgs):
@@ -64,7 +65,7 @@ def common_tools(deps: ToolDeps) -> list[BaseTool]:
     async def search_knowledge(query: str, province: str | None = None) -> str:
         filters = SearchFilters(province=canonical_province(province) if province else None)
         found = await run_model(deps.retriever.search, query, filters)
-        top = await run_model(deps.reranker.rerank, query, found, 5)
+        top = await run_model(deps.reranker.rerank, query, found, KNOWLEDGE_TOP_N)
         return dumps([{"n": i, "title": ch.metadata.get("title") or ch.doc_id, "text": ch.text} for i, ch in enumerate(top, 1)])
 
     async def search_rooms(

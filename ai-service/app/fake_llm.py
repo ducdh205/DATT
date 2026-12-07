@@ -116,7 +116,7 @@ class FakeStreamChatModel(BaseChatModel):
             return
         for tok in _tokens(ANSWER):
             time.sleep(self.delay_ms / 1000)
-            chunk = ChatGenerationChunk(message=AIMessageChunk(content=tok))
+            chunk = _token_chunk(tok)
             if run_manager:
                 run_manager.on_llm_new_token(tok, chunk=chunk)
             yield chunk
@@ -128,7 +128,7 @@ class FakeStreamChatModel(BaseChatModel):
             return
         for tok in _tokens(ANSWER):
             await asyncio.sleep(self.delay_ms / 1000)
-            chunk = ChatGenerationChunk(message=AIMessageChunk(content=tok))
+            chunk = _token_chunk(tok)
             if run_manager:
                 await run_manager.on_llm_new_token(tok, chunk=chunk)
             yield chunk
@@ -143,6 +143,10 @@ class FakeStreamChatModel(BaseChatModel):
 
 def _answer_result() -> ChatResult:
     return ChatResult(generations=[ChatGeneration(message=AIMessage(content=ANSWER))])
+
+
+def _token_chunk(tok: str) -> ChatGenerationChunk:
+    return ChatGenerationChunk(message=AIMessageChunk(content=tok))
 
 
 def _tool_call_result(call: dict) -> ChatResult:

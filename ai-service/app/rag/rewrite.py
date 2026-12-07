@@ -15,11 +15,7 @@ HISTORY_WINDOW = 6
 
 
 def _history_text(history: list[BaseMessage]) -> str:
-    lines = []
-    for m in history[-HISTORY_WINDOW:]:
-        who = "Người dùng" if m.type == "human" else "Trợ lý"
-        lines.append(f"{who}: {m.content}")
-    return "\n".join(lines)
+    return "\n".join(f"{'Người dùng' if m.type == 'human' else 'Trợ lý'}: {m.content}" for m in history[-HISTORY_WINDOW:])
 
 
 def rewrite_query(llm: BaseChatModel, history: list[BaseMessage], question: str) -> RewrittenQuery:

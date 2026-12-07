@@ -16,18 +16,17 @@ class Principal(BaseModel):
     role: str | None = None
     token: str | None = None
 
-    @property
-    def anonymous(self) -> bool:
-        return self.user_id is None
-
 
 ANONYMOUS = Principal()
 
 
+BEARER = "bearer "
+
+
 def get_principal(authorization: str | None) -> Principal:
-    if not authorization or not authorization.lower().startswith("bearer "):
+    if not authorization or not authorization.lower().startswith(BEARER):
         return ANONYMOUS
-    token = authorization[7:].strip()
+    token = authorization[len(BEARER) :].strip()
     try:
         # the backend signs sub as a number; PyJWT ≥2.10 would reject a non-string sub unless told not to check it
         payload = jwt.decode(token, get_settings().jwt_secret, algorithms=["HS256"], options={"require": ["exp", "sub"], "verify_sub": False})

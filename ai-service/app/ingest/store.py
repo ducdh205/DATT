@@ -8,6 +8,7 @@ from app.ingest.models import Chunk
 
 DENSE = "dense"
 SPARSE = "bm25"
+UPSERT_BATCH = 256
 
 
 def ensure_collection(client: QdrantClient, name: str, dense_dim: int) -> None:
@@ -38,8 +39,8 @@ def upsert_chunks(client: QdrantClient, name: str, chunks: list[Chunk], dense: l
         )
         for c, d, s in zip(chunks, dense, sparse)
     ]
-    for start in range(0, len(points), 256):
-        client.upsert(name, points[start : start + 256], wait=True)
+    for start in range(0, len(points), UPSERT_BATCH):
+        client.upsert(name, points[start : start + UPSERT_BATCH], wait=True)
     return len(points)
 
 

@@ -44,6 +44,9 @@ FAMILY = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Huỳnh", "Phan", "V
 MIDDLE = ["Văn", "Thị", "Minh", "Ngọc", "Thanh", "Quốc", "Gia", "Hải", "Thu", "Đức", "Bảo", "Khánh"]
 GIVEN = ["An", "Bình", "Châu", "Dũng", "Giang", "Hà", "Hùng", "Lan", "Linh", "Long", "Mai", "Nam", "Nga", "Phúc", "Quân", "Sơn", "Tâm", "Thảo", "Trang", "Tuấn", "Vy", "Yến"]
 
+REVIEWS_PER_CALL = 12  # keep each LLM call small
+POLICIES_PER_CALL = 5
+
 BOOKING_NOTES = [None, None, None, "Nhận phòng muộn khoảng 21h", "Có trẻ nhỏ đi cùng", "Cần thêm một chăn", "Kỷ niệm ngày cưới", "Đi xe máy, cần chỗ để xe"]
 
 
@@ -183,7 +186,6 @@ def make_homestays_and_rooms(cfg: GenConfig, rng: random.Random, llm: CachedLLM,
     # 3) assemble records
     homestays: list[HomestayRec] = []
     rooms: list[RoomRec] = []
-    styles: dict[int, str] = {}
     for p, text, rts in zip(plans, texts, room_texts):
         homestays.append(
             HomestayRec(
@@ -192,7 +194,6 @@ def make_homestays_and_rooms(cfg: GenConfig, rng: random.Random, llm: CachedLLM,
                 cancellation_policy=p["policy"], check_in_time=p["check_in"], check_out_time=p["check_out"], lat=p["lat"], lng=p["lng"],
             )
         )
-        styles[p["hid"]] = p["style"]
         seen: set[str] = set()
         for i, spec in enumerate(p["specs"]):
             rt = _pick(rts.rooms, i)
@@ -201,7 +202,7 @@ def make_homestays_and_rooms(cfg: GenConfig, rng: random.Random, llm: CachedLLM,
                 name = f"{name} {i + 1}"
             seen.add(name)
             rooms.append(RoomRec(id=len(rooms) + 1, homestay_id=p["hid"], name=name, description=rt.description.strip(), **spec))
-    return homestays, rooms, styles
+    return homestays, rooms
 
 
 # ------------------------------------------------------------------ bookings / reviews
@@ -255,8 +256,8 @@ def make_reviews(cfg: GenConfig, rng: random.Random, llm: CachedLLM, homestays: 
     jobs = []
     for h in homestays:
         items = chosen.get(h.id, [])
-        for start in range(0, len(items), 12):  # keep each LLM call small
-            chunk = items[start : start + 12]
+        for start in range(0, len(items), REVIEWS_PER_CALL):
+            chunk = items[start : start + REVIEWS_PER_CALL]
             chunks.append(chunk)
             jobs.append((P.reviews_prompt(h.name, h.province, [r for _, r in chunk]), P.ReviewTexts))
     reviews: list[ReviewRec] = []
@@ -301,7 +302,7 @@ def _prefetch_knowledge(cfg: GenConfig, llm: CachedLLM) -> None:
             for b, n in enumerate(_first_round_sizes(cfg.guides_per_province, cfg.batch_size))
         ]
     topics = P.POLICY_TOPICS[: cfg.policies]
-    jobs += [(P.policy_prompt(topics[s : s + 5]), P.ArticleBatch) for s in range(0, len(topics), 5)]
+    jobs += [(P.policy_prompt(topics[s : s + POLICIES_PER_CALL]), P.ArticleBatch) for s in range(0, len(topics), POLICIES_PER_CALL)]
     llm.generate_many(jobs, cfg.workers)
 
 
@@ -327,8 +328,8 @@ def make_knowledge_docs(cfg: GenConfig, llm: CachedLLM) -> list[KnowledgeDocRec]
             add(g.title, "local_guide", f"# {g.title.strip()}\n\n{g.content.strip()}", "datagen:local_guide", province)
 
     topics = P.POLICY_TOPICS[: cfg.policies]
-    for start in range(0, len(topics), 5):
-        batch = topics[start : start + 5]
+    for start in range(0, len(topics), POLICIES_PER_CALL):
+        batch = topics[start : start + POLICIES_PER_CALL]
         articles = llm.generate(P.policy_prompt(batch), P.ArticleBatch).items
         for i, topic in enumerate(batch):
             a = _pick(articles, i)
@@ -351,7 +352,7 @@ def generate_all(config: GenConfig, llm: CachedLLM, out_dir: Path, seed: int = 4
     users = make_users(config, rng)
     hosts = [u for u in users if u.role == "host"]
     guests = [u for u in users if u.role == "guest"]
-    homestays, rooms, _ = make_homestays_and_rooms(config, rng, llm, hosts)
+    homestays, rooms = make_homestays_and_rooms(config, rng, llm, hosts)
     bookings = make_bookings(config, rng, rooms, guests)
     reviews = make_reviews(config, rng, llm, homestays, rooms, bookings)
     knowledge = make_knowledge_docs(config, llm)

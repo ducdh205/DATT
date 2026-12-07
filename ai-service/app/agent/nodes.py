@@ -38,6 +38,7 @@ MAX_TOOL_ROUNDS = 6
 RETRIEVE_K = 20
 RERANK_TOP_N = 5
 HISTORY_TURNS = 6
+SHORT_HISTORY_TURNS = 3  # chitchat / RAG answer prompts, which bind no tools
 MEMORY_WINDOW = 4
 
 OUT_OF_SCOPE_REPLY = (
@@ -123,6 +124,14 @@ def _question(state: AgentState) -> str:
     return str(msgs[last_human_index(msgs)].content)
 
 
+def _rewritten_query(state: AgentState) -> str:
+    return as_model(state["rewritten"], RewrittenQuery).query
+
+
+def _flags(state: AgentState, *new: str) -> list[str]:
+    return [*(state.get("flags") or []), *new]
+
+
 def today_vn() -> str:
     now = datetime.now(TZ)
     weekdays = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"]
@@ -174,7 +183,7 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
         return {"intent": decision.intent}
 
     async def chitchat(state: AgentState) -> dict:
-        reply = await deps.main_llm.ainvoke([SystemMessage(CHITCHAT_SYSTEM), *_dialogue(recent_turns(state["messages"], 3))])
+        reply = await deps.main_llm.ainvoke([SystemMessage(CHITCHAT_SYSTEM), *_dialogue(recent_turns(state["messages"], SHORT_HISTORY_TURNS))])
         return {"messages": [_keep_id(reply)]}
 
     async def out_of_scope(state: AgentState) -> dict:
@@ -196,38 +205,39 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
         if deps.cache is None:
             return {}
         try:
-            hit = await deps.cache.get(as_model(state["rewritten"], RewrittenQuery).query)
+            hit = await deps.cache.get(_rewritten_query(state))
         except Exception as e:  # noqa: BLE001 — a cache outage only costs a retrieval
             log.warning("answer cache get failed: %s", e)
             return {}
         if hit is None:
             return {}
-        return {"messages": [AIMessage(hit.answer)], "sources": hit.sources, "flags": [*(state.get("flags") or []), "cached"]}
+        return {"messages": [AIMessage(hit.answer)], "sources": hit.sources, "flags": _flags(state, "cached")}
 
     async def answer(state: AgentState) -> dict:
         msgs = state["messages"]
-        history = _dialogue(recent_turns(msgs[: last_human_index(msgs)], 3))
+        history = _dialogue(recent_turns(msgs[: last_human_index(msgs)], SHORT_HISTORY_TURNS))
         chunks = as_models(state.get("retrieved"), RetrievedChunk)
         msg = await asyncio.to_thread(generate_answer, deps.main_llm, _question(state), chunks, history)
         reply, sources = _keep_id(msg), sources_from(chunks)
         if deps.cache is not None and sources and reply.content:
             try:
-                await deps.cache.put(as_model(state["rewritten"], RewrittenQuery).query, CachedAnswer(answer=reply.content, sources=sources))
+                await deps.cache.put(_rewritten_query(state), CachedAnswer(answer=reply.content, sources=sources))
             except Exception as e:  # noqa: BLE001
                 log.warning("answer cache put failed: %s", e)
         return {"messages": [reply], "sources": sources}
 
     async def agent(state: AgentState, config: RunnableConfig, *, store: BaseStore) -> dict:
         c = configurable(config)
+        rounds = state.get("tool_rounds", 0)
         profile = state.get("profile") or {}
-        if c.get("user_id") is not None and state.get("tool_rounds", 0) == 0:  # once per turn, at its start
+        if c.get("user_id") is not None and rounds == 0:  # once per turn, at its start
             profile = (await load_profile(store, c["user_id"])).model_dump()
         system = AGENT_SYSTEM.format(
             canary=SYS_CANARY, today=today_vn(), role=ROLE_LABELS.get(c.get("role"), "khách"), profile=profile_text(profile)
         )
         llm = deps.main_llm.bind_tools(tools_for(deps, config))
         reply = clean_tool_calls(await llm.ainvoke([SystemMessage(system), *recent_turns(state["messages"])]))
-        if getattr(reply, "tool_calls", None) and state.get("tool_rounds", 0) >= MAX_TOOL_ROUNDS:
+        if getattr(reply, "tool_calls", None) and rounds >= MAX_TOOL_ROUNDS:
             # never store an AIMessage with unanswered tool calls: the next turn's LLM call would reject it
             return {"messages": [AIMessage(LIMIT_REPLY)], "profile": profile}
         return {"messages": [reply], "profile": profile}
@@ -260,7 +270,7 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
         evidence = [str(m.content) for m in turn if isinstance(m, ToolMessage)]
         evidence += [c.text for c in as_models(state.get("retrieved"), RetrievedChunk)]
         checked = check_output(str(last.content), evidence)
-        update: dict[str, Any] = {"flags": [*(state.get("flags") or []), *checked.flags]}
+        update: dict[str, Any] = {"flags": _flags(state, *checked.flags)}
         if checked.text != last.content:
             update["messages"] = [AIMessage(content=checked.text, id=last.id)]
         return update

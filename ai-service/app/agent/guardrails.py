@@ -81,11 +81,11 @@ def check_input(text: str) -> InputCheck:
     return InputCheck(allowed=True, category="ok", sanitized=sanitized)
 
 
-def _amount(match: str) -> str:
-    m = match.lower().replace(" ", "")
-    if m.endswith("k"):
-        return str(int(m[:-1]) * 1000)
-    return re.sub(r"\D", "", m)
+def _amount(compact: str) -> str:
+    """Digits of a lowercased, space-free money match: '500k' → '500000', '1.200.000đ' → '1200000'."""
+    if compact.endswith("k"):
+        return str(int(compact[:-1]) * 1000)
+    return re.sub(r"\D", "", compact)
 
 
 def check_output(answer: str, evidence: list[str]) -> OutputCheck:
@@ -98,9 +98,8 @@ def check_output(answer: str, evidence: list[str]) -> OutputCheck:
         flags.append("token_leak")
     haystack = _THOUSANDS_SEP.sub("", "\n".join(evidence))
     for m in _MONEY.finditer(text):
-        amount = _amount(m.group(0))
-        raw_k = m.group(0).lower().replace(" ", "")
-        if not re.search(rf"(?<!\d){amount}(?!\d)", haystack) and raw_k not in haystack.lower():
+        compact = m.group(0).lower().replace(" ", "")
+        if not re.search(rf"(?<!\d){_amount(compact)}(?!\d)", haystack) and compact not in haystack.lower():
             flags.append("unverified_price")
             text = f"{text.rstrip()}\n\n{UNVERIFIED_PRICE_NOTE}"
             break
