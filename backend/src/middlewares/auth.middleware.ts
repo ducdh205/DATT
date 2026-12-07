@@ -9,7 +9,6 @@ import { forbidden, HttpError } from '../utils/http-error';
 import { verifyToken } from '../utils/jwt';
 
 declare global {
-  // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Express {
     interface Request {
       user?: AuthUser;

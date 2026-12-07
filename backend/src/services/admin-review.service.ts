@@ -16,7 +16,7 @@ const include = {
 type Row = Prisma.ReviewGetPayload<{ include: typeof include }>;
 
 function serialize(r: Row) {
-  const { booking, bookingId: _bookingId, ...rest } = r; // eslint-disable-line @typescript-eslint/no-unused-vars
+  const { booking, bookingId: _bookingId, ...rest } = r;
   const { homestay, ...room } = booking.room;
   return { ...rest, guest: booking.guest, homestay, room };
 }

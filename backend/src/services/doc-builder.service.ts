@@ -137,6 +137,11 @@ async function loadHomestays(ids?: number[]): Promise<HomestayForDocs[]> {
   return homestays.map((h) => ({ ...h, reviews: reviewsByHomestay.get(h.id) ?? [] }));
 }
 
+const toSourceDocs = (homestays: HomestayForDocs[], kbs: KnowledgeDoc[]): SourceDoc[] => [
+  ...homestays.flatMap(buildHomestayDocs),
+  ...kbs.map(buildKnowledgeDoc),
+];
+
 const DOC_ID = /^(?:homestay:(\d+):(?:overview|rules|policy|reviews)|room:(\d+)|kb:(\d+))$/;
 
 /**
@@ -149,31 +154,34 @@ export async function fetchSourceDocs(opts: { homestayId?: number; docIds?: stri
   if (opts.homestayId != null) {
     return (await loadHomestays([opts.homestayId])).flatMap(buildHomestayDocs);
   }
-  if (opts.docIds) {
-    const wanted = new Set(opts.docIds);
-    const homestayIds = new Set<number>();
-    const roomIds: number[] = [];
-    const kbIds: number[] = [];
-    for (const id of wanted) {
-      const m = DOC_ID.exec(id);
-      if (!m) continue;
-      if (m[1]) homestayIds.add(Number(m[1]));
-      if (m[2]) roomIds.push(Number(m[2]));
-      if (m[3]) kbIds.push(Number(m[3]));
-    }
-    if (roomIds.length) {
-      const rooms = await prisma.room.findMany({ where: { id: { in: roomIds } }, select: { homestayId: true } });
-      rooms.forEach((r) => homestayIds.add(r.homestayId));
-    }
-    const [homestays, kbs] = await Promise.all([
-      homestayIds.size ? loadHomestays([...homestayIds]) : Promise.resolve([]),
-      kbIds.length ? prisma.knowledgeDoc.findMany({ where: { id: { in: kbIds } } }) : Promise.resolve([]),
-    ]);
-    return [...homestays.flatMap(buildHomestayDocs), ...kbs.map(buildKnowledgeDoc)].filter((d) => wanted.has(d.docId));
-  }
+  if (opts.docIds) return docsByIds(opts.docIds);
   const [homestays, kbs] = await Promise.all([
     loadHomestays(),
     prisma.knowledgeDoc.findMany({ orderBy: { id: 'asc' } }),
   ]);
-  return [...homestays.flatMap(buildHomestayDocs), ...kbs.map(buildKnowledgeDoc)];
+  return toSourceDocs(homestays, kbs);
+}
+
+/** Build every homestay/knowledge doc the ids point at (a room id pulls in its homestay), keep only the wanted ones. */
+async function docsByIds(docIds: string[]): Promise<SourceDoc[]> {
+  const wanted = new Set(docIds);
+  const homestayIds = new Set<number>();
+  const roomIds: number[] = [];
+  const kbIds: number[] = [];
+  for (const id of wanted) {
+    const m = DOC_ID.exec(id);
+    if (!m) continue;
+    if (m[1]) homestayIds.add(Number(m[1]));
+    if (m[2]) roomIds.push(Number(m[2]));
+    if (m[3]) kbIds.push(Number(m[3]));
+  }
+  if (roomIds.length) {
+    const rooms = await prisma.room.findMany({ where: { id: { in: roomIds } }, select: { homestayId: true } });
+    rooms.forEach((r) => homestayIds.add(r.homestayId));
+  }
+  const [homestays, kbs] = await Promise.all([
+    homestayIds.size ? loadHomestays([...homestayIds]) : Promise.resolve([]),
+    kbIds.length ? prisma.knowledgeDoc.findMany({ where: { id: { in: kbIds } } }) : Promise.resolve([]),
+  ]);
+  return toSourceDocs(homestays, kbs).filter((d) => wanted.has(d.docId));
 }

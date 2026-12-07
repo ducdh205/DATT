@@ -22,6 +22,9 @@ export const ACTIVE_STATUSES: BookingStatus[] = ['pending', 'confirmed'];
 /** Statuses that hold the room: they block overlapping bookings and room/homestay deletion. */
 export const BLOCKING_STATUSES: BookingStatus[] = ['pending', 'confirmed', 'checked_in'];
 
+/** Statuses whose price counts as revenue (host and admin stats). */
+export const EARNING_STATUSES: BookingStatus[] = ['confirmed', 'checked_in', 'completed'];
+
 /** API shape of a booking: DATE columns as 'YYYY-MM-DD'. */
 export function serializeBooking(b: BookingWithRoom) {
   const { images, ...room } = b.room;

@@ -5,11 +5,10 @@ import { pageArgs, pageMeta } from '../utils/pagination';
 import type { CreateChatLogInput, ListChatLogsQuery } from '../validators/internal.validator';
 
 export async function createChatLog(input: CreateChatLogInput) {
-  const log = await prisma.chatLog.create({
+  return prisma.chatLog.create({
     data: { ...input, toolsCalled: input.toolsCalled as Prisma.InputJsonValue },
     select: { id: true },
   });
-  return log;
 }
 
 export async function setFeedback(id: number, feedback: 1 | -1) {

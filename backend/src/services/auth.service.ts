@@ -1,10 +1,10 @@
-import { accountLocked } from '../utils/account';
 import bcrypt from 'bcryptjs';
-import { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { type PublicUser, toPublicUser } from '../models/user.model';
+import { accountLocked } from '../utils/account';
 import { HttpError } from '../utils/http-error';
 import { signToken } from '../utils/jwt';
+import { isUniqueViolation } from '../utils/prisma-error';
 import type { LoginInput, RegisterInput } from '../validators/auth.validator';
 
 const emailTaken = () => new HttpError(409, 'EMAIL_TAKEN', 'Email đã được sử dụng');
@@ -25,7 +25,7 @@ export async function register(input: RegisterInput) {
     return { user: toPublicUser(user), token: signToken(user) };
   } catch (e) {
     // Two concurrent registrations with the same email: the unique index decides.
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw emailTaken();
+    if (isUniqueViolation(e)) throw emailTaken();
     throw e;
   }
 }

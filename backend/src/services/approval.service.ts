@@ -1,5 +1,6 @@
-import type { Prisma } from '@prisma/client';
+import type { ApprovalRequest, Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
+import { ACTIVE_STATUSES } from '../models/booking.model';
 import type { LateCancellationPayload } from '../models/approval.model';
 import type { AuthUser } from '../models/user.model';
 import { forbidden, HttpError, notFound } from '../utils/http-error';
@@ -23,10 +24,9 @@ export async function listApprovals(user: AuthUser, q: ListApprovalsQuery) {
     prisma.approvalRequest.count({ where }),
   ]);
   // late_cancellation payloads reference a booking: attach its code and dates for display
-  const bookingIds = items
-    .filter((a) => a.type === 'late_cancellation')
-    .map((a) => (a.payload as LateCancellationPayload).bookingId)
-    .filter((id): id is number => typeof id === 'number');
+  const bookingIdOf = (a: ApprovalRequest) =>
+    a.type === 'late_cancellation' ? (a.payload as LateCancellationPayload).bookingId : undefined;
+  const bookingIds = items.map(bookingIdOf).filter((id): id is number => typeof id === 'number');
   const bookings = bookingIds.length
     ? await prisma.booking.findMany({
         where: { id: { in: bookingIds } },
@@ -34,10 +34,10 @@ export async function listApprovals(user: AuthUser, q: ListApprovalsQuery) {
       })
     : [];
   const byId = new Map(bookings.map((b) => [b.id, b]));
-  const data = items.map((a) => ({
-    ...a,
-    booking: a.type === 'late_cancellation' ? (byId.get((a.payload as LateCancellationPayload).bookingId) ?? null) : null,
-  }));
+  const data = items.map((a) => {
+    const bookingId = bookingIdOf(a);
+    return { ...a, booking: bookingId === undefined ? null : (byId.get(bookingId) ?? null) };
+  });
   return { data, meta: pageMeta(q, total) };
 }
 
@@ -56,6 +56,7 @@ async function loadForDecision(user: AuthUser, id: number) {
 
 async function decide(user: AuthUser, id: number, to: 'approved' | 'rejected', reason: string | undefined, notifier: Notifier) {
   const ar = await loadForDecision(user, id);
+  const publishedHomestayId = to === 'approved' && ar.type === 'homestay_publish' ? ar.homestayId : null;
   const decided = await prisma.$transaction(async (tx) => {
     // conditional update: two deciders racing → exactly one wins
     const { count } = await tx.approvalRequest.updateMany({
@@ -67,7 +68,7 @@ async function decide(user: AuthUser, id: number, to: 'approved' | 'rejected', r
     if (to === 'approved' && ar.type === 'late_cancellation') {
       const p = ar.payload as LateCancellationPayload;
       const cancelled = await tx.booking.updateMany({
-        where: { id: p.bookingId, status: { in: ['pending', 'confirmed'] } },
+        where: { id: p.bookingId, status: { in: ACTIVE_STATUSES } },
         data: { status: 'cancelled', statusReason: p.reason ?? 'Hủy muộn đã được duyệt' },
       });
       // e.g. the guest has checked in meanwhile: nothing to cancel, keep the request pending (the host can reject it)
@@ -76,12 +77,12 @@ async function decide(user: AuthUser, id: number, to: 'approved' | 'rejected', r
         throw new HttpError(409, 'INVALID_STATUS', `Không thể hủy: đơn đang ở trạng thái ${b?.status ?? 'không tồn tại'}`);
       }
     }
-    if (to === 'approved' && ar.type === 'homestay_publish' && ar.homestayId) {
-      await tx.homestay.update({ where: { id: ar.homestayId }, data: { status: 'published' } });
+    if (publishedHomestayId) {
+      await tx.homestay.update({ where: { id: publishedHomestayId }, data: { status: 'published' } });
     }
     return tx.approvalRequest.findUniqueOrThrow({ where: { id } });
   });
-  if (to === 'approved' && ar.type === 'homestay_publish' && ar.homestayId) notifier.syncHomestay(ar.homestayId);
+  if (publishedHomestayId) notifier.syncHomestay(publishedHomestayId);
   return decided;
 }
 

@@ -1,4 +1,5 @@
 import { prisma } from '../config/prisma';
+import { EARNING_STATUSES } from '../models/booking.model';
 import { DAY_MS, dateOnly, toDateString, todayVN } from '../utils/dates';
 import { PUBLIC_HOMESTAY_WHERE } from '../utils/visibility';
 
@@ -6,7 +7,6 @@ const VN_OFFSET_MS = 7 * 3_600_000; // Asia/Ho_Chi_Minh has no DST
 /** The instant a Vietnam calendar day starts. */
 const vnDayStart = (date: string) => new Date(dateOnly(date).getTime() - VN_OFFSET_MS);
 
-const EARNING = ['confirmed', 'checked_in', 'completed'] as const;
 const CHART_DAYS = 30;
 
 function monthBounds(today: string) {
@@ -29,7 +29,7 @@ export async function adminStats(now: Date = new Date()) {
     prisma.booking.count({ where: { createdAt: { gte: vnDayStart(first), lt: vnDayStart(next) } } }),
     prisma.booking.aggregate({
       _sum: { totalPrice: true },
-      where: { status: { in: [...EARNING] }, checkIn: { gte: dateOnly(first), lt: dateOnly(next) } },
+      where: { status: { in: EARNING_STATUSES }, checkIn: { gte: dateOnly(first), lt: dateOnly(next) } },
     }),
     prisma.booking.findMany({ where: { createdAt: { gte: vnDayStart(days[0]) } }, select: { createdAt: true } }),
     prisma.approvalRequest.count({ where: { status: 'pending' } }),

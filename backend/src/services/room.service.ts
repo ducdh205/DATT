@@ -22,10 +22,11 @@ async function amenityIds(tx: Prisma.TransactionClient, codes: string[]): Promis
   return rows.map((r) => r.id);
 }
 
-/** Room that is not soft-deleted, with its homestay (for ownership checks). 404 otherwise. */
-async function findLiveRoom(id: number) {
+/** Room that is not soft-deleted, with its homestay, that `user` manages. 404 if missing, 403 if not theirs. */
+export async function findManagedRoom(user: AuthUser, id: number) {
   const room = await prisma.room.findFirst({ where: { id, deletedAt: null }, include: { homestay: true } });
   if (!room) throw notFound('Không tìm thấy phòng');
+  assertCanManage(user, room.homestay);
   return room;
 }
 
@@ -44,8 +45,7 @@ export async function createRoom(user: AuthUser, homestayId: number, input: Crea
 }
 
 export async function updateRoom(user: AuthUser, id: number, input: UpdateRoomInput, notifier: Notifier) {
-  const existing = await findLiveRoom(id);
-  assertCanManage(user, existing.homestay);
+  const existing = await findManagedRoom(user, id);
   const { amenityCodes, ...data } = input;
   const room = await prisma.$transaction(async (tx) => {
     if (amenityCodes) {
@@ -60,8 +60,7 @@ export async function updateRoom(user: AuthUser, id: number, input: UpdateRoomIn
 }
 
 export async function deleteRoom(user: AuthUser, id: number, notifier: Notifier) {
-  const existing = await findLiveRoom(id);
-  assertCanManage(user, existing.homestay);
+  const existing = await findManagedRoom(user, id);
   await assertNoFutureBookings({ roomId: id }, 'ROOM_HAS_FUTURE_BOOKINGS', 'Phòng');
   await prisma.room.update({ where: { id }, data: { deletedAt: new Date() } });
   notifier.syncHomestay(existing.homestayId);

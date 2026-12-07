@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
-import { bookingInclude, serializeBooking } from '../models/booking.model';
+import { ACTIVE_STATUSES, bookingInclude, serializeBooking } from '../models/booking.model';
 import type { AuthUser } from '../models/user.model';
 import { dateOnly, todayVN } from '../utils/dates';
 import { notFound } from '../utils/http-error';
@@ -19,7 +19,6 @@ const include = {
   },
 } satisfies Prisma.BookingInclude;
 
-const CANCELLABLE = ['pending', 'confirmed'] as const;
 export const ADMIN_CANCEL_PREFIX = 'Admin hủy: ';
 export const ADMIN_CANCELLED_DECISION = 'Đơn đã được admin hủy';
 
@@ -30,7 +29,7 @@ export async function listBookings(q: ListAdminBookingsQuery) {
   if (q.from || q.to) and.push({ checkIn: { ...(q.from ? { gte: dateOnly(q.from) } : {}), ...(q.to ? { lte: dateOnly(q.to) } : {}) } });
   if (q.lockedHost === 'true') {
     and.push({
-      status: { in: [...CANCELLABLE] },
+      status: { in: ACTIVE_STATUSES },
       checkIn: { gte: dateOnly(todayVN()) },
       room: { homestay: { host: { status: 'locked' } } },
     });
@@ -56,7 +55,7 @@ export async function getBooking(id: number) {
 export async function adminCancelBooking(admin: AuthUser, id: number, reason: string) {
   return prisma.$transaction(async (tx) => {
     const { count } = await tx.booking.updateMany({
-      where: { id, status: { in: [...CANCELLABLE] } },
+      where: { id, status: { in: ACTIVE_STATUSES } },
       data: { status: 'cancelled', statusReason: `${ADMIN_CANCEL_PREFIX}${reason}` },
     });
     if (count === 0) {

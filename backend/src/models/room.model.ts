@@ -9,8 +9,7 @@ export type RoomWithRelations = Prisma.RoomGetPayload<{ include: typeof roomIncl
 
 /** API shape of a room: amenity codes (sorted) instead of join rows, no deletedAt. */
 export function serializeRoom(room: RoomWithRelations) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { amenities, images, deletedAt, ...rest } = room;
+  const { amenities, images, deletedAt: _deletedAt, ...rest } = room;
   return {
     ...rest,
     amenities: amenities.map((ra) => ra.amenity.code).sort(),

@@ -7,7 +7,6 @@ export type PublicUser = Omit<User, 'passwordHash'>;
 export type AuthUser = { id: number; role: Role };
 
 export function toPublicUser(u: User): PublicUser {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { passwordHash, ...rest } = u;
+  const { passwordHash: _passwordHash, ...rest } = u;
   return rest;
 }

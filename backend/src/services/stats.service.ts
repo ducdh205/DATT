@@ -1,11 +1,9 @@
-import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
+import { EARNING_STATUSES } from '../models/booking.model';
 import type { AuthUser } from '../models/user.model';
 import { DAY_MS, dateOnly, toDateString } from '../utils/dates';
 import { managedHomestaysWhere } from '../utils/ownership';
 import type { HostStatsQuery } from '../validators/review.validator';
-
-const EARNING: Prisma.BookingWhereInput['status'] = { in: ['confirmed', 'checked_in', 'completed'] };
 
 /**
  * Host dashboard numbers for [from, to] (inclusive calendar days), over confirmed, checked_in and completed bookings:
@@ -21,7 +19,7 @@ export async function hostStats(user: AuthUser, q: HostStatsQuery) {
   const [rooms, overlapping] = await Promise.all([
     prisma.room.count({ where: { deletedAt: null, homestay } }),
     prisma.booking.findMany({
-      where: { status: EARNING, room: { homestay }, checkIn: { lt: end }, checkOut: { gt: from } },
+      where: { status: { in: EARNING_STATUSES }, room: { homestay }, checkIn: { lt: end }, checkOut: { gt: from } },
       select: { checkIn: true, checkOut: true, totalPrice: true },
       orderBy: { checkIn: 'asc' },
     }),

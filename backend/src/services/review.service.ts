@@ -1,8 +1,9 @@
-import { Prisma } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import type { AuthUser } from '../models/user.model';
 import { HttpError, notFound } from '../utils/http-error';
 import { pageArgs, pageMeta } from '../utils/pagination';
+import { isUniqueViolation } from '../utils/prisma-error';
 import { shortName } from '../utils/short-name';
 import { VISIBLE_REVIEW_WHERE } from '../utils/visibility';
 import type { Notifier } from './notifier.service';
@@ -57,7 +58,7 @@ export async function createReview(user: AuthUser, input: CreateReviewInput, not
     notifier.syncHomestay(booking.room.homestayId);
     return review;
   } catch (e) {
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+    if (isUniqueViolation(e)) {
       throw new HttpError(409, 'REVIEW_EXISTS', 'Đơn này đã được đánh giá');
     }
     throw e;

@@ -6,7 +6,7 @@ import { prisma } from '../config/prisma';
 import type { AuthUser } from '../models/user.model';
 import { HttpError, notFound } from '../utils/http-error';
 import { sniffImageType } from '../utils/image-type';
-import { assertCanManage } from '../utils/ownership';
+import { findManagedRoom } from './room.service';
 
 export const MAX_IMAGES_PER_ROOM = 20;
 export const UPLOAD_PREFIX = '/uploads/';
@@ -18,16 +18,9 @@ const listImages = (roomId: number) =>
     select: { id: true, url: true, sortOrder: true },
   });
 
-async function managedRoom(user: AuthUser, roomId: number) {
-  const room = await prisma.room.findFirst({ where: { id: roomId, deletedAt: null }, include: { homestay: true } });
-  if (!room) throw notFound('Không tìm thấy phòng');
-  assertCanManage(user, room.homestay);
-  return room;
-}
-
 /** Validate every file first, then write them to <uploadDir>/rooms/<roomId>/ and append them after current photos. */
 export async function addRoomImages(user: AuthUser, roomId: number, files: { buffer: Buffer }[]) {
-  await managedRoom(user, roomId);
+  await findManagedRoom(user, roomId);
   if (files.length === 0) throw new HttpError(400, 'NO_FILES', 'Chưa chọn ảnh nào');
   const typed = files.map((f) => ({ buffer: f.buffer, ext: sniffImageType(f.buffer) }));
   if (typed.some((f) => !f.ext)) throw new HttpError(400, 'INVALID_IMAGE', 'Chỉ nhận ảnh JPG, PNG hoặc WebP');
@@ -50,7 +43,7 @@ export async function addRoomImages(user: AuthUser, roomId: number, files: { buf
 
 /** Remove one photo; an uploaded file is deleted from disk too (errors there are logged, not fatal). */
 export async function deleteRoomImage(user: AuthUser, roomId: number, imageId: number) {
-  await managedRoom(user, roomId);
+  await findManagedRoom(user, roomId);
   const img = await prisma.roomImage.findFirst({ where: { id: imageId, roomId } });
   if (!img) throw notFound('Không tìm thấy ảnh');
   await prisma.roomImage.delete({ where: { id: imageId } });
@@ -65,7 +58,7 @@ export async function deleteRoomImage(user: AuthUser, roomId: number, imageId: n
 
 /** New order of all of the room's photos; the first one is the cover. */
 export async function reorderRoomImages(user: AuthUser, roomId: number, imageIds: number[]) {
-  await managedRoom(user, roomId);
+  await findManagedRoom(user, roomId);
   const current = await listImages(roomId);
   const want = new Set(imageIds);
   const valid =

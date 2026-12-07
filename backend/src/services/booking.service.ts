@@ -9,6 +9,7 @@ import { HttpError, notFound } from '../utils/http-error';
 import { canManage, managedHomestaysWhere } from '../utils/ownership';
 import { overlapWhere } from '../utils/overlap';
 import { pageArgs, pageMeta } from '../utils/pagination';
+import { isUniqueViolation } from '../utils/prisma-error';
 import { assertValidStay, calcTotalPrice } from '../utils/pricing';
 import { HOST_STATUS_SELECT, isPublicHomestay } from '../utils/visibility';
 import type { CreateBookingInput, ListBookingsQuery, UpdateBookingInput } from '../validators/booking.validator';
@@ -26,19 +27,20 @@ function newCode(): string {
   return s;
 }
 
+const LOCKED_TX_OPTIONS = { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 10_000 };
+
 /**
  * Serialise writers per room: lock the room row, then check overlaps under READ COMMITTED
  * so the check sees bookings committed by the transaction that held the lock before us.
  */
 async function withRoomLock<T>(roomId: number, fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
-  return prisma.$transaction(
-    async (tx) => {
-      await tx.$queryRaw`SELECT id FROM rooms WHERE id = ${roomId} FOR UPDATE`;
-      return fn(tx);
-    },
-    { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 10_000 },
-  );
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM rooms WHERE id = ${roomId} FOR UPDATE`;
+    return fn(tx);
+  }, LOCKED_TX_OPTIONS);
 }
+
+const statusFilter = (q: ListBookingsQuery) => (q.status ? { status: q.status } : {});
 
 export async function createBooking(user: AuthUser, input: CreateBookingInput) {
   assertValidStay(input.checkIn, input.checkOut, todayVN());
@@ -71,7 +73,7 @@ export async function createBooking(user: AuthUser, input: CreateBookingInput) {
       return serializeBooking(booking);
     } catch (e) {
       // booking code collision (36^6 space): retry with a fresh code
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002' && attempt < 4) continue;
+      if (isUniqueViolation(e) && attempt < 4) continue;
       throw e;
     }
   }
@@ -94,7 +96,7 @@ export async function getBooking(user: AuthUser, idOrCode: string) {
 }
 
 async function list(where: Prisma.BookingWhereInput, q: ListBookingsQuery) {
-  const full = { ...where, ...(q.status ? { status: q.status } : {}) };
+  const full = { ...where, ...statusFilter(q) };
   const [items, total] = await Promise.all([
     prisma.booking.findMany({ where: full, include: bookingInclude, orderBy: { checkIn: 'desc' }, ...pageArgs(q) }),
     prisma.booking.count({ where: full }),
@@ -106,7 +108,7 @@ export const listMine = (user: AuthUser, q: ListBookingsQuery) => list({ guestId
 
 /** Host view: like `list`, plus the guest's name and phone for check-in. */
 export async function listForHost(user: AuthUser, q: ListBookingsQuery) {
-  const where = { room: { homestay: managedHomestaysWhere(user) }, ...(q.status ? { status: q.status } : {}) };
+  const where = { room: { homestay: managedHomestaysWhere(user) }, ...statusFilter(q) };
   const include = { ...bookingInclude, guest: { select: { id: true, name: true, phone: true } } } satisfies Prisma.BookingInclude;
   const [items, total] = await Promise.all([
     prisma.booking.findMany({ where, include, orderBy: { checkIn: 'desc' }, ...pageArgs(q) }),
@@ -153,19 +155,6 @@ export async function updateBooking(user: AuthUser, id: number, input: UpdateBoo
   return serializeBooking(updated);
 }
 
-/** Host of the booking's homestay (or admin) moves a pending booking to `to`. */
-async function decide(user: AuthUser, id: number, to: 'confirmed' | 'rejected', reason?: string) {
-  const b = await prisma.booking.findUnique({ where: { id }, include: bookingInclude });
-  if (!b || !canManage(user, b.room.homestay)) throw bookingNotFound();
-  // conditional update: a concurrent cancel/confirm cannot be overwritten
-  const { count } = await prisma.booking.updateMany({
-    where: { id, status: 'pending' },
-    data: { status: to, ...(reason ? { statusReason: reason } : {}) },
-  });
-  if (count === 0) throw invalidStatus((await prisma.booking.findUniqueOrThrow({ where: { id } })).status);
-  return serializeBooking(await prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude }));
-}
-
 const tooEarly = (message: string) => new HttpError(409, 'TOO_EARLY', message);
 export const NO_SHOW_REASON = 'Khách không đến';
 
@@ -206,6 +195,12 @@ export async function markNoShow(user: AuthUser, id: number, now: Date = new Dat
   if (b.status !== 'confirmed') throw invalidStatus(b.status);
   if (todayVN(now) < toDateString(b.checkIn)) throw tooEarly('Chưa đến ngày nhận phòng');
   return transition(id, 'confirmed', { status: 'cancelled', statusReason: NO_SHOW_REASON });
+}
+
+/** Host of the booking's homestay (or admin) moves a pending booking to `to`. */
+async function decide(user: AuthUser, id: number, to: 'confirmed' | 'rejected', reason?: string) {
+  await managedBooking(user, id);
+  return transition(id, 'pending', { status: to, ...(reason ? { statusReason: reason } : {}) });
 }
 
 export const confirmBooking = (user: AuthUser, id: number) => decide(user, id, 'confirmed');
@@ -265,6 +260,6 @@ export async function cancelBooking(
       });
       return { status: 'pending_approval' as const, approvalRequest };
     },
-    { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 10_000 },
+    LOCKED_TX_OPTIONS,
   );
 }
