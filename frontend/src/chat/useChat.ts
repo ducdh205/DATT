@@ -5,10 +5,10 @@ import { fetchThread, resumeChat, sendFeedback, streamChat } from './chatApi'
 import { chatReducer, initialChatState, type ChatAction } from './chatReducer'
 import type { SSEEvent } from './sse'
 
-export const threadStorageKey = (userId?: number | null) => `chat:${userId ?? 'anon'}`
+const threadStorageKey = (userId?: number | null) => `chat:${userId ?? 'anon'}`
 
 /** SSE event → reducer action (unknown events are ignored). */
-export function eventToAction(e: SSEEvent): ChatAction | null {
+function eventToAction(e: SSEEvent): ChatAction | null {
   const d = e.data ?? {}
   switch (e.event) {
     case 'token':

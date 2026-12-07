@@ -1,9 +1,8 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useAuth } from '../../auth/AuthContext'
-import { ADMIN_PAGE_SIZE, Pager, useAdminAction } from '../../components/admin/shared'
-import { Badge, Button, Card, Input, PageAlert, PageTitle, QueryStatus, Select } from '../../components/ui'
-import { apiFetch } from '../../lib/api'
+import { AdminTable, Pager } from '../../components/admin/shared'
+import { useAdminAction, useAdminList } from '../../components/admin/useAdmin'
+import { Badge, Button, Input, PageAlert, PageTitle, Select } from '../../components/ui'
 import { askRequiredReason } from '../../lib/ask'
 import { formatDate } from '../../lib/format'
 import type { AdminUser } from '../../lib/types'
@@ -15,22 +14,8 @@ export default function AdminUsersPage() {
   const [q, setQ] = useState('')
   const [role, setRole] = useState('')
   const [status, setStatus] = useState('')
-  const [page, setPage] = useState(1)
+  const { list, page, setPage, filter } = useAdminList<AdminUser>('users', { q: q.trim(), role, status })
   const action = useAdminAction()
-
-  const params = new URLSearchParams({ page: String(page), limit: String(ADMIN_PAGE_SIZE) })
-  if (q.trim()) params.set('q', q.trim())
-  if (role) params.set('role', role)
-  if (status) params.set('status', status)
-  const users = useQuery({
-    queryKey: ['admin', 'users', params.toString()],
-    queryFn: () => apiFetch<AdminUser[]>(`/admin/users?${params}`),
-    placeholderData: keepPreviousData,
-  })
-  const filter = (set: (v: string) => void) => (v: string) => {
-    set(v)
-    setPage(1)
-  }
 
   const lock = (u: AdminUser) => {
     const reason = askRequiredReason(`Lý do khóa tài khoản ${u.email}`)
@@ -56,60 +41,43 @@ export default function AdminUsersPage() {
         </Select>
       </div>
 
-      <QueryStatus query={users} />
-      {users.data && users.data.data.length === 0 && <p className="text-muted">Không có người dùng nào phù hợp.</p>}
-      {users.data && users.data.data.length > 0 && (
-        <Card className="overflow-x-auto p-0">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-line text-muted">
-              <tr>
-                <th className="p-3 font-medium">Tên</th>
-                <th className="p-3 font-medium">Email</th>
-                <th className="p-3 font-medium">SĐT</th>
-                <th className="p-3 font-medium">Vai trò</th>
-                <th className="p-3 font-medium">Trạng thái</th>
-                <th className="p-3 font-medium">Ngày tạo</th>
-                <th className="p-3" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-mist-100">
-              {users.data.data.map((u) => (
-                <tr key={u.id}>
-                  <td className="p-3 font-medium">{u.name}</td>
-                  <td className="p-3 text-muted">{u.email}</td>
-                  <td className="p-3 text-muted">{u.phone ?? '—'}</td>
-                  <td className="p-3">{ROLE_LABELS[u.role] ?? u.role}</td>
-                  <td className="p-3">
-                    {u.status === 'locked' ? (
-                      <span title={u.lockedReason ?? ''}>
-                        <Badge tone="rose">Đã khóa</Badge>
-                      </span>
-                    ) : (
-                      <Badge tone="emerald">Hoạt động</Badge>
-                    )}
-                  </td>
-                  <td className="p-3 text-muted">{formatDate(u.createdAt)}</td>
-                  <td className="p-3 text-right">
-                    {u.status === 'locked' ? (
-                      <Button variant="secondary" disabled={action.pending} onClick={() => action.run(`/admin/users/${u.id}/unlock`)}>
-                        Mở khóa
-                      </Button>
-                    ) : (
-                      u.role !== 'admin' &&
-                      u.id !== me?.id && (
-                        <Button variant="danger" disabled={action.pending} onClick={() => lock(u)}>
-                          Khóa
-                        </Button>
-                      )
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-      )}
-      <Pager meta={users.data?.meta} page={page} onPage={setPage} />
+      <AdminTable list={list} empty="Không có người dùng nào phù hợp." headers={['Tên', 'Email', 'SĐT', 'Vai trò', 'Trạng thái', 'Ngày tạo', '']}>
+        {(users) =>
+          users.map((u) => (
+            <tr key={u.id}>
+              <td className="p-3 font-medium">{u.name}</td>
+              <td className="p-3 text-muted">{u.email}</td>
+              <td className="p-3 text-muted">{u.phone ?? '—'}</td>
+              <td className="p-3">{ROLE_LABELS[u.role] ?? u.role}</td>
+              <td className="p-3">
+                {u.status === 'locked' ? (
+                  <span title={u.lockedReason ?? ''}>
+                    <Badge tone="rose">Đã khóa</Badge>
+                  </span>
+                ) : (
+                  <Badge tone="emerald">Hoạt động</Badge>
+                )}
+              </td>
+              <td className="p-3 text-muted">{formatDate(u.createdAt)}</td>
+              <td className="p-3 text-right">
+                {u.status === 'locked' ? (
+                  <Button variant="secondary" disabled={action.pending} onClick={() => action.run(`/admin/users/${u.id}/unlock`)}>
+                    Mở khóa
+                  </Button>
+                ) : (
+                  u.role !== 'admin' &&
+                  u.id !== me?.id && (
+                    <Button variant="danger" disabled={action.pending} onClick={() => lock(u)}>
+                      Khóa
+                    </Button>
+                  )
+                )}
+              </td>
+            </tr>
+          ))
+        }
+      </AdminTable>
+      <Pager meta={list.data?.meta} page={page} onPage={setPage} />
     </div>
   )
 }

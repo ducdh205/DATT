@@ -2,12 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { apiFetch } from '../../lib/api'
-import { formatRating, formatVnd } from '../../lib/format'
+import { formatRating, formatVnd, reviewedRating } from '../../lib/format'
 import type { SimilarHomestay } from '../../lib/types'
 import SafeImage from '../SafeImage'
 
 function Card({ h }: { h: SimilarHomestay }) {
-  const rated = h.rating != null && h.reviewCount > 0
+  const rating = reviewedRating(h)
   return (
     <Link to={`/homestays/${h.id}`} className="group block w-64 shrink-0 snap-start lg:w-auto">
       <SafeImage
@@ -19,7 +19,7 @@ function Card({ h }: { h: SimilarHomestay }) {
         <h3 className="line-clamp-1 font-semibold text-ink group-hover:text-ocean-500">{h.name}</h3>
         <p className="flex items-center gap-1 truncate text-sm text-muted">
           <Star aria-hidden className="size-3.5 shrink-0 fill-ocean-500 text-ocean-500" strokeWidth={1.8} />
-          {rated ? `${formatRating(h.rating!)} (${h.reviewCount})` : 'Mới'}
+          {rating != null ? `${formatRating(rating)} (${h.reviewCount})` : 'Mới'}
           <span aria-hidden>·</span>
           {[h.district, h.province].filter(Boolean).join(', ')}
         </p>

@@ -74,52 +74,52 @@ export default function MyBookingsPage() {
           <article key={b.id} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_4px_20px_-8px_rgba(11,42,91,0.12)] sm:flex-row">
             <SafeImage src={b.room?.coverImage} alt={b.room?.name ?? b.code} className="h-40 sm:h-auto sm:w-48 sm:shrink-0" />
             <div className="flex flex-1 flex-wrap items-start justify-between gap-4 p-4">
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-sm font-semibold text-navy-900">{b.code}</span>
-                <Badge tone={STATUS_TONES[b.status]}>{STATUS_LABELS[b.status]}</Badge>
-                {awaitingHost.has(b.id) && <Badge tone="amber">Chờ chủ nhà duyệt hủy</Badge>}
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-sm font-semibold text-navy-900">{b.code}</span>
+                  <Badge tone={STATUS_TONES[b.status]}>{STATUS_LABELS[b.status]}</Badge>
+                  {awaitingHost.has(b.id) && <Badge tone="amber">Chờ chủ nhà duyệt hủy</Badge>}
+                </div>
+                <p className="font-semibold text-ink">
+                  {b.room?.name}
+                  {b.room?.homestay && (
+                    <>
+                      {' · '}
+                      <Link to={`/homestays/${b.room.homestay.id}`} className="text-ocean-500 hover:underline">
+                        {b.room.homestay.name}
+                      </Link>
+                      <span className="inline-flex items-center gap-0.5 text-muted">
+                        {' '}
+                        <MapPin aria-hidden className="size-3.5" strokeWidth={1.8} />
+                        {b.room.homestay.province}
+                      </span>
+                    </>
+                  )}
+                </p>
+                <p className="flex flex-wrap items-center gap-3 text-sm text-muted">
+                  <span className="flex items-center gap-1">
+                    <CalendarDays aria-hidden className="size-4" strokeWidth={1.8} />
+                    {formatDate(b.checkIn)} → {formatDate(b.checkOut)}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Users aria-hidden className="size-4" strokeWidth={1.8} />
+                    {b.numGuests} khách
+                  </span>
+                </p>
+                {b.statusReason && <p className="text-sm text-faint">Lý do: {b.statusReason}</p>}
               </div>
-              <p className="font-semibold text-ink">
-                {b.room?.name}
-                {b.room?.homestay && (
-                  <>
-                    {' · '}
-                    <Link to={`/homestays/${b.room.homestay.id}`} className="text-ocean-500 hover:underline">
-                      {b.room.homestay.name}
-                    </Link>
-                    <span className="inline-flex items-center gap-0.5 text-muted">
-                      {' '}
-                      <MapPin aria-hidden className="size-3.5" strokeWidth={1.8} />
-                      {b.room.homestay.province}
-                    </span>
-                  </>
+              <div className="flex flex-col items-end gap-2">
+                <span className="text-lg font-bold text-navy-900">{formatVnd(b.totalPrice)}</span>
+                {CANCELLABLE.has(b.status) && !awaitingHost.has(b.id) && (
+                  <CancelControls
+                    asking={confirming === b.id}
+                    busy={cancel.isPending}
+                    onAsk={() => setConfirming(b.id)}
+                    onBack={() => setConfirming(null)}
+                    onConfirm={() => cancel.mutate(b.id)}
+                  />
                 )}
-              </p>
-              <p className="flex flex-wrap items-center gap-3 text-sm text-muted">
-                <span className="flex items-center gap-1">
-                  <CalendarDays aria-hidden className="size-4" strokeWidth={1.8} />
-                  {formatDate(b.checkIn)} → {formatDate(b.checkOut)}
-                </span>
-                <span className="flex items-center gap-1">
-                  <Users aria-hidden className="size-4" strokeWidth={1.8} />
-                  {b.numGuests} khách
-                </span>
-              </p>
-              {b.statusReason && <p className="text-sm text-faint">Lý do: {b.statusReason}</p>}
-            </div>
-            <div className="flex flex-col items-end gap-2">
-              <span className="text-lg font-bold text-navy-900">{formatVnd(b.totalPrice)}</span>
-              {CANCELLABLE.has(b.status) && !awaitingHost.has(b.id) && (
-                <CancelControls
-                  asking={confirming === b.id}
-                  busy={cancel.isPending}
-                  onAsk={() => setConfirming(b.id)}
-                  onBack={() => setConfirming(null)}
-                  onConfirm={() => cancel.mutate(b.id)}
-                />
-              )}
-            </div>
+              </div>
             </div>
           </article>
         ))}

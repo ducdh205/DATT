@@ -1,8 +1,7 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Fragment, useState } from 'react'
-import { ADMIN_PAGE_SIZE, Pager, useAdminAction } from '../../components/admin/shared'
-import { Badge, Button, Card, Input, PageAlert, PageTitle, QueryStatus, Select } from '../../components/ui'
-import { apiFetch } from '../../lib/api'
+import { AdminTable, Pager } from '../../components/admin/shared'
+import { useAdminAction, useAdminList } from '../../components/admin/useAdmin'
+import { Badge, Button, Input, PageAlert, PageTitle, Select } from '../../components/ui'
 import { askRequiredReason } from '../../lib/ask'
 import { STATUS_LABELS, STATUS_TONES, formatDate, formatDateTime, formatVnd } from '../../lib/format'
 import type { AdminBooking, BookingStatus } from '../../lib/types'
@@ -34,25 +33,16 @@ export default function AdminBookingsPage() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [lockedHost, setLockedHost] = useState(false)
-  const [page, setPage] = useState(1)
   const [open, setOpen] = useState<number | null>(null)
+  const { list, page, setPage, filter } = useAdminList<AdminBooking>('bookings', {
+    q: q.trim(),
+    status,
+    from,
+    to,
+    lockedHost: lockedHost ? 'true' : '',
+  })
   const action = useAdminAction()
 
-  const params = new URLSearchParams({ page: String(page), limit: String(ADMIN_PAGE_SIZE) })
-  if (q.trim()) params.set('q', q.trim())
-  if (status) params.set('status', status)
-  if (from) params.set('from', from)
-  if (to) params.set('to', to)
-  if (lockedHost) params.set('lockedHost', 'true')
-  const list = useQuery({
-    queryKey: ['admin', 'bookings', params.toString()],
-    queryFn: () => apiFetch<AdminBooking[]>(`/admin/bookings?${params}`),
-    placeholderData: keepPreviousData,
-  })
-  const filter = <T,>(set: (v: T) => void) => (v: T) => {
-    set(v)
-    setPage(1)
-  }
   const cancel = (b: AdminBooking) => {
     const reason = askRequiredReason(`Lý do hủy đơn ${b.code}`)
     if (reason) action.run(`/admin/bookings/${b.id}/cancel`, { reason })
@@ -86,64 +76,50 @@ export default function AdminBookingsPage() {
         Đơn sắp tới của chủ nhà bị khóa
       </label>
 
-      <QueryStatus query={list} />
-      {list.data && list.data.data.length === 0 && <p className="text-muted">Không có đơn nào phù hợp.</p>}
-      {list.data && list.data.data.length > 0 && (
-        <Card className="overflow-x-auto p-0">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-line text-muted">
-              <tr>
-                <th className="p-3 font-medium">Mã đơn</th>
-                <th className="p-3 font-medium">Khách</th>
-                <th className="p-3 font-medium">Homestay / phòng</th>
-                <th className="p-3 font-medium">Ngày ở</th>
-                <th className="p-3 font-medium">Khách</th>
-                <th className="p-3 font-medium">Tổng tiền</th>
-                <th className="p-3 font-medium">Trạng thái</th>
-                <th className="p-3" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-mist-100">
-              {list.data.data.map((b) => (
-                <Fragment key={b.id}>
-                  <tr className="cursor-pointer hover:bg-mist-100/50" onClick={() => setOpen(open === b.id ? null : b.id)}>
-                    <td className="p-3 font-mono font-medium">{b.code}</td>
-                    <td className="p-3">
-                      {b.guest.name}
-                      <p className="text-xs text-muted">{b.guest.email}</p>
-                    </td>
-                    <td className="p-3 text-muted">
-                      {b.room.homestay.name} · {b.room.name}
-                    </td>
-                    <td className="p-3 text-muted">
-                      {formatDate(b.checkIn)} → {formatDate(b.checkOut)}
-                    </td>
-                    <td className="p-3 text-muted">{b.numGuests}</td>
-                    <td className="p-3">{formatVnd(b.totalPrice)}</td>
-                    <td className="p-3">
-                      <Badge tone={STATUS_TONES[b.status]}>{STATUS_LABELS[b.status]}</Badge>
-                    </td>
-                    <td className="p-3 text-right" onClick={(e) => e.stopPropagation()}>
-                      {CANCELLABLE.includes(b.status) && (
-                        <Button variant="danger" disabled={action.pending} onClick={() => cancel(b)}>
-                          Hủy đơn
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                  {open === b.id && (
-                    <tr>
-                      <td colSpan={8}>
-                        <Details b={b} />
-                      </td>
-                    </tr>
+      <AdminTable
+        list={list}
+        empty="Không có đơn nào phù hợp."
+        headers={['Mã đơn', 'Khách', 'Homestay / phòng', 'Ngày ở', 'Khách', 'Tổng tiền', 'Trạng thái', '']}
+      >
+        {(bookings) =>
+          bookings.map((b) => (
+            <Fragment key={b.id}>
+              <tr className="cursor-pointer hover:bg-mist-100/50" onClick={() => setOpen(open === b.id ? null : b.id)}>
+                <td className="p-3 font-mono font-medium">{b.code}</td>
+                <td className="p-3">
+                  {b.guest.name}
+                  <p className="text-xs text-muted">{b.guest.email}</p>
+                </td>
+                <td className="p-3 text-muted">
+                  {b.room.homestay.name} · {b.room.name}
+                </td>
+                <td className="p-3 text-muted">
+                  {formatDate(b.checkIn)} → {formatDate(b.checkOut)}
+                </td>
+                <td className="p-3 text-muted">{b.numGuests}</td>
+                <td className="p-3">{formatVnd(b.totalPrice)}</td>
+                <td className="p-3">
+                  <Badge tone={STATUS_TONES[b.status]}>{STATUS_LABELS[b.status]}</Badge>
+                </td>
+                <td className="p-3 text-right" onClick={(e) => e.stopPropagation()}>
+                  {CANCELLABLE.includes(b.status) && (
+                    <Button variant="danger" disabled={action.pending} onClick={() => cancel(b)}>
+                      Hủy đơn
+                    </Button>
                   )}
-                </Fragment>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-      )}
+                </td>
+              </tr>
+              {open === b.id && (
+                <tr>
+                  <td colSpan={8}>
+                    <Details b={b} />
+                  </td>
+                </tr>
+              )}
+            </Fragment>
+          ))
+        }
+      </AdminTable>
       <Pager meta={list.data?.meta} page={page} onPage={setPage} />
     </div>
   )

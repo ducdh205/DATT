@@ -17,9 +17,8 @@ const SMALL_SCREEN = '(max-width: 639px)'
 
 /** Đức: the "Hỏi Đức" launcher and the right-side chat drawer. */
 export default function ChatWidget() {
-  const chat = useChat()
+  const { messages, streaming, loading, send, confirm, rate, newThread } = useChat()
   const { open, setOpen, pending, takePending } = useDuc()
-  const { send, streaming, loading } = chat
   const [draft, setDraft] = useState('')
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -27,7 +26,7 @@ export default function ChatWidget() {
   useEffect(() => {
     const el = listRef.current
     if (el) el.scrollTop = el.scrollHeight
-  }, [chat.messages, open])
+  }, [messages, open])
 
   // A question from ask(): send it once the saved history has loaded (loading it replaces the messages);
   // if Đức is still answering, leave it in the message box rather than dropping it.
@@ -66,8 +65,8 @@ export default function ChatWidget() {
 
   function submit(e?: FormEvent) {
     e?.preventDefault()
-    if (!draft.trim() || chat.streaming) return
-    chat.send(draft)
+    if (!draft.trim() || streaming) return
+    send(draft)
     setDraft('')
   }
 
@@ -94,7 +93,7 @@ export default function ChatWidget() {
     )
   }
 
-  const last = chat.messages.length - 1
+  const last = messages.length - 1
   return (
     <section
       role="dialog"
@@ -109,7 +108,7 @@ export default function ChatWidget() {
           </p>
           <p className="text-xs text-mist-300">Hướng dẫn viên du lịch của bạn</p>
         </div>
-        <button type="button" aria-label="Cuộc trò chuyện mới" title="Cuộc trò chuyện mới" onClick={chat.newThread} disabled={chat.streaming} className="rounded-lg p-2 hover:bg-white/10 disabled:opacity-50">
+        <button type="button" aria-label="Cuộc trò chuyện mới" title="Cuộc trò chuyện mới" onClick={newThread} disabled={streaming} className="rounded-lg p-2 hover:bg-white/10 disabled:opacity-50">
           <RotateCcw aria-hidden className="size-4" strokeWidth={1.8} />
         </button>
         <button type="button" aria-label="Đóng trợ lý" title="Đóng" onClick={() => setOpen(false)} className="rounded-lg p-2 hover:bg-white/10">
@@ -118,7 +117,7 @@ export default function ChatWidget() {
       </header>
 
       <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto bg-gradient-to-b from-mist-100/70 to-canvas px-4 py-5" aria-live="polite">
-        {chat.messages.length === 0 && (
+        {messages.length === 0 && (
           <div className="space-y-3">
             <div className="chat-msg-in flex items-start gap-2.5">
               <DucAvatar decorative animated size={30} />
@@ -131,7 +130,7 @@ export default function ChatWidget() {
                 <button
                   key={s.label}
                   type="button"
-                  onClick={() => chat.send(s.text)}
+                  onClick={() => send(s.text)}
                   className="inline-flex items-center gap-1.5 rounded-full border border-silver-200 bg-white px-3 py-1.5 text-xs font-medium text-navy-900 transition hover:-translate-y-px hover:border-ocean-500 hover:bg-mist-100"
                 >
                   <s.icon aria-hidden className="size-3.5" strokeWidth={1.8} />
@@ -141,15 +140,15 @@ export default function ChatWidget() {
             </div>
           </div>
         )}
-        {chat.messages.map((m, i) => (
+        {messages.map((m, i) => (
           <MessageBubble
             key={m.id}
             msg={m}
-            prev={chat.messages[i - 1]}
-            live={chat.streaming && i === last}
-            busy={chat.streaming}
-            onConfirm={chat.confirm}
-            onRate={(rating) => m.logId != null && chat.rate(m.id, m.logId, rating)}
+            prev={messages[i - 1]}
+            live={streaming && i === last}
+            busy={streaming}
+            onConfirm={confirm}
+            onRate={(rating) => m.logId != null && rate(m.id, m.logId, rating)}
           />
         ))}
       </div>
@@ -167,7 +166,7 @@ export default function ChatWidget() {
             placeholder="Nhắn cho Đức…"
             className="field-sizing-content max-h-32 flex-1 resize-none bg-transparent py-1.5 text-sm leading-relaxed text-ink placeholder:text-faint focus:outline-none"
           />
-          <button type="submit" aria-label="Gửi" disabled={chat.streaming || !draft.trim()} className="grid size-9 shrink-0 place-items-center rounded-full bg-navy-900 text-white transition hover:bg-navy-700 active:scale-95 disabled:bg-silver-200">
+          <button type="submit" aria-label="Gửi" disabled={streaming || !draft.trim()} className="grid size-9 shrink-0 place-items-center rounded-full bg-navy-900 text-white transition hover:bg-navy-700 active:scale-95 disabled:bg-silver-200">
             <SendHorizontal aria-hidden className="size-4" strokeWidth={1.8} />
           </button>
         </div>

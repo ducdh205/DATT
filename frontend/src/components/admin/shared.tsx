@@ -1,10 +1,6 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
-import { apiFetch, errorMessage } from '../../lib/api'
+import type { ReactNode } from 'react'
 import type { Meta } from '../../lib/types'
-import { Button } from '../ui'
-
-export const ADMIN_PAGE_SIZE = 20
+import { Button, Card, QueryStatus } from '../ui'
 
 /** "‹ Trước · Trang 2/5 · Sau ›" under an admin table; hidden when everything fits on one page. */
 export function Pager({ meta, page, onPage }: { meta?: Meta; page: number; onPage: (p: number) => void }) {
@@ -26,18 +22,35 @@ export function Pager({ meta, page, onPage }: { meta?: Meta; page: number; onPag
   )
 }
 
-/**
- * POST an admin action (lock, hide, cancel…) and refresh every admin query (lists and the stats badge).
- * `error` holds the backend message of the last failed action, for a PageAlert.
- */
-export function useAdminAction() {
-  const qc = useQueryClient()
-  const [error, setError] = useState<string | null>(null)
-  const m = useMutation({
-    mutationFn: ({ path, body }: { path: string; body?: unknown }) => apiFetch(path, { method: 'POST', json: body ?? {} }),
-    onMutate: () => setError(null),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
-    onError: (e) => setError(errorMessage(e)),
-  })
-  return { run: (path: string, body?: unknown) => m.mutate({ path, body }), pending: m.isPending, error }
+/** Loading/error, `empty` when there are no rows, otherwise the rows in a table under `headers` ('' = unlabeled column). */
+export function AdminTable<T>({
+  list,
+  empty,
+  headers,
+  children,
+}: {
+  list: { isLoading: boolean; isError: boolean; error: unknown; data?: { data: T[] } }
+  empty: string
+  headers: string[]
+  children: (rows: T[]) => ReactNode
+}) {
+  const rows = list.data?.data
+  return (
+    <>
+      <QueryStatus query={list} />
+      {rows && rows.length === 0 && <p className="text-muted">{empty}</p>}
+      {rows && rows.length > 0 && (
+        <Card className="overflow-x-auto p-0">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-line text-muted">
+              <tr>
+                {headers.map((h, i) => (h ? <th key={i} className="p-3 font-medium">{h}</th> : <th key={i} className="p-3" />))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-mist-100">{children(rows)}</tbody>
+          </table>
+        </Card>
+      )}
+    </>
+  )
 }

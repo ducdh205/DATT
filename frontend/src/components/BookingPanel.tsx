@@ -4,11 +4,11 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError, apiFetch, errorMessage } from '../lib/api'
-import { POLICY_LABELS, addDays, formatRating, formatVnd, todayVn } from '../lib/format'
+import { POLICY_LABELS, addDays, formatRating, formatVnd, reviewedRating, todayVn } from '../lib/format'
 import type { Availability, Booking, Homestay, Room } from '../lib/types'
 import { Alert, Button, Textarea } from './ui'
 
-export const OVERLAP_MESSAGE = 'Phòng đã có người đặt trong khoảng ngày này'
+const OVERLAP_MESSAGE = 'Phòng đã có người đặt trong khoảng ngày này'
 
 function bookingErrorText(error: Error | null): string | null {
   if (!error) return null
@@ -88,6 +88,12 @@ export default function BookingPanel({
       apiFetch<Booking>('/bookings', { method: 'POST', json: { roomId: room.id, checkIn, checkOut, numGuests: guests, ...(note ? { note } : {}) } }),
   })
 
+  function changeDates(nextCheckIn: string, nextCheckOut: string) {
+    setCheckIn(nextCheckIn)
+    setCheckOut(nextCheckOut)
+    onDatesChange?.(nextCheckIn, nextCheckOut)
+  }
+
   function submit(e: FormEvent) {
     e.preventDefault()
     if (isGuest) book.mutate()
@@ -107,7 +113,7 @@ export default function BookingPanel({
   const result = availability.data?.data
   const unavailable = result && !result.available
   const bookError = bookingErrorText(book.error)
-  const hasRating = homestay.rating != null && (homestay.reviewCount ?? 0) > 0
+  const rating = reviewedRating(homestay)
   const next = `/homestays/${homestay.id}?checkIn=${checkIn}&checkOut=${checkOut}#room-${room.id}`
 
   return (
@@ -120,9 +126,9 @@ export default function BookingPanel({
           </p>
           <span className="flex items-center gap-1 text-sm text-ink">
             <Star aria-hidden className="size-4 fill-ocean-500 text-ocean-500" strokeWidth={1.8} />
-            {hasRating ? (
+            {rating != null ? (
               <>
-                <b>{formatRating(homestay.rating!)}</b>
+                <b>{formatRating(rating)}</b>
                 <span className="text-faint">· {homestay.reviewCount}</span>
               </>
             ) : (
@@ -138,16 +144,10 @@ export default function BookingPanel({
       <div className="overflow-hidden rounded-xl border border-silver-200">
         <div className="grid grid-cols-2 divide-x divide-silver-200">
           <Slot label="Nhận phòng">
-            <input type="date" required min={todayVn()} value={checkIn} onChange={(e) => {
-                setCheckIn(e.target.value)
-                onDatesChange?.(e.target.value, checkOut)
-              }} className={field} />
+            <input type="date" required min={todayVn()} value={checkIn} onChange={(e) => changeDates(e.target.value, checkOut)} className={field} />
           </Slot>
           <Slot label="Trả phòng">
-            <input type="date" required min={addDays(checkIn, 1)} value={checkOut} onChange={(e) => {
-                setCheckOut(e.target.value)
-                onDatesChange?.(checkIn, e.target.value)
-              }} className={field} />
+            <input type="date" required min={addDays(checkIn, 1)} value={checkOut} onChange={(e) => changeDates(checkIn, e.target.value)} className={field} />
           </Slot>
         </div>
         <Slot label="Số khách" className="border-t border-silver-200">
@@ -162,17 +162,17 @@ export default function BookingPanel({
       {bookError && <Alert>{bookError}</Alert>}
 
       <div className="space-y-1.5">
-        {user && !isGuest ? (
+        {isGuest ? (
+          <Button type="submit" className="w-full py-3" disabled={!validDates || !!unavailable || book.isPending}>
+            {book.isPending ? 'Đang đặt...' : 'Đặt phòng'}
+          </Button>
+        ) : user ? (
           <>
             <Button type="submit" className="w-full py-3" disabled>
               Đặt phòng
             </Button>
             <p className="text-center text-xs text-muted">Chỉ tài khoản khách mới đặt phòng được.</p>
           </>
-        ) : isGuest ? (
-          <Button type="submit" className="w-full py-3" disabled={!validDates || !!unavailable || book.isPending}>
-            {book.isPending ? 'Đang đặt...' : 'Đặt phòng'}
-          </Button>
         ) : (
           <Link
             to={`/login?next=${encodeURIComponent(next)}`}

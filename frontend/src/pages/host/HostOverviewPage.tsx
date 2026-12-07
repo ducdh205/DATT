@@ -6,7 +6,7 @@ import StayActions from '../../components/host/StayActions'
 import StayFlags from '../../components/host/StayFlags'
 import { Button, Card, PageAlert, PageTitle, QueryStatus, Select } from '../../components/ui'
 import { apiFetch } from '../../lib/api'
-import { addDays, formatDate, todayVn } from '../../lib/format'
+import { addDays, formatDate, formatDayMonth, todayVn } from '../../lib/format'
 import type { Booking, Homestay, HostCalendar, HostOverview } from '../../lib/types'
 
 const WINDOW = 14
@@ -86,7 +86,7 @@ export default function HostOverviewPage() {
       {o && (
         <>
           <p className="mb-4 text-muted">
-            Hôm nay {formatDate(o.date).slice(0, 5)} · Trống tối nay: {o.freeTonight}/{o.totalActiveRooms} phòng
+            Hôm nay {formatDayMonth(o.date)} · Trống tối nay: {o.freeTonight}/{o.totalActiveRooms} phòng
           </p>
           {o.staleConfirmedCount > 0 && (
             <PageAlert tone="info">

@@ -23,7 +23,7 @@ const NAV: { to: string; label: string; icon: LucideIcon; roles: (Role | 'anon')
 
 const YEAR = new Date().getFullYear()
 
-export function Logo({ light = false }: { light?: boolean }) {
+function Logo({ light = false }: { light?: boolean }) {
   return (
     <span className={cx('font-display text-xl tracking-tight', light ? 'text-white' : 'text-navy-900')}>
       HS<span className={light ? 'text-mist-300' : 'text-ocean-500'}>T</span>
@@ -38,6 +38,10 @@ function Header({ overlay, landing }: { overlay: boolean; landing: boolean }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const who = user?.role ?? 'anon'
+  const signOut = () => {
+    logout()
+    navigate('/')
+  }
 
   return (
     <header
@@ -83,11 +87,11 @@ function Header({ overlay, landing }: { overlay: boolean; landing: boolean }) {
               {user.name}
             </span>
             {overlay ? (
-              <button type="button" className={cx(overlayBtn, 'border border-white/60 hover:bg-white/10')} onClick={() => { logout(); navigate('/') }}>
+              <button type="button" className={cx(overlayBtn, 'border border-white/60 hover:bg-white/10')} onClick={signOut}>
                 Đăng xuất
               </button>
             ) : (
-              <Button variant="secondary" onClick={() => { logout(); navigate('/') }}>
+              <Button variant="secondary" onClick={signOut}>
                 Đăng xuất
               </Button>
             )}

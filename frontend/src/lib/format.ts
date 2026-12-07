@@ -10,10 +10,14 @@ export function formatVnd(n: number | string | null | undefined): string {
   return `${v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')}đ`
 }
 
-/** 'YYYY-MM-DD' or an ISO datetime → 'dd/mm/yyyy' (the date part as written, no timezone shift). */
 /** Average rating with one decimal and a Vietnamese decimal comma: 4.5 → "4,5". */
 export function formatRating(r: number): string {
   return (Math.round(r * 10) / 10).toFixed(1).replace('.', ',')
+}
+
+/** The average rating once there are reviews; null means "no reviews yet" (shown as "Mới"). */
+export function reviewedRating(x: { rating?: number | null; reviewCount?: number }): number | null {
+  return x.rating != null && (x.reviewCount ?? 0) > 0 ? x.rating : null
 }
 
 /** A rating in words for the reviews summary: 4.5+ "Tuyệt vời", 4+ "Rất tốt", 3.5+ "Tốt", else "Khá". */
@@ -24,9 +28,15 @@ export function ratingLabel(r: number): string {
   return 'Khá'
 }
 
+/** 'YYYY-MM-DD' or an ISO datetime → 'dd/mm/yyyy' (the date part as written, no timezone shift). */
 export function formatDate(iso: string): string {
   const [y, m, d] = iso.slice(0, 10).split('-')
   return `${d}/${m}/${y}`
+}
+
+/** 'YYYY-MM-DD' → 'dd/mm'. */
+export function formatDayMonth(iso: string): string {
+  return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
 }
 
 export function formatDateTime(iso: string): string {

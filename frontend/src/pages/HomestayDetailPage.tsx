@@ -29,7 +29,7 @@ import SafeImage from '../components/SafeImage'
 import { Alert, Badge, Button, Card } from '../components/ui'
 import { apiFetch, errorMessage } from '../lib/api'
 import { cx } from '../lib/cx'
-import { AMENITY_LABELS, POLICY_LABELS, formatRating, formatVnd, roomAmenityCodes } from '../lib/format'
+import { AMENITY_LABELS, POLICY_LABELS, formatRating, formatVnd, reviewedRating, roomAmenityCodes } from '../lib/format'
 import { galleryImages } from '../lib/gallery'
 import type { AmenityCode, Homestay, Room } from '../lib/types'
 
@@ -198,6 +198,7 @@ export default function HomestayDetailPage() {
   const fromLink = Number(hash.match(/^#room-(\d+)$/)?.[1])
   const selected = rooms.find((r) => r.id === (picked ?? fromLink)) ?? rooms[0]
   const amenities = [...new Set(rooms.flatMap((r) => roomAmenityCodes(r)))] as AmenityCode[]
+  const rating = reviewedRating(h)
   const address = [h.address, h.district, h.province].filter(Boolean).join(', ')
   const askAbout = () => ask(`Cho mình hỏi về homestay ${h.name}`)
   const sections = SECTIONS.filter((s) => s.id !== 'amenities' || amenities.length > 0)
@@ -227,9 +228,9 @@ export default function HomestayDetailPage() {
         </div>
         <p className="flex items-center gap-1.5 text-ink">
           <Star aria-hidden className="size-5 fill-ocean-500 text-ocean-500" strokeWidth={1.8} />
-          {h.rating != null && (h.reviewCount ?? 0) > 0 ? (
+          {rating != null ? (
             <>
-              <b className="text-lg">{formatRating(h.rating)}</b>
+              <b className="text-lg">{formatRating(rating)}</b>
               <span className="text-muted">({h.reviewCount} đánh giá)</span>
             </>
           ) : (

@@ -1,10 +1,9 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { cx } from '../../lib/cx'
-import { todayVn } from '../../lib/format'
+import { formatDayMonth, todayVn } from '../../lib/format'
 import type { BookingStatus, CalendarBooking, HostCalendar } from '../../lib/types'
 
-const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
 const weekday = (iso: string) => {
   const d = new Date(`${iso}T00:00:00Z`).getUTCDay()
   return d === 0 ? 'CN' : `T${d + 1}`
@@ -38,7 +37,7 @@ export default function RoomCalendar({ data }: { data: HostCalendar }) {
           {days.map((d) => (
             <div key={d} className={cx('py-2', d === today && 'bg-mist-100 font-semibold text-navy-900')}>
               <div>{weekday(d)}</div>
-              <div className="text-muted">{dm(d)}</div>
+              <div className="text-muted">{formatDayMonth(d)}</div>
             </div>
           ))}
         </div>
@@ -62,7 +61,7 @@ export default function RoomCalendar({ data }: { data: HostCalendar }) {
                   ))}
                   {r.bookings.map((b) => {
                     const { start, length } = span(b, days)
-                    const label = `${b.code} · ${b.guestName} · ${dm(b.checkIn)}–${dm(b.checkOut)}`
+                    const label = `${b.code} · ${b.guestName} · ${formatDayMonth(b.checkIn)}–${formatDayMonth(b.checkOut)}`
                     return (
                       <Link
                         key={b.id}

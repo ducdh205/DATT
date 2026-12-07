@@ -30,36 +30,36 @@ export default function RegisterPage() {
 
   return (
     <AuthShell title="Tạo tài khoản">
-        <form onSubmit={submit} aria-label="Đăng ký" className="space-y-4">
-          <Field label="Họ tên">
-            <Input required maxLength={100} value={form.name} onChange={set('name')} />
-          </Field>
-          <Field label="Email">
-            <Input type="email" autoComplete="email" required value={form.email} onChange={set('email')} />
-          </Field>
-          <Field label="Mật khẩu" hint="Tối thiểu 8 ký tự">
-            <Input type="password" autoComplete="new-password" required minLength={8} value={form.password} onChange={set('password')} />
-          </Field>
-          <Field label="Số điện thoại (không bắt buộc)">
-            <Input type="tel" maxLength={20} value={form.phone} onChange={set('phone')} />
-          </Field>
-          <Field label="Bạn là">
-            <Select value={form.role} onChange={set('role')}>
-              <option value="guest">Khách thuê phòng</option>
-              <option value="host">Chủ homestay</option>
-            </Select>
-          </Field>
-          {error && <Alert>{error}</Alert>}
-          <Button type="submit" disabled={busy} className="w-full">
-            {busy ? 'Đang tạo...' : 'Đăng ký'}
-          </Button>
-        </form>
-        <p className="mt-6 text-sm text-muted">
-          Đã có tài khoản?{' '}
-          <Link to="/login" className="font-semibold text-ocean-500 hover:underline">
-            Đăng nhập
-          </Link>
-        </p>
+      <form onSubmit={submit} aria-label="Đăng ký" className="space-y-4">
+        <Field label="Họ tên">
+          <Input required maxLength={100} value={form.name} onChange={set('name')} />
+        </Field>
+        <Field label="Email">
+          <Input type="email" autoComplete="email" required value={form.email} onChange={set('email')} />
+        </Field>
+        <Field label="Mật khẩu" hint="Tối thiểu 8 ký tự">
+          <Input type="password" autoComplete="new-password" required minLength={8} value={form.password} onChange={set('password')} />
+        </Field>
+        <Field label="Số điện thoại (không bắt buộc)">
+          <Input type="tel" maxLength={20} value={form.phone} onChange={set('phone')} />
+        </Field>
+        <Field label="Bạn là">
+          <Select value={form.role} onChange={set('role')}>
+            <option value="guest">Khách thuê phòng</option>
+            <option value="host">Chủ homestay</option>
+          </Select>
+        </Field>
+        {error && <Alert>{error}</Alert>}
+        <Button type="submit" disabled={busy} className="w-full">
+          {busy ? 'Đang tạo...' : 'Đăng ký'}
+        </Button>
+      </form>
+      <p className="mt-6 text-sm text-muted">
+        Đã có tài khoản?{' '}
+        <Link to="/login" className="font-semibold text-ocean-500 hover:underline">
+          Đăng nhập
+        </Link>
+      </p>
     </AuthShell>
   )
 }

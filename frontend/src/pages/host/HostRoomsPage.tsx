@@ -81,7 +81,7 @@ export default function HostRoomsPage() {
     queryFn: () => apiFetch<HostRoom[]>(`/host/rooms?${query}`),
   })
   const homestays = useQuery({ queryKey: ['host', 'homestays'], queryFn: () => apiFetch<Homestay[]>('/host/homestays') })
-  const summary = rooms.data?.meta as { summary?: RoomSummary } | undefined
+  const summary = (rooms.data?.meta as { summary?: RoomSummary } | undefined)?.summary
 
   const remove = useMutation({
     mutationFn: (id: number) => apiFetch(`/rooms/${id}`, { method: 'DELETE' }),
@@ -109,9 +109,9 @@ export default function HostRoomsPage() {
       {error && <PageAlert>{error}</PageAlert>}
 
       <div className="mb-6 flex flex-wrap gap-4">
-        <Tile label="Tổng số phòng" value={summary?.summary?.total} />
-        <Tile label="Đang mở" value={summary?.summary?.active} />
-        <Tile label="Tạm ngưng" value={summary?.summary?.inactive} />
+        <Tile label="Tổng số phòng" value={summary?.total} />
+        <Tile label="Đang mở" value={summary?.active} />
+        <Tile label="Tạm ngưng" value={summary?.inactive} />
       </div>
 
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">

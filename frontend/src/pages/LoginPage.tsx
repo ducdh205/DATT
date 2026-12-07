@@ -31,24 +31,24 @@ export default function LoginPage() {
 
   return (
     <AuthShell title="Đăng nhập">
-        <form onSubmit={submit} aria-label="Đăng nhập" className="space-y-4">
-          <Field label="Tên đăng nhập">
-            <Input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          </Field>
-          <Field label="Mật khẩu">
-            <Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-          </Field>
-          {error && <Alert>{error}</Alert>}
-          <Button type="submit" disabled={busy} className="w-full">
-            {busy ? 'Đang đăng nhập...' : 'Đăng nhập'}
-          </Button>
-        </form>
-        <p className="mt-6 text-sm text-muted">
-          Chưa có tài khoản?{' '}
-          <Link to="/register" className="font-semibold text-ocean-500 hover:underline">
-            Đăng ký
-          </Link>
-        </p>
+      <form onSubmit={submit} aria-label="Đăng nhập" className="space-y-4">
+        <Field label="Tên đăng nhập">
+          <Input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        </Field>
+        <Field label="Mật khẩu">
+          <Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        </Field>
+        {error && <Alert>{error}</Alert>}
+        <Button type="submit" disabled={busy} className="w-full">
+          {busy ? 'Đang đăng nhập...' : 'Đăng nhập'}
+        </Button>
+      </form>
+      <p className="mt-6 text-sm text-muted">
+        Chưa có tài khoản?{' '}
+        <Link to="/register" className="font-semibold text-ocean-500 hover:underline">
+          Đăng ký
+        </Link>
+      </p>
     </AuthShell>
   )
 }

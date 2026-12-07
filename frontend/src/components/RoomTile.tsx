@@ -1,12 +1,12 @@
 import { Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { formatRating, formatVnd } from '../lib/format'
+import { formatRating, formatVnd, reviewedRating } from '../lib/format'
 import type { RoomSearchItem } from '../lib/types'
 import SafeImage from './SafeImage'
 
 /** A search result in three lines: room name, homestay · place · guests, price. Rating sits on the photo. */
 export default function RoomTile({ room, href }: { room: RoomSearchItem; href: string }) {
-  const hasRating = room.rating != null && (room.reviewCount ?? 0) > 0
+  const rating = reviewedRating(room)
   return (
     <Link to={href} className="group block transition-transform duration-300 hover:-translate-y-0.5">
       <div className="relative">
@@ -20,7 +20,7 @@ export default function RoomTile({ room, href }: { room: RoomSearchItem; href: s
           className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-navy-900 shadow-sm"
         >
           <Star aria-hidden className="size-3.5 fill-ocean-500 text-ocean-500" strokeWidth={1.8} />
-          {hasRating ? formatRating(room.rating!) : 'Mới'}
+          {rating != null ? formatRating(rating) : 'Mới'}
         </span>
       </div>
       <div className="mt-3 space-y-0.5">
