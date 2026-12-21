@@ -42,6 +42,8 @@ class Settings(BaseSettings):
 
     embed_model: str = "bge-m3"
     rerank_model: str = "BAAI/bge-reranker-v2-m3"
+    # Off by default: on CPU the reranker adds ~20 s per question and ~2 GB RAM for a small accuracy gain.
+    use_rerank: bool = False
     chunk_size: int = 512
     chunk_overlap: int = 64
 

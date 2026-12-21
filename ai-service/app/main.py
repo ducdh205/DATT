@@ -22,14 +22,18 @@ async def lifespan(app: FastAPI):
     from app.ingest.embeddings import make_embedder
     from app.llm import get_chat_model
     from app.rag.models import RetrievedChunk
-    from app.rag.reranker import CrossEncoderReranker
+    from app.rag.reranker import CrossEncoderReranker, IdentityReranker, Reranker
     from app.rag.retriever import HybridRetriever
 
     s = get_settings()
     embedder = make_embedder(s.embed_model)  # type: ignore[arg-type]
     retriever = HybridRetriever(QdrantClient(url=s.qdrant_url), s.collection, embedder)
-    reranker = CrossEncoderReranker(s.rerank_model)
-    reranker.rerank("khởi động", [RetrievedChunk(chunk_id="w#0", doc_id="w", text="khởi động", score=0.0)], top_n=1)  # load model now
+    reranker: Reranker
+    if s.use_rerank:
+        reranker = CrossEncoderReranker(s.rerank_model)
+        reranker.rerank("khởi động", [RetrievedChunk(chunk_id="w#0", doc_id="w", text="khởi động", score=0.0)], top_n=1)  # load model now
+    else:
+        reranker = IdentityReranker()  # keep the hybrid search order, no model to load
     embedder.embed_query("khởi động")
     checkpointer, store = await asyncio.gather(make_checkpointer(s.redis_url), make_store(s.redis_url))  # independent Redis setups
     cache = RedisSemanticCache(s.redis_url, embedder)
