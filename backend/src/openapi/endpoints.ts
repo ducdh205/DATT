@@ -7,6 +7,7 @@ import {
   createBookingSchema,
   idOrCodeParams,
   listBookingsQuery,
+  phoneBookingSchema,
   reasonSchema,
   updateBookingSchema,
 } from '../validators/booking.validator';
@@ -82,6 +83,7 @@ export const endpoints: Endpoint[] = [
   { method: 'post', path: '/api/v1/bookings/{id}/cancel', tag: 'bookings', summary: 'Khách hủy đơn: 200 nếu miễn phí, 202 pending_approval nếu hủy muộn (header X-Thread-Id tùy chọn)', auth: 'guest', params: idParams, body: reasonSchema, errors: ['409 APPROVAL_PENDING', '409 INVALID_STATUS'] },
   { method: 'post', path: '/api/v1/bookings/{id}/withdraw', tag: 'bookings', summary: 'Khách rút lại yêu cầu hủy muộn hoặc đổi ngày đang chờ', auth: 'guest', params: idParams, errors: ['409 NO_WAITING_REQUEST'] },
   { method: 'get', path: '/api/v1/host/bookings', tag: 'bookings', summary: 'Đơn thuộc các homestay của chủ nhà', auth: 'host|admin', query: listBookingsQuery },
+  { method: 'post', path: '/api/v1/host/bookings', tag: 'bookings', summary: 'Chủ nhà nhập đơn cho khách gọi điện (xác nhận luôn; bỏ trống totalPrice thì tính theo giá phòng; guestId trong đơn là null)', auth: 'host|admin', body: phoneBookingSchema, status: 201, errors: ['409 BOOKING_OVERLAP', '409 ROOM_UNAVAILABLE', '400 OVER_CAPACITY', '400 INVALID_DATES'] },
   { method: 'get', path: '/api/v1/host/homestays', tag: 'homestays', summary: 'Homestay của chủ nhà (mọi trạng thái, kèm phòng; rejectReason là lý do bị từ chối, approvedAt là lúc được duyệt)', auth: 'host|admin' },
   { method: 'get', path: '/api/v1/host/overview', tag: 'host', summary: 'Bảng hôm nay: khách sắp đến / đang ở / trả phòng, số đơn chờ duyệt, phòng trống tối nay', auth: 'host|admin', query: overviewQuery },
   { method: 'get', path: '/api/v1/host/calendar', tag: 'host', summary: 'Lịch phòng × ngày (mặc định 14 ngày từ hôm nay, tối đa 31): đơn pending/confirmed/checked_in và những ngày đã chặn', auth: 'host|admin', query: calendarQuery },

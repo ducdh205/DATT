@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import AddBooking from '../../components/host/AddBooking'
 import ActionNotice from '../../components/host/ActionNotice'
 import BookingCard from '../../components/host/BookingCard'
 import BookingFilters from '../../components/host/BookingFilters'
@@ -108,7 +109,7 @@ export default function HostBookingsPage() {
 
   return (
     <div>
-      <PageTitle>Đơn đặt phòng</PageTitle>
+      <PageTitle actions={<AddBooking homestayId={filter.homestayId} onDone={(done) => setResult({ done })} />}>Đơn đặt phòng</PageTitle>
       <BookingFilters filter={filter} onSearch={(q) => changeFilter({ q, code: '', status: '' })} onChange={changeFilter} />
       <FilterTabs
         label="Trạng thái"

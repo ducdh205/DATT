@@ -37,6 +37,15 @@ afterEach(() => {
 })
 
 describe('HostBookingsPage stay actions', () => {
+  it('marks a booking the host entered, and cancelling it says to call the guest', async () => {
+    setup([{ ...base, guestId: null, guest: { id: null, name: 'Cô Hạnh', phone: null }, status: 'confirmed', checkIn: '2026-12-08', checkOut: '2026-12-10' }])
+    renderWithProviders(<HostBookingsPage />, '/host/bookings?status=')
+    expect(await screen.findByText('Cô Hạnh')).toBeInTheDocument()
+    expect(screen.getByText('Khách gọi điện')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Hủy đơn' }))
+    expect(screen.getByText(/bạn cần tự gọi báo cho khách/)).toBeInTheDocument()
+  })
+
   it('a confirmed stay starting today offers check-in and no-show', async () => {
     setup([{ ...base, status: 'confirmed', checkIn: '2026-12-05', checkOut: '2026-12-07' }])
     renderWithProviders(<HostBookingsPage />, '/host/bookings?status=')

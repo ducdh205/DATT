@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
-import { ACTIVE_STATUSES, STAYED_STATUSES, bookingInclude, serializeBooking } from '../models/booking.model';
+import { ACTIVE_STATUSES, STAYED_STATUSES, bookingInclude, serializeWithGuest } from '../models/booking.model';
 import type { AuthUser } from '../models/user.model';
 import { bookingNotFound, invalidStatus } from '../utils/booking-errors';
 import { addDays, dateOnly, startOfDayVN, toDateString, todayVN } from '../utils/dates';
@@ -33,6 +33,8 @@ async function searchWhere(text: string): Promise<Prisma.BookingWhereInput> {
     { code: text },
     { guestId: { in: userIds } },
     { guest: { phone: { contains: text } } },
+    { guestName: { contains: text } }, // khách gọi điện, chủ nhà nhập tay
+    { guestPhone: { contains: text } },
     { guest: { email: { startsWith: text } } }, // chỉ so từ đầu: so ở giữa thì "Hồ" ra mọi email "@homestay..."
   ];
   if (text.length >= MIN_HOMESTAY_SEARCH) {
@@ -90,13 +92,13 @@ export async function listBookings(query: ListAdminBookingsQuery) {
     }),
     prisma.booking.count({ where }),
   ]);
-  return { data: bookings.map(serializeBooking), meta: pageMeta(query, total) };
+  return { data: bookings.map(serializeWithGuest), meta: pageMeta(query, total) };
 }
 
 export async function getBooking(id: number) {
   const booking = await prisma.booking.findUnique({ where: { id }, include });
   if (!booking) throw bookingNotFound();
-  return serializeBooking(booking);
+  return serializeWithGuest(booking);
 }
 
 /** Admin hủy đơn chưa nhận phòng. Nếu khách đang xin hủy muộn hoặc xin đổi ngày thì đóng luôn yêu cầu đó. */
@@ -112,6 +114,6 @@ export async function adminCancelBooking(admin: AuthUser, id: number, reason: st
     if (count === 0) throw invalidStatus(booking.status);
 
     await closeWaitingRequests(tx, id, admin.id, ADMIN_CANCELLED_DECISION);
-    return serializeBooking(booking);
+    return serializeWithGuest(booking);
   });
 }

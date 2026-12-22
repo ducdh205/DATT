@@ -25,6 +25,7 @@ export function BlockDaysDialog({ rooms, onClose, onDone }: DialogProps & { room
   const save = useMutation({
     mutationFn: () => apiFetch<RoomBlock>(`/rooms/${roomId}/blocks`, { method: 'POST', json: { from, to, reason: reason.trim() } }),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.allAvailability(roomId) })
       onDone(`Đã chặn ${room?.name}, ${formatPeriod({ from, to })}.`)
       return queryClient.invalidateQueries({ queryKey: queryKeys.allHost })
     },
@@ -76,6 +77,7 @@ export function UnblockDialog({ room, block, onClose, onDone }: DialogProps & { 
   const open = useMutation({
     mutationFn: () => apiFetch(`/rooms/${room.id}/blocks/${block.id}`, { method: 'DELETE' }),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.allAvailability(room.id) })
       onDone(`Đã mở lại ${room.name}, ${formatPeriod(block)}.`)
       return queryClient.invalidateQueries({ queryKey: queryKeys.allHost })
     },

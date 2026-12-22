@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import type { Prisma } from '@prisma/client';
+import type { BookingStatus, Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { type DateChangePayload, toDateChange } from '../models/approval.model';
 import { ACTIVE_STATUSES, type BookingWithRoom, bookingInclude, serializeBooking } from '../models/booking.model';
@@ -33,7 +33,7 @@ function newCode(): string {
   return code;
 }
 
-function assertCapacity(numGuests: number, capacity: number) {
+export function assertCapacity(numGuests: number, capacity: number) {
   if (numGuests > capacity) throw new HttpError(400, 'OVER_CAPACITY', `Phòng chỉ chứa tối đa ${capacity} khách`);
 }
 
@@ -56,16 +56,19 @@ export async function assertRoomFree(
 
 type NewBooking = {
   roomId: number;
-  guestId: number;
+  guestId: number | null;
+  guestName?: string;
+  guestPhone?: string | null;
   checkIn: Date;
   checkOut: Date;
   numGuests: number;
   totalPrice: number;
   note?: string;
+  status?: BookingStatus;
 };
 
 /** Lưu đơn mới. Nếu mã đơn ngẫu nhiên bị trùng (rất hiếm) thì thử lại với mã khác. */
-async function saveNewBooking(data: NewBooking) {
+export async function saveNewBooking(data: NewBooking) {
   for (let attempt = 1; ; attempt++) {
     try {
       return await withRoomLock(data.roomId, async (tx) => {
@@ -161,7 +164,7 @@ export async function updateBooking(user: AuthUser, id: number, input: UpdateBoo
     data.totalPrice = totalPrice;
 
     if (booking.status === 'confirmed') {
-      return requestDateChange(booking, { bookingId: id, checkIn, checkOut, numGuests, totalPrice, note: input.note });
+      return requestDateChange(user, booking, { bookingId: id, checkIn, checkOut, numGuests, totalPrice, note: input.note });
     }
   }
 
@@ -180,7 +183,7 @@ export async function updateBooking(user: AuthUser, id: number, input: UpdateBoo
 const DATE_CHANGE_WAITING = 'Yêu cầu đổi ngày của đơn này đang chờ chủ nhà duyệt';
 
 /** Gửi yêu cầu đổi ngày cho chủ nhà; đơn giữ nguyên. Chủ nhà duyệt thì approval.service mới đổi đơn. */
-async function requestDateChange(booking: BookingWithRoom, change: DateChangePayload) {
+async function requestDateChange(user: AuthUser, booking: BookingWithRoom, change: DateChangePayload) {
   await withRoomLock(booking.roomId, async (tx) => {
     // Khóa cả đơn để chủ nhà không bấm "Đã nhận phòng" xen vào giữa lúc kiểm tra và lúc tạo yêu cầu.
     await tx.$queryRaw`SELECT id FROM bookings WHERE id = ${booking.id} FOR UPDATE`;
@@ -192,7 +195,7 @@ async function requestDateChange(booking: BookingWithRoom, change: DateChangePay
       data: {
         type: 'date_change',
         payload: change,
-        requestedBy: booking.guestId,
+        requestedBy: user.id,
         homestayId: booking.room.homestayId,
       },
     });

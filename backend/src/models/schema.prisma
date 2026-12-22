@@ -186,7 +186,10 @@ model Booking {
   id           Int           @id @default(autoincrement())
   code         String        @unique
   roomId       Int           @map("room_id")
-  guestId      Int           @map("guest_id")
+  // Trống khi chủ nhà tự nhập đơn cho khách gọi điện; lúc đó tên và số điện thoại nằm ở hai cột dưới.
+  guestId      Int?          @map("guest_id")
+  guestName    String?       @map("guest_name")
+  guestPhone   String?       @map("guest_phone")
   checkIn      DateTime      @map("check_in") @db.Date
   checkOut     DateTime      @map("check_out") @db.Date
   numGuests    Int           @map("num_guests")
@@ -202,7 +205,7 @@ model Booking {
   updatedAt    DateTime      @updatedAt @map("updated_at")
 
   room   Room    @relation(fields: [roomId], references: [id], onDelete: Restrict)
-  guest  User    @relation(fields: [guestId], references: [id], onDelete: Restrict)
+  guest  User?   @relation(fields: [guestId], references: [id], onDelete: Restrict)
   review Review?
 
   @@index([roomId, checkIn, checkOut])

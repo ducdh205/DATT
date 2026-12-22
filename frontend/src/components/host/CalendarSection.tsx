@@ -6,6 +6,7 @@ import { addDays, formatDayMonth } from '../../lib/format'
 import { queryKeys } from '../../lib/queryKeys'
 import type { HostCalendar, RoomBlock } from '../../lib/types'
 import { Button, PageAlert, QueryStatus } from '../ui'
+import AddBooking from './AddBooking'
 import { BlockDaysDialog, UnblockDialog } from './BlockDays'
 import { occupancy, type CalendarRoom } from './calendarRooms'
 import RoomCalendar from './RoomCalendar'
@@ -17,7 +18,7 @@ type OpenDialog = { type: 'block' } | { type: 'unblock'; room: CalendarRoom; blo
 
 type Props = { from: string; today: string; homestayId: string; showFrom: (day: string) => void }
 
-/** Lịch phòng 14 ngày: lùi, tiến, về hôm nay, chặn ngày và mở lại. */
+/** Lịch phòng 14 ngày: lùi, tiến, về hôm nay, thêm đơn, chặn ngày và mở lại. */
 export default function CalendarSection({ from, today, homestayId, showFrom }: Props) {
   const [dialog, setDialog] = useState<OpenDialog | null>(null)
   const [message, setMessage] = useState('')
@@ -50,9 +51,12 @@ export default function CalendarSection({ from, today, homestayId, showFrom }: P
         </div>
         <div className="flex flex-wrap gap-2">
           {rooms.length > 0 && (
-            <Button variant="secondary" onClick={() => setDialog({ type: 'block' })}>
-              Chặn ngày
-            </Button>
+            <div className="flex gap-2">
+              <AddBooking homestayId={homestayId} onDone={finish} />
+              <Button variant="secondary" onClick={() => setDialog({ type: 'block' })}>
+                Chặn ngày
+              </Button>
+            </div>
           )}
           <div className="flex gap-2">
             <Button variant="secondary" aria-label="14 ngày trước" onClick={() => showFrom(addDays(from, -WINDOW))}>

@@ -112,7 +112,8 @@ export type Booking = {
   id: number
   code: string
   roomId: number
-  guestId: number
+  /** null: đơn chủ nhà nhập cho khách gọi điện, khách không có tài khoản. */
+  guestId: number | null
   checkIn: string
   checkOut: string
   numGuests: number
@@ -126,7 +127,7 @@ export type Booking = {
   createdAt: string
   updatedAt?: string
   room?: { id: number; name: string; homestay?: HomestaySummary; coverImage?: string | null }
-  guest?: { id: number; name: string; email?: string; phone?: string | null }
+  guest?: { id: number | null; name: string; email?: string | null; phone?: string | null }
   /** Khách đã xin hủy muộn, đang chờ chủ nhà trả lời. */
   cancelRequested?: boolean
   dateChangeRequest?: DateChange | null
@@ -269,7 +270,7 @@ export type AdminHomestay = {
 
 export type AdminBooking = Booking & {
   createdAt: string
-  guest: { id: number; name: string; email: string; phone: string | null }
+  guest: { id: number | null; name: string; email: string | null; phone: string | null }
   room: { id: number; name: string; homestay: { id: number; name: string; host: { id: number; name: string; status: UserStatus } } }
 }
 

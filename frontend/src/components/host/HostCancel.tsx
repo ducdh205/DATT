@@ -33,7 +33,7 @@ export default function HostCancel({ booking, today, onResult }: { booking: Book
         <p>
           {booking.room?.name}, {formatDayMonth(booking.checkIn)}–{formatDayMonth(booking.checkOut)}
         </p>
-        <p className="mt-1">Khách mất phòng và sẽ thấy lý do này. Bạn nên gọi cho khách trước khi hủy.</p>
+        <p className="mt-1">{booking.guestId === null ? 'Khách này không có tài khoản nên bạn cần tự gọi báo cho khách.' : 'Khách mất phòng và sẽ thấy lý do này. Bạn nên gọi cho khách trước khi hủy.'}</p>
       </>
     ),
     confirm: 'Hủy đơn',

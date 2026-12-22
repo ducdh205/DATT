@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
-import { BLOCKING_STATUSES, bookingInclude, serializeBooking } from '../models/booking.model';
+import { BLOCKING_STATUSES, bookingInclude, guestOf, serializeWithGuest } from '../models/booking.model';
 import { serializeBlock } from '../models/room.model';
 import type { AuthUser } from '../models/user.model';
 import { addDays, dateOnly, toDateString, todayVN } from '../utils/dates';
@@ -51,10 +51,9 @@ export async function hostOverview(user: AuthUser, query: OverviewQuery, now: Da
       orderBy: { room: { name: 'asc' } },
     });
     return bookings.map((booking) => {
-      const data = serializeBooking(booking);
+      const data = serializeWithGuest(booking);
       return {
         ...data,
-        guest: booking.guest,
         flags: stayFlags(data, booking.room.homestay, now),
         ...waitingRequestsOf(booking.id),
       };
@@ -123,7 +122,16 @@ export async function hostCalendar(user: AuthUser, query: CalendarQuery, now: Da
           ],
         },
         orderBy: { checkIn: 'asc' },
-        select: { id: true, code: true, status: true, checkIn: true, checkOut: true, guest: { select: { name: true } } },
+        select: {
+          id: true,
+          code: true,
+          status: true,
+          checkIn: true,
+          checkOut: true,
+          guestName: true,
+          guestPhone: true,
+          guest: deskInclude.guest,
+        },
       },
     },
   });
@@ -139,7 +147,7 @@ export async function hostCalendar(user: AuthUser, query: CalendarQuery, now: Da
         status: booking.status,
         checkIn: toDateString(booking.checkIn),
         checkOut: toDateString(booking.checkOut),
-        guestName: booking.guest.name,
+        guestName: guestOf(booking).name,
       })),
     })),
   };

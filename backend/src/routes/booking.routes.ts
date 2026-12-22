@@ -11,6 +11,7 @@ import {
   createBookingSchema,
   idOrCodeParams,
   listBookingsQuery,
+  phoneBookingSchema,
   reasonSchema,
   updateBookingSchema,
 } from '../validators/booking.validator';
@@ -40,6 +41,7 @@ export function bookingRoutes(): Router {
 export function hostRoutes(): Router {
   const router = Router();
   router.get('/bookings', ...hostOrAdmin, validate({ query: listBookingsQuery }), booking.listForHost);
+  router.post('/bookings', ...hostOrAdmin, validate({ body: phoneBookingSchema }), booking.createByHost);
   router.get('/homestays', ...hostOrAdmin, homestay.listForHost);
   router.get('/overview', ...hostOrAdmin, validate({ query: overviewQuery }), host.overview);
   router.get('/calendar', ...hostOrAdmin, validate({ query: calendarQuery }), host.calendar);

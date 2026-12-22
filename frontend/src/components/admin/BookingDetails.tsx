@@ -31,8 +31,8 @@ export default function BookingDetails({ booking, onCancel, busy }: { booking: A
     <div className="bg-canvas text-sm max-lg:mt-2 max-lg:rounded-xl max-lg:p-3 lg:px-4 lg:py-4">
       <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
         <Item label="Khách">
-          <UserLink search={booking.guest.email} name={booking.guest.name} />
-          <p className="text-muted">{booking.guest.email}</p>
+          {booking.guest.email ? <UserLink search={booking.guest.email} name={booking.guest.name} /> : booking.guest.name}
+          <p className="text-muted">{booking.guest.email ?? 'Khách gọi điện, chủ nhà nhập đơn'}</p>
           {booking.guest.phone && (
             <a href={`tel:${booking.guest.phone}`} className="text-ocean-500 hover:underline">
               {booking.guest.phone}
@@ -55,7 +55,7 @@ export default function BookingDetails({ booking, onCancel, busy }: { booking: A
         <Item label="Đặt lúc">{formatDateTime(booking.createdAt)}</Item>
         {booking.checkedInAt && <Item label="Đã nhận phòng">{formatDateTime(booking.checkedInAt)}</Item>}
         {booking.checkedOutAt && <Item label="Đã trả phòng">{formatDateTime(booking.checkedOutAt)}</Item>}
-        {booking.note && <Item label="Ghi chú của khách" wide>{booking.note}</Item>}
+        {booking.note && <Item label={booking.guestId === null ? 'Ghi chú của chủ nhà' : 'Ghi chú của khách'} wide>{booking.note}</Item>}
         {booking.statusReason && <Item label="Lý do" wide>{booking.statusReason}</Item>}
       </dl>
       {canCancel(booking) && (

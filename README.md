@@ -145,6 +145,7 @@ Chủ nhà đăng nhập là vào thẳng **Tổng quan** (`/host`):
 - **Hôm nay**: khách sắp đến, đang ở, trả phòng hôm nay, số đơn chờ duyệt, số phòng trống tối nay. Nút **Đã nhận phòng** (đơn đã xác nhận, từ ngày nhận phòng), **Đã trả phòng** (đơn đang ở, hoặc đơn đã xác nhận mà quên bấm nhận phòng) và **Khách không đến** (hủy đơn với lý do "Khách không đến"). Cờ "Chưa đến" (quá giờ nhận phòng 4 tiếng) và "Quá giờ trả" chỉ để nhắc, không tính phí. Bấm nhầm thì **Hoàn tác** được trong 24 giờ.
 - **Lịch phòng**: lưới phòng × 14 ngày (‹ / › để lùi, tiến), bấm vào một đơn để mở nó ở trang Đơn đặt.
 - **Chặn ngày** (ngay trên lịch): chọn phòng và những đêm không nhận khách (sửa phòng, để nhà dùng). Khách không tìm thấy và không đặt được những đêm đó. Bấm vào thanh xám trên lịch để mở lại. Đêm đang có đơn thì phải xử lý đơn trước.
+- **Thêm đơn** (ở lịch phòng và trang Đơn đặt): nhập đơn của khách gọi điện hoặc nhắn tin. Tổng tiền tính theo giá phòng, sửa được nếu đã thỏa thuận giá khác. Đơn được xác nhận luôn, rồi nhận phòng, trả phòng, hủy như đơn thường. Nhập sai thì hủy rồi nhập lại.
 - **Đánh giá** (`/host/reviews`): xem và trả lời đánh giá của khách; câu trả lời hiện ở trang homestay.
 
 Trạng thái đơn: `pending` → `confirmed` → `checked_in` (Đang ở) → `completed`. Đơn đang ở vẫn giữ phòng và khách không tự hủy được; khách đánh giá được sau khi trả phòng, và sửa được đánh giá tới khi chủ nhà trả lời.

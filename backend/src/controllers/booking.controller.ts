@@ -3,6 +3,7 @@ import * as bookingHostService from '../services/booking-host.service';
 import * as bookingListService from '../services/booking-list.service';
 import * as bookingUndoService from '../services/booking-undo.service';
 import * as bookingService from '../services/booking.service';
+import * as phoneBookingService from '../services/phone-booking.service';
 import { asyncHandler, getId, getQuery } from '../utils/request';
 import { type ListBookingsQuery, threadIdHeader } from '../validators/booking.validator';
 
@@ -41,6 +42,10 @@ export const withdraw = asyncHandler(async (req, res) => {
 
 export const listForHost = asyncHandler(async (req, res) => {
   res.json(await bookingListService.listForHost(req.user!, getQuery<ListBookingsQuery>(req)));
+});
+
+export const createByHost = asyncHandler(async (req, res) => {
+  res.status(201).json({ data: await phoneBookingService.createPhoneBooking(req.user!, req.body) });
 });
 
 export const confirm = asyncHandler(async (req, res) => {
