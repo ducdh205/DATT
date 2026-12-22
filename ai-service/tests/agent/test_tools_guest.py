@@ -30,7 +30,7 @@ def _tool(deps: ToolDeps, name: str):
 def test_tool_names_and_vietnamese_descriptions():
     deps = _deps()
     assert [t.name for t in common_tools(deps)] == ["search_knowledge", "search_rooms", "get_homestay_detail", "get_room_detail", "check_availability"]
-    assert [t.name for t in guest_tools(deps)] == ["create_booking", "list_my_bookings", "get_booking", "update_booking", "cancel_booking"]
+    assert [t.name for t in guest_tools(deps)] == ["create_booking", "list_my_bookings", "get_booking", "update_booking", "cancel_booking", "create_review"]
     assert all(t.description and t.args_schema for t in common_tools(deps) + guest_tools(deps))
 
 

@@ -7,12 +7,9 @@ from langchain_core.runnables import Runnable, RunnableLambda
 
 from app.rag.answer import generate_answer, sources_from
 from app.rag.models import RetrievedChunk, RewrittenQuery, SearchFilters
-from app.rag.reranker import Reranker
-from app.rag.retriever import HybridRetriever
+from app.rag.reranker import RERANK_TOP_N, Reranker
+from app.rag.retriever import RETRIEVE_K, HybridRetriever
 from app.rag.rewrite import rewrite_query
-
-RETRIEVE_K = 20
-RERANK_TOP_N = 5
 
 
 def build_rag_chain(

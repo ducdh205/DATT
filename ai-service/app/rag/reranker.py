@@ -5,15 +5,17 @@ from typing import Any, Protocol
 
 from app.rag.models import RetrievedChunk
 
+RERANK_TOP_N = 5
+
 
 class Reranker(Protocol):
-    def rerank(self, query: str, chunks: list[RetrievedChunk], top_n: int = 5) -> list[RetrievedChunk]: ...
+    def rerank(self, query: str, chunks: list[RetrievedChunk], top_n: int = RERANK_TOP_N) -> list[RetrievedChunk]: ...
 
 
 class IdentityReranker:
     """Keeps the retriever's order. Tests and the 'no rerank' experiment."""
 
-    def rerank(self, query: str, chunks: list[RetrievedChunk], top_n: int = 5) -> list[RetrievedChunk]:
+    def rerank(self, query: str, chunks: list[RetrievedChunk], top_n: int = RERANK_TOP_N) -> list[RetrievedChunk]:
         return chunks[:top_n]
 
 
@@ -35,7 +37,7 @@ class CrossEncoderReranker:
     def __init__(self, model_id: str = "BAAI/bge-reranker-v2-m3"):
         self.model_id = model_id
 
-    def rerank(self, query: str, chunks: list[RetrievedChunk], top_n: int = 5) -> list[RetrievedChunk]:
+    def rerank(self, query: str, chunks: list[RetrievedChunk], top_n: int = RERANK_TOP_N) -> list[RetrievedChunk]:
         if not chunks:
             return []
         scores = _cross_encoder(self.model_id).predict([(query, c.text) for c in chunks], show_progress_bar=False)

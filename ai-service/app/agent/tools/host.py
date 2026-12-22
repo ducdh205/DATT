@@ -1,5 +1,6 @@
-"""Host tools: manage own homestays/rooms and decide bookings. Backend checks ownership; write tools need confirmation."""
+"""Công cụ cho chủ nhà: quản lý homestay, phòng, đơn đặt và xem thống kê. Backend tự kiểm tra quyền sở hữu."""
 
+from datetime import date
 from typing import Any, Literal
 
 from langchain_core.tools import BaseTool
@@ -7,7 +8,7 @@ from pydantic import Field
 from pydantic.alias_generators import to_camel
 
 from app.agent.tools.common import AmenityCode, RoomIdArgs
-from app.agent.tools.deps import API, NO_CHANGES, ToolArgs, ToolDeps, make_tool, render
+from app.agent.tools.deps import API, NO_CHANGES, ToolArgs, ToolDeps, iso, make_tool, render
 from app.agent.tools.guest import BookingStatus
 
 CancellationPolicy = Literal["flexible", "moderate", "strict"]
@@ -15,8 +16,11 @@ _TIME = r"^([01]\d|2[0-3]):[0-5]\d$"
 
 
 def _body(fields: dict[str, Any]) -> dict[str, Any]:
-    """snake_case tool args → backend camelCase body, dropping unset fields; `amenities` → `amenityCodes`."""
-    return {("amenityCodes" if k == "amenities" else to_camel(k)): v for k, v in fields.items() if v is not None}
+    """Đổi tham số của công cụ sang tên trường của backend, bỏ trường không có: price_per_night → pricePerNight."""
+    body = {to_camel(name): value for name, value in fields.items() if value is not None}
+    if "amenities" in body:
+        body["amenityCodes"] = body.pop("amenities")
+    return body
 
 
 class HomestayFields(ToolArgs):
@@ -86,38 +90,46 @@ class RejectBookingArgs(ToolArgs):
     reason: str = Field(max_length=1000, description="Lý do từ chối (gửi cho khách)")
 
 
+class HostStatsArgs(ToolArgs):
+    from_date: date = Field(description="Từ ngày YYYY-MM-DD")
+    to_date: date = Field(description="Đến ngày YYYY-MM-DD (tối đa 366 ngày sau from_date)")
+
+
 def host_tools(deps: ToolDeps) -> list[BaseTool]:
-    c = deps.client
+    client = deps.client
 
     async def create_homestay(**fields: Any) -> str:
-        return render(await c.post(f"{API}/homestays", json=_body(fields)))
+        return render(await client.post(f"{API}/homestays", json=_body(fields)))
 
     async def update_homestay(homestay_id: int, **fields: Any) -> str:
         body = _body(fields)
         if not body:
             return NO_CHANGES
-        return render(await c.patch(f"{API}/homestays/{homestay_id}", json=body))
+        return render(await client.patch(f"{API}/homestays/{homestay_id}", json=body))
 
     async def create_room(homestay_id: int, **fields: Any) -> str:
-        return render(await c.post(f"{API}/homestays/{homestay_id}/rooms", json=_body(fields)))
+        return render(await client.post(f"{API}/homestays/{homestay_id}/rooms", json=_body(fields)))
 
     async def update_room(room_id: int, **fields: Any) -> str:
         body = _body(fields)
         if not body:
             return NO_CHANGES
-        return render(await c.patch(f"{API}/rooms/{room_id}", json=body))
+        return render(await client.patch(f"{API}/rooms/{room_id}", json=body))
 
     async def delete_room(room_id: int) -> str:
-        return render(await c.delete(f"{API}/rooms/{room_id}"))
+        return render(await client.delete(f"{API}/rooms/{room_id}"))
 
     async def list_host_bookings(status: str | None = None) -> str:
-        return render(await c.get(f"{API}/host/bookings", params={"status": status, "limit": 10}))
+        return render(await client.get(f"{API}/host/bookings", params={"status": status, "limit": 10}))
 
     async def confirm_booking(booking_id: int) -> str:
-        return render(await c.post(f"{API}/bookings/{booking_id}/confirm", json={}))
+        return render(await client.post(f"{API}/bookings/{booking_id}/confirm", json={}))
 
     async def reject_booking(booking_id: int, reason: str) -> str:
-        return render(await c.post(f"{API}/bookings/{booking_id}/reject", json={"reason": reason}))
+        return render(await client.post(f"{API}/bookings/{booking_id}/reject", json={"reason": reason}))
+
+    async def get_host_stats(from_date: date, to_date: date) -> str:
+        return render(await client.get(f"{API}/stats/host", params={"from": iso(from_date), "to": iso(to_date)}))
 
     need = " Cần chủ nhà xác nhận."
     return [
@@ -131,4 +143,10 @@ def host_tools(deps: ToolDeps) -> list[BaseTool]:
         make_tool("list_host_bookings", "Liệt kê đơn đặt phòng vào các homestay của chủ nhà (tối đa 10 đơn mới nhất).", ListHostBookingsArgs, list_host_bookings),
         make_tool("confirm_booking", "Xác nhận một đơn đặt phòng đang chờ." + need, BookingIdArgs, confirm_booking),
         make_tool("reject_booking", "Từ chối một đơn đặt phòng đang chờ, kèm lý do." + need, RejectBookingArgs, reject_booking),
+        make_tool(
+            "get_host_stats",
+            "Thống kê của chủ nhà trong một khoảng ngày: doanh thu, số đơn (đã xác nhận + hoàn thành), công suất phòng, chia theo tháng.",
+            HostStatsArgs,
+            get_host_stats,
+        ),
     ]

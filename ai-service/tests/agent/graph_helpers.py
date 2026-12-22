@@ -7,8 +7,8 @@ from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.store.memory import InMemoryStore
 
+from app.agent.context import chat_config
 from app.agent.graph import GraphDeps, build_graph
-from app.agent.nodes import chat_config
 from app.agent.state import make_serde
 from app.rag.models import RetrievedChunk
 from app.rag.reranker import IdentityReranker

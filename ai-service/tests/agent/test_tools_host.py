@@ -33,6 +33,7 @@ def test_host_tool_names():
         "list_host_bookings",
         "confirm_booking",
         "reject_booking",
+        "get_host_stats",
     ]
 
 

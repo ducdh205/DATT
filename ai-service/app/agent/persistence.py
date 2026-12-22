@@ -1,6 +1,6 @@
-"""Redis-backed checkpointer (conversation state per thread_id) and store (long-term memory per user_id).
+"""Nơi lưu trữ trên Redis: checkpointer (cuộc trò chuyện) và store (sở thích lâu dài của khách).
 
-Created once in the FastAPI lifespan (Plan 4) and closed on shutdown with close_persistence().
+Tạo một lần khi ai-service khởi động và đóng khi tắt (xem app/main.py).
 """
 
 import contextlib
@@ -12,7 +12,7 @@ from langgraph.store.redis.aio import AsyncRedisStore
 
 from app.agent.state import STATE_MSGPACK_TYPES
 
-CHECKPOINT_TTL_MINUTES = 30 * 24 * 60  # 30 days, refreshed whenever the thread is read
+CHECKPOINT_TTL_MINUTES = 30 * 24 * 60  # 30 ngày, tính lại mỗi khi mở cuộc trò chuyện
 
 
 async def make_checkpointer(redis_url: str) -> AsyncRedisSaver:
@@ -28,7 +28,7 @@ async def make_store(redis_url: str) -> AsyncRedisStore:
     return store
 
 
-async def close_persistence(*objs: Any) -> None:
-    for obj in objs:
+async def close_persistence(*connections: Any) -> None:
+    for connection in connections:
         with contextlib.suppress(Exception):
-            await obj.__aexit__(None, None, None)
+            await connection.__aexit__(None, None, None)

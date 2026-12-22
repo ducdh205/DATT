@@ -7,6 +7,7 @@ from app.ingest.sparse import encode_sparse_query
 from app.ingest.store import DENSE, SPARSE
 from app.rag.models import RetrievedChunk, SearchFilters
 
+RETRIEVE_K = 20
 _RESERVED = ("chunk_id", "doc_id", "text")
 
 
@@ -59,7 +60,7 @@ class HybridRetriever:
             res = self.client.query_points(self.collection, query=dense, using=DENSE, query_filter=flt, limit=k, with_payload=True)
         return [_to_chunk(p) for p in res.points]
 
-    def search(self, query: str, filters: SearchFilters | None = None, k: int = 20, use_sparse: bool = True) -> list[RetrievedChunk]:
+    def search(self, query: str, filters: SearchFilters | None = None, k: int = RETRIEVE_K, use_sparse: bool = True) -> list[RetrievedChunk]:
         """Top-k chunks. A province filter that matches nothing (odd spelling, untagged general docs) is dropped and retried."""
         res = self._query(query, filters, k, use_sparse)
         if not res and filters is not None and filters.province:

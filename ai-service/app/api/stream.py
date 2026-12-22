@@ -1,198 +1,48 @@
-"""Graph run → typed SSE events for the chat widget.
-
-The graph is streamed with stream_mode=["messages", "updates"]: "messages" gives LLM tokens as they are generated
-(tagged with the node), "updates" gives each node's state change once it finishes.
-"""
+"""Chạy graph và phát ra lần lượt các sự kiện cho khung chat (nội dung sự kiện: xem events.py)."""
 
 import asyncio
-import json
 import logging
-import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any, TypeVar
 
-from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
-
-from app.agent.hitl import confirm_value
-from app.agent.nodes import CANCELLED_TOOL_RESULT, message_text
+from app.api.events import Event, EventMapper, make_event
 from app.chatlog import RunStats
 from app.metrics import observe_run
 
 log = logging.getLogger(__name__)
 
-TOOL_LABELS: dict[str, str] = {
-    "search_knowledge": "Đang tra cứu tài liệu...",
-    "search_rooms": "Đang tìm phòng phù hợp...",
-    "get_homestay_detail": "Đang xem thông tin homestay...",
-    "get_room_detail": "Đang xem thông tin phòng...",
-    "check_availability": "Đang kiểm tra phòng trống...",
-    "create_booking": "Đang tạo đơn đặt phòng...",
-    "list_my_bookings": "Đang lấy danh sách đơn của bạn...",
-    "get_booking": "Đang tra cứu đơn đặt phòng...",
-    "update_booking": "Đang sửa đơn đặt phòng...",
-    "cancel_booking": "Đang hủy đơn đặt phòng...",
-    "create_homestay": "Đang tạo homestay...",
-    "update_homestay": "Đang cập nhật homestay...",
-    "create_room": "Đang thêm phòng...",
-    "update_room": "Đang cập nhật phòng...",
-    "delete_room": "Đang xóa phòng...",
-    "list_host_bookings": "Đang lấy danh sách đơn...",
-    "confirm_booking": "Đang xác nhận đơn...",
-    "reject_booking": "Đang từ chối đơn...",
-    "create_review": "Đang gửi đánh giá...",
-    "get_host_stats": "Đang tổng hợp thống kê...",
-}
-
-TEXT_NODES = {"answer", "chitchat", "agent"}  # nodes whose LLM tokens are streamed to the user
-FINAL_NODES = TEXT_NODES | {"refuse", "out_of_scope", "cache_lookup"}  # nodes that may add the turn's reply
-
-Event = dict[str, Any]
-
-
-def _ev(event: str, data: dict) -> Event:
-    return {"event": event, "data": data}
-
-
-def _camel_action(a: dict) -> dict:
-    return {"toolCallId": a.get("tool_call_id"), "tool": a.get("tool"), "args": a.get("args") or {}, "summary": a.get("summary")}
-
-
-def confirm_payload(value: dict) -> dict:
-    return {"actions": [_camel_action(a) for a in value.get("actions", [])]}
-
-
-def source_payload(s: Any) -> dict:
-    d = s.model_dump() if hasattr(s, "model_dump") else dict(s)
-    return {"docId": d.get("doc_id"), "title": d.get("title"), "homestayId": d.get("homestay_id")}
-
-
-def tool_ok(content: str) -> bool:
-    return not content.startswith("LỖI") and content != CANCELLED_TOOL_RESULT
-
-
-def _room_list(content: str) -> list | None:
-    """search_rooms' JSON result as a list, or None if it is not one."""
-    try:
-        items = json.loads(content)
-    except ValueError:
-        return None
-    return items if isinstance(items, list) else None
-
-
-def _tool_events(msgs: list[BaseMessage]) -> list[Event]:
-    out: list[Event] = []
-    for m in msgs:
-        if not isinstance(m, ToolMessage):
-            continue
-        content = message_text(m)
-        ok = tool_ok(content)
-        out.append(_ev("tool_end", {"tool": m.name, "ok": ok}))
-        if ok and m.name == "search_rooms" and (items := _room_list(content)) is not None:
-            out.append(_ev("rooms", {"items": items}))
-    return out
-
-
-class _Mapper:
-    def __init__(self) -> None:
-        self.streamed: set[str] = set()  # nodes that already streamed tokens for their pending reply
-        self.stats = RunStats()
-        self.answer = ""
-
-    def track(self, node: str, upd: Any) -> None:
-        """Collect RunStats from node updates (intent, tools, cache hit, provider token usage)."""
-        if not isinstance(upd, dict):
-            return
-        if node == "router" and upd.get("intent"):
-            self.stats.intent = upd["intent"]
-        if "cached" in (upd.get("flags") or []):
-            self.stats.cached = True
-        for m in upd.get("messages") or []:
-            if isinstance(m, AIMessage):
-                self.stats.tools_called += [tc["name"] for tc in m.tool_calls]
-                usage = m.usage_metadata or {}
-                self.stats.tokens_in += int(usage.get("input_tokens") or 0)
-                self.stats.tokens_out += int(usage.get("output_tokens") or 0)
-
-    def text_events(self, events: list[Event]) -> None:
-        for e in events:
-            if e["event"] == "token":
-                self.answer += e["data"]["text"]
-            elif e["event"] == "replace":
-                self.answer = e["data"]["text"]
-
-    def message(self, chunk: Any, meta: dict) -> list[Event]:
-        node = meta.get("langgraph_node")
-        if node not in TEXT_NODES or not isinstance(chunk, BaseMessage) or chunk.type not in ("ai", "AIMessageChunk"):
-            return []
-        if getattr(chunk, "tool_call_chunks", None) or getattr(chunk, "tool_calls", None):
-            return []
-        text = message_text(chunk)
-        if not text:
-            return []
-        self.streamed.add(node)
-        return [_ev("token", {"text": text})]
-
-    def update(self, node: str, upd: Any) -> list[Event]:
-        if node == "__interrupt__":
-            values = (confirm_value(intr) for intr in upd or ())
-            return [_ev("confirm_required", confirm_payload(v)) for v in values if v is not None]
-        if not isinstance(upd, dict):
-            return []
-        msgs = upd.get("messages") or []
-        out: list[Event] = []
-        if node in FINAL_NODES:
-            for m in msgs:
-                if not isinstance(m, AIMessage):
-                    continue
-                if m.tool_calls:
-                    out += [_ev("tool_start", {"tool": tc["name"], "label": TOOL_LABELS.get(tc["name"], "Đang xử lý...")}) for tc in m.tool_calls]
-                elif node not in self.streamed and (text := message_text(m)):
-                    out.append(_ev("token", {"text": text}))
-            self.streamed.discard(node)
-            if upd.get("sources"):
-                out.append(_ev("sources", {"items": [source_payload(s) for s in upd["sources"]]}))
-        elif node == "tools":
-            out += _tool_events(msgs)
-        elif node == "output_guard":
-            out += [_ev("replace", {"text": message_text(m)}) for m in msgs if isinstance(m, AIMessage)]
-        return out
-
-
 T = TypeVar("T")
-_END = object()
-
-
-class _Raised:
-    def __init__(self, exc: BaseException):
-        self.exc = exc
 
 
 async def _in_own_task(source: AsyncIterator[T]) -> AsyncIterator[T]:
-    """Iterate `source` in a separate asyncio task and cancel that task when the consumer stops.
+    """Đọc `source` trong một task riêng, và hủy task đó khi người dùng đóng khung chat.
 
-    sse_starlette cancels a response whose client went away through an anyio cancel scope, and LangGraph does not
-    pass that cancellation on to the node that is running: the abandoned run went on (rerank and all) and, under
-    load, queued model work for minutes. A plain task.cancel() does reach the running node."""
-    queue: asyncio.Queue[Any] = asyncio.Queue()
+    Nếu đọc trực tiếp, lúc người dùng rời đi LangGraph không dừng node đang chạy: câu trả lời không ai đọc vẫn
+    chiếm CPU và LLM thêm nhiều phút. Hủy cả task thì node dừng ngay.
 
-    async def pump() -> None:
+    Task riêng đọc và bỏ vào hàng đợi, hàm này lấy từ hàng đợi ra.
+    """
+    queue: asyncio.Queue[tuple[str, Any]] = asyncio.Queue()
+
+    async def read_all() -> None:
         try:
             async for item in source:
-                await queue.put(item)
-        except Exception as e:  # noqa: BLE001 — handed to the consumer, which decides
-            await queue.put(_Raised(e))
-            return
-        await queue.put(_END)
+                await queue.put(("item", item))
+            await queue.put(("end", None))
+        except Exception as error:  # noqa: BLE001 — chuyển lỗi sang cho hàm bên ngoài xử lý
+            await queue.put(("error", error))
 
-    task = asyncio.create_task(pump())
+    task = asyncio.create_task(read_all())
     try:
-        while (item := await queue.get()) is not _END:
-            if isinstance(item, _Raised):
-                raise item.exc
-            yield item
+        while True:
+            kind, value = await queue.get()
+            if kind == "end":
+                return
+            if kind == "error":
+                raise value
+            yield value
     finally:
-        if not task.done():
-            task.cancel()
+        task.cancel()  # task đã xong thì lệnh này không làm gì
 
 
 async def stream_run(
@@ -204,44 +54,38 @@ async def stream_run(
     emit_done: bool = True,
     on_finish: Callable[[RunStats, str], Awaitable[int | None]] | None = None,
 ) -> AsyncIterator[Event]:
-    """Yields {"event", "data"} dicts; always ends with `done` (unless emit_done=False), even after an error.
+    """Luôn kết thúc bằng sự kiện `done`, kể cả khi có lỗi (trừ khi emit_done=False).
 
-    on_finish(stats, final_answer) runs before `done` (chat log); its return value is the done event's logId."""
-    mapper = _Mapper()
-    t0 = time.perf_counter()
-
-    def emit(events: list[Event]) -> list[Event]:
-        mapper.text_events(events)
-        if mapper.stats.first_token_ms is None and any(e["event"] == "token" for e in events):
-            mapper.stats.first_token_ms = int((time.perf_counter() - t0) * 1000)
-        return events
-
+    `on_finish(số liệu, câu trả lời)` được gọi trước `done` để lưu nhật ký, và trả về id của dòng nhật ký.
+    """
+    mapper = EventMapper()
+    stats = mapper.stats
     try:
         async for mode, chunk in _in_own_task(graph.astream(graph_input, config, stream_mode=["messages", "updates"])):
             if mode == "messages":
-                msg, meta = chunk
-                for e in emit(mapper.message(msg, meta or {})):
-                    yield e
+                message, metadata = chunk
+                for event in mapper.on_token(message, metadata or {}):
+                    yield event
             elif mode == "updates":
-                for node, upd in (chunk or {}).items():
-                    mapper.track(node, upd)
-                    for e in emit(mapper.update(node, upd)):
-                        yield e
-    except Exception:  # noqa: BLE001 — the client must always get a terminal event
+                for node, update in (chunk or {}).items():
+                    for event in mapper.on_update(node, update):
+                        yield event
+    except Exception:  # noqa: BLE001 — khung chat luôn phải nhận được sự kiện kết thúc
         log.exception("chat run failed")
-        mapper.stats.error = True
-        yield _ev("error", {"code": "INTERNAL", "message": "Trợ lý gặp lỗi, bạn thử lại sau nhé."})
-    mapper.stats.latency_ms = int((time.perf_counter() - t0) * 1000)
+        stats.error = True
+        yield make_event("error", {"code": "INTERNAL", "message": "Trợ lý gặp lỗi, bạn thử lại sau nhé."})
+    stats.latency_ms = mapper.elapsed_ms()
     if not emit_done:
         return
-    observe_run(mapper.stats)
+
+    observe_run(stats)
     log_id = None
     if on_finish is not None:
         try:
-            log_id = await on_finish(mapper.stats, mapper.answer)
+            log_id = await on_finish(stats, mapper.answer)
         except Exception:  # noqa: BLE001
             log.exception("on_finish failed")
-    yield _ev(
+    yield make_event(
         "done",
-        {"threadId": thread_id, "logId": log_id, "firstTokenMs": mapper.stats.first_token_ms, "latencyMs": mapper.stats.latency_ms},
+        {"threadId": thread_id, "logId": log_id, "firstTokenMs": stats.first_token_ms, "latencyMs": stats.latency_ms},
     )

@@ -1,4 +1,4 @@
-"""Tools available to everyone, signed in or not: knowledge search and read-only room/homestay lookups."""
+"""Công cụ ai cũng dùng được, kể cả khi chưa đăng nhập: chỉ tra cứu, không thay đổi dữ liệu."""
 
 from datetime import date
 from typing import Literal
@@ -27,7 +27,7 @@ AmenityCode = Literal[
 ]
 
 SEARCH_LIMIT = 5
-KNOWLEDGE_TOP_N = 5  # the search_knowledge description promises at most 5 passages
+KNOWLEDGE_TOP_N = 5  # phần mô tả của search_knowledge có ghi "tối đa 5 đoạn"
 
 
 class SearchKnowledgeArgs(ToolArgs):
@@ -60,13 +60,16 @@ class AvailabilityArgs(ToolArgs):
 
 
 def common_tools(deps: ToolDeps) -> list[BaseTool]:
-    c = deps.client
+    client = deps.client
 
     async def search_knowledge(query: str, province: str | None = None) -> str:
         filters = SearchFilters(province=canonical_province(province) if province else None)
         found = await run_model(deps.retriever.search, query, filters)
-        top = await run_model(deps.reranker.rerank, query, found, KNOWLEDGE_TOP_N)
-        return dumps([{"n": i, "title": ch.metadata.get("title") or ch.doc_id, "text": ch.text} for i, ch in enumerate(top, 1)])
+        best = await run_model(deps.reranker.rerank, query, found, KNOWLEDGE_TOP_N)
+        passages = [
+            {"n": number, "title": chunk.metadata.get("title") or chunk.doc_id, "text": chunk.text} for number, chunk in enumerate(best, 1)
+        ]
+        return dumps(passages)
 
     async def search_rooms(
         province: str | None = None,
@@ -87,16 +90,16 @@ def common_tools(deps: ToolDeps) -> list[BaseTool]:
             "amenities": ",".join(amenities) if amenities else None,
             "limit": SEARCH_LIMIT,
         }
-        return render(await c.get(f"{API}/rooms/search", params=params))
+        return render(await client.get(f"{API}/rooms/search", params=params))
 
     async def get_homestay_detail(homestay_id: int) -> str:
-        return render(await c.get(f"{API}/homestays/{homestay_id}"))
+        return render(await client.get(f"{API}/homestays/{homestay_id}"))
 
     async def get_room_detail(room_id: int) -> str:
-        return render(await c.get(f"{API}/rooms/{room_id}"))
+        return render(await client.get(f"{API}/rooms/{room_id}"))
 
     async def check_availability(room_id: int, check_in: date, check_out: date) -> str:
-        return render(await c.get(f"{API}/rooms/{room_id}/availability", params={"checkIn": iso(check_in), "checkOut": iso(check_out)}))
+        return render(await client.get(f"{API}/rooms/{room_id}/availability", params={"checkIn": iso(check_in), "checkOut": iso(check_out)}))
 
     return [
         make_tool(

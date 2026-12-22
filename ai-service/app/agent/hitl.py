@@ -1,23 +1,21 @@
-"""Human-in-the-loop (level 1): every write tool call of a turn is confirmed by the user in one interrupt."""
+"""Xác nhận của người dùng (human in the loop) trước khi trợ lý thay đổi dữ liệu.
 
-import asyncio
+Graph dừng lại ở node confirm_gate (app/agent/nodes/action.py). File này định nghĩa nội dung thẻ xác nhận
+và các hàm để API đọc thẻ đang chờ rồi cho graph chạy tiếp.
+"""
+
 from typing import Any, Literal
 
 from langchain_core.runnables import RunnableConfig
-from langgraph.types import Command, interrupt
+from langgraph.types import Command
 from pydantic import BaseModel
-
-from app.agent.nodes import GraphDeps, backend_client, tools_for
-from app.agent.state import AgentState
-from app.agent.tools.registry import WRITE_TOOLS
-from app.agent.tools.summaries import summarize_action
 
 
 class PendingAction(BaseModel):
     tool_call_id: str
     tool: str
     args: dict
-    summary: str
+    summary: str  # câu tiếng Việt hiện trên thẻ
 
 
 class ConfirmRequest(BaseModel):
@@ -25,52 +23,32 @@ class ConfirmRequest(BaseModel):
     actions: list[PendingAction]
 
 
-def _approved(decision: Any) -> bool:
+def resume_input(approved: bool) -> Command:
+    """Dữ liệu đưa vào graph để chạy tiếp sau khi người dùng bấm Đồng ý hoặc Hủy."""
+    return Command(resume={"approved": approved})
+
+
+def is_approved(decision: Any) -> bool:
+    """Chỉ đúng khi nhận được True rõ ràng, mọi giá trị lạ đều coi là không đồng ý."""
     if isinstance(decision, dict):
-        return decision.get("approved") is True
+        decision = decision.get("approved")
     return decision is True
 
 
-def make_confirm_gate(deps: GraphDeps):
-    async def confirm_gate(state: AgentState, config: RunnableConfig) -> dict:
-        """Pauses once for all write calls of the last AIMessage. Everything before interrupt() is read-only
-        (summaries only GET), so re-running this node on resume is safe."""
-        # a write tool this role does not have is never confirmed: the tools node answers it with UNKNOWN_TOOL
-        available = {t.name for t in tools_for(deps, config)}
-        calls = [tc for tc in state["messages"][-1].tool_calls if tc["name"] in WRITE_TOOLS and tc["name"] in available]
-        if not calls:
-            return {}
-        client = backend_client(deps, config)
-        summaries = await asyncio.gather(*(summarize_action(tc["name"], tc["args"], client) for tc in calls))
-        actions = [
-            PendingAction(tool_call_id=tc["id"], tool=tc["name"], args=tc["args"], summary=summary)
-            for tc, summary in zip(calls, summaries, strict=True)
-        ]
-        decision = interrupt(ConfirmRequest(actions=actions).model_dump())
-        ok = _approved(decision)
-        return {"approvals": {**(state.get("approvals") or {}), **{a.tool_call_id: ok for a in actions}}}
-
-    return confirm_gate
-
-
-def confirm_value(intr: Any) -> dict | None:
-    """The ConfirmRequest dict carried by a langgraph interrupt, or None for any other interrupt."""
-    value = getattr(intr, "value", intr)
+def confirm_value(interrupt: Any) -> dict | None:
+    """Nội dung thẻ xác nhận trong một interrupt của langgraph, None nếu là loại interrupt khác."""
+    value = getattr(interrupt, "value", interrupt)
     if isinstance(value, dict) and value.get("type") == "confirm":
         return value
     return None
 
 
 async def get_pending_confirm(graph: Any, config: RunnableConfig) -> ConfirmRequest | None:
-    """The confirmation the thread is waiting on, if any (for the API layer and page reloads)."""
+    """Thẻ xác nhận mà cuộc trò chuyện đang chờ, nếu có."""
     snapshot = await graph.aget_state(config)
     for task in snapshot.tasks:
-        for intr in task.interrupts:
-            value = confirm_value(intr)
+        for interrupt in task.interrupts:
+            value = confirm_value(interrupt)
             if value is not None:
                 return ConfirmRequest.model_validate(value)
     return None
-
-
-def resume_input(approved: bool) -> Command:
-    return Command(resume={"approved": approved})

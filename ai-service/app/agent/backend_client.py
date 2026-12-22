@@ -1,6 +1,6 @@
-"""Async HTTP client to the Express backend, acting with the chatting user's own JWT.
+"""Gọi API của backend bằng token của người đang chat.
 
-It never raises for HTTP or network failures: tools turn an ApiResult into text the LLM can explain.
+Không ném lỗi khi backend báo lỗi hay mất mạng: kết quả luôn là ApiResult, để công cụ đổi lỗi thành chữ cho LLM đọc.
 """
 
 import asyncio
@@ -13,9 +13,9 @@ from pydantic import BaseModel
 
 log = logging.getLogger(__name__)
 
-# One connection pool per event loop and backend. Building an httpx.AsyncClient loads the CA bundle (~80 ms of
-# CPU on the event loop): one per backend call stalled every chat under load (k6, 50 users). Pools carry no user
-# identity; each request sends its own Authorization / X-Thread-Id headers.
+# Dùng lại httpx.AsyncClient thay vì tạo mới cho mỗi lần gọi, vì tạo một cái tốn khoảng 80 ms và làm mọi cuộc chat
+# phải chờ. Client dùng chung không giữ thông tin ai đang chat: mỗi request tự gửi kèm token của mình.
+# Mỗi event loop cần client riêng (test tạo nhiều event loop). WeakKeyDictionary tự xóa client khi event loop mất.
 _POOLS: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, dict[tuple[str, float], httpx.AsyncClient]]" = weakref.WeakKeyDictionary()
 
 
@@ -48,22 +48,24 @@ class BackendClient:
             self._headers["X-Thread-Id"] = thread_id
 
     async def request(self, method: str, path: str, *, params: dict | None = None, json: Any = None) -> ApiResult:
-        clean = {k: v for k, v in (params or {}).items() if v is not None} or None
+        params = {key: value for key, value in (params or {}).items() if value is not None} or None
         try:
-            resp = await _pool(self.base_url, self.timeout).request(method, path, params=clean, json=json, headers=self._headers)
-        except httpx.HTTPError as e:
-            log.warning("backend %s %s failed: %s", method, path, e)
+            response = await _pool(self.base_url, self.timeout).request(method, path, params=params, json=json, headers=self._headers)
+        except httpx.HTTPError as error:
+            log.warning("backend %s %s failed: %s", method, path, error)
             return ApiResult(status=0, error={"code": "BACKEND_UNAVAILABLE", "message": "Hệ thống đặt phòng tạm thời không phản hồi"})
         try:
-            body = resp.json()
+            body = response.json()
         except ValueError:
             body = None
-        if resp.is_success:
-            return ApiResult(status=resp.status_code, data=body.get("data") if isinstance(body, dict) else body)
-        err = body.get("error") if isinstance(body, dict) else None
-        if not isinstance(err, dict) or "code" not in err:
-            err = {"code": f"HTTP_{resp.status_code}", "message": resp.text[:200]}
-        return ApiResult(status=resp.status_code, error=err)
+
+        # Backend trả { "data": ... } khi thành công và { "error": { "code", "message" } } khi lỗi.
+        if response.is_success:
+            return ApiResult(status=response.status_code, data=body.get("data") if isinstance(body, dict) else body)
+        error = body.get("error") if isinstance(body, dict) else None
+        if not isinstance(error, dict) or "code" not in error:
+            error = {"code": f"HTTP_{response.status_code}", "message": response.text[:200]}
+        return ApiResult(status=response.status_code, error=error)
 
     async def get(self, path: str, *, params: dict | None = None, json: Any = None) -> ApiResult:
         return await self.request("GET", path, params=params, json=json)

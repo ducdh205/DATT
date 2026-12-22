@@ -1,4 +1,4 @@
-"""Shared plumbing for agent tools: dependencies, result rendering, tool construction."""
+"""Phần dùng chung của các công cụ: tạo công cụ và đổi kết quả của backend thành chữ cho LLM đọc."""
 
 import json
 from collections.abc import Awaitable, Callable
@@ -25,7 +25,7 @@ class ToolDeps:
 
 
 class ToolArgs(BaseModel):
-    """Base for every tool's args schema: unknown arguments are an error, not silently dropped."""
+    """Lớp cha của tham số mọi công cụ. LLM điền tham số lạ thì báo lỗi, không lặng lẽ bỏ qua."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -34,19 +34,19 @@ def dumps(data: Any) -> str:
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str)
 
 
-def format_error(r: ApiResult) -> str:
-    err = r.error or {}
-    return f"LỖI {err.get('code', 'UNKNOWN')}: {err.get('message', '')}".rstrip()
+def format_error(result: ApiResult) -> str:
+    error = result.error or {}
+    return f"LỖI {error.get('code', 'UNKNOWN')}: {error.get('message', '')}".rstrip()
 
 
-def render(r: ApiResult) -> str:
-    return dumps(r.data) if r.ok else format_error(r)
+def render(result: ApiResult) -> str:
+    return dumps(result.data) if result.ok else format_error(result)
 
 
-def iso(d: date | str | None) -> str | None:
-    if d is None:
+def iso(day: date | str | None) -> str | None:
+    if day is None:
         return None
-    return d.isoformat() if isinstance(d, date) else str(d)
+    return day.isoformat() if isinstance(day, date) else str(day)
 
 
 def make_tool(name: str, description: str, schema: type[BaseModel], fn: Callable[..., Awaitable[str]]) -> BaseTool:

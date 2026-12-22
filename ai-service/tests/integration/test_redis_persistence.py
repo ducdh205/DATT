@@ -7,11 +7,12 @@ import pytest
 import respx
 from langchain_core.messages import AIMessage, HumanMessage
 
+from app.agent.context import chat_config
 from app.agent.graph import GraphDeps, build_graph
 from app.agent.hitl import resume_input
 from app.agent.memory import UserProfile
-from app.agent.nodes import OUT_OF_SCOPE_REPLY, chat_config
 from app.agent.persistence import close_persistence, make_checkpointer, make_store
+from app.agent.replies import OUT_OF_SCOPE_REPLY
 from app.agent.router import RouteDecision
 from app.config import get_settings
 from app.rag.reranker import IdentityReranker
