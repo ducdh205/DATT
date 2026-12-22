@@ -341,8 +341,8 @@ def message_text(m: BaseMessage) -> str:
 
 def _keep_id(reply: BaseMessage) -> AIMessage:
     """Plain-text AIMessage with the LLM run's id: langgraph's "messages" stream skips state messages whose id it
-    already streamed, so a fresh id would make the reply reach the client twice."""
-    return AIMessage(content=message_text(reply), id=reply.id)
+    already streamed, so a fresh id would make the reply reach the client twice. Token usage is kept for the run stats."""
+    return AIMessage(content=message_text(reply), id=reply.id, usage_metadata=getattr(reply, "usage_metadata", None))
 
 
 def _dialogue(messages: list[BaseMessage]) -> list[BaseMessage]:

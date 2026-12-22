@@ -92,3 +92,11 @@ def test_fake_stream_structured_output_for_router(monkeypatch):
     model = build_model("fake-stream:0")
     assert model.with_structured_output(RouteDecision).invoke("Tìm phòng ở Sa Pa").intent == "action"
     assert model.with_structured_output(RouteDecision).invoke("Nội quy giờ giấc yên tĩnh thế nào?").intent == "knowledge"
+
+
+def test_openrouter_model_reports_token_usage_while_streaming(monkeypatch):
+    """ChatOpenAI leaves stream_usage off for a custom base URL, and every chat turn is streamed."""
+    from app.llm import build_model
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
+    assert build_model("openrouter:qwen/qwen3.8-27b").stream_usage is True

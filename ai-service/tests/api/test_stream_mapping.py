@@ -1,11 +1,15 @@
 from types import SimpleNamespace
 
-from langchain_core.messages import AIMessage, AIMessageChunk, ToolMessage
+import pytest
+from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage, ToolMessage
 
 from app.agent.nodes import OUT_OF_SCOPE_REPLY
+from app.agent.router import RouteDecision
 from app.agent.tools.registry import WRITE_TOOLS, build_tools
 from app.api.stream import TOOL_LABELS, stream_run
 from app.rag.answer import Source
+from app.rag.models import RewrittenQuery
+from tests.agent.graph_helpers import cfg, chunk, make
 
 AGENT = {"langgraph_node": "agent"}
 
@@ -97,3 +101,20 @@ def test_every_tool_has_a_label():
     deps = SimpleNamespace(client=None, retriever=None, reranker=None)
     names = {t.name for role in ("guest", "host") for t in build_tools(deps, role)}
     assert names | WRITE_TOOLS <= set(TOOL_LABELS)
+
+
+@pytest.mark.parametrize(
+    ("intent", "extra"),
+    [("chitchat", []), ("knowledge", [RewrittenQuery(query="chính sách hủy")])],
+)
+async def test_tokens_of_chitchat_and_knowledge_replies_are_counted(intent, extra):
+    reply = AIMessage("Chào bạn.", usage_metadata={"input_tokens": 120, "output_tokens": 30, "total_tokens": 150})
+    h = make(main=[reply], fast=[RouteDecision(intent=intent), *extra], chunks=[chunk("faq:1")])
+    logged = []
+
+    async def on_finish(stats, answer):
+        logged.append((stats.tokens_in, stats.tokens_out))
+
+    async for _ in stream_run(h.graph, {"messages": [HumanMessage("xin chào")]}, cfg(f"usage-{intent}"), on_finish=on_finish):
+        pass
+    assert logged == [(120, 30)]

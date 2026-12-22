@@ -34,6 +34,7 @@ def build_model(model_str: str) -> BaseChatModel:
             api_key=s.openrouter_api_key,
             temperature=0,
             max_tokens=s.llm_max_tokens,
+            stream_usage=True,  # off by default for a custom base_url; the token metrics need it
         )
     return init_chat_model(model_str, temperature=0)
 
