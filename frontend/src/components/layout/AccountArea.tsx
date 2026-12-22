@@ -11,11 +11,11 @@ type HeaderButtonProps = ComponentProps<typeof Button> & { overlay: boolean; ove
 
 /** Nút trên thanh đầu trang. Khi thanh nằm đè lên ảnh lớn của trang chủ thì nút có chữ trắng, nền trong. */
 function HeaderButton({ overlay, overlayClass, variant, ...rest }: HeaderButtonProps) {
-  if (!overlay) return <Button variant={variant} className="min-h-11 whitespace-nowrap max-sm:px-2.5 lg:min-h-0" {...rest} />
+  if (!overlay) return <Button variant={variant} className="min-h-11 whitespace-nowrap max-sm:px-2.5 max-[359px]:px-1.5 max-[359px]:text-xs lg:min-h-0" {...rest} />
   return (
     <button
       type="button"
-      className={cx('inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap text-white max-sm:px-2.5 transition-colors', overlayClass)}
+      className={cx('inline-flex min-h-11 items-center justify-center rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap text-white transition-colors max-sm:px-2.5 max-[359px]:px-1.5 max-[359px]:text-xs lg:min-h-0', overlayClass)}
       {...rest}
     />
   )
