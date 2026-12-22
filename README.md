@@ -116,7 +116,7 @@ npm install
 npm run prisma -- migrate dev # tạo schema trong DB homestay (đọc ../.env)
 npm test                      # Jest + Supertest, chạy trên DB homestay_test
 npm run dev                   # http://localhost:4000, Swagger tại /docs
-npx prisma db seed            # nạp data/generated vào MySQL
+npx prisma db seed            # nạp data/generated vào MySQL (ảnh phòng: room_images.json, nguồn ảnh: data/IMAGE_CREDITS.md)
 ```
 
 ## ai-service

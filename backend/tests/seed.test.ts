@@ -3,11 +3,12 @@ import path from 'path';
 import request from 'supertest';
 import { createApp } from '../src/app';
 import { prisma } from '../src/config/prisma';
-import { markInHouse, seed } from '../src/models/seed';
+import { bookedAt, markInHouse, reviewedAt, seed } from '../src/models/seed';
 import { daysFromNow as D, makeBooking, makeHomestay, makeRoom, makeUser } from './helpers';
 
 const MINI = path.resolve(__dirname, '../../data/fixtures/mini');
-const count = (name: string) => JSON.parse(fs.readFileSync(path.join(MINI, `${name}.json`), 'utf8')).length;
+const load = (dir: string, name: string) => JSON.parse(fs.readFileSync(path.join(dir, `${name}.json`), 'utf8'));
+const count = (name: string) => load(MINI, name).length;
 
 afterAll(() => prisma.$disconnect());
 
@@ -25,8 +26,7 @@ describe('seed', () => {
       roomImages: expect.any(Number),
     });
     const room1Images = await prisma.roomImage.findMany({ where: { roomId: 1 }, orderBy: { sortOrder: 'asc' } });
-    expect(room1Images.length).toBeGreaterThanOrEqual(3);
-    expect(room1Images.length).toBeLessThanOrEqual(5);
+    expect(room1Images.map((i) => i.url)).toEqual(load(MINI, 'room_images')[0].urls);
     expect(room1Images[0].sortOrder).toBe(0);
     expect(first.roomImages).toBe(await prisma.roomImage.count());
     expect(await prisma.user.count()).toBe(count('users'));
@@ -36,6 +36,19 @@ describe('seed', () => {
     const second = await seed(MINI);
     expect(second).toEqual(first);
     expect(await prisma.homestay.count()).toBe(count('homestays'));
+  });
+
+  it('dates bookings before check-in, reviews after check-out, and nothing in the future', async () => {
+    await seed(MINI);
+    const now = new Date();
+    for (const b of await prisma.booking.findMany({ include: { review: true, room: { include: { homestay: true } } } })) {
+      expect(b.createdAt.getTime()).toBeLessThan(Math.min(b.checkIn.getTime(), now.getTime()));
+      expect(b.room.homestay.createdAt.getTime()).toBeLessThan(b.createdAt.getTime());
+      if (b.review) expect(b.review.createdAt.getTime()).toBeGreaterThan(b.checkOut.getTime());
+    }
+    const early = new Date('2026-12-22T00:00:00Z');
+    expect(bookedAt({ id: 5, check_in: '2027-03-30' }, early).getTime()).toBeLessThan(early.getTime());
+    expect(reviewedAt({ id: 5 }, '2026-12-21', early).getTime()).toBeLessThanOrEqual(early.getTime());
   });
 
   it('keeps ids, dates and amenity links; demo accounts can log in', async () => {
@@ -82,5 +95,27 @@ describe('seed', () => {
     expect(await status(elsewhere.id)).toBe('confirmed');
     const inHouse = await prisma.booking.findFirstOrThrow({ where: { status: 'checked_in' } });
     expect(inHouse.checkedInAt).not.toBeNull();
+  });
+});
+
+describe('data/generated/room_images.json', () => {
+  const GENERATED = path.resolve(__dirname, '../../data/generated');
+  const rooms: { id: number; homestay_id: number }[] = load(GENERATED, 'rooms');
+  const images: { room_id: number; urls: string[] }[] = load(GENERATED, 'room_images');
+
+  it('gives every room 4-10 distinct photos', () => {
+    expect(images.map((i) => i.room_id)).toEqual(rooms.map((r) => r.id));
+    for (const { urls } of images) {
+      expect(urls.length).toBeGreaterThanOrEqual(4);
+      expect(urls.length).toBeLessThanOrEqual(10);
+      expect(new Set(urls).size).toBe(urls.length);
+      for (const u of urls) expect(u).toMatch(/^https:\/\//);
+    }
+  });
+
+  it('never shows the same cover twice in one homestay', () => {
+    const cover = new Map(images.map((i) => [i.room_id, i.urls[0]]));
+    const seen = rooms.map((r) => `${r.homestay_id} ${cover.get(r.id)}`);
+    expect(new Set(seen).size).toBe(seen.length);
   });
 });
