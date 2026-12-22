@@ -100,11 +100,19 @@ body {
   to { opacity: 1; transform: none; }
 }
 .rise-in { animation: rise-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--reveal-delay, 0ms); }
-@keyframes ken-burns {
-  from { transform: scale(1); }
-  to { transform: scale(1.08); }
+/* Opening (IntroCurtain): the logo rises, then two sheets of water sink and uncover the hero. */
+@keyframes intro-logo {
+  from { opacity: 0; transform: translateY(24px); letter-spacing: 0.3em; }
+  to { opacity: 1; transform: none; letter-spacing: -0.02em; }
 }
-.ken-burns { animation: ken-burns 20s ease-in-out alternate infinite; }
+@keyframes intro-sink {
+  to { transform: translateY(calc(100% + 6rem)); visibility: hidden; }
+}
+.intro-logo { animation: intro-logo 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.intro-water { animation: intro-sink 750ms 800ms cubic-bezier(0.7, 0, 0.3, 1) both; }
+.intro-water-back { animation: intro-sink 750ms 920ms cubic-bezier(0.7, 0, 0.3, 1) both; }
+/* The hero lines wait until the water is on its way down. Skipping the intro drops the wait. */
+.intro ~ section .rise-in { animation-delay: calc(var(--reveal-delay, 0ms) + 900ms); }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; }
 }
