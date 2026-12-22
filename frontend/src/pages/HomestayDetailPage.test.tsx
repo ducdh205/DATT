@@ -74,6 +74,16 @@ describe('HomestayDetailPage', () => {
     expect(document.querySelector('details')).toBeNull()
   })
 
+  it('the cancel policy names the last free day of the chosen stay, or of an example', async () => {
+    renderDetail(homestay.rooms, '/homestays/3?checkIn=2099-03-10&checkOut=2099-03-12')
+    expect(await screen.findByText(/Nhận phòng 10\/03\/2099 thì hủy miễn phí đến hết 04\/03\/2099/)).toBeInTheDocument()
+  })
+
+  it('without dates the cancel policy gives an example', async () => {
+    renderDetail()
+    expect(await screen.findByText(/Ví dụ nhận phòng \d\d\/\d\d\/\d{4} thì hủy miễn phí đến hết/)).toBeInTheDocument()
+  })
+
   it('broken or missing dates: nothing is picked for the visitor, and nothing can be booked yet', async () => {
     renderDetail(homestay.rooms, '/homestays/3?checkIn=abc&checkOut=xyz')
     expect(await screen.findByLabelText('Nhận phòng')).toHaveValue('')

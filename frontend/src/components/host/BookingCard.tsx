@@ -1,5 +1,5 @@
-import { ArrowRight, MessageSquareText, Phone } from 'lucide-react'
-import { STATUS_LABELS, STATUS_TONES, formatDayMonth, formatTime, formatVnd, nightsBetween } from '../../lib/format'
+import { MessageSquareText, Phone } from 'lucide-react'
+import { STATUS_LABELS, STATUS_TONES, formatStay, formatTime, formatVnd, nightsBetween } from '../../lib/format'
 import type { Booking } from '../../lib/types'
 import { Badge, Button, Card } from '../ui'
 import GuestRequests from './GuestRequests'
@@ -37,9 +37,7 @@ export default function BookingCard({ booking, today, showStatus, busy, onDecide
       </div>
       <div className="flex flex-wrap items-center gap-x-3 lg:block lg:space-y-1">
         <p className="flex items-center gap-1.5 text-base font-semibold text-navy-900">
-          {formatDayMonth(booking.checkIn)}
-          <ArrowRight aria-hidden className="size-3.5 shrink-0 text-faint" />
-          {formatDayMonth(booking.checkOut)}
+          {formatStay(booking.checkIn, booking.checkOut)}
           {timing && (
             <Badge tone={timing.tone} className="ml-1">
               {timing.label}

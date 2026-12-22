@@ -6,13 +6,17 @@ export type NavSection = { id: string; label: string }
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
+/** A section counts as gone once only this much of it is left under the bar. */
+const HEADING_ROOM = 40
+
 /**
- * The page's section links, stuck under the site header while scrolling. The section in the middle of the
+ * The page's section links, stuck under the site header while scrolling. The topmost section on
  * screen is underlined. The ask button on the right opens Đức.
  */
 export default function SectionNav({ sections, onAsk }: { sections: NavSection[]; onAsk: () => void }) {
   const [active, setActive] = useState(sections[0]?.id)
   const [top, setTop] = useState(0)
+  const [stickyHeight, setStickyHeight] = useState(0)
   const bar = useRef<HTMLDivElement>(null)
 
   // Stick right under the site header, whatever its height (it wraps on small screens, and changes on
@@ -24,7 +28,9 @@ export default function SectionNav({ sections, onAsk }: { sections: NavSection[]
     const measure = () => {
       const h = header?.offsetHeight ?? 0
       setTop(h)
-      root.style.setProperty('--detail-sticky', `${h + (bar.current?.offsetHeight ?? 0)}px`)
+      const sticky = h + (bar.current?.offsetHeight ?? 0)
+      setStickyHeight(sticky)
+      root.style.setProperty('--detail-sticky', `${sticky}px`)
     }
     measure()
     window.addEventListener('resize', measure)
@@ -37,21 +43,29 @@ export default function SectionNav({ sections, onAsk }: { sections: NavSection[]
     }
   }, [])
 
+  // The current section is the topmost one still showing under the bar. Looking at the middle of the screen instead
+  // skipped short sections: a click on "Giới thiệu" put its three lines at the top and "Chính sách" in the middle.
   const ids = sections.map((s) => s.id).join(',')
   useEffect(() => {
+    const order = ids.split(',')
+    const visible = new Set<string>()
     const observer = new IntersectionObserver(
       (entries) => {
-        const hit = entries.find((e) => e.isIntersecting)
-        if (hit) setActive(hit.target.id)
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id)
+          else visible.delete(entry.target.id)
+        }
+        const topmost = order.find((id) => visible.has(id))
+        if (topmost) setActive(topmost)
       },
-      { rootMargin: '-40% 0px -55% 0px' },
+      { rootMargin: `-${stickyHeight + HEADING_ROOM}px 0px -30% 0px` },
     )
-    for (const id of ids.split(',')) {
+    for (const id of order) {
       const el = document.getElementById(id)
       if (el) observer.observe(el)
     }
     return () => observer.disconnect()
-  }, [ids])
+  }, [ids, stickyHeight])
 
   const jump = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
     const el = document.getElementById(id)

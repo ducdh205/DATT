@@ -39,6 +39,12 @@ export function formatDayMonth(iso: string): string {
   return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
 }
 
+/** Kỳ ở, kèm năm: "20/12 → 22/12/2026". Qua năm mới thì ghi năm ở cả hai ngày. */
+export function formatStay(checkIn: string, checkOut: string): string {
+  const sameYear = checkIn.slice(0, 4) === checkOut.slice(0, 4)
+  return `${sameYear ? formatDayMonth(checkIn) : formatDate(checkIn)} → ${formatDate(checkOut)}`
+}
+
 export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short' })
 }

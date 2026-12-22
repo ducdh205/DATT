@@ -2,7 +2,7 @@ import { ArrowRight, CalendarCog, Clock, MapPin, Moon, ShieldCheck, Users, type 
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cx } from '../../lib/cx'
-import { STATUS_LABELS, STATUS_TONES, formatDayMonth, formatVnd, nightsBetween, todayVn } from '../../lib/format'
+import { STATUS_LABELS, STATUS_TONES, formatDate, formatVnd, nightsBetween, todayVn } from '../../lib/format'
 import SafeImage from '../SafeImage'
 import { Badge, Button } from '../ui'
 import BookingContact from './BookingContact'
@@ -15,8 +15,8 @@ function DateBlock({ label, date, time }: { label: string; date: string; time: s
   return (
     <div>
       <p className="text-xs text-muted">{label}</p>
-      <p className="whitespace-nowrap text-lg font-bold text-navy-900">
-        {weekday(date)}, {formatDayMonth(date)}
+      <p className="whitespace-nowrap font-bold text-navy-900 sm:text-lg">
+        {weekday(date)}, {formatDate(date)}
       </p>
       <p className="text-xs text-muted">{time}</p>
     </div>
@@ -30,7 +30,7 @@ function nextStep(b: MyBooking): { icon: LucideIcon; text: string } | null {
   if (b.status === 'pending') return { icon: Clock, text: 'Chờ chủ nhà trả lời · hủy miễn phí' }
   if (isLateCancel(b)) return { icon: ShieldCheck, text: 'Hủy cần chủ nhà đồng ý' }
   const last = lastFreeCancelDay(b)
-  return last ? { icon: ShieldCheck, text: `Hủy miễn phí đến hết ${formatDayMonth(last)}` } : null
+  return last ? { icon: ShieldCheck, text: `Hủy miễn phí đến hết ${formatDate(last)}` } : null
 }
 
 /** An upcoming or current stay: countdown, dates with check-in times, address, and change / cancel. */
@@ -88,7 +88,7 @@ export default function TripCard({ booking: b, onEdited, onCancelled }: {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <div className="flex items-center gap-4">
               <DateBlock label="Nhận phòng" date={b.checkIn} time={`từ ${place?.checkInTime ?? '14:00'}`} />
-              <ArrowRight aria-hidden className="size-5 text-faint" strokeWidth={1.8} />
+              <ArrowRight aria-hidden className="size-5 shrink-0 text-faint max-sm:hidden" strokeWidth={1.8} />
               <DateBlock label="Trả phòng" date={b.checkOut} time={`trước ${place?.checkOutTime ?? '12:00'}`} />
             </div>
             <div className="flex flex-1 items-center justify-between gap-3">

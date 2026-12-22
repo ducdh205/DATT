@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { addDays, todayVn } from '../lib/format'
+import { addDays, formatDate, todayVn } from '../lib/format'
 import { json, mockApi, renderWithProviders } from '../test/render'
 import MyBookingsPage from './MyBookingsPage'
 
@@ -46,6 +46,7 @@ describe('MyBookingsPage', () => {
     expect(cards).toHaveLength(2)
     expect(within(cards[0]).getByText('Ngày mai')).toBeInTheDocument()
     expect(within(cards[1]).getByText('Còn 20 ngày')).toBeInTheDocument()
+    expect(within(cards[1]).getByText(new RegExp(formatDate(inDays(20)) + '$'))).toBeInTheDocument() // có cả năm
     expect(await within(cards[0]).findByRole('link', { name: '12 Trại Mát, Đà Lạt' })).toBeInTheDocument()
     expect(within(cards[0]).getByText('từ 15:00')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('tab', { name: /Đã hủy/ }))

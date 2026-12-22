@@ -258,7 +258,7 @@ describe('ChatWidget (Đức)', () => {
       'GET /ai/threads/': () => json(200, { messages: [{ role: 'user', content: 'Đặt phòng Mây giúp mình' }, { role: 'assistant', content: 'Bạn đăng nhập nhé' }], pendingConfirm: null }),
     })
     renderWithProviders(<AppRoutes />, '/login')
-    await userEvent.type(await screen.findByLabelText('Tên đăng nhập'), 'khach@gmail.com')
+    await userEvent.type(await screen.findByLabelText('Email'), 'khach@gmail.com')
     await userEvent.type(screen.getByLabelText('Mật khẩu'), 'MatKhau123')
     await userEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Đăng nhập' }))
     await screen.findByTestId('current-user')

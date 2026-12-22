@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkOutFor, freeCancelUntil, nextWeekend, stayProblem, weekendNights } from './stay'
+import { checkOutFor, freeCancelUntil, nextWeekend, nightRate, stayProblem, weekendNights } from './stay'
 
 describe('stayProblem', () => {
   it('accepts no dates or a valid stay', () => {
@@ -39,6 +39,26 @@ describe('weekendNights', () => {
   it('counts Friday and Saturday nights', () => {
     // 2027-02-04 is a Thursday
     expect(weekendNights('2027-02-04', '2027-02-08')).toBe(2)
+  })
+})
+
+describe('nightRate', () => {
+  const room = { pricePerNight: 650000, weekendPrice: 900000 }
+
+  it('is the weekend price when every night is a Friday or Saturday', () => {
+    expect(nightRate(room, '2027-02-05', '2027-02-07')).toEqual({ amount: 900000, varies: false, weekend: true })
+  })
+
+  it('starts from the lower price when the stay has both kinds of night', () => {
+    expect(nightRate(room, '2027-02-04', '2027-02-08')).toEqual({ amount: 650000, varies: true, weekend: false })
+  })
+
+  it('is the weekday price without dates, with wrong dates, or without a weekend price', () => {
+    const weekday = { amount: 650000, varies: false, weekend: false }
+    expect(nightRate(room)).toEqual(weekday)
+    expect(nightRate(room, '2027-02-07', '2027-02-05')).toEqual(weekday)
+    expect(nightRate(room, '2027-02-01', '2027-02-03')).toEqual(weekday)
+    expect(nightRate({ pricePerNight: 650000, weekendPrice: null }, '2027-02-05', '2027-02-07')).toEqual(weekday)
   })
 })
 

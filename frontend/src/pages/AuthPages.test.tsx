@@ -46,7 +46,7 @@ describe('login', () => {
     mockApi({ 'POST /api/auth/login': () => json(200, { data: { user: user(role), token: 'tok' } }) })
     open('/login?next=%2Fbookings')
     expect(screen.getByRole('link', { name: 'Đăng ký' })).toHaveAttribute('href', '/register?next=%2Fbookings')
-    await userEvent.type(screen.getByLabelText('Tên đăng nhập'), 'ha@x.vn')
+    await userEvent.type(screen.getByLabelText('Email'), 'ha@x.vn')
     await userEvent.type(screen.getByLabelText('Mật khẩu'), 'secret')
     await send('Đăng nhập')
     expect(await screen.findByText(landing)).toBeInTheDocument()

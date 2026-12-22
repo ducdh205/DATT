@@ -39,7 +39,7 @@ Grafana ở `http://localhost/grafana` (admin / `admin`). Bản production trên
 
 ### Tài khoản demo (sau khi seed)
 
-| Vai trò | Tên đăng nhập | Mật khẩu |
+| Vai trò | Email | Mật khẩu |
 |---|---|---|
 | Admin | `admin@gmail.com` | giá trị `SEED_ADMIN_PASSWORD` trong `.env` (máy demo: `Demo@123456`) |
 | Khách | `khach@gmail.com` (các khách khác: `guest2@homestay.local` … `guest20`) | `Demo@123456` |

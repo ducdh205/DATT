@@ -2,7 +2,7 @@ import { Pencil, Star } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cx } from '../../lib/cx'
-import { STATUS_LABELS, STATUS_TONES, formatDayMonth, formatVnd, nightsBetween } from '../../lib/format'
+import { STATUS_LABELS, STATUS_TONES, formatStay, formatVnd, nightsBetween } from '../../lib/format'
 import SafeImage from '../SafeImage'
 import { Badge, Button } from '../ui'
 import BookingContact from './BookingContact'
@@ -37,9 +37,7 @@ export default function PastRow({ booking: b, onReviewed }: { booking: MyBooking
             )}
             <p className="text-sm text-muted">{[b.room?.name, place?.province].filter(Boolean).join(' · ')}</p>
             <p className={cx('text-sm', cancelled ? 'text-muted' : 'text-ink')}>
-              <b className="font-semibold">
-                {formatDayMonth(b.checkIn)} → {formatDayMonth(b.checkOut)}
-              </b>
+              <b className="font-semibold">{formatStay(b.checkIn, b.checkOut)}</b>
               {` · ${nightsBetween(b.checkIn, b.checkOut)} đêm · ${b.numGuests} khách`}
             </p>
             {cancelText && <p className="break-words text-sm text-muted">{cancelText}</p>}
