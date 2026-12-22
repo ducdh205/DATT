@@ -33,6 +33,8 @@ export default function MessageBubble({ msg, prev, live, busy, onConfirm, onRate
   const empty = !text && !msg.rooms?.length && !msg.confirm && !msg.error
   // A failed reply to a question can be asked again; a failed confirm is answered by asking anew.
   const canRetry = Boolean(msg.error && !live && !busy && prev?.role === 'user' && onRetry)
+  // "Mình chưa có thông tin…" cites nothing: a list of unrelated sources under it would only confuse.
+  const showSources = Boolean(msg.sources?.length) && (live || /\[\d{1,2}\]/.test(text))
   return (
     <div className="chat-msg-in flex items-start gap-2.5" data-testid="assistant-message">
       <DucAvatar decorative size={30} mood={ducMood(msg, live, prev)} />
@@ -73,7 +75,7 @@ export default function MessageBubble({ msg, prev, live, busy, onConfirm, onRate
           </div>
         )}
         {msg.confirm && <ConfirmCard confirm={msg.confirm} disabled={busy} onAnswer={onConfirm} />}
-        {msg.sources && msg.sources.length > 0 && <SourceList sources={msg.sources} />}
+        {showSources && <SourceList sources={msg.sources ?? []} />}
         {msg.logId != null && !live && !(msg.error && !text) && <FeedbackButtons value={msg.feedback} onRate={onRate} />}
       </div>
     </div>

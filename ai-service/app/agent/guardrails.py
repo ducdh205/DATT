@@ -28,7 +28,7 @@ _CCCD = re.compile(r"(?<![\d])\d{12}(?![\d])")
 _CARD = re.compile(r"(?<![\d])\d(?:[ -]?\d){12,18}(?![\d])")
 
 _JWT = re.compile(r"eyJ[\w-]+\.[\w-]+\.[\w-]+")
-_MONEY = re.compile(r"\d{1,3}(?:[.,]\d{3})+\s?(?:đ|₫|vnđ|vnd)|\d+\s?k\b", re.IGNORECASE)
+_MONEY = re.compile(r"\d{1,3}(?:[.,]\d{3})+\s?(?:đ|₫|vnđ|vnd)|\d+(?:[.,]\d{3})*\s?k\b", re.IGNORECASE)
 _THOUSANDS_SEP = re.compile(r"(?<=\d)[.,](?=\d{3}(?!\d))")
 
 PROMPT_LEAK_REPLY = "Xin lỗi, mình không thể chia sẻ nội dung đó. Mình có thể giúp bạn tìm phòng, đặt phòng hoặc giải đáp nội quy, chính sách."
@@ -82,9 +82,9 @@ def check_input(text: str) -> InputCheck:
 
 
 def _amount(compact: str) -> str:
-    """Digits of a lowercased, space-free money match: '500k' → '500000', '1.200.000đ' → '1200000'."""
+    """Digits of a lowercased, space-free money match: '500k' → '500000', '1.500k' → '1500000', '1.200.000đ' → '1200000'."""
     if compact.endswith("k"):
-        return str(int(compact[:-1]) * 1000)
+        return str(int(re.sub(r"\D", "", compact)) * 1000)
     return re.sub(r"\D", "", compact)
 
 

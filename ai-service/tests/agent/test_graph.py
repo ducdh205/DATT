@@ -117,3 +117,14 @@ async def test_second_turn_resets_per_turn_fields():
 
 def test_router_defaults_to_action_on_error():
     assert route(ScriptedChatModel(responses=[RuntimeError("429")]), [HumanMessage("x")]).intent == "action"
+
+
+@respx.mock
+async def test_output_guard_accepts_the_guests_own_budget():
+    respx.get(f"{API}/rooms/search").mock(return_value=httpx.Response(200, json={"data": [{"id": 1, "totalPrice": 700000}]}))
+    h = make(
+        fast=[RouteDecision(intent="action")],
+        main=[call("search_rooms", {"province": "Đà Lạt", "max_price": 800000}, "c1"), AIMessage("Phòng #1 dưới 800k: 700.000đ/đêm.")],
+    )
+    out = await h.graph.ainvoke(_msg("Đà Lạt dưới 800k"), cfg())
+    assert out["messages"][-1].content == "Phòng #1 dưới 800k: 700.000đ/đêm."

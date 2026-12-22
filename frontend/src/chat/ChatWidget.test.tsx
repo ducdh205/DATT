@@ -134,6 +134,25 @@ describe('ChatWidget (Đức)', () => {
     expect(JSON.parse(String(chatCalls(spy)[1][1]?.body))).toEqual({ threadId: 't5', message: 'Đà Lạt 2 người' })
   })
 
+  it('lists sources only when the reply cites them', async () => {
+    const src = { items: [{ docId: 'd1', title: 'Chính sách hủy Nhà Mây', homestayId: 1 }] }
+    let n = 0
+    mockApi({
+      'GET /api/rooms/search': [],
+      'POST /ai/chat': () =>
+        ++n === 1
+          ? sse(['sources', src], ['token', { text: 'Mình chưa có thông tin về việc này.' }], ['done', { threadId: 't6' }])
+          : sse(['sources', src], ['token', { text: 'Hủy trước 5 ngày được hoàn tiền [1].' }], ['done', { threadId: 't6' }]),
+    })
+    renderWithProviders(<AppRoutes />, '/')
+    const w = await openWidget()
+    await userEvent.type(within(w).getByLabelText('Tin nhắn'), 'hủy thế nào{Enter}')
+    expect(await within(w).findByText('Mình chưa có thông tin về việc này.')).toBeInTheDocument()
+    expect(within(w).queryByText('Chính sách hủy Nhà Mây')).toBeNull()
+    await userEvent.type(within(w).getByLabelText('Tin nhắn'), 'còn Nhà Mây?{Enter}')
+    expect(await within(w).findByText('Chính sách hủy Nhà Mây')).toBeInTheDocument()
+  })
+
   it('keeps "Xác nhận" for a card that is not a booking', async () => {
     mockApi({
       'GET /api/rooms/search': [],
