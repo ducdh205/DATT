@@ -40,10 +40,16 @@ export default function HostRoomEditPage() {
     onSuccess: ({ data }) => {
       setError(null)
       qc.invalidateQueries({ queryKey: ['host'] })
-      if (roomId) setSaved(true)
-      else navigate(`/host/rooms/${data.id}`, { replace: true, state: CREATED })
+      if (roomId) {
+        setSaved(true)
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      } else navigate(`/host/rooms/${data.id}`, { replace: true, state: CREATED })
     },
-    onError: (e) => setError(errorMessage(e)),
+    onError: (e) => {
+      setSaved(false)
+      setError(errorMessage(e))
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    },
   })
 
   const r = room.data?.data
@@ -54,7 +60,7 @@ export default function HostRoomEditPage() {
       </Link>
       <PageTitle>{roomId ? (r?.name ?? 'Sửa phòng') : 'Thêm phòng'}</PageTitle>
       {location.state === CREATED && <PageAlert tone="success">Đã tạo phòng — giờ bạn có thể thêm ảnh.</PageAlert>}
-      {saved && <PageAlert tone="success">Đã lưu thay đổi.</PageAlert>}
+      {saved && !error && <PageAlert tone="success">Đã lưu thay đổi.</PageAlert>}
       {error && <PageAlert>{error}</PageAlert>}
 
       {roomId === null && (

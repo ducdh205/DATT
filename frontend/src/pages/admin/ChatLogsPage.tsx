@@ -1,127 +1,72 @@
-import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Badge, Button, Card, PageTitle, QueryStatus, Select } from '../../components/ui'
-import { apiFetch } from '../../lib/api'
+import { useSearchParams } from 'react-router-dom'
+import { AdminTable, Pager } from '../../components/admin/shared'
+import { useAdminList } from '../../components/admin/useAdmin'
+import { Badge, Button, PageTitle, Select } from '../../components/ui'
 import { formatDateTime } from '../../lib/format'
 import type { ChatLog } from '../../lib/types'
 
-const INTENTS = ['knowledge', 'action', 'chitchat', 'out_of_scope', 'unknown']
-const LIMIT = 50
+const INTENTS: Record<string, { label: string; tone: 'slate' | 'sky' | 'emerald' | 'amber' | 'rose' }> = {
+  knowledge: { label: 'Hỏi đáp', tone: 'sky' },
+  action: { label: 'Thao tác', tone: 'emerald' },
+  chitchat: { label: 'Trò chuyện', tone: 'slate' },
+  out_of_scope: { label: 'Ngoài phạm vi', tone: 'amber' },
+  unknown: { label: 'Không rõ', tone: 'rose' },
+}
 const FEEDBACK_ICON: Record<string, string> = { '1': '👍', '-1': '👎' }
 
-const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s)
-
 export default function ChatLogsPage() {
-  const [feedback, setFeedback] = useState('')
+  const [params] = useSearchParams() // the overview links here with ?feedback=-1
+  const [feedback, setFeedback] = useState(params.get('feedback') ?? '')
   const [intent, setIntent] = useState('')
-  const [page, setPage] = useState(1)
   const [open, setOpen] = useState<ChatLog | null>(null)
-
-  const qs = new URLSearchParams({ page: String(page), limit: String(LIMIT) })
-  if (feedback) qs.set('feedback', feedback)
-  if (intent) qs.set('intent', intent)
-  const logs = useQuery({ queryKey: ['admin', 'chat-logs', qs.toString()], queryFn: () => apiFetch<ChatLog[]>(`/admin/chat-logs?${qs}`) })
-  const total = logs.data?.meta?.total ?? 0
-  const pages = Math.max(1, Math.ceil(total / LIMIT))
-
-  /** A new filter changes the result set, so jump back to page 1. */
-  function changeFilter(setFilter: (value: string) => void, value: string) {
-    setFilter(value)
-    setPage(1)
-  }
+  const { list, page, setPage, filter } = useAdminList<ChatLog>('chat-logs', { feedback, intent })
 
   return (
     <div>
-      <PageTitle
-        actions={
-          <div className="flex gap-2">
-            <label className="flex items-center gap-2 text-sm text-muted">
-              Phản hồi
-              <Select
-                aria-label="Phản hồi"
-                value={feedback}
-                onChange={(e) => changeFilter(setFeedback, e.target.value)}
-                className="w-28"
-              >
-                <option value="">Tất cả</option>
-                <option value="1">👍</option>
-                <option value="-1">👎</option>
-              </Select>
-            </label>
-            <label className="flex items-center gap-2 text-sm text-muted">
-              Intent
-              <Select
-                aria-label="Intent"
-                value={intent}
-                onChange={(e) => changeFilter(setIntent, e.target.value)}
-                className="w-36"
-              >
-                <option value="">Tất cả</option>
-                {INTENTS.map((i) => (
-                  <option key={i}>{i}</option>
-                ))}
-              </Select>
-            </label>
-          </div>
-        }
-      >
-        Log hội thoại
-      </PageTitle>
-      <QueryStatus query={logs} />
-      {logs.data && (
-        <Card className="overflow-x-auto p-0">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-line bg-canvas text-xs uppercase text-muted">
-              <tr>
-                <th className="px-3 py-2">Thời gian</th>
-                <th className="px-3 py-2">Intent</th>
-                <th className="px-3 py-2">Câu hỏi</th>
-                <th className="px-3 py-2">Câu trả lời</th>
-                <th className="px-3 py-2">Tool</th>
-                <th className="px-3 py-2 text-right">Độ trễ</th>
-                <th className="px-3 py-2">Cache</th>
-                <th className="px-3 py-2">Phản hồi</th>
+      <PageTitle>Chat AI</PageTitle>
+      <div className="mb-4 grid gap-3 sm:grid-cols-3">
+        <Select aria-label="Phản hồi" value={feedback} onChange={(e) => filter(setFeedback)(e.target.value)}>
+          <option value="">Mọi phản hồi</option>
+          <option value="1">👍 Hài lòng</option>
+          <option value="-1">👎 Không hài lòng</option>
+        </Select>
+        <Select aria-label="Loại câu hỏi" value={intent} onChange={(e) => filter(setIntent)(e.target.value)}>
+          <option value="">Mọi loại câu hỏi</option>
+          {Object.entries(INTENTS).map(([v, i]) => (
+            <option key={v} value={v}>
+              {i.label}
+            </option>
+          ))}
+        </Select>
+      </div>
+      <AdminTable list={list} empty="Không có log nào." headers={['Thời gian', 'Loại', 'Câu hỏi', 'Trả lời', 'Độ trễ', '']}>
+        {(logs) =>
+          logs.map((l) => {
+            const it = INTENTS[l.intent] ?? { label: l.intent, tone: 'slate' as const }
+            return (
+              <tr key={l.id} onClick={() => setOpen(l)} className={`cursor-pointer hover:bg-mist-100/50 ${l.feedback === -1 ? 'bg-rose-50/60' : ''}`}>
+                <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-muted">{formatDateTime(l.createdAt)}</td>
+                <td className="whitespace-nowrap px-3 py-2.5">
+                  <Badge tone={it.tone}>{it.label}</Badge>
+                </td>
+                <td className="min-w-48 max-w-xs px-3 py-2.5">
+                  <p className="line-clamp-2">{l.userMessage}</p>
+                </td>
+                <td className="min-w-64 max-w-md px-3 py-2.5 text-muted">
+                  <p className="line-clamp-2">{l.answer || (l.toolsCalled?.length ? `(gọi ${l.toolsCalled.join(', ')})` : '—')}</p>
+                </td>
+                <td className={`whitespace-nowrap px-3 py-2.5 text-right tabular-nums ${l.latencyMs > 15000 ? 'font-semibold text-rose-700' : ''}`}>
+                  {l.cached && <span title="Trả lời từ cache">⚡ </span>}
+                  {(l.latencyMs / 1000).toFixed(1)}s
+                </td>
+                <td className="px-3 py-2.5 text-center">{FEEDBACK_ICON[String(l.feedback)] ?? ''}</td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-mist-100">
-              {logs.data.data.map((l) => (
-                <tr key={l.id} onClick={() => setOpen(l)} className="cursor-pointer align-top hover:bg-canvas">
-                  <td className="whitespace-nowrap px-3 py-2 text-muted">{formatDateTime(l.createdAt)}</td>
-                  <td className="px-3 py-2">
-                    <Badge>{l.intent}</Badge>
-                  </td>
-                  <td className="max-w-xs px-3 py-2">{clip(l.userMessage, 80)}</td>
-                  <td className="max-w-sm px-3 py-2 text-muted">{clip(l.answer, 100)}</td>
-                  <td className="px-3 py-2 text-xs text-muted">{l.toolsCalled?.join(', ')}</td>
-                  <td className="whitespace-nowrap px-3 py-2 text-right">{(l.latencyMs / 1000).toFixed(1)}s</td>
-                  <td className="px-3 py-2">{l.cached ? '✓' : ''}</td>
-                  <td className="px-3 py-2">{FEEDBACK_ICON[String(l.feedback)] ?? ''}</td>
-                </tr>
-              ))}
-              {logs.data.data.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="px-3 py-6 text-center text-muted">
-                    Không có log nào.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </Card>
-      )}
-      {pages > 1 && (
-        <div className="mt-3 flex items-center justify-end gap-2 text-sm">
-          <Button variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-            Trước
-          </Button>
-          <span>
-            {page}/{pages}
-          </span>
-          <Button variant="secondary" disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>
-            Sau
-          </Button>
-        </div>
-      )}
+            )
+          })
+        }
+      </AdminTable>
+      <Pager meta={list.data?.meta} page={page} onPage={setPage} />
 
       {open && <ChatLogDetail log={open} onClose={() => setOpen(null)} />}
     </div>
@@ -149,8 +94,8 @@ function ChatLogDetail({ log, onClose }: { log: ChatLog; onClose: () => void }) 
             {log.role}
             {log.userId ? ` #${log.userId}` : ''}
           </dd>
-          <dt className="text-muted">Intent</dt>
-          <dd>{log.intent}</dd>
+          <dt className="text-muted">Loại</dt>
+          <dd>{INTENTS[log.intent]?.label ?? log.intent}</dd>
           <dt className="text-muted">Tool</dt>
           <dd>{log.toolsCalled?.join(', ') || '—'}</dd>
           <dt className="text-muted">Độ trễ</dt>
@@ -167,7 +112,7 @@ function ChatLogDetail({ log, onClose }: { log: ChatLog; onClose: () => void }) 
         <h3 className="mt-4 text-sm font-medium text-ink">Câu hỏi</h3>
         <p className="whitespace-pre-wrap rounded bg-canvas p-2 text-sm">{log.userMessage}</p>
         <h3 className="mt-3 text-sm font-medium text-ink">Câu trả lời</h3>
-        <p className="whitespace-pre-wrap rounded bg-canvas p-2 text-sm">{log.answer}</p>
+        <p className="whitespace-pre-wrap rounded bg-canvas p-2 text-sm">{log.answer || <span className="text-faint">(trống)</span>}</p>
       </div>
     </div>
   )

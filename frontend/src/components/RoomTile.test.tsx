@@ -29,8 +29,10 @@ describe('RoomTile', () => {
     renderTile(room)
     expect(screen.getByRole('img', { name: 'Nhà gỗ đồi thông' })).toBeInTheDocument()
     expect(screen.getByText('Nhà gỗ đồi thông')).toBeInTheDocument()
-    expect(screen.getByText('Mây Lưng Đồi · Đà Lạt · tối đa 4 khách')).toBeInTheDocument()
-    expect(screen.getByTestId('rating-badge')).toHaveTextContent('4,8')
+    expect(screen.getByText('Mây Lưng Đồi')).toBeInTheDocument()
+    expect(screen.getByText('Đà Lạt')).toBeInTheDocument()
+    expect(screen.getByText('4 khách')).toBeInTheDocument()
+    expect(screen.getByTestId('rating-badge')).toHaveTextContent('4,8(12)')
     expect(screen.queryByText(/đánh giá/)).toBeNull()
     expect(screen.queryByText(/Wi-Fi/)).toBeNull()
     expect(screen.getByText('850.000đ')).toBeInTheDocument()
@@ -43,9 +45,15 @@ describe('RoomTile', () => {
     expect(screen.queryByText(/NaN/)).toBeNull()
   })
 
-  it('adds the stay total next to the nightly price when dates were given', () => {
-    renderTile({ ...room, nights: 2, totalPrice: 1700000 })
-    expect(screen.getByText('850.000đ')).toBeInTheDocument()
-    expect(screen.getByText('· tổng 1.700.000đ')).toBeInTheDocument()
+  it('leads with the stay total when dates were given (weekend prices included)', () => {
+    renderTile({ ...room, nights: 2, totalPrice: 1900000 })
+    expect(screen.getByText('1.900.000đ')).toBeInTheDocument()
+    expect(screen.getByText('/ 2 đêm')).toBeInTheDocument()
+    expect(screen.queryByText('850.000đ')).toBeNull()
+  })
+
+  it('shows the district before the province when known', () => {
+    renderTile({ ...room, homestay: { ...room.homestay, district: 'Xuân Trường' } })
+    expect(screen.getByText('Xuân Trường, Đà Lạt')).toBeInTheDocument()
   })
 })

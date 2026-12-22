@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AdminTable, Pager } from '../../components/admin/shared'
+import { AdminTable, Pager, RowAction } from '../../components/admin/shared'
 import { useAdminAction, useAdminList } from '../../components/admin/useAdmin'
-import { Badge, Button, Input, PageAlert, PageTitle, Select } from '../../components/ui'
+import { Badge, Input, PageAlert, PageTitle, Select } from '../../components/ui'
 import { askRequiredReason } from '../../lib/ask'
 import { PROVINCES, formatDate, formatRating } from '../../lib/format'
 import type { AdminHomestay, AdminHomestayState } from '../../lib/types'
@@ -53,19 +53,19 @@ export default function AdminHomestaysPage() {
       <AdminTable
         list={list}
         empty="Không có homestay nào phù hợp."
-        headers={['Tên', 'Chủ nhà', 'Tỉnh', 'Phòng', 'Đánh giá', 'Trạng thái', 'Ngày tạo', '']}
+        headers={['Tên', 'Chủ nhà', 'Tỉnh', 'Phòng', 'Sao', 'Trạng thái', '']}
       >
         {(homestays) =>
           homestays.map((h) => {
             const st = STATES[h.state]
             return (
               <tr key={h.id}>
-                <td className="p-3 font-medium">
-                  <Link to={`/homestays/${h.id}`} className="hover:underline">
+                <td className="min-w-44 px-3 py-2.5 font-medium">
+                  <Link to={`/homestays/${h.id}`} className="hover:underline" title={`Tạo ${formatDate(h.createdAt)}`}>
                     {h.name}
                   </Link>
                 </td>
-                <td className="p-3 text-muted">
+                <td className="whitespace-nowrap px-3 py-2.5 text-muted">
                   {h.host.name}
                   {h.host.status === 'locked' && (
                     <span className="ml-1">
@@ -73,24 +73,32 @@ export default function AdminHomestaysPage() {
                     </span>
                   )}
                 </td>
-                <td className="p-3 text-muted">{h.province}</td>
-                <td className="p-3 text-muted">{h.roomCount}</td>
-                <td className="p-3 text-muted">{h.rating === null ? '—' : `${formatRating(h.rating)} (${h.reviewCount})`}</td>
-                <td className="p-3">
-                  <Badge tone={st.tone}>{st.label}</Badge>
-                  {h.adminHiddenReason && <p className="mt-1 text-xs text-muted">{h.adminHiddenReason}</p>}
+                <td className="whitespace-nowrap px-3 py-2.5 text-muted">{h.province}</td>
+                <td className="px-3 py-2.5 text-center tabular-nums text-muted">{h.roomCount}</td>
+                <td className="whitespace-nowrap px-3 py-2.5 tabular-nums">
+                  {h.rating === null ? (
+                    <span className="text-faint">—</span>
+                  ) : (
+                    <>
+                      <span className={h.rating < 3 ? 'font-semibold text-rose-700' : ''}>★ {formatRating(h.rating)}</span>
+                      <span className="text-xs text-muted"> ({h.reviewCount})</span>
+                    </>
+                  )}
                 </td>
-                <td className="p-3 text-muted">{formatDate(h.createdAt)}</td>
-                <td className="p-3 text-right">
+                <td className="whitespace-nowrap px-3 py-2.5">
+                  <Badge tone={st.tone}>{st.label}</Badge>
+                  {h.adminHiddenReason && <p className="mt-1 max-w-48 whitespace-normal text-xs text-muted">{h.adminHiddenReason}</p>}
+                </td>
+                <td className="px-3 py-2.5 text-right">
                   {h.state === 'admin_hidden' ? (
-                    <Button variant="secondary" disabled={action.pending} onClick={() => action.run(`/admin/homestays/${h.id}/unhide`)}>
+                    <RowAction disabled={action.pending} onClick={() => action.run(`/admin/homestays/${h.id}/unhide`)}>
                       Bỏ ẩn
-                    </Button>
+                    </RowAction>
                   ) : (
                     h.state !== 'deleted' && (
-                      <Button variant="danger" disabled={action.pending} onClick={() => hide(h)}>
+                      <RowAction danger disabled={action.pending} onClick={() => hide(h)}>
                         Ẩn
-                      </Button>
+                      </RowAction>
                     )
                   )}
                 </td>

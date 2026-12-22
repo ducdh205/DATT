@@ -1,10 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Pager, RowAction } from '../../components/admin/shared'
 import DocForm, { DocTypeOptions, type DocInput } from '../../components/DocForm'
-import { Badge, Button, Card, PageAlert, PageTitle, QueryStatus, Select } from '../../components/ui'
+import { Badge, Button, Card, Input, PageAlert, PageTitle, QueryStatus, Select } from '../../components/ui'
 import { apiFetch, errorMessage } from '../../lib/api'
 import { DOC_TYPE_LABELS, formatDateTime } from '../../lib/format'
 import type { KnowledgeDoc } from '../../lib/types'
+
+/** Plain-text preview: markdown headings, emphasis and list marks stripped. */
+const preview = (md: string) => md.replace(/[#*_>`|]+/g, ' ').replace(/(^|\s)-{1,3}(?=\s)/g, ' ').replace(/\s+/g, ' ').trim()
 
 function DocRow({ doc, deleting, onEdit, onDelete }: { doc: KnowledgeDoc; deleting: boolean; onEdit: () => void; onDelete: () => void }) {
   return (
@@ -15,18 +19,17 @@ function DocRow({ doc, deleting, onEdit, onDelete }: { doc: KnowledgeDoc; deleti
           <Badge tone="sky">{DOC_TYPE_LABELS[doc.docType] ?? doc.docType}</Badge>
           {doc.province && <Badge>{doc.province}</Badge>}
         </div>
-        <p className="line-clamp-2 text-muted">{doc.content}</p>
-        <p className="text-xs text-muted">
-          Cập nhật {formatDateTime(doc.updatedAt)} · {doc.indexedAt ? `đã index ${formatDateTime(doc.indexedAt)}` : 'chưa index'}
+        <p className="line-clamp-2 text-muted">{preview(doc.content)}</p>
+        <p className="flex items-center gap-1.5 text-xs text-muted">
+          <span className={`size-1.5 rounded-full ${doc.indexedAt ? 'bg-emerald-500' : 'bg-amber-500'}`} aria-hidden />
+          {doc.indexedAt ? 'Đã index' : 'Chưa index'} · sửa {formatDateTime(doc.updatedAt)}
         </p>
       </div>
       <div className="flex gap-2">
-        <Button variant="ghost" onClick={onEdit}>
-          Sửa
-        </Button>
-        <Button variant="ghost" disabled={deleting} onClick={onDelete}>
+        <RowAction onClick={onEdit}>Sửa</RowAction>
+        <RowAction danger disabled={deleting} onClick={onDelete}>
           Xóa
-        </Button>
+        </RowAction>
       </div>
     </Card>
   )
@@ -37,9 +40,15 @@ export default function KnowledgeDocsPage() {
   const [docType, setDocType] = useState('')
   const [editing, setEditing] = useState<number | 'new' | null>(null) // a doc id, the "new doc" form, or nothing
   const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
+  const [q, setQ] = useState('')
+  const [page, setPage] = useState(1)
+  const params = new URLSearchParams({ page: String(page), limit: '20' })
+  if (docType) params.set('docType', docType)
+  if (q.trim()) params.set('q', q.trim())
   const docs = useQuery({
-    queryKey: ['admin', 'knowledge-docs', docType],
-    queryFn: () => apiFetch<KnowledgeDoc[]>(`/knowledge-docs?limit=100${docType ? `&docType=${docType}` : ''}`),
+    queryKey: ['admin', 'knowledge-docs', params.toString()],
+    queryFn: () => apiFetch<KnowledgeDoc[]>(`/knowledge-docs?${params}`),
+    placeholderData: keepPreviousData,
   })
 
   const showError = (e: unknown) => setNotice({ tone: 'error', text: errorMessage(e) })
@@ -70,22 +79,39 @@ export default function KnowledgeDocsPage() {
     <div>
       <PageTitle
         actions={
-          <div className="flex gap-2">
-            <Select aria-label="Loại tài liệu" value={docType} onChange={(e) => setDocType(e.target.value)} className="w-52">
-              <option value="">Tất cả loại</option>
-              <DocTypeOptions />
-            </Select>
-            <Button variant="secondary" onClick={() => setEditing('new')}>
-              Thêm tài liệu
-            </Button>
-            <Button disabled={reindex.isPending} onClick={() => window.confirm('Re-index toàn bộ dữ liệu cho trợ lý?') && reindex.mutate()}>
-              Re-index toàn bộ
+          <div className="flex flex-wrap gap-2 [&>button]:whitespace-nowrap">
+            <Button onClick={() => setEditing('new')}>+ Thêm tài liệu</Button>
+            <Button variant="secondary" disabled={reindex.isPending} onClick={() => window.confirm('Re-index toàn bộ dữ liệu cho trợ lý?') && reindex.mutate()}>
+              {reindex.isPending ? 'Đang gửi…' : 'Re-index'}
             </Button>
           </div>
         }
       >
-        Tài liệu tri thức
+        Tài liệu AI
       </PageTitle>
+      <div className="mb-4 grid gap-3 sm:grid-cols-3">
+        <Input
+          type="search"
+          aria-label="Tìm tài liệu"
+          placeholder="Tìm tiêu đề hoặc nội dung"
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value)
+            setPage(1)
+          }}
+        />
+        <Select
+          aria-label="Loại tài liệu"
+          value={docType}
+          onChange={(e) => {
+            setDocType(e.target.value)
+            setPage(1)
+          }}
+        >
+          <option value="">Mọi loại</option>
+          <DocTypeOptions />
+        </Select>
+      </div>
       {notice && <PageAlert tone={notice.tone}>{notice.text}</PageAlert>}
       {editing === 'new' && (
         <Card className="mb-4">
@@ -105,12 +131,13 @@ export default function KnowledgeDocsPage() {
               doc={d}
               deleting={remove.isPending}
               onEdit={() => setEditing(d.id)}
-              onDelete={() => window.confirm(`Xóa "${d.title}"?`) && remove.mutate(d.id)}
+              onDelete={() => window.confirm(`Xóa "${d.title}"? Trợ lý sẽ không dùng tài liệu này nữa.`) && remove.mutate(d.id)}
             />
           ),
         )}
-        {docs.data && docs.data.data.length === 0 && <p className="text-muted">Chưa có tài liệu nào.</p>}
+        {docs.data && docs.data.data.length === 0 && <Card className="py-10 text-center text-muted">Không có tài liệu nào phù hợp.</Card>}
       </div>
+      <Pager meta={docs.data?.meta} page={page} onPage={setPage} />
     </div>
   )
 }

@@ -29,7 +29,10 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-12-05T10:00:00+07:00'))
 })
-afterEach(() => vi.useRealTimers())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
 
 describe('HostBookingsPage stay actions', () => {
   it('a confirmed stay starting today offers check-in and no-show', async () => {
@@ -72,7 +75,9 @@ describe('HostBookingsPage stay actions', () => {
       },
     })
     renderWithProviders(<HostBookingsPage />, '/host/bookings?status=')
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(true)
     await userEvent.click(await screen.findByRole('button', { name: 'Đã nhận phòng' }))
+    expect(ask).toHaveBeenCalledWith('Khách Hà đã nhận phòng?')
     expect(spy.mock.calls.some(([u, i]) => String(u).endsWith('/bookings/31/check-in') && i?.method === 'POST')).toBe(true)
     expect(await screen.findByRole('button', { name: 'Đã trả phòng' })).toBeInTheDocument()
   })

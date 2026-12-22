@@ -10,6 +10,9 @@ export default function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
+  // Only paths inside the app, so a crafted link cannot send the user to another site.
+  const rawNext = params.get('next')
+  const next = rawNext?.startsWith('/') && !rawNext.startsWith('//') ? rawNext : null
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -21,7 +24,7 @@ export default function LoginPage() {
     setError(null)
     try {
       const user = await login(email, password)
-      navigate(params.get('next') || homeFor(user.role), { replace: true })
+      navigate(next || homeFor(user.role), { replace: true })
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -33,7 +36,7 @@ export default function LoginPage() {
     <AuthShell title="Đăng nhập">
       <form onSubmit={submit} aria-label="Đăng nhập" className="space-y-4">
         <Field label="Tên đăng nhập">
-          <Input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input type="email" autoComplete="email" placeholder="ban@email.com" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
         <Field label="Mật khẩu">
           <Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -45,7 +48,7 @@ export default function LoginPage() {
       </form>
       <p className="mt-6 text-sm text-muted">
         Chưa có tài khoản?{' '}
-        <Link to="/register" className="font-semibold text-ocean-500 hover:underline">
+        <Link to={next ? `/register?next=${encodeURIComponent(next)}` : '/register'} className="font-semibold text-ocean-500 hover:underline">
           Đăng ký
         </Link>
       </p>

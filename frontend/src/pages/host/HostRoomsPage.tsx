@@ -5,7 +5,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import HomestayTimes from '../../components/host/HomestayTimes'
 import { Badge, Button, Card, Input, PageAlert, PageTitle, QueryStatus, Select } from '../../components/ui'
 import { apiFetch, errorMessage } from '../../lib/api'
-import { ROOM_TYPES, formatVnd } from '../../lib/format'
+import { formatVnd } from '../../lib/format'
+import { ROOM_TYPE_LABELS, roomTypeLabel } from '../../components/RoomForm'
 import type { Homestay, HostRoom, RoomSummary } from '../../lib/types'
 
 const HOMESTAY_STATUS: Record<string, { label: string; tone: 'emerald' | 'amber' | 'slate' }> = {
@@ -131,9 +132,9 @@ export default function HostRoomsPage() {
         </Select>
         <Select aria-label="Loại phòng" value={roomType} onChange={(e) => setParam('roomType', e.target.value)}>
           <option value="">Mọi loại phòng</option>
-          {ROOM_TYPES.map((t) => (
+          {Object.keys(ROOM_TYPE_LABELS).map((t) => (
             <option key={t} value={t}>
-              {t}
+              {roomTypeLabel(t)}
             </option>
           ))}
         </Select>
@@ -169,17 +170,17 @@ export default function HostRoomsPage() {
                   <td className="md:p-3">
                     <Cover room={r} />
                   </td>
-                  <td className="font-medium md:p-3">{r.name}</td>
+                  <td className="min-w-0 flex-1 basis-40 font-medium md:p-3">{r.name}</td>
                   <td className="text-muted md:p-3">{r.homestay.name}</td>
-                  <td className="text-muted md:p-3">{r.roomType}</td>
+                  <td className="text-muted md:p-3">{roomTypeLabel(r.roomType)}</td>
                   <td className="text-muted md:p-3">{r.capacity} khách</td>
-                  <td className="md:p-3">{formatVnd(r.pricePerNight)}</td>
+                  <td className="font-semibold text-navy-900 md:p-3">{formatVnd(r.pricePerNight)}</td>
                   <td className="md:p-3">
                     {r.status === 'active' ? <Badge tone="emerald">Đang mở</Badge> : <Badge>Tạm ngưng</Badge>}
                   </td>
                   <td className="ml-auto md:p-3">
                     <div className="flex justify-end gap-1">
-                      <Link to={`/host/rooms/${r.id}`} className="rounded-xl px-3 py-1.5 font-semibold text-navy-900 hover:bg-mist-100">
+                      <Link to={`/host/rooms/${r.id}`} className="rounded-xl border border-silver-200 px-3 py-1.5 font-semibold text-navy-900 hover:bg-mist-100">
                         Sửa
                       </Link>
                       <Button

@@ -11,3 +11,4 @@ coverage
 
 # uploaded room photos (backend UPLOAD_DIR default)
 backend/uploads/
+.ui-review/

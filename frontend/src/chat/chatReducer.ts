@@ -16,6 +16,7 @@ export type ChatAction =
   | { type: 'error'; message: string }
   | { type: 'feedback'; id: string; rating: 1 | -1 }
   | ({ type: 'loaded'; threadId: string } & ThreadHistory)
+  | { type: 'drop_last_turn' }
   | { type: 'reset' }
 
 export const initialChatState: ChatState = { messages: [], streaming: false }
@@ -79,6 +80,11 @@ export function chatReducer(s: ChatState, a: ChatAction): ChatState {
         else messages.push({ ...assistant(), confirm })
       }
       return { threadId: a.threadId, messages, streaming: false }
+    }
+    case 'drop_last_turn': {
+      // "Thử lại": forget the last question and its failed reply; the question is then sent again.
+      const i = s.messages.map((m) => m.role).lastIndexOf('user')
+      return i < 0 ? s : { ...s, messages: s.messages.slice(0, i) }
     }
     case 'reset':
       return initialChatState

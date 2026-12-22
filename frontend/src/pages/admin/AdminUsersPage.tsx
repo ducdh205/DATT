@@ -1,13 +1,17 @@
 import { useState } from 'react'
 import { useAuth } from '../../auth/AuthContext'
-import { AdminTable, Pager } from '../../components/admin/shared'
+import { AdminTable, Pager, RowAction } from '../../components/admin/shared'
 import { useAdminAction, useAdminList } from '../../components/admin/useAdmin'
-import { Badge, Button, Input, PageAlert, PageTitle, Select } from '../../components/ui'
+import { Badge, Input, PageAlert, PageTitle, Select } from '../../components/ui'
 import { askRequiredReason } from '../../lib/ask'
 import { formatDate } from '../../lib/format'
 import type { AdminUser } from '../../lib/types'
 
-const ROLE_LABELS: Record<string, string> = { guest: 'Khách', host: 'Chủ nhà', admin: 'Admin' }
+const ROLES: Record<string, { label: string; tone: 'slate' | 'sky' | 'amber' }> = {
+  guest: { label: 'Khách', tone: 'slate' },
+  host: { label: 'Chủ nhà', tone: 'sky' },
+  admin: { label: 'Admin', tone: 'amber' },
+}
 
 export default function AdminUsersPage() {
   const { user: me } = useAuth()
@@ -41,40 +45,48 @@ export default function AdminUsersPage() {
         </Select>
       </div>
 
-      <AdminTable list={list} empty="Không có người dùng nào phù hợp." headers={['Tên', 'Email', 'SĐT', 'Vai trò', 'Trạng thái', 'Ngày tạo', '']}>
+      <AdminTable list={list} empty="Không có người dùng nào phù hợp." headers={['Người dùng', 'SĐT', 'Vai trò', 'Trạng thái', 'Ngày tạo', '']}>
         {(users) =>
-          users.map((u) => (
-            <tr key={u.id}>
-              <td className="p-3 font-medium">{u.name}</td>
-              <td className="p-3 text-muted">{u.email}</td>
-              <td className="p-3 text-muted">{u.phone ?? '—'}</td>
-              <td className="p-3">{ROLE_LABELS[u.role] ?? u.role}</td>
-              <td className="p-3">
-                {u.status === 'locked' ? (
-                  <span title={u.lockedReason ?? ''}>
-                    <Badge tone="rose">Đã khóa</Badge>
-                  </span>
-                ) : (
-                  <Badge tone="emerald">Hoạt động</Badge>
-                )}
-              </td>
-              <td className="p-3 text-muted">{formatDate(u.createdAt)}</td>
-              <td className="p-3 text-right">
-                {u.status === 'locked' ? (
-                  <Button variant="secondary" disabled={action.pending} onClick={() => action.run(`/admin/users/${u.id}/unlock`)}>
-                    Mở khóa
-                  </Button>
-                ) : (
-                  u.role !== 'admin' &&
-                  u.id !== me?.id && (
-                    <Button variant="danger" disabled={action.pending} onClick={() => lock(u)}>
-                      Khóa
-                    </Button>
-                  )
-                )}
-              </td>
-            </tr>
-          ))
+          users.map((u) => {
+            const r = ROLES[u.role] ?? { label: u.role, tone: 'slate' as const }
+            return (
+              <tr key={u.id}>
+                <td className="px-3 py-2.5">
+                  <p className="whitespace-nowrap font-medium">{u.name}</p>
+                  <p className="text-xs text-muted">{u.email}</p>
+                </td>
+                <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-muted">{u.phone ?? '—'}</td>
+                <td className="whitespace-nowrap px-3 py-2.5">
+                  <Badge tone={r.tone}>{r.label}</Badge>
+                </td>
+                <td className="whitespace-nowrap px-3 py-2.5">
+                  {u.status === 'locked' ? (
+                    <span title={u.lockedReason ?? ''}>
+                      <Badge tone="rose">Đã khóa</Badge>
+                    </span>
+                  ) : (
+                    <Badge tone="emerald">Hoạt động</Badge>
+                  )}
+                  {u.status === 'locked' && u.lockedReason && <p className="mt-1 max-w-48 truncate text-xs text-muted">{u.lockedReason}</p>}
+                </td>
+                <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-muted">{formatDate(u.createdAt)}</td>
+                <td className="px-3 py-2.5 text-right">
+                  {u.status === 'locked' ? (
+                    <RowAction disabled={action.pending} onClick={() => action.run(`/admin/users/${u.id}/unlock`)}>
+                      Mở khóa
+                    </RowAction>
+                  ) : (
+                    u.role !== 'admin' &&
+                    u.id !== me?.id && (
+                      <RowAction danger disabled={action.pending} onClick={() => lock(u)}>
+                        Khóa
+                      </RowAction>
+                    )
+                  )}
+                </td>
+              </tr>
+            )
+          })
         }
       </AdminTable>
       <Pager meta={list.data?.meta} page={page} onPage={setPage} />

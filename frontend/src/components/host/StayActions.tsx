@@ -14,6 +14,13 @@ function stayActionsFor(b: Pick<Booking, 'status' | 'checkIn' | 'checkOut'>, tod
 
 const LABELS: Record<Action, string> = { 'check-in': 'Đã nhận phòng', 'check-out': 'Đã trả phòng', 'no-show': 'Khách không đến' }
 
+/** None of these can be undone, so each one asks first. */
+const ASK: Record<Action, (guest: string) => string> = {
+  'check-in': (g) => `${g} đã nhận phòng?`,
+  'check-out': (g) => `${g} đã trả phòng?`,
+  'no-show': (g) => `${g} không đến? Đơn sẽ bị hủy.`,
+}
+
 /** "Đã nhận phòng" / "Đã trả phòng" / "Khách không đến" for one booking; refreshes every host query afterwards. */
 export default function StayActions({ booking, today, onError }: { booking: Booking; today: string; onError?: (msg: string) => void }) {
   const qc = useQueryClient()
@@ -26,14 +33,14 @@ export default function StayActions({ booking, today, onError }: { booking: Book
   if (actions.length === 0) return null
 
   function run(a: Action) {
-    if (a === 'no-show' && !window.confirm('Đánh dấu khách không đến? Đơn sẽ bị hủy.')) return
+    if (!window.confirm(ASK[a](booking.guest?.name ?? `Khách đơn ${booking.code}`))) return
     act.mutate(a)
   }
 
   return (
     <div className="flex flex-wrap gap-2">
       {actions.map((a) => (
-        <Button key={a} variant={a === 'no-show' ? 'ghost' : 'primary'} disabled={act.isPending} onClick={() => run(a)}>
+        <Button key={a} variant={a === 'no-show' ? 'secondary' : 'primary'} disabled={act.isPending} onClick={() => run(a)}>
           {LABELS[a]}
         </Button>
       ))}

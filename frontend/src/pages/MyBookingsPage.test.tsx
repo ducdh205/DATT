@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { json, mockApi, renderWithProviders } from '../test/render'
@@ -34,7 +34,6 @@ describe('MyBookingsPage', () => {
     expect(await screen.findByRole('link', { name: /Tìm homestay/ })).toHaveAttribute('href', '/')
   })
 
-
   it('shows a pending-approval badge when a late cancel returns 202', async () => {
     localStorage.setItem('token', 'tok')
     const cancel = { called: 0 }
@@ -69,7 +68,8 @@ describe('MyBookingsPage', () => {
     renderWithProviders(<MyBookingsPage />)
     await userEvent.click(await screen.findByRole('button', { name: 'Hủy đơn' }))
     await userEvent.click(screen.getByRole('button', { name: 'Xác nhận hủy' }))
-    expect(await screen.findByText('Đã hủy')).toBeInTheDocument()
+    expect(await screen.findByText('Đã hủy đơn HS7K2P9Q')).toBeInTheDocument()
+    expect(within(screen.getByRole('article')).getByText('Đã hủy')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Hủy đơn' })).not.toBeInTheDocument()
   })
 
@@ -83,5 +83,34 @@ describe('MyBookingsPage', () => {
     renderWithProviders(<MyBookingsPage />)
     expect(await screen.findByText('Đang ở')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Hủy đơn/ })).not.toBeInTheDocument()
+  })
+
+  it('filters by tab and lets the guest review a completed stay once', async () => {
+    localStorage.setItem('token', 'tok')
+    const sent: unknown[] = []
+    const list = [
+      { ...booking, id: 40, code: 'HSDONE01', status: 'completed', reviewRating: null },
+      { ...booking, id: 41, code: 'HSDONE02', status: 'completed', reviewRating: 5 },
+      booking,
+    ]
+    mockApi({
+      'GET /api/auth/me': { id: 11, name: 'Hà', email: 'g@x.vn', role: 'guest' },
+      'GET /api/bookings/mine': () => json(200, { data: list, meta: { page: 1, limit: 50, total: 3 } }),
+      'POST /api/reviews': (_path: string, init?: RequestInit) => {
+        sent.push(JSON.parse(String(init?.body)))
+        return json(201, { data: { id: 1 } })
+      },
+    })
+    renderWithProviders(<MyBookingsPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: /Đã ở/ }))
+    expect(screen.queryByText('HS7K2P9Q')).toBeNull()
+    expect(screen.getByText('5 · Đã đánh giá')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Viết đánh giá' }))
+    await userEvent.click(screen.getByRole('radio', { name: '4 sao' }))
+    await userEvent.type(screen.getByLabelText('Nhận xét'), 'Rất sạch')
+    await userEvent.click(screen.getByRole('button', { name: 'Gửi đánh giá' }))
+    expect(await screen.findByText('4 · Đã đánh giá')).toBeInTheDocument()
+    expect(sent).toEqual([{ bookingId: 40, rating: 4, comment: 'Rất sạch' }])
+    expect(screen.queryByRole('button', { name: 'Viết đánh giá' })).toBeNull()
   })
 })

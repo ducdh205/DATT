@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Badge, Button, Card, PageAlert, PageTitle, QueryStatus, Select } from '../components/ui'
+import FilterTabs from '../components/host/FilterTabs'
+import { Badge, Button, Card, PageAlert, PageTitle, QueryStatus } from '../components/ui'
 import { apiFetch, errorMessage } from '../lib/api'
 import { askRejectReason } from '../lib/ask'
 import { STATUS_LABELS, formatDate, formatDateTime } from '../lib/format'
@@ -46,24 +47,21 @@ export default function ApprovalsPage() {
     decide.mutate({ id, action: 'reject', reason })
   }
 
+  function approve(a: ApprovalRequest) {
+    const what = a.type === 'late_cancellation' ? `Duyệt hủy đơn ${a.booking?.code ?? ''}?` : `Duyệt đăng ${a.homestay?.name ?? 'homestay'}?`
+    if (!window.confirm(what)) return
+    decide.mutate({ id: a.id, action: 'approve' })
+  }
+
   return (
     <div>
-      <PageTitle
-        actions={
-          <Select aria-label="Trạng thái" value={status} onChange={(e) => setStatus(e.target.value as ApprovalStatus)} className="w-40">
-            {STATUS_FILTERS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </Select>
-        }
-      >
-        Yêu cầu duyệt
-      </PageTitle>
+      <PageTitle>Yêu cầu duyệt</PageTitle>
+      <FilterTabs label="Trạng thái" options={STATUS_FILTERS} value={status} onChange={setStatus} />
       {error && <PageAlert>{error}</PageAlert>}
       <QueryStatus query={list} />
-      {list.data && list.data.data.length === 0 && <p className="text-muted">Không có yêu cầu nào.</p>}
+      {list.data && list.data.data.length === 0 && (
+        <Card className="py-10 text-center text-muted">{status === 'pending' ? 'Không có yêu cầu nào đang chờ.' : 'Không có yêu cầu nào.'}</Card>
+      )}
       <div className="space-y-3">
         {list.data?.data.map((a) => (
           <Card key={a.id}>
@@ -86,7 +84,7 @@ export default function ApprovalsPage() {
               </div>
               {a.status === 'pending' && (
                 <div className="flex gap-2">
-                  <Button disabled={decide.isPending} onClick={() => decide.mutate({ id: a.id, action: 'approve' })}>
+                  <Button disabled={decide.isPending} onClick={() => approve(a)}>
                     Duyệt
                   </Button>
                   <Button variant="secondary" disabled={decide.isPending} onClick={() => reject(a.id)}>

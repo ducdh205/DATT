@@ -59,6 +59,36 @@ describe('SearchPage', () => {
     expect(screen.getByTestId('loc')).toHaveTextContent('amenities=pool')
   })
 
+  it('sets a price range from one select and counts it on the filter button', async () => {
+    renderSearch()
+    await screen.findByText('Phòng Hoài Giang')
+    const form = screen.getByRole('form', { name: 'Bộ lọc tìm phòng' })
+    await userEvent.selectOptions(within(form).getByLabelText('Giá mỗi đêm'), 'Dưới 1 triệu')
+    await userEvent.click(within(form).getByRole('button', { name: 'Tìm phòng' }))
+    expect(screen.getByTestId('loc')).toHaveTextContent('maxPrice=1000000')
+    expect(screen.getByTestId('loc')).not.toHaveTextContent('minPrice')
+    expect(screen.getByRole('button', { name: /Bộ lọc/ })).toHaveTextContent('1')
+  })
+
+  it('"Xoá lọc" drops every filter', async () => {
+    renderSearch([room], '/tim-phong?province=H%E1%BB%99i+An&amenities=pool')
+    await screen.findByText('Phòng Hoài Giang')
+    await userEvent.click(screen.getByRole('button', { name: 'Xoá lọc' }))
+    expect(screen.getByTestId('loc')).toHaveTextContent(/^\/tim-phong$/)
+    expect(screen.queryByRole('button', { name: 'Xoá lọc' })).toBeNull()
+  })
+
+  it('loads the next page with "Xem thêm"', async () => {
+    const page = (p: number) => new Response(JSON.stringify({ data: [{ ...room, id: p, name: `Phòng ${p}` }], meta: { page: p, limit: 1, total: 2 } }))
+    const spy = mockApi({ 'GET /api/rooms/search': (path: string) => page(path.includes('page=2') ? 2 : 1) })
+    renderWithProviders(<AppRoutes />, '/tim-phong')
+    await screen.findByText('Phòng 1')
+    await userEvent.click(screen.getByRole('button', { name: 'Xem thêm (còn 1 phòng)' }))
+    expect(await screen.findByText('Phòng 2')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Xem thêm/ })).toBeNull()
+    expect(spy.mock.calls.some(([u]) => String(u).includes('page=2'))).toBe(true)
+  })
+
   it('an empty result shows a sorry Đức and an offer to search with him', async () => {
     renderSearch([])
     expect(await screen.findByText('Chưa có phòng phù hợp')).toBeInTheDocument()

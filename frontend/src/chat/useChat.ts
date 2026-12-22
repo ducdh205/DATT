@@ -103,6 +103,14 @@ export function useChat() {
     [run, threadId],
   )
 
+  /** Sends the last question again after its reply failed. */
+  const lastQuestion = [...state.messages].reverse().find((m) => m.role === 'user')?.text
+  const retry = useCallback(() => {
+    if (!lastQuestion) return
+    dispatch({ type: 'drop_last_turn' })
+    send(lastQuestion)
+  }, [lastQuestion, send])
+
   const rate = useCallback(async (id: string, logId: number, rating: 1 | -1) => {
     dispatch({ type: 'feedback', id, rating })
     await sendFeedback(logId, rating)
@@ -116,5 +124,5 @@ export function useChat() {
     dispatch({ type: 'reset' })
   }, [key])
 
-  return { ...state, loading: loading || !ready, send, confirm, rate, newThread }
+  return { ...state, loading: loading || !ready, send, confirm, rate, retry, newThread }
 }

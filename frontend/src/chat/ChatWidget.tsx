@@ -1,4 +1,4 @@
-import { FileText, Mountain, PanelRightClose, RotateCcw, SendHorizontal, Wallet, Waves, type LucideIcon } from 'lucide-react'
+import { FileText, Mountain, PanelRightClose, RotateCcw, SendHorizontal, Wallet, Waves, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 import DucAvatar from './DucAvatar'
@@ -17,7 +17,7 @@ const SMALL_SCREEN = '(max-width: 639px)'
 
 /** Đức: the "Hỏi Đức" launcher and the right-side chat drawer. */
 export default function ChatWidget() {
-  const { messages, streaming, loading, send, confirm, rate, newThread } = useChat()
+  const { messages, streaming, loading, send, confirm, rate, retry, newThread } = useChat()
   const { open, setOpen, pending, takePending } = useDuc()
   const [draft, setDraft] = useState('')
   const listRef = useRef<HTMLDivElement>(null)
@@ -81,11 +81,13 @@ export default function ChatWidget() {
     return (
       <button
         type="button"
+        aria-label="Hỏi Đức"
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 rounded-full bg-navy-900 py-1.5 pl-1.5 pr-5 text-left text-white shadow-[0_10px_26px_rgba(11,42,91,0.35)] transition-transform hover:-translate-y-0.5"
+        className="fixed bottom-4 right-4 z-40 flex items-center gap-2.5 rounded-full bg-navy-900 p-1.5 text-left text-white shadow-[0_10px_26px_rgba(11,42,91,0.35)] transition-transform hover:-translate-y-0.5 sm:bottom-5 sm:right-5 sm:pr-5"
       >
         <DucAvatar decorative animated size={40} />
-        <span className="leading-tight">
+        {/* On a phone only the avatar shows, so the button doesn't cover the page. */}
+        <span className="hidden leading-tight sm:block">
           <span className="block text-sm font-semibold">Hỏi Đức</span>
           <span className="block text-[11px] text-mist-300">Tìm & đặt phòng giúp bạn</span>
         </span>
@@ -112,7 +114,8 @@ export default function ChatWidget() {
           <RotateCcw aria-hidden className="size-4" strokeWidth={1.8} />
         </button>
         <button type="button" aria-label="Đóng trợ lý" title="Đóng" onClick={() => setOpen(false)} className="rounded-lg p-2 hover:bg-white/10">
-          <PanelRightClose aria-hidden className="size-5" strokeWidth={1.8} />
+          <PanelRightClose aria-hidden className="hidden size-5 sm:block" strokeWidth={1.8} />
+          <X aria-hidden className="size-5 sm:hidden" strokeWidth={1.8} />
         </button>
       </header>
 
@@ -149,6 +152,7 @@ export default function ChatWidget() {
             busy={streaming}
             onConfirm={confirm}
             onRate={(rating) => m.logId != null && rate(m.id, m.logId, rating)}
+            onRetry={i === last ? retry : undefined}
           />
         ))}
       </div>

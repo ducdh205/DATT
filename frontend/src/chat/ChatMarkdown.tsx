@@ -19,6 +19,7 @@ function styled<T extends Tag>(tag: T, className: string, as: Tag = tag) {
 }
 
 const LINK = 'font-medium text-ocean-500 underline decoration-mist-300 underline-offset-2 hover:decoration-ocean-500'
+const CITE = '#nguon-'
 const HEADING = 'pt-1 font-semibold text-navy-900'
 
 /** Markdown in Đức's replies, sized for the narrow chat drawer (GFM: tables, strikethrough, task lists). */
@@ -36,7 +37,11 @@ const components: Components = {
   blockquote: styled('blockquote', 'border-l-2 border-mist-300 pl-3 text-muted'),
   code: styled('code', 'rounded bg-mist-100 px-1 py-0.5 font-mono text-[0.85em] text-navy-900'),
   a: ({ href = '', children, ...props }) =>
-    href.startsWith('/') ? (
+    href.startsWith(CITE) ? (
+      <sup className="ml-0.5 rounded bg-mist-100 px-1 font-mono text-[10px] font-semibold text-ocean-500" title={`Nguồn [${children}]`}>
+        {children}
+      </sup>
+    ) : href.startsWith('/') ? (
       <Link to={href} className={LINK}>
         {children}
       </Link>
@@ -57,11 +62,17 @@ const components: Components = {
   td: styled('td', 'min-w-20 border-t border-line px-2.5 py-2 align-top'),
 }
 
-export default function ChatMarkdown({ children }: { children: string }) {
+/** "[2]" → a small citation badge, for the numbers that match a listed source (1..sources). */
+function markCitations(text: string, sources: number): string {
+  if (!sources) return text
+  return text.replace(/\[(\d{1,2})\](?![([])/g, (all, n: string) => (Number(n) >= 1 && Number(n) <= sources ? `[${n}](${CITE}${n})` : all))
+}
+
+export default function ChatMarkdown({ children, sources = 0 }: { children: string; sources?: number }) {
   return (
     <div className="space-y-2.5">
       <Markdown remarkPlugins={[remarkGfm]} components={components}>
-        {children}
+        {markCitations(children, sources)}
       </Markdown>
     </div>
   )

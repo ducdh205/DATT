@@ -106,6 +106,15 @@ describe('reading bookings', () => {
     expect(pending.body.data).toHaveLength(1);
   });
 
+  it('GET /bookings/mine tells which stays are already reviewed (reviewRating)', async () => {
+    const done = await makeBooking(roomId, guestA.user.id, D(-5), D(-3), { status: 'completed' });
+    const open = await makeBooking(roomId, guestA.user.id, D(-9), D(-7), { status: 'completed' });
+    await prisma.review.create({ data: { bookingId: done.id, rating: 4, comment: 'Ổn' } });
+    const res = await request(app).get('/api/v1/bookings/mine').set(auth(guestA.token));
+    const byId = Object.fromEntries(res.body.data.map((b: { id: number; reviewRating: number | null }) => [b.id, b.reviewRating]));
+    expect(byId).toEqual({ [done.id]: 4, [open.id]: null });
+  });
+
   it('GET /bookings/:idOrCode — owner, homestay host and admin see it; other guest and other host get 404', async () => {
     const b = await makeBooking(roomId, guestA.user.id, D(1), D(2));
     for (const u of [guestA, host, admin]) {

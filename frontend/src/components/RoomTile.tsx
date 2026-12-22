@@ -1,12 +1,17 @@
-import { Star } from 'lucide-react'
+import { MapPin, Star, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { formatRating, formatVnd, reviewedRating } from '../lib/format'
 import type { RoomSearchItem } from '../lib/types'
 import SafeImage from './SafeImage'
 
-/** A search result in three lines: room name, homestay · place · guests, price. Rating sits on the photo. */
+/**
+ * A search result: photo with rating, room name, homestay, place and guests as icons, then the price.
+ * With dates the stay total leads (it already includes weekend prices), otherwise the nightly price.
+ */
 export default function RoomTile({ room, href }: { room: RoomSearchItem; href: string }) {
   const rating = reviewedRating(room)
+  const place = room.homestay.district ? `${room.homestay.district}, ${room.homestay.province}` : room.homestay.province
+  const hasStay = room.totalPrice != null && !!room.nights
   return (
     <Link to={href} className="group block transition-transform duration-300 hover:-translate-y-0.5">
       <div className="relative">
@@ -21,16 +26,33 @@ export default function RoomTile({ room, href }: { room: RoomSearchItem; href: s
         >
           <Star aria-hidden className="size-3.5 fill-ocean-500 text-ocean-500" strokeWidth={1.8} />
           {rating != null ? formatRating(rating) : 'Mới'}
+          {rating != null && <span className="font-medium text-muted">({room.reviewCount})</span>}
         </span>
       </div>
-      <div className="mt-3 space-y-0.5">
+      <div className="mt-3 space-y-1">
         <h3 className="line-clamp-1 font-semibold text-ink group-hover:text-ocean-500">{room.name}</h3>
-        <p className="truncate text-sm text-muted">
-          {room.homestay.name} · {room.homestay.province} · tối đa {room.capacity} khách
+        <p className="truncate text-sm text-muted">{room.homestay.name}</p>
+        <p className="flex items-center gap-3 text-sm text-muted">
+          <span className="flex min-w-0 items-center gap-1">
+            <MapPin aria-hidden className="size-3.5 shrink-0" strokeWidth={1.8} />
+            <span className="truncate">{place}</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1" title={`Tối đa ${room.capacity} khách`}>
+            <Users aria-hidden className="size-3.5" strokeWidth={1.8} />
+            {room.capacity} khách
+          </span>
         </p>
-        <p className="pt-1 text-ink">
-          <span className="font-bold text-navy-900">{formatVnd(room.pricePerNight)}</span> <span className="text-sm text-muted">/ đêm</span>
-          {room.totalPrice != null && <span className="text-sm text-muted"> {`· tổng ${formatVnd(room.totalPrice)}`}</span>}
+        <p className="pt-0.5 text-ink">
+          {hasStay ? (
+            <>
+              <span className="font-bold text-navy-900">{formatVnd(room.totalPrice)}</span>{' '}
+              <span className="text-sm text-muted">{`/ ${room.nights} đêm`}</span>
+            </>
+          ) : (
+            <>
+              <span className="font-bold text-navy-900">{formatVnd(room.pricePerNight)}</span> <span className="text-sm text-muted">/ đêm</span>
+            </>
+          )}
         </p>
       </div>
     </Link>

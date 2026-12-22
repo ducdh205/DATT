@@ -32,17 +32,17 @@ describe('HeroSearch', () => {
   it('searches with the chosen place, dates and guests', async () => {
     renderHero()
     await userEvent.selectOptions(screen.getByLabelText('Đi đâu?'), 'Hội An')
-    setDate('Nhận phòng', '2026-12-20')
-    setDate('Trả phòng', '2026-12-22')
+    setDate('Nhận phòng', '2030-12-20')
+    setDate('Trả phòng', '2030-12-22')
     await userEvent.type(screen.getByLabelText('Số khách'), '3')
     await userEvent.click(screen.getByRole('button', { name: /Tìm/ }))
-    expect(screen.getByTestId('loc')).toHaveTextContent('/tim-phong?province=H%E1%BB%99i+An&checkIn=2026-12-20&checkOut=2026-12-22&guests=3')
+    expect(screen.getByTestId('loc')).toHaveTextContent('/tim-phong?province=H%E1%BB%99i+An&checkIn=2030-12-20&checkOut=2030-12-22&guests=3')
   })
 
   it('blocks a check-out on or before check-in', async () => {
     renderHero()
-    setDate('Nhận phòng', '2026-12-22')
-    setDate('Trả phòng', '2026-12-20')
+    setDate('Nhận phòng', '2030-12-22')
+    setDate('Trả phòng', '2030-12-20')
     await userEvent.click(screen.getByRole('button', { name: /Tìm/ }))
     expect(screen.getByText('Ngày trả phòng phải sau ngày nhận phòng.')).toBeInTheDocument()
     expect(screen.getByTestId('loc')).toHaveTextContent(/^\/$/)

@@ -1,3 +1,4 @@
+import { RotateCcw } from 'lucide-react'
 import { cx } from '../lib/cx'
 import ChatMarkdown from './ChatMarkdown'
 import ConfirmCard from './ConfirmCard'
@@ -15,9 +16,10 @@ type Props = {
   busy: boolean // some run is streaming (confirm buttons wait)
   onConfirm: (approved: boolean) => void
   onRate: (rating: 1 | -1) => void
+  onRetry?: () => void // only for the last message
 }
 
-export default function MessageBubble({ msg, prev, live, busy, onConfirm, onRate }: Props) {
+export default function MessageBubble({ msg, prev, live, busy, onConfirm, onRate, onRetry }: Props) {
   if (msg.role === 'user') {
     return (
       <div className="chat-msg-in flex justify-end">
@@ -27,28 +29,39 @@ export default function MessageBubble({ msg, prev, live, busy, onConfirm, onRate
       </div>
     )
   }
-  const empty = !msg.text && !msg.rooms?.length && !msg.confirm && !msg.error
+  const text = msg.text.trim()
+  const empty = !text && !msg.rooms?.length && !msg.confirm && !msg.error
+  // A failed reply to a question can be asked again; a failed confirm is answered by asking anew.
+  const canRetry = Boolean(msg.error && !live && !busy && prev?.role === 'user' && onRetry)
   return (
     <div className="chat-msg-in flex items-start gap-2.5" data-testid="assistant-message">
       <DucAvatar decorative size={30} mood={ducMood(msg, live, prev)} />
       <div className="min-w-0 max-w-[90%] flex-1">
-        {(msg.text || msg.status || (live && empty) || msg.error) && (
-          <div className="chat-bubble rounded-[20px] rounded-tl-md bg-white px-3.5 py-2.5 text-sm text-ink">
-            {msg.text && <ChatMarkdown>{msg.text}</ChatMarkdown>}
+        {(text || msg.status || (live && empty) || msg.error) && (
+          <div className="chat-bubble w-fit max-w-full rounded-[20px] rounded-tl-md bg-white px-3.5 py-2.5 text-sm text-ink">
+            {text && <ChatMarkdown sources={msg.sources?.length}>{text}</ChatMarkdown>}
             {(msg.status || (live && empty)) && (
-              <p className={cx('flex items-center gap-2 text-xs text-muted', msg.text && 'mt-2')} role="status">
+              <p className={cx('flex items-center gap-2 text-xs text-muted', text && 'mt-2')} role="status">
                 <span aria-hidden className="flex gap-1">
                   {[0, 1, 2].map((i) => (
                     <span key={i} className="chat-typing-dot size-1.5 rounded-full bg-ocean-500/60" style={{ animationDelay: `${i * 0.15}s` }} />
                   ))}
                 </span>
-                {msg.status ?? 'Đức đang tìm phòng trống…'}
+                {msg.status ?? 'Đức đang soạn trả lời…'}
               </p>
             )}
             {msg.error && (
-              <p className={cx('text-xs text-rose-700', msg.text && 'mt-2')} role="alert">
-                {msg.error}
-              </p>
+              <div className={cx('flex flex-wrap items-center gap-x-3 gap-y-1 text-xs', text && 'mt-2')}>
+                <p className="text-rose-700" role="alert">
+                  {msg.error}
+                </p>
+                {canRetry && (
+                  <button type="button" onClick={onRetry} className="inline-flex items-center gap-1 rounded-full border border-silver-200 px-2.5 py-1 font-medium text-navy-900 hover:border-ocean-500 hover:bg-mist-100">
+                    <RotateCcw aria-hidden className="size-3" strokeWidth={2} />
+                    Thử lại
+                  </button>
+                )}
+              </div>
             )}
           </div>
         )}
@@ -61,7 +74,7 @@ export default function MessageBubble({ msg, prev, live, busy, onConfirm, onRate
         )}
         {msg.confirm && <ConfirmCard confirm={msg.confirm} disabled={busy} onAnswer={onConfirm} />}
         {msg.sources && msg.sources.length > 0 && <SourceList sources={msg.sources} />}
-        {msg.logId != null && !live && <FeedbackButtons value={msg.feedback} onRate={onRate} />}
+        {msg.logId != null && !live && !(msg.error && !text) && <FeedbackButtons value={msg.feedback} onRate={onRate} />}
       </div>
     </div>
   )

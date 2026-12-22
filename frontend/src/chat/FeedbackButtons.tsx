@@ -14,9 +14,10 @@ export default function FeedbackButtons({ value, onRate }: { value?: 1 | -1; onR
     </button>
   )
   return (
-    <div className="mt-1 flex gap-1">
+    <div className="mt-1 flex items-center gap-1">
       {btn(1, 'Câu trả lời hữu ích', ThumbsUp)}
       {btn(-1, 'Câu trả lời chưa tốt', ThumbsDown)}
+      {value && <span className="chat-msg-in text-[11px] text-faint">Cảm ơn bạn!</span>}
     </div>
   )
 }

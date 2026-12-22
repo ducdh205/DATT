@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth, type RegisterInput } from '../auth/AuthContext'
 import { Alert, Button, Field, Input, Select } from '../components/ui'
 import AuthShell from '../components/AuthShell'
@@ -9,6 +9,8 @@ import { homeFor } from '../lib/routes'
 export default function RegisterPage() {
   const { register } = useAuth()
   const navigate = useNavigate()
+  const rawNext = useSearchParams()[0].get('next')
+  const next = rawNext?.startsWith('/') && !rawNext.startsWith('//') ? rawNext : null
   const [form, setForm] = useState<RegisterInput>({ name: '', email: '', password: '', phone: '', role: 'guest' })
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -20,7 +22,8 @@ export default function RegisterPage() {
     setError(null)
     try {
       const user = await register({ ...form, phone: form.phone || undefined })
-      navigate(homeFor(user.role), { replace: true })
+      // Back to where the visitor started (e.g. the booking box), but a new host goes to their dashboard.
+      navigate(next && user.role === 'guest' ? next : homeFor(user.role), { replace: true })
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -29,7 +32,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthShell title="Tạo tài khoản">
+    <AuthShell title="Tạo tài khoản" greeting="Bắt đầu hành trình đầu tiên cùng HST">
       <form onSubmit={submit} aria-label="Đăng ký" className="space-y-4">
         <Field label="Họ tên">
           <Input required maxLength={100} value={form.name} onChange={set('name')} />
@@ -56,7 +59,7 @@ export default function RegisterPage() {
       </form>
       <p className="mt-6 text-sm text-muted">
         Đã có tài khoản?{' '}
-        <Link to="/login" className="font-semibold text-ocean-500 hover:underline">
+        <Link to={next ? `/login?next=${encodeURIComponent(next)}` : '/login'} className="font-semibold text-ocean-500 hover:underline">
           Đăng nhập
         </Link>
       </p>

@@ -1,20 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import {
-  BedDouble,
-  Check,
-  ChevronDown,
-  ExternalLink,
-  Images,
-  LogIn,
-  LogOut,
-  Maximize,
-  MapPin,
-  MessageCircleQuestion,
-  ScrollText,
-  ShieldCheck,
-  Star,
-  Users,
-} from 'lucide-react'
+import { BedDouble, Check, ChevronDown, ExternalLink, Images, LogIn, LogOut, Maximize, MapPin, ScrollText, ShieldCheck, Star, Users } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useDuc } from '../chat/DucContext'
@@ -132,17 +117,17 @@ function RoomOption({ room, selected, onPick }: { room: Room; selected: boolean;
                 type="button"
                 aria-expanded={details}
                 onClick={() => setDetails((v) => !v)}
-                className="flex items-center gap-0.5 text-sm font-medium text-muted hover:text-navy-900"
+                className="flex items-center gap-0.5 whitespace-nowrap text-sm font-medium text-muted hover:text-navy-900"
               >
                 Chi tiết
                 <ChevronDown aria-hidden className={cx('size-4 transition-transform', details && 'rotate-180')} strokeWidth={1.8} />
               </button>
               {selected ? (
-                <span className="flex items-center gap-1 text-sm font-semibold text-ocean-500">
+                <span className="flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-ocean-500">
                   <Check aria-hidden className="size-4" strokeWidth={1.8} /> Đang chọn
                 </span>
               ) : (
-                <Button variant="secondary" onClick={onPick}>
+                <Button variant="secondary" className="whitespace-nowrap" onClick={onPick}>
                   Chọn phòng này
                 </Button>
               )}
@@ -188,8 +173,20 @@ export default function HomestayDetailPage() {
     if (!window.location.hash.startsWith('#room-')) window.scrollTo(0, 0)
   }, [id])
   // Dates live here (seeded from the URL) so switching rooms, which remounts the booking panel, keeps them.
-  const [stay, setStay] = useState({ checkIn: params.get('checkIn') ?? undefined, checkOut: params.get('checkOut') ?? undefined })
-  const homestay = useQuery({ queryKey: ['homestay', id], queryFn: () => apiFetch<Homestay>(`/homestays/${id}`) })
+  const [stay, setStay] = useState({
+    checkIn: params.get('checkIn') ?? undefined,
+    checkOut: params.get('checkOut') ?? undefined,
+    guests: Number(params.get('guests')) || undefined,
+  })
+  const homestay = useQuery({
+    queryKey: ['homestay', id],
+    queryFn: () => apiFetch<Homestay>(`/homestays/${id}`),
+  })
+  // Back from login (or a link to a room): bring the booking box into view once the page has loaded.
+  const loaded = homestay.isSuccess
+  useEffect(() => {
+    if (loaded && window.location.hash.startsWith('#room-')) document.getElementById('booking')?.scrollIntoView({ block: 'start' })
+  }, [loaded])
 
   if (homestay.isLoading) return <p className="text-muted">Đang tải...</p>
   if (homestay.isError) return <Alert>{errorMessage(homestay.error)}</Alert>
@@ -200,6 +197,11 @@ export default function HomestayDetailPage() {
   const amenities = [...new Set(rooms.flatMap((r) => roomAmenityCodes(r)))] as AmenityCode[]
   const rating = reviewedRating(h)
   const address = [h.address, h.district, h.province].filter(Boolean).join(', ')
+  // On phones the booking box sits under the rooms: bring it up so the visitor sees the new price.
+  const pickRoom = (roomId: number) => {
+    setPicked(roomId)
+    if (!window.matchMedia?.('(min-width: 1024px)').matches) document.getElementById('booking')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }
   const askAbout = () => ask(`Cho mình hỏi về homestay ${h.name}`)
   const sections = SECTIONS.filter((s) => s.id !== 'amenities' || amenities.length > 0)
 
@@ -241,16 +243,39 @@ export default function HomestayDetailPage() {
 
       <SectionNav sections={sections} onAsk={askAbout} />
 
-      <div className="grid gap-8 lg:grid-cols-3">
-        <div className="space-y-12 lg:col-span-2">
+      {/* On phones the booking box comes right after the rooms; on desktop it is a sticky side column. */}
+      <div className="grid gap-x-8 gap-y-12 lg:grid-cols-3">
+        <div className="lg:col-span-2">
           <Section id="rooms" title={`Danh sách phòng (${rooms.length})`}>
             <div className="space-y-3">
               {rooms.map((r) => (
-                <RoomOption key={r.id} room={r} selected={selected?.id === r.id} onPick={() => setPicked(r.id)} />
+                <RoomOption key={r.id} room={r} selected={selected?.id === r.id} onPick={() => pickRoom(r.id)} />
               ))}
             </div>
           </Section>
+        </div>
 
+        <aside className="lg:col-start-3 lg:row-span-2 lg:row-start-1">
+          <div id="booking" className="scroll-mt-[calc(var(--detail-sticky,8rem)+0.75rem)] lg:sticky lg:top-[calc(var(--detail-sticky,7rem)+1rem)]">
+            <Card className="p-5 shadow-lg shadow-navy-900/5">
+              {selected ? (
+                <BookingPanel
+                  key={selected.id}
+                  room={selected}
+                  homestay={h}
+                  initialCheckIn={stay.checkIn}
+                  initialCheckOut={stay.checkOut}
+                  initialGuests={stay.guests}
+                  onDatesChange={(checkIn, checkOut, guests) => setStay({ checkIn, checkOut, guests })}
+                />
+              ) : (
+                <p className="text-sm text-muted">Homestay này chưa có phòng đang mở.</p>
+              )}
+            </Card>
+          </div>
+        </aside>
+
+        <div className="space-y-12 lg:col-span-2">
           <Section id="reviews" title="Đánh giá">
             <ReviewsSection homestayId={h.id} rating={h.rating ?? null} reviewCount={h.reviewCount ?? 0} />
           </Section>
@@ -284,32 +309,7 @@ export default function HomestayDetailPage() {
               <p className="whitespace-pre-line">{h.houseRules}</p>
             </InfoBlock>
           </Section>
-
-          <div className="space-y-3 rounded-2xl border border-line bg-white p-5">
-            <p className="text-ink">Bạn có thắc mắc? Hỏi trợ lý Đức về homestay này.</p>
-            <Button variant="secondary" onClick={askAbout}>
-              <MessageCircleQuestion aria-hidden className="size-4" strokeWidth={1.8} />
-              Hỏi Đức
-            </Button>
-          </div>
         </div>
-
-        <aside>
-          <Card className="p-5 shadow-lg shadow-navy-900/5 lg:sticky lg:top-[calc(var(--detail-sticky,7rem)+1rem)]">
-            {selected ? (
-              <BookingPanel
-                key={selected.id}
-                room={selected}
-                homestay={h}
-                initialCheckIn={stay.checkIn}
-                initialCheckOut={stay.checkOut}
-                onDatesChange={(checkIn, checkOut) => setStay({ checkIn, checkOut })}
-              />
-            ) : (
-              <p className="text-sm text-muted">Homestay này chưa có phòng đang mở.</p>
-            )}
-          </Card>
-        </aside>
       </div>
 
       <div className="pt-6">

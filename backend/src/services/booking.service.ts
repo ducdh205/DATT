@@ -104,7 +104,16 @@ async function list(where: Prisma.BookingWhereInput, q: ListBookingsQuery) {
   return { data: items.map(serializeBooking), meta: pageMeta(q, total) };
 }
 
-export const listMine = (user: AuthUser, q: ListBookingsQuery) => list({ guestId: user.id }, q);
+/** The guest's own bookings; each carries reviewRating (null until reviewed) so the page knows what is left to review. */
+export async function listMine(user: AuthUser, q: ListBookingsQuery) {
+  const page = await list({ guestId: user.id }, q);
+  const reviews = await prisma.review.findMany({
+    where: { bookingId: { in: page.data.map((b) => b.id) } },
+    select: { bookingId: true, rating: true },
+  });
+  const ratings = new Map(reviews.map((r) => [r.bookingId, r.rating]));
+  return { ...page, data: page.data.map((b) => ({ ...b, reviewRating: ratings.get(b.id) ?? null })) };
+}
 
 /** Host view: like `list`, plus the guest's name and phone for check-in. */
 export async function listForHost(user: AuthUser, q: ListBookingsQuery) {

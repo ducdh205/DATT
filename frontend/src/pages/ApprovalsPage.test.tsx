@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { json, mockApi, renderWithProviders } from '../test/render'
 import ApprovalsPage from './ApprovalsPage'
 
@@ -17,6 +17,8 @@ const lateCancel = {
   homestay: { id: 3, name: 'Mây Homestay' },
   booking: { id: 31, code: 'HS7K2P9Q', checkIn: '2026-12-05', checkOut: '2026-12-07', status: 'confirmed', room: { id: 9, name: 'Phòng Đồi' } },
 }
+
+afterEach(() => vi.restoreAllMocks())
 
 describe('ApprovalsPage', () => {
   it('shows request details; approving calls the API and removes the row from the pending list', async () => {
@@ -40,6 +42,7 @@ describe('ApprovalsPage', () => {
     expect(within(row).getByText(/Hồ Văn Hà/)).toBeInTheDocument()
     expect(within(row).getByText(/bận việc đột xuất/)).toBeInTheDocument()
 
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
     await userEvent.click(within(row).getByRole('button', { name: 'Duyệt' }))
     await waitFor(() => expect(screen.queryByText('HS7K2P9Q')).not.toBeInTheDocument())
     expect(posted).toEqual(['/api/approvals/5/approve'])

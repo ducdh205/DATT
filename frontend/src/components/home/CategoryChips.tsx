@@ -5,7 +5,7 @@ import type { AmenityCode } from '../../lib/types'
 /** Quick amenity filters with icons; each click updates the search at once. */
 export default function CategoryChips({ selected, onToggle }: { selected: AmenityCode[]; onToggle: (code: AmenityCode) => void }) {
   return (
-    <div role="group" aria-label="Danh mục" className="flex flex-wrap gap-2">
+    <div role="group" aria-label="Danh mục" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
       {CATEGORIES.map((c) => {
         const on = selected.includes(c.amenity)
         return (
@@ -15,7 +15,7 @@ export default function CategoryChips({ selected, onToggle }: { selected: Amenit
             aria-pressed={on}
             onClick={() => onToggle(c.amenity)}
             className={cx(
-              'inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors',
               on ? 'bg-navy-900 text-white' : 'bg-mist-100 text-navy-900 hover:bg-mist-300/50',
             )}
           >
