@@ -6,7 +6,7 @@ const SHOW_APPROVED_MS = 7 * 24 * 3_600_000 // tin vừa được duyệt hiện
 
 const isJustApproved = ({ approvedAt }: Homestay) => Boolean(approvedAt && Date.now() - Date.parse(approvedAt) < SHOW_APPROVED_MS)
 
-/** Câu trả lời của quản trị viên về homestay: vừa được duyệt, hoặc bị từ chối và phải sửa. */
+/** Câu trả lời của quản trị viên về homestay: vừa được duyệt, bị từ chối và phải sửa, hoặc đang bị ẩn. */
 export default function HomestayNews({ homestays }: { homestays: Homestay[] }) {
   return (
     <>
@@ -26,6 +26,13 @@ export default function HomestayNews({ homestays }: { homestays: Homestay[] }) {
             <Link to={`/host/homestays/${homestay.id}`} className="font-semibold underline">
               Sửa và gửi duyệt lại
             </Link>
+          </PageAlert>
+        ))}
+      {homestays
+        .filter((homestay) => homestay.adminHiddenAt)
+        .map((homestay) => (
+          <PageAlert key={homestay.id}>
+            “{homestay.name}” đang bị admin ẩn, khách không tìm thấy và không đặt được. Lý do: {homestay.adminHiddenReason ?? 'không ghi'}. Các đơn đã đặt vẫn còn.
           </PageAlert>
         ))}
     </>

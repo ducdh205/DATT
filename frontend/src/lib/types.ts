@@ -239,7 +239,7 @@ export type UserStatus = 'active' | 'locked'
 
 export type AdminUser = User & { status: UserStatus; lockedReason: string | null; lockedAt: string | null; resetRequestedAt?: string | null; createdAt: string }
 
-export type AdminHomestayState = 'published' | 'pending_review' | 'rejected' | 'admin_hidden' | 'deleted'
+export type AdminHomestayState = 'published' | 'pending_review' | 'rejected' | 'admin_hidden' | 'host_locked' | 'deleted'
 
 export type AdminHomestay = {
   id: number
@@ -274,10 +274,11 @@ export type AdminReview = {
 }
 
 export type AdminStats = {
-  users: { guests: number; hosts: number; locked: number }
+  users: { guests: number; hosts: number; admins: number; locked: number }
   publishedHomestays: number
   bookingsThisMonth: number
-  revenueThisMonth: number
+  /** Đơn nhận phòng trong tháng: khách đã đến ở; đã xác nhận chưa tới ngày; quá ngày mà chủ nhà chưa chốt. */
+  revenueThisMonth: { stayed: number; upcoming: number; unclosed: number }
   bookingsByDay: { date: string; count: number }[]
   pendingApprovals: number
 }

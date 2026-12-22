@@ -5,6 +5,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { ReasonDialog, type ReasonRequest } from '../../components/admin/Dialog'
 import ResetPassword from '../../components/admin/ResetPassword'
 import { AdminTable, NormalState, RowAction, SearchInput, Toast } from '../../components/admin/shared'
+import UpcomingBookings from '../../components/admin/UpcomingBookings'
 import { useAdminAction, useAdminList } from '../../components/admin/useAdmin'
 import { Badge, PageTitle, Select } from '../../components/ui'
 import { cx } from '../../lib/cx'
@@ -40,6 +41,14 @@ export default function AdminUsersPage() {
           <p className="font-semibold text-ink">{u.name}</p>
           <p>{u.email}</p>
           <p className="mt-1">{u.role === 'host' ? 'Không đăng nhập được, homestay của họ ngừng hiển thị.' : 'Không đăng nhập được cho đến khi mở khóa.'}</p>
+          <UpcomingBookings
+            filter={`q=${encodeURIComponent(u.email)}`}
+            consequence={
+              u.role === 'host'
+                ? 'Các đơn này vẫn giữ nguyên; khách thấy báo ở “Đơn của tôi” và hủy được ngay.'
+                : 'Các đơn này vẫn giữ phòng; muốn trả phòng cho chủ nhà thì hủy từng đơn.'
+            }
+          />
         </>
       ),
       confirm: 'Khóa tài khoản',
@@ -102,7 +111,7 @@ export default function AdminUsersPage() {
                 <td className="whitespace-nowrap tabular-nums text-muted max-lg:hidden">{formatDate(u.createdAt)}</td>
                 <td className="max-lg:ml-auto">
                   <div className="flex items-center justify-end gap-3">
-                    {u.role === 'guest' && (
+                    {u.role !== 'admin' && (
                       <Link
                         to={`/admin/bookings?q=${encodeURIComponent(u.email)}`}
                         className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-navy-700 hover:underline"

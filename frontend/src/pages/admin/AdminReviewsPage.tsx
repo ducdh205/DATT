@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ReasonDialog, type ReasonRequest } from '../../components/admin/Dialog'
-import { AdminTable, NormalState, RowAction, Toast } from '../../components/admin/shared'
+import { AdminTable, NormalState, RowAction, SearchInput, Toast } from '../../components/admin/shared'
 import { useAdminAction, useAdminList } from '../../components/admin/useAdmin'
 import { Badge, PageTitle, Select } from '../../components/ui'
 import { cx } from '../../lib/cx'
@@ -19,7 +19,7 @@ function Comment({ text }: { text: string }) {
 }
 
 export default function AdminReviewsPage() {
-  const list = useAdminList<AdminReview>('/admin/reviews', ['rating', 'visibility'])
+  const list = useAdminList<AdminReview>('/admin/reviews', ['q', 'rating', 'visibility'])
   const { filters, setFilters } = list
   const action = useAdminAction()
   const [ask, setAsk] = useState<ReasonRequest | null>(null)
@@ -43,7 +43,8 @@ export default function AdminReviewsPage() {
   return (
     <div>
       <PageTitle>Đánh giá</PageTitle>
-      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-[11rem_11rem]">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-[1fr_11rem_11rem]">
+        <SearchInput className="max-sm:col-span-2" label="Tìm đánh giá" placeholder="Khách, homestay hoặc nội dung" value={filters.q} onSearch={(q) => setFilters({ q })} />
         <Select aria-label="Số sao" value={filters.rating} onChange={(e) => setFilters({ rating: e.target.value })}>
           <option value="">Mọi số sao</option>
           {[5, 4, 3, 2, 1].map((n) => (

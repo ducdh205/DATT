@@ -59,7 +59,7 @@ describe('AdminBookingsPage', () => {
   it('sends search, status, check-in range and keeps them in the URL-driven inputs', async () => {
     renderWithProviders(<AdminBookingsPage />)
     await screen.findByText('HSAAA111')
-    await userEvent.type(screen.getByPlaceholderText('Mã đơn, tên, SĐT hoặc email khách'), 'lan')
+    await userEvent.type(screen.getByPlaceholderText('Mã đơn, khách, homestay hoặc chủ nhà'), 'lan')
     await userEvent.selectOptions(screen.getByLabelText('Trạng thái'), 'confirmed')
     fireEvent.change(screen.getByLabelText('Nhận phòng từ'), { target: { value: '2026-12-01' } })
     fireEvent.change(screen.getByLabelText('đến'), { target: { value: '2026-12-31' } })
@@ -79,6 +79,22 @@ describe('AdminBookingsPage', () => {
     await waitFor(() => expect(paths[paths.length - 1]).toMatch(/limit=20&lockedHost=true$/))
     await userEvent.click(screen.getByRole('button', { name: 'Chủ nhà bị khóa' }))
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Xóa lọc' })).toBeNull())
+  })
+
+  it('filters by the day of booking, and by stage in place of a status', async () => {
+    renderWithProviders(<AdminBookingsPage />, '/admin/bookings?status=pending')
+    await screen.findByText('HSAAA111')
+    await userEvent.selectOptions(screen.getByLabelText('Trạng thái'), 'Khách đã đến ở')
+    await userEvent.selectOptions(screen.getByLabelText('Lọc theo ngày'), 'Ngày đặt')
+    fireEvent.change(screen.getByLabelText('Đặt từ'), { target: { value: '2026-12-01' } })
+    await waitFor(() => expect(paths[paths.length - 1]).toMatch(/limit=20&stage=stayed&dateBy=createdAt&from=2026-12-01$/))
+  })
+
+  it('says when only one homestay is shown, and can show all again', async () => {
+    renderWithProviders(<AdminBookingsPage />, '/admin/bookings?stage=upcoming&homestayId=3')
+    expect(await screen.findByText(/Chỉ hiện đơn của “Mây”/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Hiện mọi homestay' }))
+    await waitFor(() => expect(paths[paths.length - 1]).toMatch(/limit=20&stage=upcoming$/))
   })
 
   it('warns about a reversed date range and swaps it', async () => {

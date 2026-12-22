@@ -41,10 +41,12 @@ describe('AdminReviewsPage', () => {
   it('sends the star and visibility filters', async () => {
     renderWithProviders(<AdminReviewsPage />)
     await screen.findByText('Spam quảng cáo')
+    await userEvent.type(screen.getByLabelText('Tìm đánh giá'), 'lan')
     await userEvent.selectOptions(screen.getByLabelText('Số sao'), '1')
     await userEvent.selectOptions(screen.getByLabelText('Hiển thị'), 'hidden')
     await waitFor(() => {
       const last = paths[paths.length - 1]
+      expect(last).toContain('q=lan')
       expect(last).toContain('rating=1')
       expect(last).toContain('visibility=hidden')
     })

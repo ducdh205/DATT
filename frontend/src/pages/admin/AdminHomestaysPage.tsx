@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ReasonDialog, type ReasonRequest } from '../../components/admin/Dialog'
 import { AdminTable, NormalState, RowAction, SearchInput, Toast } from '../../components/admin/shared'
+import UpcomingBookings from '../../components/admin/UpcomingBookings'
 import { useAdminAction, useAdminList } from '../../components/admin/useAdmin'
 import { Badge, PageTitle, Select } from '../../components/ui'
 import { PROVINCES, formatDate, formatRating } from '../../lib/format'
@@ -12,6 +13,7 @@ const STATES: Record<AdminHomestayState, { label: string; tone: 'emerald' | 'amb
   pending_review: { label: 'Chờ duyệt', tone: 'amber' },
   rejected: { label: 'Đã từ chối', tone: 'rose' },
   admin_hidden: { label: 'Admin đã ẩn', tone: 'rose' },
+  host_locked: { label: 'Chủ nhà bị khóa', tone: 'rose' },
   deleted: { label: 'Chủ nhà đã xóa', tone: 'slate' },
 }
 
@@ -31,6 +33,7 @@ export default function AdminHomestaysPage() {
             {h.province} · {h.host.name}
           </p>
           <p className="mt-1">Khách không tìm thấy và không đặt được nữa. Chủ nhà sẽ thấy lý do.</p>
+          <UpcomingBookings filter={`homestayId=${h.id}`} consequence="Các đơn này vẫn giữ nguyên; khách thấy báo ở “Đơn của tôi” và hủy được ngay." />
         </>
       ),
       confirm: 'Ẩn homestay',

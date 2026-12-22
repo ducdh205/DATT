@@ -16,6 +16,7 @@ beforeEach(() => {
   paths = []
   posts = []
   mockApi({
+    'GET /api/admin/bookings': (path: string) => json(200, { data: [], meta: { page: 1, limit: 1, total: path.includes('stage=upcoming&q=an%40x.vn') ? 2 : 0 } }),
     'GET /api/auth/me': me,
     'GET /api/admin/users': (path: string) => {
       paths.push(path)
@@ -65,6 +66,7 @@ describe('AdminUsersPage', () => {
     expect(posts).toEqual([])
     const before = paths.length
     await userEvent.click(within(row('Nguyễn An')).getByRole('button', { name: 'Khóa' }))
+    expect(await screen.findByText('Còn 2 đơn sắp tới.')).toBeInTheDocument()
     await userEvent.type(screen.getByLabelText('Lý do'), ' Spam ')
     await userEvent.click(screen.getByRole('button', { name: 'Khóa tài khoản' }))
     await waitFor(() => expect(posts).toEqual([{ path: '/api/admin/users/2/lock', body: { reason: 'Spam' } }]))

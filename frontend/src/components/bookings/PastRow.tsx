@@ -51,7 +51,7 @@ export default function PastRow({ booking: b, onReviewed }: { booking: MyBooking
                   {b.reviewRating}
                 </span>
               )}
-              {place && (
+              {place && !b.homestayPaused && (
                 <Link to={`/homestays/${place.id}#room-${b.roomId}`} className="whitespace-nowrap py-1 text-sm font-semibold text-ocean-500 hover:underline">
                   Đặt lại
                 </Link>

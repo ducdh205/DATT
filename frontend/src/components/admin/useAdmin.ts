@@ -6,6 +6,15 @@ import { queryKeys } from '../../lib/queryKeys'
 
 const ADMIN_PAGE_SIZE = 20
 
+/** Số dòng của một danh sách admin khi lọc bằng `query` (chỉ xin một dòng rồi đọc meta.total). */
+export function useAdminCount(resource: string, query: string) {
+  const count = useQuery({
+    queryKey: queryKeys.adminCount(resource, query),
+    queryFn: () => apiFetch<unknown[]>(`/admin/${resource}?limit=1&${query}`),
+  })
+  return count.data?.meta?.total
+}
+
 /**
  * One paginated admin list. The page and the filters live in the URL, so reload, Back and shared links keep them.
  * `filterKeys` are the query params `path` accepts. The previous page stays on screen while the next one loads.

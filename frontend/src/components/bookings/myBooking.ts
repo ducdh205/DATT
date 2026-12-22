@@ -7,9 +7,17 @@ export type MyBooking = Omit<Booking, 'room'> & {
   reviewRating?: number | null
   /** Người để liên hệ, chỉ có sau khi chủ nhà xác nhận đơn. */
   host?: { name: string; phone: string | null } | null
+  /** Homestay bị ẩn hoặc chủ nhà bị khóa: đơn vẫn còn, nhưng khách nên hỏi lại và được hủy ngay. */
+  homestayPaused?: boolean
   room?: NonNullable<Booking['room']> & {
     capacity?: number
-    homestay?: NonNullable<Booking['room']>['homestay'] & { cancellationPolicy?: string }
+    homestay?: NonNullable<Booking['room']>['homestay'] & {
+      cancellationPolicy?: string
+      address?: string
+      district?: string | null
+      checkInTime?: string
+      checkOutTime?: string
+    }
   }
 }
 
@@ -41,6 +49,7 @@ export function lastFreeCancelDay(booking: MyBooking): string | null {
 
 /** Hủy lúc này có phải chờ chủ nhà duyệt không: đơn đã xác nhận và đã qua hạn hủy miễn phí. */
 export function isLateCancel(booking: MyBooking, today = todayVn()): boolean {
+  if (booking.homestayPaused) return false
   const lastDay = lastFreeCancelDay(booking)
   return booking.status === 'confirmed' && lastDay !== null && today > lastDay
 }

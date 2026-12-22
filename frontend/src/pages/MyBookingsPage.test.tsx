@@ -19,7 +19,7 @@ const booking = {
   status: 'confirmed',
   reviewRating: null as number | null,
   createdAt: '2026-12-01T00:00:00.000Z',
-  room: { id: 12, name: 'Deluxe Đồi Thông', capacity: 3, homestay: { id: 3, name: 'Mây Lang Thang', province: 'Đà Lạt', cancellationPolicy: 'moderate' } },
+  room: { id: 12, name: 'Deluxe Đồi Thông', capacity: 3, homestay: { id: 3, name: 'Mây Lang Thang', province: 'Đà Lạt', cancellationPolicy: 'moderate', address: '12 Trại Mát', checkInTime: '15:00', checkOutTime: '11:00' } },
 }
 type Row = typeof booking & { cancelRequested?: boolean; dateChangeRequest?: object | null; host?: { name: string; phone: string } }
 
@@ -28,7 +28,6 @@ function mockPage(list: () => Row[], more: Record<string, unknown> = {}) {
   mockApi({
     'GET /api/auth/me': { id: 11, name: 'Hà', email: 'g@x.vn', role: 'guest' },
     'GET /api/bookings/mine': () => json(200, { data: list(), meta: { page: 1, limit: 50, total: list().length } }),
-    'GET /api/homestays/3': { id: 3, address: '12 Trại Mát', checkInTime: '15:00', checkOutTime: '11:00' },
     ...more,
   })
 }
@@ -74,6 +73,17 @@ describe('MyBookingsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Xác nhận hủy' }))
     expect(await screen.findByText('Đã hủy đơn HS7K2P9Q')).toBeInTheDocument()
     expect(await screen.findByText('Bạn chưa có chuyến nào sắp tới')).toBeInTheDocument()
+  })
+
+  it('a paused homestay: the guest is told, keeps the address and phone, and can cancel at once', async () => {
+    mockPage(() => [{ ...booking, checkIn: inDays(2), checkOut: inDays(4), homestayPaused: true, host: { name: 'Bùi Thị An', phone: '0900000001' } } as Row])
+    renderWithProviders(<MyBookingsPage />)
+    expect(await screen.findByText(/đang tạm ngừng trên HST.*hãy gọi chủ nhà/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '12 Trại Mát, Đà Lạt' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Mây Lang Thang' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Sửa đơn' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Hủy đơn' }))
+    expect(screen.getByRole('button', { name: 'Xác nhận hủy' })).toBeInTheDocument()
   })
 
   it('sends a late cancel to the host with the reason, and offers no date change', async () => {

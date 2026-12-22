@@ -4,10 +4,10 @@ import { mockApi, renderWithProviders } from '../../test/render'
 import AdminLayout from './AdminLayout'
 
 const stats = {
-  users: { guests: 1, hosts: 1, locked: 0 },
+  users: { guests: 1, hosts: 1, admins: 1, locked: 0 },
   publishedHomestays: 1,
   bookingsThisMonth: 0,
-  revenueThisMonth: 0,
+  revenueThisMonth: { stayed: 0, upcoming: 0, unclosed: 0 },
   bookingsByDay: [],
   pendingApprovals: 3,
 }
