@@ -33,7 +33,7 @@ const overview = (stale: number) => ({
   totalActiveRooms: 7,
 })
 
-function setup(stale = 0, more: object = {}, homestays: object[] = [{ id: 3, name: 'Mây Núi' }]) {
+function setup(stale = 0, more: object = {}, homestays: object[] = [{ id: 3, name: 'Mây Núi', status: 'published' }]) {
   localStorage.setItem('token', 'tok')
   return mockApi({
     'GET /api/auth/me': { id: 2, name: 'Sơn', email: 'h@x.vn', role: 'host' },
@@ -95,6 +95,27 @@ describe('HostOverviewPage', () => {
     setup(0, {}, [])
     renderWithProviders(<HostOverviewPage />, '/host')
     expect(await screen.findByRole('link', { name: 'Thêm homestay' })).toHaveAttribute('href', '/host/homestays/new')
+  })
+
+  it('a host whose first homestay waits for review sees the next steps, not a board of zeros', async () => {
+    setup(0, {}, [{ id: 3, name: 'Nhà Mới', status: 'pending_review', rooms: [{ id: 1, name: 'P1', images: [] }] }])
+    renderWithProviders(<HostOverviewPage />, '/host')
+    expect(await screen.findByText('Còn vài bước để “Nhà Mới” đón khách')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Thêm ảnh' })).toHaveAttribute('href', '/host/rooms?homestayId=3')
+    expect(screen.queryByRole('link', { name: 'Thêm phòng' })).not.toBeInTheDocument()
+    expect(screen.queryByText('phòng trống tối nay')).not.toBeInTheDocument()
+  })
+
+  it('tells the host what the admin decided', async () => {
+    setup(0, {}, [
+      { id: 3, name: 'Nhà Mới', status: 'published', approvedAt: '2026-12-04T03:00:00.000Z' },
+      { id: 4, name: 'Nhà Cũ', status: 'published', approvedAt: '2026-10-04T03:00:00.000Z' },
+      { id: 5, name: 'Nhà Thiếu', status: 'rejected', rejectReason: 'Thiếu ảnh' },
+    ])
+    renderWithProviders(<HostOverviewPage />, '/host')
+    expect(await screen.findByText(/“Nhà Mới” đã được duyệt/)).toBeInTheDocument()
+    expect(screen.queryByText(/“Nhà Cũ” đã được duyệt/)).not.toBeInTheDocument()
+    expect(screen.getByText(/“Nhà Thiếu” chưa được duyệt. Lý do: Thiếu ảnh/)).toBeInTheDocument()
   })
 
   it('moves the calendar 14 days forward with ›', async () => {

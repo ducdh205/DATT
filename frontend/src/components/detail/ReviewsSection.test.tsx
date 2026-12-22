@@ -52,6 +52,16 @@ describe('ReviewsSection', () => {
     expect(spy.mock.calls.some(([u]) => String(u).includes('page=2'))).toBe(true)
   })
 
+  it('shows the reply of the host under the review', async () => {
+    mockApi({
+      'GET /api/homestays/3/reviews': () =>
+        json(200, { data: [{ ...review(1), hostReply: 'Cảm ơn bạn nhé' }], meta: { page: 1, limit: 6, total: 1, distribution: DIST } }),
+    })
+    renderWithProviders(<ReviewsSection homestayId={3} rating={5} reviewCount={1} />)
+    expect(await screen.findByText('Chủ nhà trả lời')).toBeInTheDocument()
+    expect(screen.getByText('Cảm ơn bạn nhé')).toBeInTheDocument()
+  })
+
   it('no button when one page holds everything', async () => {
     mockReviews(3)
     renderWithProviders(<ReviewsSection homestayId={3} rating={5} reviewCount={3} />)

@@ -23,7 +23,10 @@ export type SimilarHomestay = {
 }
 
 /** GET /homestays/:id/reviews: one card. */
-export type HomestayReview = { id: number; rating: number; comment: string; createdAt: string; roomName: string; guestName: string }
+export type HomestayReview = { id: number; rating: number; comment: string; createdAt: string; roomName: string; guestName: string; hostReply?: string | null }
+
+/** GET /host/reviews: đánh giá như chủ nhà thấy, có tên đầy đủ và mã đơn. */
+export type HostReview = Omit<HomestayReview, 'hostReply'> & { hostReply: string | null; bookingCode: string; homestay: { id: number; name: string } }
 export type StarDistribution = Record<'1' | '2' | '3' | '4' | '5', number>
 /** GET /homestays/:id/reviews: the page meta also counts every review by star. */
 export type ReviewsMeta = Meta & { distribution: StarDistribution }
@@ -93,6 +96,8 @@ export type Homestay = {
   adminHiddenReason?: string | null
   /** Vì sao admin từ chối đăng (chỉ có khi status là 'rejected', ở GET /host/homestays). */
   rejectReason?: string | null
+  /** Lúc admin duyệt đăng (chỉ có ở GET /host/homestays). */
+  approvedAt?: string | null
   rooms?: Room[]
   rating?: number | null
   reviewCount?: number

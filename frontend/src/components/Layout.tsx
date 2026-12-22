@@ -14,8 +14,8 @@ export default function Layout({ chat }: { chat?: ReactNode }) {
   const landing = pathname === '/' // trang chủ tràn hết chiều ngang, tự canh lề
   const work = isWorkArea(pathname)
   const width = work ? 'max-w-7xl' : 'max-w-6xl'
-  // Ở trang chủ, thanh đầu trang trong suốt cho tới khi cuộn qua 60% màn hình đầu.
-  const solid = useScrolledPast(typeof window === 'undefined' ? 0 : window.innerHeight * 0.6, landing)
+  // Ở trang chủ, thanh đầu trang chỉ trong suốt khi chưa cuộn. Cuộn rồi mà còn trong suốt thì tiêu đề lớn đè lên menu.
+  const solid = useScrolledPast(24, landing)
 
   // Sang trang khác thì xem từ đầu trang. Bấm Back thì để trình duyệt trả về chỗ đang đọc.
   useEffect(() => {

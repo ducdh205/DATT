@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ActionNotice from '../../components/host/ActionNotice'
 import CalendarSection from '../../components/host/CalendarSection'
+import HomestayNews from '../../components/host/HomestayNews'
+import HostSteps from '../../components/host/HostSteps'
 import type { ActionResult } from '../../components/host/StayActions'
 import NoHomestay from '../../components/host/NoHomestay'
 import TodayBoard from '../../components/host/TodayBoard'
@@ -30,7 +32,11 @@ export default function HostOverviewPage() {
     ...KEEP_FRESH,
   })
   const board = overview.data?.data
-  const hasNoHomestay = homestays.data?.data.length === 0
+  const mine = homestays.data?.data.filter((homestay) => homestay.status !== 'hidden') // bỏ homestay chủ nhà đã xóa
+  const hasNoHomestay = mine?.length === 0
+  // Chưa homestay nào được đăng thì chưa thể có đơn: hiện việc cần làm thay cho một bảng toàn số 0.
+  const newcomer = mine?.every((homestay) => homestay.status !== 'published') ? mine[0] : undefined
+  const hasBoard = !hasNoHomestay && !newcomer
 
   return (
     <div>
@@ -38,7 +44,7 @@ export default function HostOverviewPage() {
         actions={
           <Select aria-label="Homestay" value={homestayId} onChange={(e) => setParam('homestayId', e.target.value)} className="sm:w-64">
             <option value="">Tất cả homestay</option>
-            {homestays.data?.data.map((homestay) => (
+            {mine?.map((homestay) => (
               <option key={homestay.id} value={homestay.id}>
                 {homestay.name}
               </option>
@@ -58,10 +64,12 @@ export default function HostOverviewPage() {
           </Link>
         </PageAlert>
       )}
+      <HomestayNews homestays={mine ?? []} />
       {hasNoHomestay && <NoHomestay />}
-      {board && !hasNoHomestay && <TodayBoard overview={board} today={today} homestayId={homestayId} onResult={setResult} />}
+      {newcomer && <HostSteps homestay={newcomer} />}
+      {board && hasBoard && <TodayBoard overview={board} today={today} homestayId={homestayId} onResult={setResult} />}
 
-      {!hasNoHomestay && (
+      {hasBoard && (
         <CalendarSection from={from} today={today} homestayId={homestayId} showFrom={(day) => setParam('from', day === today ? '' : day)} />
       )}
     </div>

@@ -50,6 +50,13 @@ export function Footer({ gap }: { gap: boolean }) {
                 </Link>
               </li>
             )}
+            {!user && (
+              <li>
+                <Link to="/register?role=host" className="hover:text-white">
+                  Đăng homestay cho thuê
+                </Link>
+              </li>
+            )}
             <li>
               <button type="button" onClick={() => setOpen(true)} className="hover:text-white">
                 Trò chuyện với Đức

@@ -1,5 +1,6 @@
 import { House, Luggage } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth, type RegisterInput } from '../auth/AuthContext'
 import AuthShell, { AuthField, focusFirstError } from '../components/AuthShell'
 import { Alert, Button } from '../components/ui'
@@ -25,7 +26,8 @@ function check(form: RegisterInput): Errors {
 
 export default function RegisterPage() {
   const { register } = useAuth()
-  const [form, setForm] = useState<RegisterInput>({ name: '', email: '', password: '', phone: '', role: 'guest' })
+  const invitedRole = useSearchParams()[0].get('role') === 'host' ? 'host' : 'guest' // lời mời chủ nhà ở trang chủ gửi ?role=host
+  const [form, setForm] = useState<RegisterInput>({ name: '', email: '', password: '', phone: '', role: invitedRole })
   const [checked, setChecked] = useState(false) // show field problems only after the first try
   const [takenEmail, setTakenEmail] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)

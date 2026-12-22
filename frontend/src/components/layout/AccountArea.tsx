@@ -11,11 +11,11 @@ type HeaderButtonProps = ComponentProps<typeof Button> & { overlay: boolean; ove
 
 /** Nút trên thanh đầu trang. Khi thanh nằm đè lên ảnh lớn của trang chủ thì nút có chữ trắng, nền trong. */
 function HeaderButton({ overlay, overlayClass, variant, ...rest }: HeaderButtonProps) {
-  if (!overlay) return <Button variant={variant} {...rest} />
+  if (!overlay) return <Button variant={variant} className="min-h-11 whitespace-nowrap max-sm:px-2.5 lg:min-h-0" {...rest} />
   return (
     <button
       type="button"
-      className={cx('inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold text-white transition-colors', overlayClass)}
+      className={cx('inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap text-white max-sm:px-2.5 transition-colors', overlayClass)}
       {...rest}
     />
   )
@@ -42,7 +42,7 @@ export default function AccountArea({ overlay }: { overlay: boolean }) {
     const hasPageToReturn = !NO_RETURN_PATHS.includes(pathname)
     const next = hasPageToReturn ? `?next=${encodeURIComponent(pathname + search)}` : ''
     return (
-      <div className="flex gap-2">
+      <div className="flex shrink-0 gap-1 sm:gap-2">
         <HeaderButton overlay={overlay} overlayClass="hover:bg-white/10" variant="ghost" onClick={() => navigate(`/login${next}`)}>
           Đăng nhập
         </HeaderButton>
@@ -54,12 +54,12 @@ export default function AccountArea({ overlay }: { overlay: boolean }) {
   }
 
   return (
-    <div className={cx('flex shrink-0 items-center gap-2 text-sm md:gap-3', overlay ? 'text-white' : 'text-ink')}>
-      <Link to="/account" title="Tài khoản của tôi" className="flex items-center gap-2 hover:underline" data-testid="current-user">
+    <div className={cx('ml-auto flex shrink-0 items-center gap-2 text-sm md:gap-3', overlay ? 'text-white' : 'text-ink')}>
+      <Link to="/account" title="Tài khoản của tôi" className="flex min-h-11 min-w-11 items-center justify-center gap-2 hover:underline lg:min-h-0" data-testid="current-user">
         <span aria-hidden className={cx('flex size-8 items-center justify-center rounded-full text-xs font-bold', overlay ? 'bg-white text-navy-900' : 'bg-navy-900 text-white')}>
           {user.name.trim().charAt(0).toUpperCase()}
         </span>
-        <span className="sr-only md:not-sr-only">{user.name}</span>
+        <span className="max-w-40 truncate max-md:sr-only">{user.name}</span>
       </Link>
       <HeaderButton overlay={overlay} overlayClass="border border-white/60 hover:bg-white/10" variant="secondary" aria-label="Đăng xuất" onClick={signOut}>
         <LogOut aria-hidden className="size-4 md:hidden" />

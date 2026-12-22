@@ -26,6 +26,7 @@ import KnowledgeDocsPage from './pages/admin/KnowledgeDocsPage'
 import HostBookingsPage from './pages/host/HostBookingsPage'
 import HostHomestayEditPage from './pages/host/HostHomestayEditPage'
 import HostOverviewPage from './pages/host/HostOverviewPage'
+import HostReviewsPage from './pages/host/HostReviewsPage'
 import HostRoomEditPage from './pages/host/HostRoomEditPage'
 import HostRoomsPage from './pages/host/HostRoomsPage'
 import { SEARCH_PATH } from './lib/routes'
@@ -75,6 +76,7 @@ export function AppRoutes() {
           <Route path="/host/homestays/new" element={<HostHomestayEditPage />} />
           <Route path="/host/homestays/:id" element={<HostHomestayEditPage />} />
           <Route path="/host/bookings" element={<HostBookingsPage />} />
+          <Route path="/host/reviews" element={<HostReviewsPage />} />
           <Route path="/host/approvals" element={<ApprovalsPage />} />
         </Route>
         <Route element={<RequireRole roles={['admin']}><AdminLayout /></RequireRole>}>

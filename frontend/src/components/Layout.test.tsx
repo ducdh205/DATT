@@ -28,7 +28,7 @@ describe('Layout', () => {
   it('lays the header over the hero on the landing page, solid once scrolled', () => {
     renderAt('/')
     expect(header()).toHaveAttribute('data-overlay', 'true')
-    scrollTo(2000)
+    scrollTo(60)
     expect(header()).toHaveAttribute('data-overlay', 'false')
   })
 
@@ -61,7 +61,7 @@ describe('Layout', () => {
       'GET /api/host/bookings?status=pending': () => json(200, { data: [{}], meta: { page: 1, limit: 1, total: 2 } }),
     })
     renderWithProviders(<AppRoutes />, '/')
-    expect(await screen.findByRole('link', { name: /Yêu cầu duyệt\s*3/ })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /Yêu cầu\s*3/ })).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: /Đơn đặt\s*2/ })).toBeInTheDocument()
     localStorage.removeItem('token')
   })
