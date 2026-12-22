@@ -45,6 +45,13 @@ async def _in_own_task(source: AsyncIterator[T]) -> AsyncIterator[T]:
         task.cancel()  # task đã xong thì lệnh này không làm gì
 
 
+def _error_payload(error: Exception) -> dict:
+    # 413: nhà cung cấp LLM từ chối vì yêu cầu quá dài. Gửi lại vẫn dài như vậy nên không mời khách "thử lại".
+    if getattr(error, "status_code", None) == 413:
+        return {"code": "CHAT_TOO_LONG", "message": "Cuộc trò chuyện đã quá dài, bạn mở cuộc trò chuyện mới rồi hỏi tiếp nhé."}
+    return {"code": "INTERNAL", "message": "Trợ lý gặp lỗi, bạn thử lại sau nhé."}
+
+
 async def stream_run(
     graph: Any,
     graph_input: Any,
@@ -70,10 +77,10 @@ async def stream_run(
                 for node, update in (chunk or {}).items():
                     for event in mapper.on_update(node, update):
                         yield event
-    except Exception:  # noqa: BLE001 — khung chat luôn phải nhận được sự kiện kết thúc
+    except Exception as error:  # noqa: BLE001 — khung chat luôn phải nhận được sự kiện kết thúc
         log.exception("chat run failed")
         stats.error = True
-        yield make_event("error", {"code": "INTERNAL", "message": "Trợ lý gặp lỗi, bạn thử lại sau nhé."})
+        yield make_event("error", _error_payload(error))
     stats.latency_ms = mapper.elapsed_ms()
     if not emit_done:
         return

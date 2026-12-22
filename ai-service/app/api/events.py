@@ -52,11 +52,11 @@ def source_payload(source: Any) -> dict:
 
 
 def _parse_room_list(content: str) -> list | None:
+    """Kết quả của search_rooms có dạng {"total": ..., "rooms": [...]}."""
     try:
-        rooms = json.loads(content)
-    except ValueError:
+        return json.loads(content)["rooms"]
+    except (ValueError, KeyError, TypeError):
         return None
-    return rooms if isinstance(rooms, list) else None
 
 
 def _tool_result_events(message: ToolMessage) -> list[Event]:

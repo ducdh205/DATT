@@ -44,7 +44,7 @@ async def test_tokens_tool_lifecycle_rooms_done_in_order():
             ("updates", {"router": {"intent": "action"}}),
             ("updates", {"agent": {"messages": [AIMessage(content="Để mình tìm", tool_calls=[_tc("search_rooms")])]}}),
             ("updates", {"confirm_gate": None}),
-            ("updates", {"tools": {"messages": [ToolMessage('[{"id":12,"name":"Deluxe"}]', name="search_rooms", tool_call_id="c1")], "tool_rounds": 1}}),
+            ("updates", {"tools": {"messages": [ToolMessage('{"total":16,"rooms":[{"id":12,"name":"Deluxe"}]}', name="search_rooms", tool_call_id="c1")], "tool_rounds": 1}}),
         ]
     )
     assert [e["event"] for e in events] == ["token", "token", "tool_start", "tool_end", "rooms", "done"]
@@ -85,6 +85,14 @@ async def test_interrupt_becomes_confirm_required_and_errors_are_reported():
     assert events[0]["data"]["actions"] == [{"toolCallId": "d1", "tool": "delete_room", "args": {"room_id": 12}, "summary": "Xóa phòng #12"}]
     assert [e["event"] for e in events[1:]] == ["error", "done"]
     assert events[1]["data"]["code"] == "INTERNAL"
+
+
+async def test_request_too_large_for_the_llm_asks_for_a_new_chat():
+    error = RuntimeError("Request too large")
+    error.status_code = 413
+    events = await _run([], fail=error)
+    assert events[0]["data"]["code"] == "CHAT_TOO_LONG"
+    assert "cuộc trò chuyện mới" in events[0]["data"]["message"]
 
 
 async def test_cancelled_or_failed_tool_is_not_ok():

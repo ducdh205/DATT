@@ -73,7 +73,11 @@ def guest_tools(deps: ToolDeps) -> list[BaseTool]:
         body = {key: value for key, value in body.items() if value is not None}
         if not body:
             return NO_CHANGES
-        return render(await client.patch(f"{API}/bookings/{booking_id}", json=body))
+        result = await client.patch(f"{API}/bookings/{booking_id}", json=body)
+        if result.status == 202:  # đơn đã xác nhận: chủ nhà phải đồng ý với ngày mới
+            change = dumps((result.data or {}).get("dateChangeRequest"))
+            return f"ĐÃ GỬI YÊU CẦU ĐỔI NGÀY đơn #{booking_id} cho chủ nhà duyệt: {change}. Đơn vẫn giữ ngày cũ cho tới khi được duyệt."
+        return render(result)
 
     async def cancel_booking(booking_id: int, reason: str | None = None) -> str:
         result = await client.post(f"{API}/bookings/{booking_id}/cancel", json={"reason": reason} if reason else {})
@@ -97,7 +101,7 @@ def guest_tools(deps: ToolDeps) -> list[BaseTool]:
         make_tool("get_booking", "Xem chi tiết một đơn đặt phòng theo id hoặc mã đơn (HS...).", GetBookingArgs, get_booking),
         make_tool(
             "update_booking",
-            "Sửa đơn đặt phòng của khách (đổi ngày, số khách, ghi chú). Chỉ truyền các trường cần đổi. Cần khách xác nhận.",
+            "Sửa đơn đặt phòng của khách (đổi ngày, số khách, ghi chú). Chỉ truyền các trường cần đổi. Đổi ngày đơn đã xác nhận thì hệ thống gửi yêu cầu cho chủ nhà duyệt. Cần khách xác nhận.",
             UpdateBookingArgs,
             update_booking,
         ),
