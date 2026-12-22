@@ -183,7 +183,7 @@ function Footer({ gap }: { gap: boolean }) {
         </div>
       </div>
       <p className="mx-auto mt-10 max-w-6xl border-t border-white/10 px-4 py-5 text-center text-xs text-faint">
-        Ảnh minh họa: Unsplash · © {YEAR} HST
+        Ảnh minh họa: Unsplash, Flickr, Wikimedia (CC) · © {YEAR} HST
       </p>
     </footer>
   )

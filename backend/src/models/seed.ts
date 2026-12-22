@@ -10,10 +10,9 @@ import fs from 'fs';
 import path from 'path';
 import bcrypt from 'bcryptjs';
 import type { Prisma, PrismaClient } from '@prisma/client';
-import { roomImageUrls } from '../utils/room-images';
 import { prisma as defaultClient } from '../config/prisma';
 import { AMENITIES } from '../utils/amenities';
-import { dateOnly, todayVN } from '../utils/dates';
+import { DAY_MS, dateOnly, todayVN } from '../utils/dates';
 
 /** Demo host whose overview should not be empty right after seeding. */
 const DEMO_HOST_EMAIL = 'chunha@gmail.com';
@@ -35,6 +34,25 @@ export async function markInHouse(client: PrismaClient, hostEmail: string, today
   }
   return stays.length;
 }
+
+const HOUR_MS = 3_600_000;
+/** 08:00-21:59 Vietnam time, spread by id, as an offset from UTC midnight. */
+const daytime = (id: number) => (1 + (id % 14)) * HOUR_MS + ((id * 37) % 60) * 60_000;
+
+/** The site opened in September 2025: hosts and homestays joined first, guests from spring 2026. */
+const joinedAt = (first: string, id: number, everyDays: number) => new Date(dateOnly(first).getTime() + id * everyDays * DAY_MS + daytime(id));
+const homestayCreatedAt = (id: number) => joinedAt('2025-09-10', id, 2);
+const userCreatedAt = (u: UserRec) => (u.role === 'guest' ? joinedAt('2026-03-01', u.id, 1) : joinedAt('2025-08-20', u.id, 2));
+
+/** When a sample booking was made: 3-27 days before check-in; a far-off stay was booked within the last 20 days. */
+export const bookedAt = (b: { id: number; check_in: string }, now: Date) => {
+  const at = dateOnly(b.check_in).getTime() - (3 + ((b.id * 7) % 25)) * DAY_MS + daytime(b.id);
+  return new Date(at < now.getTime() ? at : now.getTime() - (1 + ((b.id * 37) % 480)) * HOUR_MS);
+};
+
+/** When a sample review was written: 1-4 days after check-out. */
+export const reviewedAt = (r: { id: number }, checkOut: string, now: Date) =>
+  new Date(Math.min(dateOnly(checkOut).getTime() + (1 + (r.id % 4)) * DAY_MS + daytime(r.id), now.getTime()));
 
 export const DEMO_PASSWORD = 'Demo@123456';
 const DEFAULT_DATA_DIR = path.resolve(__dirname, '../../../data/generated');
@@ -69,6 +87,7 @@ type BookingRec = {
   total_price: number; status: 'pending' | 'confirmed' | 'checked_in' | 'cancelled' | 'completed' | 'rejected';
   note?: string | null; status_reason?: string | null;
 };
+type RoomImagesRec = { room_id: number; urls: string[] };
 type ReviewRec = { id: number; booking_id: number; rating: number; comment: string };
 type KnowledgeDocRec = { id: number; title: string; doc_type: string; province?: string | null; source: string; content: string };
 
@@ -101,8 +120,11 @@ export async function seed(dataDir: string = DEFAULT_DATA_DIR, client: PrismaCli
   const bookings = read<BookingRec>(dataDir, 'bookings');
   const reviews = read<ReviewRec>(dataDir, 'reviews');
   const kbs = read<KnowledgeDocRec>(dataDir, 'knowledge_docs');
-
-  let images: Prisma.RoomImageCreateManyInput[] = [];
+  const images: Prisma.RoomImageCreateManyInput[] = read<RoomImagesRec>(dataDir, 'room_images').flatMap((r) =>
+    r.urls.map((url, sortOrder) => ({ roomId: r.room_id, url, sortOrder })),
+  );
+  const checkOutOf = new Map(bookings.map((b) => [b.id, b.check_out]));
+  const now = new Date();
   const [demoHash, adminHash] = await Promise.all([bcrypt.hash(DEMO_PASSWORD, 10), bcrypt.hash(adminPassword, 10)]);
 
   await client.$transaction(
@@ -117,7 +139,7 @@ export async function seed(dataDir: string = DEFAULT_DATA_DIR, client: PrismaCli
       await tx.user.createMany({
         data: users.map((u) => ({
           id: u.id, name: u.name, email: u.email.toLowerCase(), phone: u.phone ?? null, role: u.role,
-          passwordHash: u.role === 'admin' ? adminHash : demoHash,
+          passwordHash: u.role === 'admin' ? adminHash : demoHash, createdAt: userCreatedAt(u),
         })),
       });
 
@@ -128,7 +150,7 @@ export async function seed(dataDir: string = DEFAULT_DATA_DIR, client: PrismaCli
             address: h.address, description: h.description, houseRules: h.house_rules,
             cancellationPolicy: h.cancellation_policy, checkInTime: h.check_in_time ?? '14:00',
             checkOutTime: h.check_out_time ?? '12:00', lat: h.lat ?? null, lng: h.lng ?? null,
-            status: h.status ?? 'published',
+            status: h.status ?? 'published', createdAt: homestayCreatedAt(h.id),
           })),
         }),
       );
@@ -138,7 +160,7 @@ export async function seed(dataDir: string = DEFAULT_DATA_DIR, client: PrismaCli
           data: chunk.map((r) => ({
             id: r.id, homestayId: r.homestay_id, name: r.name, roomType: r.room_type, capacity: r.capacity,
             pricePerNight: r.price_per_night, weekendPrice: r.weekend_price ?? null, areaM2: r.area_m2 ?? null,
-            description: r.description,
+            description: r.description, createdAt: homestayCreatedAt(r.homestay_id),
           })),
         }),
       );
@@ -152,11 +174,6 @@ export async function seed(dataDir: string = DEFAULT_DATA_DIR, client: PrismaCli
       );
       await inChunks(links, 1000, (chunk) => tx.roomAmenity.createMany({ data: chunk }));
 
-      const provinceOf = new Map(homestays.map((h) => [h.id, h.province]));
-      images = rooms.flatMap((r) =>
-        roomImageUrls({ id: r.id, roomType: r.room_type, province: provinceOf.get(r.homestay_id) ?? '', amenities: r.amenity_codes ?? [] })
-          .map((url, sortOrder) => ({ roomId: r.id, url, sortOrder })),
-      );
       await inChunks(images, 1000, (chunk) => tx.roomImage.createMany({ data: chunk }));
 
       await inChunks(bookings, 500, (chunk) =>
@@ -165,12 +182,18 @@ export async function seed(dataDir: string = DEFAULT_DATA_DIR, client: PrismaCli
             id: b.id, code: b.code, roomId: b.room_id, guestId: b.guest_id, checkIn: dateOnly(b.check_in),
             checkOut: dateOnly(b.check_out), numGuests: b.num_guests, totalPrice: b.total_price, status: b.status,
             note: b.note ?? null, statusReason: b.status_reason ?? null,
+            createdAt: bookedAt(b, now),
           })),
         }),
       );
 
       await inChunks(reviews, 500, (chunk) =>
-        tx.review.createMany({ data: chunk.map((r) => ({ id: r.id, bookingId: r.booking_id, rating: r.rating, comment: r.comment })) }),
+        tx.review.createMany({
+          data: chunk.map((r) => ({
+            id: r.id, bookingId: r.booking_id, rating: r.rating, comment: r.comment,
+            createdAt: reviewedAt(r, checkOutOf.get(r.booking_id)!, now),
+          })),
+        }),
       );
 
       await inChunks(kbs, 200, (chunk) =>
