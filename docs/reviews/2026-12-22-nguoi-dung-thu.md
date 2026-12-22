@@ -15,7 +15,7 @@ Dấu ✔ là lỗi đã được kiểm tra lại lần nữa ngoài báo cáo 
 
 ## A. Nặng: sai đơn, sai dữ liệu hoặc không làm được việc chính
 
-Cả 10 mục đã sửa trên nhánh `fix/loi-nang-nguoi-dung-thu`. Các nhóm sau chưa sửa.
+Cả 10 mục đã sửa trên nhánh `fix/loi-nang-nguoi-dung-thu`.
 
 1. ✔ **Hai tab, hai tài khoản: đơn vào nhầm người.** Tab A đang là khách X, tab B đăng xuất rồi đăng nhập khách Y. Tab A vẫn hiện tên X nhưng bấm Đặt phòng thì đơn thuộc về Y. Nên đồng bộ các tab (sự kiện `storage`) và xử lý lỗi 401. `frontend/src/auth/AuthContext.tsx`, `lib/api.ts`
     - **Đã sửa:** Các tab tự đổi theo tài khoản mới đăng nhập; gặp 401 thì yêu cầu đăng nhập lại. (`a0f9144`)
@@ -40,63 +40,113 @@ Cả 10 mục đã sửa trên nhánh `fix/loi-nang-nguoi-dung-thu`. Các nhóm 
 
 ## B. Vừa: làm được nhưng sai hoặc dễ nhầm
 
+Cả 48 mục đã sửa trên nhánh `fix/loi-vua-nguoi-dung-thu`. Nhóm C và D chưa sửa.
+
 ### Khách
 11. ✔ **Lọc giá làm mất phòng khi ở cuối tuần.** Giá tối đa so cả giá cuối tuần, giá tối thiểu chỉ so giá ngày thường. Đà Lạt 15–17/01: có 35 phòng, cộng ba mức giá chỉ ra 31. `room-search.service.ts` (`buildWhere`)
+    - **Đã sửa:** Giá lọc là giá trung bình mỗi đêm của đúng những đêm đang chọn. (`2c09fba`)
 12. ✔ (đọc code) **Mạng chập chờn hoặc server lỗi lúc mở trang là bị đăng xuất.** (Hai vai cùng gặp.) Chỉ nên xóa phiên khi server trả 401. `AuthContext.tsx`
+    - **Đã sửa:** Chỉ xóa phiên khi server trả 401; server lỗi hay mất mạng thì giữ đăng nhập. (`1756473`)
 13. **Không gõ được năm trong ô ngày bằng bàn phím:** gõ 2027 thành 0027 (trang chi tiết, form Sửa đơn). `DateInput` trong `components/ui.tsx`
+    - **Đã sửa:** Gõ được năm bằng bàn phím. (`1756473`)
 14. **Bấm đúp "Đặt phòng":** cú thứ hai trúng "Xem đơn của tôi" nên nhảy trang; bấm rất nhanh thì báo đỏ "Phòng đã có người đặt" dù đã đặt được. `useBookRoom.ts`
+    - **Đã sửa:** Bấm bao nhiêu lần cũng chỉ gửi một đơn, không nhảy trang. (`1756473`)
 15. **Đặt xong tải lại trang thì báo "Phòng đã có người đặt",** thật ra là đơn của chính mình. `AvailabilityNote.tsx`
+    - **Đã sửa:** Phòng do chính khách đặt thì báo là đơn của khách, không báo có người khác đặt. (`2c09fba`, `1756473`)
 16. ✔ (đọc code) **Trên 50 đơn thì chuyến cũ biến mất,** số đếm sai: trang chỉ tải 50 đơn. `MyBookingsPage.tsx`
+    - **Đã sửa:** Tải hết mọi trang đơn. (`1756473`)
 17. **Trang chi tiết tự điền ngày khách chưa chọn** (hôm nay + 7), bấm một lần là đặt thật. `detail/stayUrl.ts`
+    - **Đã sửa:** Ngày để trống cho tới khi khách tự chọn. (`1756473`)
 18. **Bấm phòng ở trang tìm kiếm thì rơi xuống giữa trang chi tiết,** bỏ qua ảnh và tên homestay. `HomestayDetailPage.tsx`
+    - **Đã sửa:** Mở trang chi tiết từ đầu trang. (`1756473`)
 19. **Trang Đăng nhập, Đăng ký mở ra ở giữa trang** trên điện thoại, khuất ô đầu tiên. `LoginPage.tsx`, `RegisterPage.tsx`
+    - **Đã sửa:** Mở trang từ đầu trang. (`1756473`)
 20. **Form Sửa đơn không báo ngày đã kín,** và giữ lỗi cũ khi đã đổi sang ngày còn trống. `EditStayForm.tsx`
+    - **Đã sửa:** Xem trước giá và báo ngày kín trước khi lưu. (`2c09fba`, `1756473`)
 21. **Hủy sát ngày không nói về tiền,** không nói nếu chủ nhà từ chối hoặc im lặng thì sao; không rút lại được. `CancelForm.tsx`
+    - **Đã sửa:** Nói rõ HST chưa thu tiền và đơn vẫn còn nếu chủ nhà chưa đồng ý; rút lại yêu cầu được. (`2c09fba`, `1756473`)
 22. **Đơn cũ thiếu mã đơn, SĐT chủ nhà, ghi chú, ai hủy.** Ghi chú gửi lúc đặt không xem lại được ở đâu. `PastRow.tsx`, `TripCard.tsx`
+    - **Đã sửa:** Đơn cũ hiện mã đơn, số điện thoại chủ nhà, ghi chú, ai hủy và lý do. (`1756473`)
 23. **Không giới hạn đặt trước và số đơn chờ:** đặt được tới 2030, 17 đơn cùng lúc, trùng ngày nhau. `utils/pricing.ts`
+    - **Đã sửa:** Đặt trước tối đa một năm, tối đa 5 đơn chờ cùng lúc. (`2c09fba`)
 24. **Không có quên mật khẩu, đổi mật khẩu, sửa hồ sơ.** (Ba vai cùng nêu ít nhất một phần.) `auth.routes.ts`
+    - **Đã sửa:** Có trang Tài khoản (sửa tên, SĐT, đổi mật khẩu). Quên mật khẩu thì gửi yêu cầu, admin cấp mật khẩu tạm, vì dự án chưa có dịch vụ gửi email. (`2c09fba`, `1756473`)
 
 ### Trợ lý Đức
 25. ✔ (đọc code) **Bấm thẻ phòng thì mất ngày:** Đức báo 700.000đ cho 26–27/12, trang mở ra 29–30/12 và 550.000đ. `chat/RoomCard.tsx`
+    - **Đã sửa:** Thẻ phòng giữ đúng ngày đã hỏi. (`1458614`)
 26. **Đăng nhập xong Đức quên hết** dù hứa "đăng nhập rồi nhắn lại là mình đặt ngay"; nút Đăng nhập ở đầu trang còn đưa về trang chủ. `useChat.ts`, `AccountArea.tsx`
+    - **Đã sửa:** Đăng nhập xong cuộc trò chuyện vẫn còn; nút Đăng nhập đưa về trang đang xem. (`3de3b10`, `1458614`)
 27. **Thẻ sửa/hủy thiếu thông tin:** chỉ ghi "#758", không có mã HS…, giá cũ → giá mới, có mất phí không. `summaries.py`
+    - **Đã sửa:** Thẻ ghi mã HS…, giá cũ → giá mới, hủy có miễn phí không. (`63256a5`, `3de3b10`)
 28. **Tải lại trang mất thẻ phòng và nút thích;** tải lại khi câu đầu đang trả lời thì mất cả câu hỏi. `useChat.ts`
+    - **Đã sửa:** Tải lại trang vẫn còn thẻ phòng, nút thích và câu hỏi đang chờ. (`63256a5`, `1458614`)
 29. **Đặt qua Đức xong không có mã đơn, không link;** trang Đơn của tôi đang mở không tự cập nhật; câu "bạn xác nhận nhé" sai vì người xác nhận là chủ nhà.
+    - **Đã sửa:** Đặt xong có mã đơn và link, trang đang mở tự cập nhật, câu báo nói đúng là chờ chủ nhà xác nhận. (`3de3b10`, `1458614`)
 30. **Chờ 20–47 giây không lời giải thích,** không có nút Dừng. Bấm "Để sau" cũng gọi model.
+    - **Đã sửa:** Có lời giải thích khi chờ lâu và nút Dừng; "Để sau" không gọi model nữa. Thời gian model trả lời thì không đổi. (`3de3b10`, `1458614`)
 31. **Có số [1] mà không có danh sách nguồn** khi Đức tra bằng công cụ. Gặp 1 lần. `api/events.py`
+    - **Đã sửa:** Luôn gửi kèm danh sách nguồn khi câu trả lời có số [1]. (`3de3b10`)
 32. **Sai thứ trong tuần** ("Thứ Bảy 27/12", thật là Chủ nhật) và **liệt kê sai đơn sắp tới.** Mỗi lỗi gặp 1 lần, chủ yếu do model.
+    - **Đã sửa:** Code tính sẵn thứ trong tuần và tách đơn sắp tới, đơn đã qua cho model. Mới có test tự động, chưa hỏi thử model thật. (`3de3b10`)
 33. **Tài liệu AI mô tả tính năng không có** (nhắn tin với chủ nhà, mục thông báo, yêu cầu hỗ trợ) và còn tên cũ "Homestay AI".
+    - **Đã sửa:** Sửa 76 tài liệu. Phải nạp lại tài liệu cho Đức thì mới có tác dụng. (`2e5c9b1`)
 
 ### Chủ nhà
 34. **Có đơn mới mà không biết:** không huy hiệu ở Đơn đặt, Tổng quan không tự cập nhật. `layout/Header.tsx`
+    - **Đã sửa:** Có huy hiệu ở Đơn đặt, tự cập nhật mỗi phút. (`1494921`)
 35. ✔ **Ô tìm ở Đơn đặt nhảy con trỏ:** gõ "thanh " trước "binh" ra "tbinhhanh ". Giả lập bộ gõ tiếng Việt cũng bị mất dấu (chưa thử UniKey thật). `HostBookingsPage.tsx`
+    - **Đã sửa:** Ô tìm giữ đúng con trỏ. (`1494921`)
 36. ✔ (đọc code) **Nhận cả giờ vô lý:** nhận 02:00, trả 23:30. `homestay.validator.ts`
+    - **Đã sửa:** Nhận phòng 08:00–22:00, trả phòng 06:00–18:00, giờ trả không muộn hơn giờ nhận. (`73cf739`, `da6a042`)
 37. **Nhận phòng, Trả phòng, Không đến không hoàn tác được,** hộp hỏi không nói điều đó. `StayActions.tsx`
+    - **Đã sửa:** Hoàn tác được trong 24 giờ, hộp hỏi có nói. (`73cf739`, `1494921`)
 38. **Đơn ở phòng tạm ngưng nhìn như "Đã hoàn thành"** trên lịch. `RoomCalendar.tsx`
+    - **Đã sửa:** Đơn ở phòng tạm ngưng giữ đúng màu. (`1494921`)
 39. **Ghi chú có link dài làm vỡ trang Đơn đặt.** `BookingCard.tsx`
+    - **Đã sửa:** Link dài tự xuống dòng. (`1494921`)
 40. **Ô "đơn chờ" bỏ mất homestay đang lọc;** trang Đơn đặt không lọc được theo homestay hay ngày. `TodayBoard.tsx`
+    - **Đã sửa:** Lọc được theo homestay và ngày; ô "đơn chờ" giữ homestay đang chọn. (`1494921`)
 41. **Báo lỗi tiếng Anh kỹ thuật** ở form phòng và tài liệu AI, ví dụ "body.name: String must contain…". `RoomForm.tsx`, `DocForm.tsx`
+    - **Đã sửa:** Lỗi nhập liệu bằng tiếng Việt, ví dụ "Tên: không được để trống". (`73cf739`)
 42. **Quên chọn homestay khi thêm phòng: bấm nút như không có gì,** lỗi hiện ở đầu trang ngoài màn hình. `HostRoomEditPage.tsx`
+    - **Đã sửa:** Chọn homestay là một ô bắt buộc nằm trong form. (`da6a042`)
 43. **Rời form đang điền dở thì mất hết,** không hỏi. (Hai vai cùng gặp.)
+    - **Đã sửa:** Hỏi trước khi rời form chưa lưu. (`da6a042`)
 44. **Mở được form sửa phòng của chủ khác,** bấm Lưu mới bị chặn (dữ liệu an toàn).
+    - **Đã sửa:** Không mở được form phòng của chủ khác. (`da6a042`)
 45. **Một ảnh quá 5 MB làm hỏng cả lượt tải.** `RoomPhotos.tsx`
+    - **Đã sửa:** Ảnh hỏng bị bỏ qua và báo tên, các ảnh còn lại vẫn tải lên. (`da6a042`)
 46. **Thiếu cách liên hệ:** số điện thoại không bắt buộc, nên có đơn mà hai bên không gọi được cho nhau. Trang Duyệt không có SĐT, số tiền, link đơn.
+    - **Đã sửa:** Trang Duyệt có SĐT, số tiền, link đơn. Khách chưa có SĐT được nhắc bổ sung lúc đặt; đăng ký mới thì bắt buộc. (`73cf739`, `1494921`)
 47. **Chủ nhà không thấy đánh giá** trong khu quản lý, không trả lời được.
+    - **Đã sửa:** Có trang Đánh giá, chủ nhà trả lời được và khách thấy câu trả lời. (`73cf739`, `1771994`)
 48. **Tài khoản chủ nhà mới chỉ thấy toàn số 0,** không có bước tiếp theo; được duyệt cũng không báo.
+    - **Đã sửa:** Chủ nhà mới thấy các bước cần làm; có báo khi được duyệt, bị từ chối hoặc bị ẩn. (`1771994`, `03c62a8`)
 49. **Trang chủ không có lời mời cho người muốn cho thuê nhà.**
+    - **Đã sửa:** Trang chủ và chân trang có lời mời đăng homestay. (`1771994`)
 
 ### Admin
 50. ✔ **Tìm không dấu không ra tên có "Đ":** "do thi binh" ra 0, "đỗ thị bình" ra 1. `admin-*.service.ts`
+    - **Đã sửa:** Tìm không cần dấu ở người dùng, homestay, đơn và đánh giá. (`7acaa67`)
 51. **Số ở Tổng quan không khớp danh sách mở ra:** "Đơn mới tháng này 144" mở ra cả 754 đơn; không lọc được theo ngày đặt. `AdminOverviewPage.tsx`
+    - **Đã sửa:** Mỗi số mở ra đúng bấy nhiêu dòng; lọc được theo ngày đặt. (`7acaa67`, `03c62a8`)
 52. **Doanh thu gồm cả đơn chưa ở** (51 trong 56 triệu) và đơn đã qua ngày mà chưa chốt; không giải thích. `booking.model.ts`
+    - **Đã sửa:** Doanh thu chỉ tính đơn khách đã đến ở; tiền sắp tới và tiền chưa chốt ghi riêng, bấm vào là ra các đơn đó. (`7acaa67`, `03c62a8`)
 53. **Khóa hoặc ẩn không cho biết còn bao nhiêu đơn sắp tới,** khách cũng không được báo.
+    - **Đã sửa:** Hộp thoại ghi số đơn sắp tới kèm link. Khách thấy báo ở "Đơn của tôi" và hủy được ngay, không phải chờ chủ nhà. (`7acaa67`, `03c62a8`)
 54. **Không tìm được đơn theo homestay hay chủ nhà;** trang Đánh giá không có ô tìm.
+    - **Đã sửa:** Tìm được đơn theo homestay, chủ nhà; trang Đánh giá có ô tìm. (`7acaa67`, `03c62a8`)
 55. **Chữ mâu thuẫn khi homestay bị ẩn:** "Đang hiển thị" cạnh "Bị admin ẩn". `HomestayList.tsx`
+    - **Đã sửa:** Chỉ còn một nhãn "Bị admin ẩn" kèm lý do. (`03c62a8`)
 
 ### Điện thoại
 56. ✔ **Cuộn trang chủ thì tiêu đề lớn đè lên thanh đầu trang.** `layout/Header.tsx`, `useScrolledPast.ts`
+    - **Đã sửa:** Thanh đầu trang có nền ngay khi cuộn. (`1771994`)
 57. ✔ **Ở 360px ảnh đại diện che số yêu cầu chờ duyệt;** ở 320px đè cả biểu tượng. `layout/Header.tsx`
+    - **Đã sửa:** Đã xem lại ở 320, 360, 768 và 1024px: không còn đè nhau. (`1771994`, `4cb1bbe`)
 58. **Menu chỉ có biểu tượng, không chữ;** vùng bấm 36×28px. (Ba vai cùng nêu.)
+    - **Đã sửa:** Chữ nằm dưới biểu tượng, vùng bấm cao ít nhất 44px. (`1771994`, `4cb1bbe`)
 
 ## C. Nhẹ
 
@@ -118,7 +168,7 @@ Cả 10 mục đã sửa trên nhánh `fix/loi-nang-nguoi-dung-thu`. Các nhóm 
 
 ## D. Tính năng người dùng thật cần mà chưa có
 
-- Chủ nhà: chặn vài ngày, nhập đơn khách gọi điện, xem doanh thu, trả lời đánh giá.
+- Chủ nhà: chặn vài ngày, nhập đơn khách gọi điện, xem doanh thu.
 - Admin: kênh khiếu nại, nhật ký thao tác, doanh thu theo chủ nhà/tỉnh/tháng, xuất Excel, trang hồ sơ người dùng.
 
 ## Phần chạy tốt
