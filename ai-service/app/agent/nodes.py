@@ -219,7 +219,9 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
         chunks = as_models(state.get("retrieved"), RetrievedChunk)
         msg = await asyncio.to_thread(generate_answer, deps.main_llm, _question(state), chunks, history)
         reply, sources = _keep_id(msg), sources_from(chunks)
-        if deps.cache is not None and sources and reply.content:
+        # A cached answer is served without its documents, so its prices must be verified before it goes in.
+        supported = not check_output(str(reply.content), [c.text for c in chunks]).flags
+        if deps.cache is not None and sources and reply.content and supported:
             try:
                 await deps.cache.put(_rewritten_query(state), CachedAnswer(answer=reply.content, sources=sources))
             except Exception as e:  # noqa: BLE001
@@ -270,6 +272,8 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
         # The guest's own question counts too: echoing their budget ("dưới 800k") is not an invented price.
         evidence = [str(m.content) for m in turn if isinstance(m, (ToolMessage, HumanMessage))]
         evidence += [c.text for c in as_models(state.get("retrieved"), RetrievedChunk)]
+        if "cached" in _flags(state):
+            evidence.append(str(last.content))  # its prices were verified against the documents before caching
         checked = check_output(str(last.content), evidence)
         update: dict[str, Any] = {"flags": _flags(state, *checked.flags)}
         if checked.text != last.content:
