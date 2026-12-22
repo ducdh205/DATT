@@ -3,7 +3,7 @@ import { paginationShape } from '../utils/pagination';
 
 export const listApprovalsQuery = z.object({
   status: z.enum(['pending', 'approved', 'rejected']).optional(),
-  type: z.enum(['late_cancellation', 'homestay_publish']).optional(),
+  type: z.enum(['late_cancellation', 'date_change', 'homestay_publish']).optional(),
   ...paginationShape,
 });
 

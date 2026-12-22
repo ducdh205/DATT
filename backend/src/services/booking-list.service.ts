@@ -1,11 +1,11 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
-import type { LateCancellationPayload } from '../models/approval.model';
 import { bookingInclude, serializeBooking } from '../models/booking.model';
 import type { AuthUser } from '../models/user.model';
 import { managedHomestaysWhere } from '../utils/ownership';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import type { ListBookingsQuery } from '../validators/booking.validator';
+import { loadWaitingRequests } from './booking-request.service';
 
 /** Đơn nhận phòng muộn nhất đứng trước. */
 const orderBy: Prisma.BookingOrderByWithRelationInput[] = [{ checkIn: 'desc' }, { id: 'desc' }];
@@ -19,15 +19,6 @@ async function loadRatings(bookingIds: number[]) {
   return new Map(reviews.map((review) => [review.bookingId, review.rating]));
 }
 
-/** Id các đơn mà khách đã xin hủy muộn và đang chờ chủ nhà trả lời. */
-async function loadCancelRequests(guestId: number) {
-  const requests = await prisma.approvalRequest.findMany({
-    where: { type: 'late_cancellation', status: 'pending', requestedBy: guestId },
-    select: { payload: true },
-  });
-  return new Set(requests.map((request) => (request.payload as LateCancellationPayload).bookingId));
-}
-
 /** Tên và số điện thoại của chủ nhà: id chủ nhà → liên hệ. */
 async function loadHosts(hostIds: number[]) {
   const hosts = await prisma.user.findMany({
@@ -37,7 +28,7 @@ async function loadHosts(hostIds: number[]) {
   return new Map(hosts.map((host) => [host.id, { name: host.name, phone: host.phone }]));
 }
 
-/** Đơn của khách, kèm: số sao đã chấm, có đang xin hủy không, và liên hệ chủ nhà khi đơn đã được xác nhận. */
+/** Đơn của khách, kèm: số sao đã chấm, yêu cầu hủy/đổi ngày đang chờ, và liên hệ chủ nhà khi đơn đã được xác nhận. */
 export async function listMine(user: AuthUser, query: ListBookingsQuery) {
   const where: Prisma.BookingWhereInput = { guestId: user.id, status: query.status };
   const [bookings, total] = await Promise.all([
@@ -45,9 +36,9 @@ export async function listMine(user: AuthUser, query: ListBookingsQuery) {
     prisma.booking.count({ where }),
   ]);
 
-  const [ratings, cancelRequests, hosts] = await Promise.all([
+  const [ratings, waitingRequestsOf, hosts] = await Promise.all([
     loadRatings(bookings.map((booking) => booking.id)),
-    loadCancelRequests(user.id),
+    loadWaitingRequests({ requestedBy: user.id }),
     loadHosts(bookings.map((booking) => booking.room.homestay.hostId)),
   ]);
 
@@ -56,20 +47,18 @@ export async function listMine(user: AuthUser, query: ListBookingsQuery) {
     return {
       ...serializeBooking(booking),
       reviewRating: ratings.get(booking.id) ?? null,
-      cancelRequested: cancelRequests.has(booking.id),
+      ...waitingRequestsOf(booking.id),
       host: isAccepted ? (hosts.get(booking.room.homestay.hostId) ?? null) : null,
     };
   });
   return { data, meta: pageMeta(query, total) };
 }
 
-/** Đơn thuộc các homestay của chủ nhà, kèm tên và số điện thoại khách để đón khách. */
+/** Đơn thuộc các homestay của chủ nhà, kèm tên, số điện thoại khách và yêu cầu hủy/đổi ngày khách đang chờ trả lời. */
 export async function listForHost(user: AuthUser, query: ListBookingsQuery) {
-  const where: Prisma.BookingWhereInput = {
-    room: { homestay: managedHomestaysWhere(user) },
-    status: query.status,
-  };
-  const [bookings, total] = await Promise.all([
+  const homestay = managedHomestaysWhere(user);
+  const where: Prisma.BookingWhereInput = { room: { homestay }, status: query.status };
+  const [bookings, total, waitingRequestsOf] = await Promise.all([
     prisma.booking.findMany({
       where,
       include: { ...bookingInclude, guest: { select: { id: true, name: true, phone: true } } },
@@ -77,7 +66,12 @@ export async function listForHost(user: AuthUser, query: ListBookingsQuery) {
       ...pageArgs(query),
     }),
     prisma.booking.count({ where }),
+    loadWaitingRequests({ homestay }),
   ]);
-  const data = bookings.map((booking) => ({ ...serializeBooking(booking), guest: booking.guest }));
+  const data = bookings.map((booking) => ({
+    ...serializeBooking(booking),
+    guest: booking.guest,
+    ...waitingRequestsOf(booking.id),
+  }));
   return { data, meta: pageMeta(query, total) };
 }

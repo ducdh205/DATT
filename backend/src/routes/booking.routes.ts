@@ -5,6 +5,7 @@ import * as host from '../controllers/host.controller';
 import { guestOnly, hostOrAdmin, requireAuth } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { idParams } from '../utils/pagination';
+import { requiredReasonSchema } from '../validators/admin.validator';
 import {
   createBookingSchema,
   idOrCodeParams,
@@ -26,6 +27,7 @@ export function bookingRoutes(): Router {
   router.post('/:id/check-in', ...hostOrAdmin, validate({ params: idParams }), booking.checkIn);
   router.post('/:id/check-out', ...hostOrAdmin, validate({ params: idParams }), booking.checkOut);
   router.post('/:id/no-show', ...hostOrAdmin, validate({ params: idParams }), booking.noShow);
+  router.post('/:id/host-cancel', ...hostOrAdmin, validate({ params: idParams, body: requiredReasonSchema }), booking.hostCancel);
   router.post('/:id/cancel', ...guestOnly, validate({ params: idParams, body: reasonSchema }), booking.cancel);
   return router;
 }

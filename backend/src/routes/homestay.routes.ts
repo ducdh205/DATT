@@ -17,6 +17,7 @@ export function homestayRoutes(): Router {
   router.post('/', requireAuth, requireRole('host'), validate({ body: createHomestaySchema }), homestay.create);
   router.patch('/:id', ...hostOrAdmin, validate({ params: idParams, body: updateHomestaySchema }), homestay.update);
   router.delete('/:id', ...hostOrAdmin, validate({ params: idParams }), homestay.remove);
+  router.post('/:id/resubmit', ...hostOrAdmin, validate({ params: idParams }), homestay.resubmit);
   router.post('/:id/rooms', ...hostOrAdmin, validate({ params: idParams, body: createRoomSchema }), homestay.createRoom);
   return router;
 }

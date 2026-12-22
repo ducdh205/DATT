@@ -14,7 +14,7 @@ export const listUsersQuery = z.object({
 
 export type ListUsersQuery = z.infer<typeof listUsersQuery>;
 
-export const ADMIN_HOMESTAY_STATES = ['published', 'pending_review', 'admin_hidden', 'deleted'] as const;
+export const ADMIN_HOMESTAY_STATES = ['published', 'pending_review', 'rejected', 'admin_hidden', 'deleted'] as const;
 export type AdminHomestayState = (typeof ADMIN_HOMESTAY_STATES)[number];
 
 export const listAdminHomestaysQuery = z.object({

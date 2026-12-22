@@ -6,6 +6,7 @@ import { bookingNotFound, invalidStatus } from '../utils/booking-errors';
 import { dateOnly, todayVN } from '../utils/dates';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import type { ListAdminBookingsQuery } from '../validators/admin.validator';
+import { closeWaitingRequests } from './booking-request.service';
 
 const homestaySelect = {
   ...bookingInclude.room.select.homestay.select,
@@ -73,7 +74,7 @@ export async function getBooking(id: number) {
   return serializeBooking(booking);
 }
 
-/** Admin hủy đơn chưa nhận phòng. Nếu khách đang có yêu cầu hủy muộn thì đóng luôn yêu cầu đó. */
+/** Admin hủy đơn chưa nhận phòng. Nếu khách đang xin hủy muộn hoặc xin đổi ngày thì đóng luôn yêu cầu đó. */
 export async function adminCancelBooking(admin: AuthUser, id: number, reason: string) {
   return prisma.$transaction(async (tx) => {
     // Điều kiện status nằm trong câu update: nếu đơn vừa được người khác xử lý thì không ghi đè lên.
@@ -85,15 +86,7 @@ export async function adminCancelBooking(admin: AuthUser, id: number, reason: st
     if (!booking) throw bookingNotFound();
     if (count === 0) throw invalidStatus(booking.status);
 
-    await tx.approvalRequest.updateMany({
-      where: { type: 'late_cancellation', status: 'pending', payload: { path: '$.bookingId', equals: id } },
-      data: {
-        status: 'rejected',
-        decidedBy: admin.id,
-        decisionReason: ADMIN_CANCELLED_DECISION,
-        decidedAt: new Date(),
-      },
-    });
+    await closeWaitingRequests(tx, id, admin.id, ADMIN_CANCELLED_DECISION);
     return serializeBooking(booking);
   });
 }

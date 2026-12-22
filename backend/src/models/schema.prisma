@@ -28,6 +28,7 @@ enum CancellationPolicy {
 enum HomestayStatus {
   published
   pending_review
+  rejected
   hidden
 }
 
@@ -48,6 +49,7 @@ enum BookingStatus {
 enum ApprovalType {
   late_cancellation
   homestay_publish
+  date_change
 }
 
 enum ApprovalStatus {

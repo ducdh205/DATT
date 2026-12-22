@@ -16,6 +16,7 @@ const STATE_WHERE: Record<AdminHomestayState, Prisma.HomestayWhereInput> = {
   admin_hidden: { status: { not: 'hidden' }, adminHiddenAt: { not: null } },
   published: { status: 'published', adminHiddenAt: null },
   pending_review: { status: 'pending_review', adminHiddenAt: null },
+  rejected: { status: 'rejected', adminHiddenAt: null },
 };
 
 const include = {
