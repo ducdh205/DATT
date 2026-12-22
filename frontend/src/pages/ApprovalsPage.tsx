@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MessageSquareText } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
+import { adminStatsQuery } from '../components/admin/AdminLayout'
 import FilterTabs from '../components/host/FilterTabs'
 import { Badge, Button, Card, PageAlert, PageTitle, QueryStatus } from '../components/ui'
 import { apiFetch, errorMessage } from '../lib/api'
@@ -36,18 +37,23 @@ export default function ApprovalsPage() {
   // only an admin may publish a homestay; its host just sees the request waiting
   const canDecide = (a: ApprovalRequest) => a.type !== 'homestay_publish' || user?.role === 'admin'
 
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: ['approvals'] })
+    qc.invalidateQueries({ queryKey: adminStatsQuery.queryKey }) // pending badge in the admin sidebar
+  }
+
   const decide = useMutation({
     mutationFn: ({ id, action, reason }: { id: number; action: 'approve' | 'reject'; reason?: string }) =>
       apiFetch<ApprovalRequest>(`/approvals/${id}/${action}`, { method: 'POST', json: reason ? { reason } : {} }),
     onSuccess: (_, { action }) => {
       setError(null)
       setDone(action === 'approve' ? 'Đã duyệt yêu cầu.' : 'Đã từ chối yêu cầu.')
-      qc.invalidateQueries({ queryKey: ['approvals'] })
+      refresh()
     },
     onError: (e) => {
       setDone(null)
       setError(errorMessage(e))
-      qc.invalidateQueries({ queryKey: ['approvals'] })
+      refresh()
     },
   })
 

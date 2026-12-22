@@ -1,6 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import AdminLayout from '../components/admin/AdminLayout'
 import { json, mockApi, renderWithProviders } from '../test/render'
 import ApprovalsPage from './ApprovalsPage'
 
@@ -64,5 +66,31 @@ describe('ApprovalsPage', () => {
     unmount()
     as('admin')
     expect(await screen.findByRole('button', { name: 'Duyệt' })).toBeInTheDocument()
+  })
+
+  it('approving inside the admin area refreshes the pending badge in the sidebar', async () => {
+    let pending = 1
+    mockApi({
+      'GET /api/admin/stats': () => json(200, { data: { pendingApprovals: pending } }),
+      'GET /api/approvals': () => json(200, { data: pending ? [lateCancel] : [], meta: { page: 1, limit: 50, total: pending } }),
+      'POST /api/approvals/': () => {
+        pending = 0
+        return json(200, { data: { ...lateCancel, status: 'approved' } })
+      },
+    })
+    renderWithProviders(
+      <Routes>
+        <Route element={<AdminLayout />}>
+          <Route path="/admin/approvals" element={<ApprovalsPage />} />
+        </Route>
+      </Routes>,
+      '/admin/approvals',
+    )
+    const link = within(screen.getByRole('navigation', { name: 'Quản trị' })).getByRole('link', { name: /Duyệt/ })
+    await waitFor(() => expect(link).toHaveTextContent('Duyệt1'))
+
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    await userEvent.click(await screen.findByRole('button', { name: 'Đồng ý hủy' }))
+    await waitFor(() => expect(link).toHaveTextContent(/^Duyệt$/))
   })
 })
