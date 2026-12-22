@@ -119,6 +119,7 @@ export type Booking = {
   checkedInAt?: string | null
   checkedOutAt?: string | null
   createdAt: string
+  updatedAt?: string
   room?: { id: number; name: string; homestay?: HomestaySummary; coverImage?: string | null }
   guest?: { id: number; name: string; email?: string; phone?: string | null }
   /** Khách đã xin hủy muộn, đang chờ chủ nhà trả lời. */
@@ -190,7 +191,7 @@ export type ApprovalRequest = {
   threadId?: string | null
   createdAt: string
   decidedAt?: string | null
-  requester?: { id: number; name: string }
+  requester?: { id: number; name: string; phone?: string | null }
   homestay?: { id: number; name: string } | HomestayToReview | null
   booking?: (DateChange & { id: number; code: string; status: BookingStatus; room?: { id: number; name: string } }) | null
 }

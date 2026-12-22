@@ -47,6 +47,12 @@ describe('RoomCalendar', () => {
     expect(screen.getByText('Tạm ngưng')).toBeInTheDocument()
   })
 
+  it('a booking in a paused room keeps its colour: the guest is still coming', () => {
+    const paused = { ...data.rooms[1], bookings: [{ ...data.rooms[0].bookings[0], code: 'HSPAUSE1', status: 'confirmed' as const }] }
+    renderWithProviders(<RoomCalendar data={{ days, rooms: [paused] }} />)
+    expect(screen.getByRole('link', { name: /HSPAUSE1/ }).closest('[class*=opacity-50]')).toBeNull()
+  })
+
   it('folds homestays without guests and opens them on click', async () => {
     const quiet = { id: 9, name: 'Phòng Vắng', status: 'active' as const, homestay: { id: 4, name: 'Nhà Vắng' }, bookings: [] }
     renderWithProviders(<RoomCalendar data={{ days, rooms: [...data.rooms, quiet] }} />)

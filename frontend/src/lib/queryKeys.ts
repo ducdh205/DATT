@@ -25,6 +25,7 @@ export const queryKeys = {
   hostRooms: (query: string) => ['host', 'rooms', query],
   hostRoom: (roomId: number | null) => ['host', 'room', roomId],
   hostBookings: ['host', 'bookings'],
+  hostPendingCount: ['host', 'pending-count'],
 
   // Yêu cầu chờ duyệt (chủ nhà và admin)
   allApprovals: ['approvals'],

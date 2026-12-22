@@ -15,9 +15,9 @@ const lateCancel = {
   homestayId: 3,
   threadId: null,
   createdAt: '2026-12-01T03:00:00.000Z',
-  requester: { id: 11, name: 'Hồ Văn Hà' },
+  requester: { id: 11, name: 'Hồ Văn Hà', phone: '0900000001' },
   homestay: { id: 3, name: 'Mây Homestay' },
-  booking: { id: 31, code: 'HS7K2P9Q', checkIn: '2026-12-05', checkOut: '2026-12-07', status: 'confirmed', room: { id: 9, name: 'Phòng Đồi' } },
+  booking: { id: 31, code: 'HS7K2P9Q', checkIn: '2026-12-05', checkOut: '2026-12-07', numGuests: 2, totalPrice: 1400000, status: 'confirmed', room: { id: 9, name: 'Phòng Đồi' } },
 }
 
 afterEach(() => vi.restoreAllMocks())
@@ -43,6 +43,9 @@ describe('ApprovalsPage', () => {
     expect(within(row).getByText('Hủy muộn')).toBeInTheDocument()
     expect(within(row).getByText(/Hồ Văn Hà/)).toBeInTheDocument()
     expect(within(row).getByText(/bận việc đột xuất/)).toBeInTheDocument()
+    expect(row).toHaveTextContent('05/12/2026 → 07/12/2026 · 2 khách · 1.400.000đ')
+    expect(within(row).getByRole('link', { name: '0900000001' })).toHaveAttribute('href', 'tel:0900000001')
+    expect(within(row).getByRole('link', { name: 'HS7K2P9Q' })).toHaveAttribute('href', '/host/bookings?code=HS7K2P9Q')
 
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     await userEvent.click(within(row).getByRole('button', { name: 'Đồng ý hủy' }))

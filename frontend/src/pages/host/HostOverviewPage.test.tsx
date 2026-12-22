@@ -78,6 +78,13 @@ describe('HostOverviewPage', () => {
     expect(await screen.findByText(/3 đơn đã qua ngày trả phòng/)).toBeInTheDocument()
   })
 
+  it('the links to the booking page keep the chosen homestay', async () => {
+    setup(3)
+    renderWithProviders(<HostOverviewPage />, '/host?homestayId=3')
+    expect(await screen.findByRole('link', { name: /2 đơn chờ xác nhận/ })).toHaveAttribute('href', '/host/bookings?status=pending&homestayId=3')
+    expect(screen.getByRole('link', { name: 'xem' })).toHaveAttribute('href', '/host/bookings?status=confirmed&homestayId=3')
+  })
+
   it('points to the guest requests that wait for an answer', async () => {
     setup(0, { waitingRequestCount: 2 })
     renderWithProviders(<HostOverviewPage />, '/host')

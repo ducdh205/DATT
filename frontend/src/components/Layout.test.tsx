@@ -42,6 +42,8 @@ describe('Layout', () => {
     mockApi({
       'GET /api/auth/me': { id: 5, name: 'Chủ Nhà', email: 'chunha@gmail.com', role: 'host' },
       'GET /api/rooms/search': [],
+      'GET /api/approvals': [],
+      'GET /api/host/bookings': [],
       'POST /ai/chat': () => new Promise<Response>(() => {}),
     })
     renderWithProviders(<AppRoutes />, '/')
@@ -50,15 +52,17 @@ describe('Layout', () => {
     localStorage.removeItem('token')
   })
 
-  it('shows a host how many requests wait for an answer', async () => {
+  it('shows a host how many new bookings and requests wait for an answer', async () => {
     localStorage.setItem('token', 'tok')
     mockApi({
       'GET /api/auth/me': { id: 5, name: 'Chủ Nhà', email: 'chunha@gmail.com', role: 'host' },
       'GET /api/rooms/search': [],
       'GET /api/approvals': () => json(200, { data: [{}], meta: { page: 1, limit: 1, total: 3 } }),
+      'GET /api/host/bookings?status=pending': () => json(200, { data: [{}], meta: { page: 1, limit: 1, total: 2 } }),
     })
     renderWithProviders(<AppRoutes />, '/')
     expect(await screen.findByRole('link', { name: /Yêu cầu duyệt\s*3/ })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /Đơn đặt\s*2/ })).toBeInTheDocument()
     localStorage.removeItem('token')
   })
 

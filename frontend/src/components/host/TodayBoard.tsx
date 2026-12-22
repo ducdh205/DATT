@@ -71,15 +71,16 @@ function Column({ icon, label, items, today, onResult }: ColumnProps) {
   )
 }
 
-type Props = { overview: HostOverview; today: string; onResult: (result: ActionResult) => void }
+type Props = { overview: HostOverview; today: string; homestayId: string; onResult: (result: ActionResult) => void }
 
 /** Bảng hôm nay: đơn chờ, phòng trống, rồi ba cột khách đến, đang ở và trả phòng. */
-export default function TodayBoard({ overview, today, onResult }: Props) {
+export default function TodayBoard({ overview, today, homestayId, onResult }: Props) {
+  const homestayFilter = homestayId ? `&homestayId=${homestayId}` : '' // đang xem một homestay thì sang trang đơn vẫn lọc theo nó
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
       <div className="col-span-2 grid grid-cols-2 gap-3 lg:col-span-1 lg:grid-cols-1 lg:content-start lg:gap-4">
         <Link
-          to="/host/bookings?status=pending"
+          to={`/host/bookings?status=pending${homestayFilter}`}
           aria-label={`${overview.pendingCount} đơn chờ xác nhận`}
           className={cx(
             'group flex items-center justify-between rounded-2xl border p-3 transition-colors hover:border-navy-700 sm:p-4',

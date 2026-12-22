@@ -39,6 +39,7 @@ export default function ApprovalsPage() {
   const list = useQuery(byStatus(status))
   const pending = useQuery(byStatus('pending')) // for the count on the first tab
   // only an admin may publish a homestay; its host just sees the request waiting
+  const bookingPath = user?.role === 'admin' ? '/admin/bookings?q=' : '/host/bookings?code='
   const canDecide = (a: ApprovalRequest) => a.type !== 'homestay_publish' || user?.role === 'admin'
 
   const refresh = () => {
@@ -102,7 +103,7 @@ export default function ApprovalsPage() {
       )}
       <div className="space-y-3">
         {list.data?.data.map((a) => (
-          <ApprovalRow key={a.id} request={a} canDecide={canDecide(a)} busy={decide.isPending} onApprove={() => approve(a)} onReject={() => reject(a)} />
+          <ApprovalRow key={a.id} request={a} bookingPath={bookingPath} canDecide={canDecide(a)} busy={decide.isPending} onApprove={() => approve(a)} onReject={() => reject(a)} />
         ))}
       </div>
       {ask && <ReasonDialog request={ask} onClose={() => setAsk(null)} />}

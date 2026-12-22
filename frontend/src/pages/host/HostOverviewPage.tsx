@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import ActionNotice from '../../components/host/ActionNotice'
 import CalendarSection from '../../components/host/CalendarSection'
 import type { ActionResult } from '../../components/host/StayActions'
 import NoHomestay from '../../components/host/NoHomestay'
@@ -8,6 +9,7 @@ import TodayBoard from '../../components/host/TodayBoard'
 import { PageAlert, PageTitle, QueryStatus, Select } from '../../components/ui'
 import { apiFetch } from '../../lib/api'
 import { formatDayMonth, todayVn } from '../../lib/format'
+import { KEEP_FRESH } from '../../lib/keepFresh'
 import { queryKeys } from '../../lib/queryKeys'
 import type { Homestay, HostOverview } from '../../lib/types'
 import { useUrlParams } from '../../lib/useUrlParams'
@@ -25,6 +27,7 @@ export default function HostOverviewPage() {
   const overview = useQuery({
     queryKey: queryKeys.hostOverview(homestayId),
     queryFn: () => apiFetch<HostOverview>(`/host/overview${homestayId ? `?homestayId=${homestayId}` : ''}`),
+    ...KEEP_FRESH,
   })
   const board = overview.data?.data
   const hasNoHomestay = homestays.data?.data.length === 0
@@ -45,19 +48,18 @@ export default function HostOverviewPage() {
       >
         Hôm nay{board ? `, ${formatDayMonth(board.date)}` : ''}
       </PageTitle>
-      {result.done && <PageAlert tone="success">{result.done}</PageAlert>}
-      {result.error && <PageAlert>{result.error}</PageAlert>}
+      <ActionNotice result={result} onResult={setResult} />
       <QueryStatus query={overview} />
       {board && board.staleConfirmedCount > 0 && (
         <PageAlert tone="info">
           {board.staleConfirmedCount} đơn đã qua ngày trả phòng chưa đánh dấu —{' '}
-          <Link to="/host/bookings?status=confirmed" className="font-semibold underline">
+          <Link to={`/host/bookings?status=confirmed${homestayId ? `&homestayId=${homestayId}` : ''}`} className="font-semibold underline">
             xem
           </Link>
         </PageAlert>
       )}
       {hasNoHomestay && <NoHomestay />}
-      {board && !hasNoHomestay && <TodayBoard overview={board} today={today} onResult={setResult} />}
+      {board && !hasNoHomestay && <TodayBoard overview={board} today={today} homestayId={homestayId} onResult={setResult} />}
 
       {!hasNoHomestay && (
         <CalendarSection from={from} today={today} homestayId={homestayId} showFrom={(day) => setParam('from', day === today ? '' : day)} />

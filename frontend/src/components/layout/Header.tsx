@@ -4,9 +4,11 @@ import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { apiFetch } from '../../lib/api'
 import { cx } from '../../lib/cx'
+import { KEEP_FRESH } from '../../lib/keepFresh'
 import { queryKeys } from '../../lib/queryKeys'
 import { SEARCH_PATH } from '../../lib/routes'
 import type { Role } from '../../lib/types'
+import { usePendingCount } from '../host/usePendingCount'
 import AccountArea from './AccountArea'
 import Logo from './Logo'
 
@@ -36,12 +38,18 @@ function linkColors(overlay: boolean, isActive: boolean): string {
 export default function Header({ overlay, landing, wide }: { overlay: boolean; landing: boolean; wide: boolean }) {
   const { user } = useAuth()
   const role = user?.role ?? 'anon'
-  // Số yêu cầu đang chờ chủ nhà trả lời, hiện ngay trên menu để không bị bỏ sót.
-  const waiting = useQuery({
+  const isHost = role === 'host'
+  const waitingRequests = useQuery({
     queryKey: queryKeys.approvalsWaiting,
     queryFn: () => apiFetch<unknown[]>('/approvals?status=pending&limit=1'),
-    enabled: role === 'host',
+    enabled: isHost,
+    ...KEEP_FRESH,
   }).data?.meta?.total
+  // Đơn mới và yêu cầu đang chờ chủ nhà trả lời: hiện ngay trên menu để không bị bỏ sót.
+  const waiting: Record<string, number | undefined> = {
+    '/host/bookings': usePendingCount(isHost),
+    '/host/approvals': waitingRequests,
+  }
 
   return (
     <header
@@ -67,8 +75,8 @@ export default function Header({ overlay, landing, wide }: { overlay: boolean; l
             >
               <item.icon aria-hidden className="size-4" strokeWidth={1.8} />
               <span className="hidden md:inline">{item.label}</span>
-              {item.to === '/host/approvals' && !!waiting && (
-                <span className="rounded-full bg-rose-600 px-1.5 text-xs font-semibold text-white">{waiting}</span>
+              {!!waiting[item.to] && (
+                <span className="rounded-full bg-rose-600 px-1.5 text-xs font-semibold text-white">{waiting[item.to]}</span>
               )}
             </NavLink>
           ))}

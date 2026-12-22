@@ -6,8 +6,8 @@ import { Button } from '../ui'
 
 type Action = 'check-in' | 'check-out' | 'no-show'
 
-/** What a list does after an action: exactly one of the two is set. */
-export type ActionResult = { done?: string; error?: string }
+/** What a list does after an action: `done` or `error`. `booking`: the step just taken can be undone. */
+export type ActionResult = { done?: string; error?: string; booking?: Booking }
 
 /** Which stay buttons the backend accepts for this booking today (same rules as the API). */
 function stayActionsFor(b: Pick<Booking, 'status' | 'checkIn' | 'checkOut'>, today: string): Action[] {
@@ -18,7 +18,7 @@ function stayActionsFor(b: Pick<Booking, 'status' | 'checkIn' | 'checkOut'>, tod
 
 const LABELS: Record<Action, string> = { 'check-in': 'Nhận phòng', 'check-out': 'Trả phòng', 'no-show': 'Không đến' }
 
-/** None of these can be undone, so each one asks first. */
+/** Each one asks first; a slip can still be undone for a day (UndoStep). */
 const ASK: Record<Action, (guest: string) => string> = {
   'check-in': (g) => `${g} đã nhận phòng?`,
   'check-out': (g) => `${g} đã trả phòng?`,
@@ -37,15 +37,16 @@ export default function StayActions({ booking, today, onResult }: { booking: Boo
   const guest = booking.guest?.name ?? `Khách đơn ${booking.code}`
   const act = useMutation({
     mutationFn: (a: Action) => apiFetch<Booking>(`/bookings/${booking.id}/${a}`, { method: 'POST' }),
-    onSuccess: (_, a) => {
-      onResult?.({ done: DONE[a](guest) })
+    onSuccess: ({ data }, a) => {
+      onResult?.({ done: DONE[a](guest), booking: data })
       qc.invalidateQueries({ queryKey: queryKeys.allApprovals }) // server đóng luôn yêu cầu khách đang chờ
       return qc.invalidateQueries({ queryKey: queryKeys.allHost })
     },
     onError: (e) => onResult?.({ error: errorMessage(e) }),
   })
   const actions = stayActionsFor(booking, today)
-  const question = (a: Action) => (booking.cancelRequested ? `Khách đang xin hủy đơn này. ${ASK[a](guest)}` : ASK[a](guest))
+  const question = (a: Action) =>
+    `${booking.cancelRequested ? 'Khách đang xin hủy đơn này. ' : ''}${ASK[a](guest)}\n\nBấm nhầm thì hoàn tác được trong 24 giờ.`
   if (actions.length === 0) return null
 
   return (
