@@ -225,7 +225,7 @@ export type AdminHomestay = {
 
 export type AdminBooking = Booking & {
   createdAt: string
-  guest: { id: number; name: string; email: string }
+  guest: { id: number; name: string; email: string; phone: string | null }
   room: { id: number; name: string; homestay: { id: number; name: string; host: { id: number; name: string; status: UserStatus } } }
 }
 

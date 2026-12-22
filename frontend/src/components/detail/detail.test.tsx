@@ -7,11 +7,11 @@ import { mockApi, renderWithProviders } from '../../test/render'
 import AmenityGrid from './AmenityGrid'
 import SimilarHomestays from './SimilarHomestays'
 
-const ALL = Object.keys(AMENITY_LABELS) as AmenityCode[]
+const ALL = (Object.keys(AMENITY_LABELS) as AmenityCode[]).map((code) => ({ code, rooms: 2 }))
 
 describe('AmenityGrid', () => {
   it('shows 8 amenities, the rest behind "Hiển thị thêm"', async () => {
-    renderWithProviders(<AmenityGrid codes={ALL} />)
+    renderWithProviders(<AmenityGrid amenities={ALL} roomCount={2} />)
     const items = () => within(screen.getByRole('list', { name: 'Tiện ích' })).getAllByRole('listitem')
     expect(items()).toHaveLength(8)
     expect(items()[0]).toHaveTextContent('Wi-Fi')
@@ -20,11 +20,16 @@ describe('AmenityGrid', () => {
     expect(screen.getByRole('button', { name: 'Thu gọn' })).toBeInTheDocument()
   })
 
+  it('says how many rooms have an amenity that is not in all of them', () => {
+    renderWithProviders(<AmenityGrid amenities={[{ code: 'wifi', rooms: 4 }, { code: 'pool', rooms: 2 }]} roomCount={4} />)
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Wi-Fi', 'Hồ bơi2/4 phòng'])
+  })
+
   it('no button when everything fits; nothing at all without amenities', () => {
-    const { unmount } = renderWithProviders(<AmenityGrid codes={ALL.slice(0, 5)} />)
+    const { unmount } = renderWithProviders(<AmenityGrid amenities={ALL.slice(0, 5)} roomCount={2} />)
     expect(screen.queryByRole('button')).toBeNull()
     unmount()
-    const { container } = renderWithProviders(<AmenityGrid codes={[]} />)
+    const { container } = renderWithProviders(<AmenityGrid amenities={[]} roomCount={2} />)
     expect(container).toBeEmptyDOMElement()
   })
 })

@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { json, mockApi, renderWithProviders } from '../../test/render'
 import AdminUsersPage from './AdminUsersPage'
 
@@ -27,7 +27,6 @@ beforeEach(() => {
     },
   })
 })
-afterEach(() => vi.restoreAllMocks())
 
 const row = (name: string) => screen.getByText(name).closest('tr')!
 
@@ -35,7 +34,7 @@ describe('AdminUsersPage', () => {
   it('puts search, role and status into the request', async () => {
     renderWithProviders(<AdminUsersPage />)
     await screen.findByText('Nguyễn An')
-    await userEvent.type(screen.getByPlaceholderText('Tìm tên hoặc email'), 'an')
+    await userEvent.type(screen.getByPlaceholderText('Tên, email hoặc SĐT'), 'an')
     await userEvent.selectOptions(screen.getByLabelText('Vai trò'), 'host')
     await userEvent.selectOptions(screen.getByLabelText('Trạng thái'), 'locked')
     await waitFor(() => {
@@ -46,24 +45,38 @@ describe('AdminUsersPage', () => {
     })
   })
 
-  it('locks with the typed reason and refetches; cancelling the prompt sends nothing', async () => {
+  it('starts from the filters in the URL and "Xóa lọc" removes them', async () => {
+    renderWithProviders(<AdminUsersPage />, '/admin/users?q=an&role=guest&page=2')
+    await screen.findByText('Nguyễn An')
+    expect(paths[0]).toMatch(/page=2.*q=an&role=guest/)
+    expect(screen.getByLabelText('Tìm người dùng')).toHaveValue('an')
+    await userEvent.click(screen.getByRole('button', { name: 'Xóa lọc' }))
+    await waitFor(() => expect(paths[paths.length - 1]).toMatch(/page=1&limit=20$/))
+    expect(screen.getByLabelText('Tìm người dùng')).toHaveValue('')
+  })
+
+  it('locks with a typed reason and refetches; closing the dialog sends nothing', async () => {
     renderWithProviders(<AdminUsersPage />)
     await screen.findByText('Nguyễn An')
-    const prompt = vi.spyOn(window, 'prompt').mockReturnValueOnce(null).mockReturnValueOnce('Spam')
     await userEvent.click(within(row('Nguyễn An')).getByRole('button', { name: 'Khóa' }))
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Khóa tài khoản' })).toBeDisabled()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(posts).toEqual([])
     const before = paths.length
     await userEvent.click(within(row('Nguyễn An')).getByRole('button', { name: 'Khóa' }))
+    await userEvent.type(screen.getByLabelText('Lý do'), ' Spam ')
+    await userEvent.click(screen.getByRole('button', { name: 'Khóa tài khoản' }))
     await waitFor(() => expect(posts).toEqual([{ path: '/api/admin/users/2/lock', body: { reason: 'Spam' } }]))
     await waitFor(() => expect(paths.length).toBeGreaterThan(before))
-    expect(prompt).toHaveBeenCalledTimes(2)
+    expect(await screen.findByText('Đã khóa Nguyễn An')).toBeInTheDocument()
   })
 
   it('a locked row shows the badge with its reason and an unlock button; the admin row has no lock button', async () => {
     renderWithProviders(<AdminUsersPage />)
     await screen.findByText('Trần Bình')
-    const badge = within(row('Trần Bình')).getByText('Đã khóa')
-    expect(badge.closest('[title]')).toHaveAttribute('title', 'Lừa đảo')
+    expect(within(row('Trần Bình')).getByText('Đã khóa')).toBeInTheDocument()
+    expect(within(row('Trần Bình')).getByText('Lừa đảo')).toBeInTheDocument()
     await userEvent.click(within(row('Trần Bình')).getByRole('button', { name: 'Mở khóa' }))
     await waitFor(() => expect(posts[0].path).toBe('/api/admin/users/3/unlock'))
     expect(within(row('Quản trị')).queryByRole('button', { name: 'Khóa' })).toBeNull()

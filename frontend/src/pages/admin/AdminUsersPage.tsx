@@ -1,9 +1,12 @@
+import { CalendarCheck } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
-import { AdminTable, Pager, RowAction } from '../../components/admin/shared'
+import { ReasonDialog, type ReasonRequest } from '../../components/admin/Dialog'
+import { AdminTable, NormalState, RowAction, SearchInput, Toast } from '../../components/admin/shared'
 import { useAdminAction, useAdminList } from '../../components/admin/useAdmin'
-import { Badge, Input, PageAlert, PageTitle, Select } from '../../components/ui'
-import { askRequiredReason } from '../../lib/ask'
+import { Badge, PageTitle, Select } from '../../components/ui'
+import { cx } from '../../lib/cx'
 import { formatDate } from '../../lib/format'
 import type { AdminUser } from '../../lib/types'
 
@@ -15,81 +18,108 @@ const ROLES: Record<string, { label: string; tone: 'slate' | 'sky' | 'amber' }> 
 
 export default function AdminUsersPage() {
   const { user: me } = useAuth()
-  const [q, setQ] = useState('')
-  const [role, setRole] = useState('')
-  const [status, setStatus] = useState('')
-  const { list, page, setPage, filter } = useAdminList<AdminUser>('users', { q: q.trim(), role, status })
+  const list = useAdminList<AdminUser>('/admin/users', ['q', 'role', 'status'])
+  const { filters, setFilters } = list
   const action = useAdminAction()
+  const [ask, setAsk] = useState<ReasonRequest | null>(null)
 
-  const lock = (u: AdminUser) => {
-    const reason = askRequiredReason(`Lý do khóa tài khoản ${u.email}`)
-    if (reason) action.run(`/admin/users/${u.id}/lock`, { reason })
-  }
+  const lock = (u: AdminUser) =>
+    setAsk({
+      title: 'Khóa tài khoản',
+      about: (
+        <>
+          <p className="font-semibold text-ink">{u.name}</p>
+          <p>{u.email}</p>
+          <p className="mt-1">{u.role === 'host' ? 'Không đăng nhập được, homestay của họ ngừng hiển thị.' : 'Không đăng nhập được cho đến khi mở khóa.'}</p>
+        </>
+      ),
+      confirm: 'Khóa tài khoản',
+      reasons: ['Có dấu hiệu lừa đảo', 'Spam', 'Vi phạm chính sách'],
+      onConfirm: (reason) => action.run(`/admin/users/${u.id}/lock`, `Đã khóa ${u.name}`, { reason }),
+    })
 
   return (
     <div>
       <PageTitle>Người dùng</PageTitle>
-      {action.error && <PageAlert>{action.error}</PageAlert>}
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
-        <Input type="search" aria-label="Tìm người dùng" placeholder="Tìm tên hoặc email" value={q} onChange={(e) => filter(setQ)(e.target.value)} />
-        <Select aria-label="Vai trò" value={role} onChange={(e) => filter(setRole)(e.target.value)}>
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-[1fr_11rem_11rem]">
+        <SearchInput className="max-sm:col-span-2" label="Tìm người dùng" placeholder="Tên, email hoặc SĐT" value={filters.q} onSearch={(q) => setFilters({ q })} />
+        <Select aria-label="Vai trò" value={filters.role} onChange={(e) => setFilters({ role: e.target.value })}>
           <option value="">Mọi vai trò</option>
           <option value="guest">Khách</option>
           <option value="host">Chủ nhà</option>
           <option value="admin">Admin</option>
         </Select>
-        <Select aria-label="Trạng thái" value={status} onChange={(e) => filter(setStatus)(e.target.value)}>
+        <Select aria-label="Trạng thái" value={filters.status} onChange={(e) => setFilters({ status: e.target.value })}>
           <option value="">Mọi trạng thái</option>
           <option value="active">Hoạt động</option>
           <option value="locked">Đã khóa</option>
         </Select>
       </div>
 
-      <AdminTable list={list} empty="Không có người dùng nào phù hợp." headers={['Người dùng', 'SĐT', 'Vai trò', 'Trạng thái', 'Ngày tạo', '']}>
+      <AdminTable list={list} unit="người dùng" empty="Không có người dùng nào phù hợp." headers={['Người dùng', 'SĐT', 'Vai trò', 'Trạng thái', 'Ngày tạo', '']}>
         {(users) =>
           users.map((u) => {
             const r = ROLES[u.role] ?? { label: u.role, tone: 'slate' as const }
             return (
               <tr key={u.id}>
-                <td className="px-3 py-2.5">
-                  <p className="whitespace-nowrap font-medium">{u.name}</p>
-                  <p className="text-xs text-muted">{u.email}</p>
+                <td className="max-lg:basis-full">
+                  <p className="font-medium">{u.name}</p>
+                  <p className="break-all text-xs text-muted">{u.email}</p>
                 </td>
-                <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-muted">{u.phone ?? '—'}</td>
-                <td className="whitespace-nowrap px-3 py-2.5">
+                <td className={cx('whitespace-nowrap tabular-nums text-muted', !u.phone && 'max-lg:hidden')}>
+                  {u.phone ? (
+                    <a href={`tel:${u.phone}`} className="hover:text-navy-900 hover:underline">
+                      {u.phone}
+                    </a>
+                  ) : (
+                    '—'
+                  )}
+                </td>
+                <td>
                   <Badge tone={r.tone}>{r.label}</Badge>
                 </td>
-                <td className="whitespace-nowrap px-3 py-2.5">
+                <td>
                   {u.status === 'locked' ? (
-                    <span title={u.lockedReason ?? ''}>
+                    <>
                       <Badge tone="rose">Đã khóa</Badge>
-                    </span>
+                      {u.lockedReason && <p className="mt-1 max-w-56 text-xs text-muted">{u.lockedReason}</p>}
+                    </>
                   ) : (
-                    <Badge tone="emerald">Hoạt động</Badge>
+                    <NormalState>Hoạt động</NormalState>
                   )}
-                  {u.status === 'locked' && u.lockedReason && <p className="mt-1 max-w-48 truncate text-xs text-muted">{u.lockedReason}</p>}
                 </td>
-                <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-muted">{formatDate(u.createdAt)}</td>
-                <td className="px-3 py-2.5 text-right">
-                  {u.status === 'locked' ? (
-                    <RowAction disabled={action.pending} onClick={() => action.run(`/admin/users/${u.id}/unlock`)}>
-                      Mở khóa
-                    </RowAction>
-                  ) : (
-                    u.role !== 'admin' &&
-                    u.id !== me?.id && (
-                      <RowAction danger disabled={action.pending} onClick={() => lock(u)}>
-                        Khóa
+                <td className="whitespace-nowrap tabular-nums text-muted max-lg:hidden">{formatDate(u.createdAt)}</td>
+                <td className="max-lg:ml-auto">
+                  <div className="flex items-center justify-end gap-3">
+                    {u.role === 'guest' && (
+                      <Link
+                        to={`/admin/bookings?q=${encodeURIComponent(u.email)}`}
+                        className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-navy-700 hover:underline"
+                      >
+                        <CalendarCheck aria-hidden className="size-3.5" /> Đơn
+                      </Link>
+                    )}
+                    {u.status === 'locked' ? (
+                      <RowAction disabled={action.pending} onClick={() => action.run(`/admin/users/${u.id}/unlock`, `Đã mở khóa ${u.name}`)}>
+                        Mở khóa
                       </RowAction>
-                    )
-                  )}
+                    ) : (
+                      u.role !== 'admin' &&
+                      u.id !== me?.id && (
+                        <RowAction danger disabled={action.pending} onClick={() => lock(u)}>
+                          Khóa
+                        </RowAction>
+                      )
+                    )}
+                  </div>
                 </td>
               </tr>
             )
           })
         }
       </AdminTable>
-      <Pager meta={list.data?.meta} page={page} onPage={setPage} />
+      {ask && <ReasonDialog request={ask} onClose={() => setAsk(null)} />}
+      <Toast notice={action.notice} onClose={action.dismiss} />
     </div>
   )
 }

@@ -3,6 +3,8 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { useLocation } from 'react-router-dom'
 import DucAvatar from './DucAvatar'
 import { useDuc } from './DucContext'
+import { cx } from '../lib/cx'
+import { SEARCH_PATH } from '../lib/routes'
 import MessageBubble from './MessageBubble'
 import { useChat } from './useChat'
 
@@ -78,16 +80,21 @@ export default function ChatWidget() {
   }
 
   if (!open) {
+    // The label shows where visitors start; elsewhere, and on phones, only the avatar, so it covers no prices or buttons.
+    const small = pathname !== '/' && pathname !== SEARCH_PATH
     return (
       <button
         type="button"
         aria-label="Hỏi Đức"
         onClick={() => setOpen(true)}
-        className="fixed bottom-4 right-4 z-40 flex items-center gap-2.5 rounded-full bg-navy-900 p-1.5 text-left text-white shadow-[0_10px_26px_rgba(11,42,91,0.35)] transition-transform hover:-translate-y-0.5 sm:bottom-5 sm:right-5 sm:pr-5"
+        title="Hỏi Đức"
+        className={cx(
+          'fixed bottom-4 right-4 z-40 flex items-center gap-2.5 rounded-full bg-navy-900 p-1.5 text-left text-white shadow-[0_10px_26px_rgba(11,42,91,0.35)] transition-transform hover:-translate-y-0.5',
+          !small && 'sm:bottom-5 sm:right-5 sm:pr-5',
+        )}
       >
         <DucAvatar decorative animated size={40} />
-        {/* On a phone only the avatar shows, so the button doesn't cover the page. */}
-        <span className="hidden leading-tight sm:block">
+        <span className={cx('hidden leading-tight', !small && 'sm:block')}>
           <span className="block text-sm font-semibold">Hỏi Đức</span>
           <span className="block text-[11px] text-mist-300">Tìm & đặt phòng giúp bạn</span>
         </span>

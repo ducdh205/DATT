@@ -1,11 +1,29 @@
 import { MapPin, Star, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { formatRating, formatVnd, reviewedRating } from '../lib/format'
-import type { RoomSearchItem } from '../lib/types'
+import { AMENITY_ICONS } from '../lib/amenityIcons'
+import { AMENITY_LABELS, formatRating, formatVnd, reviewedRating } from '../lib/format'
+import type { AmenityCode, RoomSearchItem } from '../lib/types'
 import SafeImage from './SafeImage'
 
+const MAX_ICONS = 4
+
+/** The first amenities as icons (names on hover and for screen readers), then "+2" for the rest. */
+function AmenityIcons({ codes }: { codes: AmenityCode[] }) {
+  if (codes.length === 0) return null
+  const names = codes.map((c) => AMENITY_LABELS[c] ?? c).join(', ')
+  return (
+    <span role="img" aria-label={`Tiện ích: ${names}`} title={names} className="flex shrink-0 items-center gap-2 text-ocean-500">
+      {codes.slice(0, MAX_ICONS).map((c) => {
+        const Icon = AMENITY_ICONS[c]
+        return Icon && <Icon key={c} aria-hidden className="size-4" strokeWidth={1.8} />
+      })}
+      {codes.length > MAX_ICONS && <span className="text-xs font-medium text-muted">+{codes.length - MAX_ICONS}</span>}
+    </span>
+  )
+}
+
 /**
- * A search result: photo with rating, room name, homestay, place and guests as icons, then the price.
+ * A search result: photo with rating, room name, homestay, place and guests as icons, then the price and amenity icons.
  * With dates the stay total leads (it already includes weekend prices), otherwise the nightly price.
  */
 export default function RoomTile({ room, href }: { room: RoomSearchItem; href: string }) {
@@ -42,18 +60,13 @@ export default function RoomTile({ room, href }: { room: RoomSearchItem; href: s
             {room.capacity} khách
           </span>
         </p>
-        <p className="pt-0.5 text-ink">
-          {hasStay ? (
-            <>
-              <span className="font-bold text-navy-900">{formatVnd(room.totalPrice)}</span>{' '}
-              <span className="text-sm text-muted">{`/ ${room.nights} đêm`}</span>
-            </>
-          ) : (
-            <>
-              <span className="font-bold text-navy-900">{formatVnd(room.pricePerNight)}</span> <span className="text-sm text-muted">/ đêm</span>
-            </>
-          )}
-        </p>
+        <div className="flex items-center justify-between gap-3 pt-0.5">
+          <p>
+            <span className="font-bold text-navy-900">{formatVnd(hasStay ? room.totalPrice : room.pricePerNight)}</span>{' '}
+            <span className="text-sm text-muted">{hasStay ? `/ ${room.nights} đêm` : '/ đêm'}</span>
+          </p>
+          <AmenityIcons codes={room.amenities} />
+        </div>
       </div>
     </Link>
   )

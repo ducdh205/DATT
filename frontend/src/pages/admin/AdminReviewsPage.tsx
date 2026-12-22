@@ -1,30 +1,50 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { AdminTable, Pager, RowAction } from '../../components/admin/shared'
+import { Link } from 'react-router-dom'
+import { ReasonDialog, type ReasonRequest } from '../../components/admin/Dialog'
+import { AdminTable, NormalState, RowAction, Toast } from '../../components/admin/shared'
 import { useAdminAction, useAdminList } from '../../components/admin/useAdmin'
-import { Badge, PageAlert, PageTitle, Select } from '../../components/ui'
-import { askRequiredReason } from '../../lib/ask'
+import { Badge, PageTitle, Select } from '../../components/ui'
+import { cx } from '../../lib/cx'
 import { formatDate } from '../../lib/format'
 import type { AdminReview } from '../../lib/types'
 
-export default function AdminReviewsPage() {
-  const [params] = useSearchParams() // the overview links here with ?rating=1&visibility=visible
-  const [rating, setRating] = useState(params.get('rating') ?? '')
-  const [visibility, setVisibility] = useState(params.get('visibility') ?? '')
-  const { list, page, setPage, filter } = useAdminList<AdminReview>('reviews', { rating, visibility })
-  const action = useAdminAction()
+/** Two lines of the comment; a click shows all of it (hover titles do not exist on a phone). */
+function Comment({ text }: { text: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <button type="button" aria-expanded={open} title={open ? 'Thu gọn' : 'Xem đủ nội dung'} onClick={() => setOpen(!open)} className="text-left hover:text-navy-700">
+      <span className={cx(!open && 'line-clamp-2')}>{text}</span>
+    </button>
+  )
+}
 
-  const hide = (r: AdminReview) => {
-    const reason = askRequiredReason('Lý do ẩn đánh giá')
-    if (reason) action.run(`/admin/reviews/${r.id}/hide`, { reason })
-  }
+export default function AdminReviewsPage() {
+  const list = useAdminList<AdminReview>('/admin/reviews', ['rating', 'visibility'])
+  const { filters, setFilters } = list
+  const action = useAdminAction()
+  const [ask, setAsk] = useState<ReasonRequest | null>(null)
+
+  const hide = (r: AdminReview) =>
+    setAsk({
+      title: 'Ẩn đánh giá',
+      about: (
+        <>
+          <p className="font-semibold text-ink">
+            {r.rating} ★ · {r.guest.name} · {r.homestay.name}
+          </p>
+          <p className="mt-1 max-h-32 overflow-y-auto">{r.comment}</p>
+        </>
+      ),
+      confirm: 'Ẩn đánh giá',
+      reasons: ['Ngôn từ xúc phạm', 'Spam, quảng cáo', 'Sai sự thật'],
+      onConfirm: (reason) => action.run(`/admin/reviews/${r.id}/hide`, 'Đã ẩn đánh giá', { reason }),
+    })
 
   return (
     <div>
       <PageTitle>Đánh giá</PageTitle>
-      {action.error && <PageAlert>{action.error}</PageAlert>}
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
-        <Select aria-label="Số sao" value={rating} onChange={(e) => filter(setRating)(e.target.value)}>
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-[11rem_11rem]">
+        <Select aria-label="Số sao" value={filters.rating} onChange={(e) => setFilters({ rating: e.target.value })}>
           <option value="">Mọi số sao</option>
           {[5, 4, 3, 2, 1].map((n) => (
             <option key={n} value={n}>
@@ -32,51 +52,46 @@ export default function AdminReviewsPage() {
             </option>
           ))}
         </Select>
-        <Select aria-label="Hiển thị" value={visibility} onChange={(e) => filter(setVisibility)(e.target.value)}>
-          <option value="">Đang hiện & đã ẩn</option>
+        <Select aria-label="Hiển thị" value={filters.visibility} onChange={(e) => setFilters({ visibility: e.target.value })}>
+          <option value="">Mọi trạng thái</option>
           <option value="visible">Đang hiện</option>
           <option value="hidden">Đã ẩn</option>
         </Select>
       </div>
 
-      <AdminTable list={list} empty="Không có đánh giá nào phù hợp." headers={['Sao', 'Nội dung', 'Khách', 'Homestay', 'Ngày', 'Trạng thái', '']}>
+      <AdminTable list={list} unit="đánh giá" empty="Không có đánh giá nào phù hợp." headers={['Sao', 'Nội dung', 'Khách', 'Homestay', 'Ngày', 'Trạng thái', '']}>
         {(reviews) =>
           reviews.map((r) => (
-            <tr key={r.id}>
-              <td className={`whitespace-nowrap px-3 py-2.5 font-semibold tabular-nums ${r.rating <= 2 ? 'text-rose-700' : 'text-amber-600'}`}>{r.rating} ★</td>
-              <td className="min-w-44 max-w-sm px-3 py-2.5">
-                <p className="line-clamp-2" title={r.comment}>
-                  {r.comment}
-                </p>
+            <tr key={r.id} className="lg:[&>td]:align-top">
+              <td className={cx('whitespace-nowrap font-semibold tabular-nums', r.rating <= 2 ? 'text-rose-700' : 'text-amber-600')}>{r.rating} ★</td>
+              <td className="max-lg:order-1 max-lg:basis-full lg:w-1/3">
+                <Comment text={r.comment} />
               </td>
-              <td className="max-w-36 px-3 py-2.5 text-muted">
-                <p className="truncate">{r.guest.name}</p>
-                <p className="truncate text-xs" title={r.guest.email}>
-                  {r.guest.email}
-                </p>
+              <td className="lg:whitespace-nowrap">
+                <Link to={`/admin/users?q=${encodeURIComponent(r.guest.email)}`} className="hover:underline" title={r.guest.email}>
+                  {r.guest.name}
+                </Link>
               </td>
-              <td className="max-w-36 px-3 py-2.5 text-muted">
-                <Link to={`/homestays/${r.homestay.id}`} className="block truncate text-ink hover:underline" title={r.homestay.name}>
+              <td className="max-lg:order-2 max-lg:basis-full lg:min-w-44">
+                <Link to={`/homestays/${r.homestay.id}`} className="hover:underline">
                   {r.homestay.name}
                 </Link>
-                <p className="truncate text-xs" title={r.room.name}>
-                  {r.room.name}
-                </p>
+                <p className="text-xs text-muted">{r.room.name}</p>
               </td>
-              <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-muted">{formatDate(r.createdAt)}</td>
-              <td className="whitespace-nowrap px-3 py-2.5">
+              <td className="whitespace-nowrap tabular-nums text-muted max-lg:ml-auto">{formatDate(r.createdAt)}</td>
+              <td className="max-lg:order-3">
                 {r.hiddenAt ? (
                   <>
                     <Badge tone="rose">Đã ẩn</Badge>
-                    <p className="mt-1 max-w-40 whitespace-normal text-xs text-muted">{r.hiddenReason}</p>
+                    <p className="mt-1 max-w-40 text-xs text-muted">{r.hiddenReason}</p>
                   </>
                 ) : (
-                  <Badge tone="emerald">Đang hiện</Badge>
+                  <NormalState>Đang hiện</NormalState>
                 )}
               </td>
-              <td className="px-3 py-2.5 text-right">
+              <td className="text-right max-lg:order-4 max-lg:ml-auto">
                 {r.hiddenAt ? (
-                  <RowAction disabled={action.pending} onClick={() => action.run(`/admin/reviews/${r.id}/unhide`)}>
+                  <RowAction disabled={action.pending} onClick={() => action.run(`/admin/reviews/${r.id}/unhide`, 'Đánh giá đã hiện lại')}>
                     Hiện lại
                   </RowAction>
                 ) : (
@@ -89,7 +104,8 @@ export default function AdminReviewsPage() {
           ))
         }
       </AdminTable>
-      <Pager meta={list.data?.meta} page={page} onPage={setPage} />
+      {ask && <ReasonDialog request={ask} onClose={() => setAsk(null)} />}
+      <Toast notice={action.notice} onClose={action.dismiss} />
     </div>
   )
 }

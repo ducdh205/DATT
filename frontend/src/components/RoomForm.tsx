@@ -52,10 +52,12 @@ export default function RoomForm({ room, busy, onSubmit, onCancel }: { room?: Ro
 
   return (
     <form onSubmit={submit} aria-label={room ? `Sửa ${room.name}` : 'Thêm phòng'} className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Field label="Tên phòng">
-          <Input required maxLength={191} value={f.name} onChange={set('name')} />
-        </Field>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="col-span-2 sm:col-span-1">
+          <Field label="Tên phòng">
+            <Input required maxLength={191} value={f.name} onChange={set('name')} />
+          </Field>
+        </div>
         <Field label="Loại phòng">
           <Select value={f.roomType} onChange={set('roomType')}>
             {[...new Set([f.roomType, ...Object.keys(ROOM_TYPE_LABELS)])].map((t) => (
@@ -69,10 +71,10 @@ export default function RoomForm({ room, busy, onSubmit, onCancel }: { room?: Ro
           <Input type="number" required min={1} max={50} value={f.capacity} onChange={set('capacity')} />
         </Field>
         <Field label="Giá / đêm (đ)" hint={priceHint(f.pricePerNight)}>
-          <Input type="number" required min={0} step={10000} value={f.pricePerNight} onChange={set('pricePerNight')} />
+          <Input type="number" required min={1000} step={1000} value={f.pricePerNight} onChange={set('pricePerNight')} />
         </Field>
         <Field label="Giá cuối tuần (đ)" hint={priceHint(f.weekendPrice) ?? 'Để trống nếu như ngày thường'}>
-          <Input type="number" min={0} step={10000} value={f.weekendPrice} onChange={set('weekendPrice')} />
+          <Input type="number" min={1000} step={1000} value={f.weekendPrice} onChange={set('weekendPrice')} />
         </Field>
         <Field label="Diện tích (m²)">
           <Input type="number" min={1} step="any" value={f.areaM2} onChange={set('areaM2')} />

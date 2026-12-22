@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useLocation } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
@@ -51,23 +51,76 @@ describe('SearchPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Homestay ở Hội An' })).toBeInTheDocument()
   })
 
-
-  it('toggles an amenity from the category chips', async () => {
+  it('toggles an amenity from the quick chips', async () => {
     renderSearch()
     await screen.findByText('Phòng Hoài Giang')
-    await userEvent.click(within(screen.getByRole('group', { name: 'Danh mục' })).getByRole('button', { name: /Hồ bơi/ }))
+    await userEvent.click(within(screen.getByRole('group', { name: 'Lọc nhanh' })).getByRole('button', { name: /Hồ bơi/ }))
     expect(screen.getByTestId('loc')).toHaveTextContent('amenities=pool')
   })
 
-  it('sets a price range from one select and counts it on the filter button', async () => {
+  it('searches as soon as a price range is picked and counts it on the filter button', async () => {
     renderSearch()
     await screen.findByText('Phòng Hoài Giang')
     const form = screen.getByRole('form', { name: 'Bộ lọc tìm phòng' })
     await userEvent.selectOptions(within(form).getByLabelText('Giá mỗi đêm'), 'Dưới 1 triệu')
-    await userEvent.click(within(form).getByRole('button', { name: 'Tìm phòng' }))
     expect(screen.getByTestId('loc')).toHaveTextContent('maxPrice=1000000')
     expect(screen.getByTestId('loc')).not.toHaveTextContent('minPrice')
     expect(screen.getByRole('button', { name: /Bộ lọc/ })).toHaveTextContent('1')
+  })
+
+  it('keeps rooms of the same homestay apart, except when sorted by price', async () => {
+    const hs = (id: number) => ({ ...room.homestay, id })
+    const rooms = [room, { ...room, id: 6, name: 'Phòng Hai' }, { ...room, id: 7, name: 'Phòng Ba', homestay: hs(3) }]
+    renderSearch(rooms)
+    await screen.findByText('Phòng Hai')
+    const names = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
+    expect(names()).toEqual(['Phòng Hoài Giang', 'Phòng Ba', 'Phòng Hai'])
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Sắp xếp' }), 'Giá thấp trước')
+    await waitFor(() => expect(names()).toEqual(['Phòng Hoài Giang', 'Phòng Hai', 'Phòng Ba']))
+  })
+
+  it('picking a check-in searches one night at once; half a stay waits with a hint and is never sent', async () => {
+    const { searches } = renderSearch()
+    await screen.findByText('Phòng Hoài Giang')
+    const set = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
+    set('Nhận phòng', '2099-03-10')
+    expect(screen.getByTestId('loc')).toHaveTextContent('checkIn=2099-03-10&checkOut=2099-03-11')
+    set('Trả phòng', '')
+    expect(screen.getByRole('alert')).toHaveTextContent('Chọn cả ngày nhận và ngày trả phòng.')
+    // Other filters still work and the half-typed dates stay in the form.
+    await userEvent.click(screen.getByRole('button', { name: 'Hồ bơi' }))
+    expect(screen.getByTestId('loc')).toHaveTextContent('checkOut=2099-03-11&amenities=pool')
+    expect(screen.getByLabelText('Trả phòng')).toHaveValue('')
+    expect(searches().every((u) => u.includes('checkIn') === u.includes('checkOut'))).toBe(true)
+  })
+
+  it('counts every quick tap, even before the URL has caught up', async () => {
+    renderSearch()
+    await screen.findByText('Phòng Hoài Giang')
+    act(() => {
+      screen.getByRole('button', { name: 'Hồ bơi' }).click()
+      screen.getByRole('button', { name: 'Ăn sáng' }).click()
+    })
+    expect(screen.getByTestId('loc')).toHaveTextContent('amenities=pool%2Cbreakfast')
+    const more = screen.getByRole('button', { name: 'Thêm khách' })
+    await userEvent.dblClick(more)
+    expect(screen.getByTestId('loc')).toHaveTextContent('guests=3')
+  })
+
+  it('removes one filter at a time and carries dates and guests to the room', async () => {
+    renderSearch([room], '/tim-phong?province=H%E1%BB%99i+An&checkIn=2099-03-10&checkOut=2099-03-12&guests=2')
+    const link = (await screen.findByText('Phòng Hoài Giang')).closest('a')
+    expect(link).toHaveAttribute('href', '/homestays/2?checkIn=2099-03-10&checkOut=2099-03-12&guests=2#room-5')
+    await userEvent.click(screen.getByRole('button', { name: 'Bỏ lọc 10/03 – 12/03' }))
+    expect(screen.getByTestId('loc')).toHaveTextContent('/tim-phong?province=H%E1%BB%99i+An&guests=2')
+    expect(screen.getByLabelText('Nhận phòng')).toHaveValue('')
+  })
+
+  it('an old link with past dates or bad values still shows rooms, and says why', async () => {
+    const { searches } = renderSearch([room], '/tim-phong?checkIn=2020-01-01&checkOut=2020-01-03&guests=99&minPrice=abc&sort=x&amenities=pool,nope')
+    expect(await screen.findByText('Phòng Hoài Giang')).toBeInTheDocument()
+    expect(screen.getByText(/Ngày nhận phòng đã qua/)).toBeInTheDocument()
+    expect(searches()).toEqual([expect.stringMatching(/search\?amenities=pool&page=1&limit=30$/)])
   })
 
   it('sorts by price and keeps the filters', async () => {

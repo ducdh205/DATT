@@ -15,7 +15,7 @@ const SPAN: Record<string, string> = {
 /** The 8 provinces as a photo mosaic; each opens the search page filtered to that province. */
 export default function Destinations() {
   return (
-    <section className="mx-auto max-w-6xl px-4 py-20 sm:py-24">
+    <section className="mx-auto max-w-6xl px-4 py-14 sm:py-24">
       <Reveal className="text-center">
         <Eyebrow>Điểm đến</Eyebrow>
         <h2 className="mt-3.5 font-display text-3xl text-navy-900 sm:text-[42px]">Bạn muốn đi đâu?</h2>
@@ -24,7 +24,7 @@ export default function Destinations() {
       <div
         role="group"
         aria-label="Điểm đến"
-        className="mt-11 grid grid-flow-dense auto-rows-[180px] grid-cols-2 gap-3 sm:auto-rows-[220px] sm:grid-cols-4 sm:gap-3.5"
+        className="mt-8 grid grid-flow-dense auto-rows-[136px] grid-cols-2 gap-3 sm:auto-rows-[220px] sm:mt-11 sm:grid-cols-4 sm:gap-3.5"
       >
         {DESTINATIONS.map((d, i) => {
           const big = d.province === 'Đà Lạt'
@@ -39,7 +39,7 @@ export default function Destinations() {
                 <span className="absolute inset-0 bg-gradient-to-t from-navy-900/85 via-navy-900/10 to-transparent" />
                 <span className="absolute inset-x-5 bottom-4 z-10 text-white">
                   <span className={cx('block font-bold', big ? 'text-3xl' : 'text-xl')}>{d.province}</span>
-                  <span className="block truncate text-xs text-mist-100/85">{d.tagline}</span>
+                  <span className="line-clamp-2 text-xs text-mist-100/85">{d.tagline}</span>
                 </span>
               </Link>
             </Reveal>

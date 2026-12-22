@@ -25,8 +25,8 @@ describe('KnowledgeDocsPage', () => {
       },
     })
     renderWithProviders(<KnowledgeDocsPage />)
-    expect(await screen.findByText('Chính sách hủy Hủy miễn phí trước 5 ngày')).toBeInTheDocument()
-    expect(screen.getByText('45 kết quả')).toBeInTheDocument()
+    expect(await screen.findByText('Hủy miễn phí trước 5 ngày')).toBeInTheDocument()
+    expect(screen.getByText('45').parentElement).toHaveTextContent('45 tài liệu')
     expect(paths[0]).toContain('limit=20')
 
     await userEvent.click(screen.getByRole('button', { name: 'Sau ›' }))

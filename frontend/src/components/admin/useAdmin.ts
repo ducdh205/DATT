@@ -1,44 +1,73 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { apiFetch, errorMessage } from '../../lib/api'
 
 const ADMIN_PAGE_SIZE = 20
 
 /**
- * One paginated admin list: the current page and the query for `/admin/<resource>?page&limit&<filters>`
- * (empty filters are left out). The previous page stays on screen while the next one loads.
- * `filter(setX)` wraps a filter's setter so changing it goes back to page 1.
+ * One paginated admin list. The page and the filters live in the URL, so reload, Back and shared links keep them.
+ * `filterKeys` are the query params `path` accepts. The previous page stays on screen while the next one loads.
  */
-export function useAdminList<T>(resource: string, filters: Record<string, string>) {
-  const [page, setPage] = useState(1)
-  const params = new URLSearchParams({ page: String(page), limit: String(ADMIN_PAGE_SIZE) })
-  for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value)
-  const list = useQuery({
-    queryKey: ['admin', resource, params.toString()],
-    queryFn: () => apiFetch<T[]>(`/admin/${resource}?${params}`),
+export function useAdminList<T>(path: string, filterKeys: string[]) {
+  const [params, setParams] = useSearchParams()
+  const page = Math.max(1, Math.floor(Number(params.get('page'))) || 1)
+  const filters: Record<string, string> = Object.fromEntries(filterKeys.map((k) => [k, params.get(k) ?? '']))
+
+  const request = new URLSearchParams({ page: String(page), limit: String(ADMIN_PAGE_SIZE) })
+  for (const [key, value] of Object.entries(filters)) if (value) request.set(key, value)
+  const query = useQuery({
+    queryKey: ['admin', path, request.toString()],
+    queryFn: () => apiFetch<T[]>(`${path}?${request}`),
     placeholderData: keepPreviousData,
   })
-  const filter =
-    <V,>(set: (v: V) => void) =>
-    (v: V) => {
-      set(v)
-      setPage(1)
+
+  /** Changes some filters ('' removes one) and goes back to page 1. */
+  const setFilters = (changes: Record<string, string>) => {
+    const next = new URLSearchParams(params)
+    next.delete('page')
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value)
+      else next.delete(key)
     }
-  return { list, page, setPage, filter }
+    setParams(next, { replace: true })
+  }
+  const setPage = (p: number) => {
+    const next = new URLSearchParams(params)
+    next.set('page', String(p))
+    setParams(next)
+    document.documentElement.scrollTop = 0
+  }
+  const clear = () => setFilters(Object.fromEntries(filterKeys.map((k) => [k, ''])))
+  const filtered = Object.values(filters).some(Boolean)
+
+  return { query, page, setPage, filters, setFilters, clear, filtered }
 }
+
+export type AdminList<T> = ReturnType<typeof useAdminList<T>>
+
+export type Notice = { tone: 'success' | 'error'; text: string }
 
 /**
  * POST an admin action (lock, hide, cancel…) and refresh every admin query (lists and the stats badge).
- * `error` holds the backend message of the last failed action, for a PageAlert.
+ * `notice` is what to show in a Toast: `done` when it worked, the backend's message when it did not.
  */
 export function useAdminAction() {
   const qc = useQueryClient()
-  const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<Notice | null>(null)
   const m = useMutation({
-    mutationFn: ({ path, body }: { path: string; body?: unknown }) => apiFetch(path, { method: 'POST', json: body ?? {} }),
-    onMutate: () => setError(null),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
-    onError: (e) => setError(errorMessage(e)),
+    mutationFn: ({ path, body }: { path: string; done: string; body?: unknown }) => apiFetch(path, { method: 'POST', json: body ?? {} }),
+    onMutate: () => setNotice(null),
+    onSuccess: (_, { done }) => {
+      setNotice({ tone: 'success', text: done })
+      qc.invalidateQueries({ queryKey: ['admin'] })
+    },
+    onError: (e) => setNotice({ tone: 'error', text: errorMessage(e) }),
   })
-  return { run: (path: string, body?: unknown) => m.mutate({ path, body }), pending: m.isPending, error }
+  return {
+    run: (path: string, done: string, body?: unknown) => m.mutate({ path, done, body }),
+    pending: m.isPending,
+    notice,
+    dismiss: () => setNotice(null),
+  }
 }

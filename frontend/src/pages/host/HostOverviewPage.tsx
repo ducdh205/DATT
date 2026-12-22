@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { BedDouble, ClipboardCheck, DoorOpen, LogIn, LogOut, Phone } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import RoomCalendar from '../../components/host/RoomCalendar'
-import StayActions from '../../components/host/StayActions'
+import { BedDouble, ChevronRight, ClipboardCheck, DoorOpen, LogIn, LogOut, Phone, type LucideIcon } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import RoomCalendar, { occupancy } from '../../components/host/RoomCalendar'
+import StayActions, { type ActionResult } from '../../components/host/StayActions'
 import StayFlags from '../../components/host/StayFlags'
 import { Button, Card, PageAlert, PageTitle, QueryStatus, Select } from '../../components/ui'
 import { apiFetch } from '../../lib/api'
@@ -13,18 +13,12 @@ import type { Booking, Homestay, HostCalendar, HostOverview } from '../../lib/ty
 
 const WINDOW = 14
 
-/** One big number on the overview; `to` makes the whole tile a link, `alert` paints it amber. */
-function Stat({ icon, label, value, to, alert, className }: { icon: ReactNode; label: string; value: string | number; to?: string; alert?: boolean; className?: string }) {
-  const body = (
-    <div
-      className={cx(
-        'flex h-full items-center gap-2.5 rounded-2xl border p-3 sm:gap-3 sm:p-4',
-        alert ? 'border-amber-300 bg-amber-50' : 'border-line bg-white',
-        to && 'transition-colors hover:border-navy-700',
-      )}
-    >
-      <span className={cx('flex size-8 shrink-0 items-center justify-center rounded-xl sm:size-10', alert ? 'bg-amber-100 text-amber-800' : 'bg-mist-100 text-navy-900')}>
-        {icon}
+/** Icon, big number and label: the head of every card on this page. */
+function Count({ icon: Icon, value, label, alert }: { icon: LucideIcon; value: string | number; label: string; alert?: boolean }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className={cx('flex size-9 shrink-0 items-center justify-center rounded-xl sm:size-10', alert ? 'bg-amber-100 text-amber-800' : 'bg-mist-100 text-navy-900')}>
+        <Icon aria-hidden className="size-5" />
       </span>
       <div className="min-w-0">
         <p className="font-display text-2xl font-bold leading-tight text-navy-900">{value}</p>
@@ -32,25 +26,21 @@ function Stat({ icon, label, value, to, alert, className }: { icon: ReactNode; l
       </div>
     </div>
   )
-  return to ? (
-    <Link to={to} aria-label={`${value} ${label}`} className={className}>
-      {body}
-    </Link>
-  ) : (
-    <div className={className}>{body}</div>
-  )
 }
 
-function StayRow({ b, today, onError }: { b: Booking; today: string; onError: (m: string) => void }) {
+function StayRow({ b, today, onResult }: { b: Booking; today: string; onResult: (r: ActionResult) => void }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-      <div className="min-w-0 space-y-0.5">
+    <li className="space-y-2.5 py-3 text-sm last:pb-0">
+      <div className="space-y-0.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold text-navy-900">{b.guest?.name}</span>
+          <Link to={`/host/bookings?code=${b.code}`} className="font-semibold text-navy-900 hover:underline">
+            {b.guest?.name}
+          </Link>
           <StayFlags flags={b.flags} />
         </div>
+        <p className="text-ink">{b.room?.name}</p>
         <p className="text-muted">
-          {b.room?.name} · {formatDayMonth(b.checkIn)}–{formatDayMonth(b.checkOut)} · {b.numGuests} khách
+          {formatDayMonth(b.checkIn)}–{formatDayMonth(b.checkOut)} · {b.numGuests} khách
         </p>
         {b.guest?.phone && (
           <a href={`tel:${b.guest.phone}`} className="inline-flex items-center gap-1 font-medium text-ocean-500">
@@ -59,24 +49,25 @@ function StayRow({ b, today, onError }: { b: Booking; today: string; onError: (m
           </a>
         )}
       </div>
-      <StayActions booking={b} today={today} onError={onError} />
+      <StayActions booking={b} today={today} onResult={onResult} />
     </li>
   )
 }
 
-/** A list of today's stays; hidden when empty (the stat tile already says 0). */
-function Section({ title, items, today, onError }: { title: string; items: Booking[]; today: string; onError: (m: string) => void }) {
-  if (items.length === 0) return null
+/** One column of today's board: how many, then who. */
+function Board({ icon, label, items, today, onResult }: { icon: LucideIcon; label: string; items: Booking[]; today: string; onResult: (r: ActionResult) => void }) {
   return (
-    <Card>
-      <h2 className="font-semibold text-navy-900">
-        {title} <span className="text-muted">({items.length})</span>
-      </h2>
-      <ul className="divide-y divide-mist-100">
-        {items.map((b) => (
-          <StayRow key={b.id} b={b} today={today} onError={onError} />
-        ))}
-      </ul>
+    <Card className={cx('flex flex-col', items.length > 0 && 'col-span-2 lg:col-span-1')}>
+      <Count icon={icon} value={items.length} label={label} />
+      {items.length === 0 ? (
+        <p className="hidden flex-1 items-center justify-center text-sm text-faint lg:flex">Không có khách</p>
+      ) : (
+        <ul className="mt-3 divide-y divide-mist-100 border-t border-mist-100 lg:max-h-96 lg:overflow-y-auto">
+          {items.map((b) => (
+            <StayRow key={b.id} b={b} today={today} onResult={onResult} />
+          ))}
+        </ul>
+      )}
     </Card>
   )
 }
@@ -84,10 +75,20 @@ function Section({ title, items, today, onError }: { title: string; items: Booki
 /** Host landing page: who arrives, who is in, who leaves today, and a 14-day room calendar. */
 export default function HostOverviewPage() {
   const today = todayVn()
-  const [homestayId, setHomestayId] = useState('')
-  const [from, setFrom] = useState(today)
-  const [error, setError] = useState<string | null>(null)
+  // homestay and calendar start live in the URL, so Back from a booking returns to the same view
+  const [params, setParams] = useSearchParams()
+  const homestayId = params.get('homestayId') ?? ''
+  const from = params.get('from') ?? today
+  const [result, setResult] = useState<ActionResult>({})
   const hs = homestayId ? `homestayId=${homestayId}` : ''
+
+  function setParam(key: string, value: string) {
+    const next = new URLSearchParams(params)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    setParams(next, { replace: true })
+  }
+  const showFrom = (day: string) => setParam('from', day === today ? '' : day)
 
   const homestays = useQuery({ queryKey: ['host', 'homestays'], queryFn: () => apiFetch<Homestay[]>('/host/homestays') })
   const overview = useQuery({
@@ -97,15 +98,15 @@ export default function HostOverviewPage() {
   const calendar = useQuery({
     queryKey: ['host', 'calendar', from, homestayId],
     queryFn: () => apiFetch<HostCalendar>(`/host/calendar?from=${from}&days=${WINDOW}${hs ? `&${hs}` : ''}`),
+    placeholderData: (previous) => previous, // keep the grid on screen while the next 14 days load
   })
   const o = overview.data?.data
-  const quietDay = o && o.arrivals.length + o.inHouse.length + o.departures.length === 0
 
   return (
     <div>
       <PageTitle
         actions={
-          <Select aria-label="Homestay" value={homestayId} onChange={(e) => setHomestayId(e.target.value)} className="sm:w-64">
+          <Select aria-label="Homestay" value={homestayId} onChange={(e) => setParam('homestayId', e.target.value)} className="sm:w-64">
             <option value="">Tất cả homestay</option>
             {homestays.data?.data.map((h) => (
               <option key={h.id} value={h.id}>
@@ -117,7 +118,8 @@ export default function HostOverviewPage() {
       >
         Hôm nay{o ? `, ${formatDayMonth(o.date)}` : ''}
       </PageTitle>
-      {error && <PageAlert>{error}</PageAlert>}
+      {result.done && <PageAlert tone="success">{result.done}</PageAlert>}
+      {result.error && <PageAlert>{result.error}</PageAlert>}
       <QueryStatus query={overview} />
       {o && (
         <>
@@ -129,45 +131,60 @@ export default function HostOverviewPage() {
               </Link>
             </PageAlert>
           )}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-            <Stat
-              icon={<ClipboardCheck aria-hidden className="size-5" />}
-              label="đơn chờ duyệt"
-              value={o.pendingCount}
-              to="/host/bookings?status=pending"
-              alert={o.pendingCount > 0}
-              className="col-span-2 lg:col-span-1"
-            />
-            <Stat icon={<LogIn aria-hidden className="size-5" />} label="khách sắp đến" value={o.arrivals.length} />
-            <Stat icon={<BedDouble aria-hidden className="size-5" />} label="khách đang ở" value={o.inHouse.length} />
-            <Stat icon={<LogOut aria-hidden className="size-5" />} label="khách trả phòng" value={o.departures.length} />
-            <Stat icon={<DoorOpen aria-hidden className="size-5" />} label="phòng trống tối nay" value={`${o.freeTonight}/${o.totalActiveRooms}`} />
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+            <div className="col-span-2 grid grid-cols-2 gap-3 lg:col-span-1 lg:grid-cols-1 lg:content-start lg:gap-4">
+              <Link
+                to="/host/bookings?status=pending"
+                aria-label={`${o.pendingCount} đơn chờ xác nhận`}
+                className={cx(
+                  'group flex items-center justify-between rounded-2xl border p-3 transition-colors hover:border-navy-700 sm:p-4',
+                  o.pendingCount > 0 ? 'border-amber-300 bg-amber-50' : 'border-line bg-white',
+                )}
+              >
+                <Count icon={ClipboardCheck} value={o.pendingCount} label="đơn chờ xác nhận" alert={o.pendingCount > 0} />
+                <ChevronRight aria-hidden className="hidden size-5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 sm:block" />
+              </Link>
+              <div className="flex items-center rounded-2xl border border-line bg-white p-3 sm:p-4">
+                <Count icon={DoorOpen} value={`${o.freeTonight}/${o.totalActiveRooms}`} label="phòng trống tối nay" />
+              </div>
+            </div>
+            <Board icon={LogIn} label="khách đến" items={o.arrivals} today={today} onResult={setResult} />
+            <Board icon={BedDouble} label="khách đang ở" items={o.inHouse} today={today} onResult={setResult} />
+            <Board icon={LogOut} label="khách trả phòng" items={o.departures} today={today} onResult={setResult} />
           </div>
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            <Section title="Sắp đến" items={o.arrivals} today={today} onError={setError} />
-            <Section title="Đang ở" items={o.inHouse} today={today} onError={setError} />
-            <Section title="Trả phòng hôm nay" items={o.departures} today={today} onError={setError} />
-          </div>
-          {quietDay && <p className="mt-4 text-sm text-muted">Hôm nay không có khách đến hay đi.</p>}
         </>
       )}
 
-      <div className="mb-3 mt-10 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-2xl font-bold text-navy-900">Lịch phòng 14 ngày</h2>
+      <div className="mb-3 mt-8 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <h2 className="font-display text-2xl font-bold text-navy-900">Lịch phòng</h2>
+          <p className="text-sm text-muted">
+            {formatDayMonth(from)}–{formatDayMonth(addDays(from, WINDOW - 1))}
+            {calendar.data && !calendar.isPlaceholderData && (
+              <>
+                {' · '}lấp đầy <b className="text-navy-900">{occupancy(calendar.data.data)}%</b>
+              </>
+            )}
+          </p>
+        </div>
         <div className="flex gap-2">
-          <Button variant="secondary" aria-label="14 ngày trước" onClick={() => setFrom(addDays(from, -WINDOW))}>
+          <Button variant="secondary" aria-label="14 ngày trước" onClick={() => showFrom(addDays(from, -WINDOW))}>
             ‹
           </Button>
-          <Button variant="secondary" disabled={from === today} onClick={() => setFrom(today)}>
+          <Button variant="secondary" disabled={from === today} onClick={() => showFrom(today)}>
             Hôm nay
           </Button>
-          <Button variant="secondary" aria-label="14 ngày sau" onClick={() => setFrom(addDays(from, WINDOW))}>
+          <Button variant="secondary" aria-label="14 ngày sau" onClick={() => showFrom(addDays(from, WINDOW))}>
             ›
           </Button>
         </div>
       </div>
       <QueryStatus query={calendar} />
-      {calendar.data && <RoomCalendar data={calendar.data.data} />}
+      {calendar.data && (
+        <div className={cx('transition-opacity', calendar.isPlaceholderData && 'pointer-events-none opacity-50')}>
+          <RoomCalendar data={calendar.data.data} />
+        </div>
+      )}
     </div>
   )
 }

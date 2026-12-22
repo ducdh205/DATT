@@ -1,8 +1,9 @@
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { renderWithProviders } from '../../test/render'
 import type { HostCalendar } from '../../lib/types'
-import RoomCalendar from './RoomCalendar'
+import RoomCalendar, { occupancy } from './RoomCalendar'
 
 const days = Array.from({ length: 14 }, (_, i) => `2026-12-${String(5 + i).padStart(2, '0')}`)
 
@@ -44,5 +45,21 @@ describe('RoomCalendar', () => {
     expect(screen.getAllByText('T7')).toHaveLength(2) // 05/12 and 12/12 are Saturdays
     expect(screen.getAllByText('CN')).toHaveLength(2)
     expect(screen.getByText('Tạm ngưng')).toBeInTheDocument()
+  })
+
+  it('folds homestays without guests and opens them on click', async () => {
+    const quiet = { id: 9, name: 'Phòng Vắng', status: 'active' as const, homestay: { id: 4, name: 'Nhà Vắng' }, bookings: [] }
+    renderWithProviders(<RoomCalendar data={{ days, rooms: [...data.rooms, quiet] }} />)
+    expect(screen.getByText('Phòng Đôi Lao Chải')).toBeInTheDocument()
+    expect(screen.queryByText('Phòng Vắng')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Nhà Vắng' }))
+    expect(screen.getByText('Phòng Vắng')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Thu gọn' }))
+    expect(screen.queryByText('Phòng Đôi Lao Chải')).not.toBeInTheDocument()
+  })
+
+  it('occupancy counts taken nights of open rooms only', () => {
+    // 05/12 plus 17 and 18/12 are taken: 3 of 14 nights; the paused room is left out
+    expect(occupancy(data)).toBe(21)
   })
 })

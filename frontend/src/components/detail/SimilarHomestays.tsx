@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Star } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { apiFetch } from '../../lib/api'
 import { formatRating, formatVnd, reviewedRating } from '../../lib/format'
 import type { SimilarHomestay } from '../../lib/types'
@@ -8,8 +8,9 @@ import SafeImage from '../SafeImage'
 
 function Card({ h }: { h: SimilarHomestay }) {
   const rating = reviewedRating(h)
+  const { search } = useLocation() // the chosen dates and guests come along
   return (
-    <Link to={`/homestays/${h.id}`} className="group block w-64 shrink-0 snap-start lg:w-auto">
+    <Link to={`/homestays/${h.id}${search}`} className="group block w-64 shrink-0 snap-start lg:w-auto">
       <SafeImage
         src={h.coverImage}
         alt={h.name}

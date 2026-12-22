@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { useLocation } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { AppRoutes } from '../App'
-import { mockApi, renderWithProviders } from '../test/render'
+import { json, mockApi, renderWithProviders } from '../test/render'
 
 function LocationProbe() {
   const loc = useLocation()
@@ -23,7 +23,7 @@ const room = (id: number, hs: number, rating: number) => ({
   reviewCount: 3,
 })
 
-function renderHome(rooms: unknown[] = [room(1, 2, 4.6)]) {
+function renderHome(rooms: unknown = [room(1, 2, 4.6)]) {
   mockApi({ 'GET /api/rooms/search': rooms, 'POST /ai/chat': () => new Promise<Response>(() => {}) })
   renderWithProviders(
     <>
@@ -35,7 +35,7 @@ function renderHome(rooms: unknown[] = [room(1, 2, 4.6)]) {
 }
 
 describe('HomePage (landing)', () => {
-  it('leads with the search bar, then destinations, Đức, steps, featured, CTA', async () => {
+  it('leads with the search bar, then destinations, featured, Đức, steps, CTA', async () => {
     renderHome()
     expect(screen.getByRole('form', { name: 'Tìm homestay' })).toBeInTheDocument()
     for (const h of ['Bạn muốn đi đâu?', 'Gặp Đức, hướng dẫn viên AI', 'Đặt phòng trong 3 bước', 'Hành trình tiếp theo của bạn'])
@@ -69,8 +69,13 @@ describe('HomePage (landing)', () => {
     expect(within(drawer).getByText('Hội An 2 đêm, có bữa sáng')).toBeInTheDocument()
   })
 
-  it('featured shows one room per homestay', async () => {
-    renderHome([room(1, 2, 4.2), room(2, 2, 4.9), room(3, 3, 4.5)])
+  it('featured shows the best room of each province', async () => {
+    renderHome((path: string) => {
+      const province = new URLSearchParams(path.split('?')[1]).get('province')
+      if (province === 'Hội An') return json(200, { data: [room(1, 2, 4.2), room(2, 2, 4.9)] })
+      if (province === 'Sa Pa') return json(200, { data: [room(3, 3, 4.5)] })
+      return json(200, { data: [] })
+    })
     expect(await screen.findByText('Phòng 2')).toBeInTheDocument()
     expect(screen.getByText('Phòng 3')).toBeInTheDocument()
     expect(screen.queryByText('Phòng 1')).toBeNull()

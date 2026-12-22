@@ -54,12 +54,12 @@ export default function HostRoomEditPage() {
 
   const r = room.data?.data
   return (
-    <div className="max-w-4xl">
+    <div className={roomId ? undefined : 'max-w-4xl'}>
       <Link to="/host/rooms" className="mb-3 inline-block text-sm text-muted hover:text-navy-900">
         ← Danh sách phòng
       </Link>
       <PageTitle>{roomId ? (r?.name ?? 'Sửa phòng') : 'Thêm phòng'}</PageTitle>
-      {location.state === CREATED && <PageAlert tone="success">Đã tạo phòng — giờ bạn có thể thêm ảnh.</PageAlert>}
+      {location.state === CREATED && !saved && !error && <PageAlert tone="success">Đã tạo phòng — giờ bạn có thể thêm ảnh.</PageAlert>}
       {saved && !error && <PageAlert tone="success">Đã lưu thay đổi.</PageAlert>}
       {error && <PageAlert>{error}</PageAlert>}
 
@@ -87,7 +87,7 @@ export default function HostRoomEditPage() {
         <>
           <QueryStatus query={room} />
           {r && (
-            <div className="space-y-6">
+            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
               <Card>
                 <RoomForm key={r.id} room={r} busy={save.isPending} onCancel={() => navigate('/host/rooms')} onSubmit={(input) => save.mutate(input)} />
               </Card>

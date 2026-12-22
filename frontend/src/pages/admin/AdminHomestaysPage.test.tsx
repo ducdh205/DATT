@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { json, mockApi, renderWithProviders } from '../../test/render'
 import AdminHomestaysPage from './AdminHomestaysPage'
 
@@ -32,7 +32,6 @@ beforeEach(() => {
     },
   })
 })
-afterEach(() => vi.restoreAllMocks())
 
 const row = (name: string) => screen.getByRole('link', { name }).closest('tr')!
 
@@ -52,10 +51,11 @@ describe('AdminHomestaysPage', () => {
   it('hides with a reason and unhides; filters go into the request', async () => {
     renderWithProviders(<AdminHomestaysPage />)
     await screen.findByRole('link', { name: 'Mây' })
-    vi.spyOn(window, 'prompt').mockReturnValue('Ảnh sai')
     await userEvent.click(within(row('Mây')).getByRole('button', { name: 'Ẩn' }))
-    await waitFor(() => expect(posts[0]).toEqual({ path: '/api/admin/homestays/1/hide', body: { reason: 'Ảnh sai' } }))
-    await userEvent.click(within(row('Sương')).getByRole('button', { name: 'Bỏ ẩn' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Ảnh sai sự thật' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Ẩn homestay' }))
+    await waitFor(() => expect(posts[0]).toEqual({ path: '/api/admin/homestays/1/hide', body: { reason: 'Ảnh sai sự thật' } }))
+    await userEvent.click(within(row('Sương')).getByRole('button', { name: 'Hiện lại' }))
     await waitFor(() => expect(posts[1].path).toBe('/api/admin/homestays/3/unhide'))
     await userEvent.selectOptions(screen.getByLabelText('Trạng thái'), 'admin_hidden')
     await userEvent.selectOptions(screen.getByLabelText('Tỉnh'), 'Sa Pa')

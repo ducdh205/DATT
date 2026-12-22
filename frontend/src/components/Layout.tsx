@@ -1,11 +1,13 @@
+import { useQuery } from '@tanstack/react-query'
 import { CalendarCheck, ClipboardCheck, Compass, Inbox, LayoutDashboard, BedDouble, LogOut, ShieldCheck, type LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { startTransition, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { apiFetch } from '../lib/api'
 import { cx } from '../lib/cx'
 import { DESTINATIONS } from '../lib/destinations'
 import { searchHref } from '../lib/filters'
-import { SEARCH_PATH } from '../lib/routes'
+import { SEARCH_PATH, isWorkArea } from '../lib/routes'
 import type { Role } from '../lib/types'
 import { useScrolledPast } from '../lib/useScrolledPast'
 import { Button } from './ui'
@@ -34,13 +36,20 @@ function Logo({ light = false }: { light?: boolean }) {
 /** Over the landing hero: white outline / text buttons instead of the solid ones. */
 const overlayBtn = 'inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold text-white transition-colors'
 
-function Header({ overlay, landing }: { overlay: boolean; landing: boolean }) {
+function Header({ overlay, landing, wide }: { overlay: boolean; landing: boolean; wide: boolean }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const who = user?.role ?? 'anon'
+  // Requests waiting for the host's answer, shown on the menu so they are not missed.
+  const waiting = useQuery({
+    queryKey: ['approvals', 'waiting'],
+    queryFn: () => apiFetch<unknown[]>('/approvals?status=pending&limit=1'),
+    enabled: who === 'host',
+  }).data?.meta?.total
   const signOut = () => {
-    logout()
     navigate('/')
+    // Same render as the navigation: otherwise a login-only page sees "no user" first and redirects to /login.
+    startTransition(logout)
   }
 
   return (
@@ -52,7 +61,7 @@ function Header({ overlay, landing }: { overlay: boolean; landing: boolean }) {
         overlay ? 'border-white/20 bg-transparent' : 'border-line bg-white/90 backdrop-blur',
       )}
     >
-      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 md:gap-4">
+      <div className={cx('mx-auto flex items-center gap-2 px-4 py-3 md:gap-4', wide ? 'max-w-7xl' : 'max-w-6xl')}>
         <NavLink to="/" aria-label="Trang chủ HST">
           <Logo light={overlay} />
         </NavLink>
@@ -76,6 +85,9 @@ function Header({ overlay, landing }: { overlay: boolean; landing: boolean }) {
             >
               <n.icon aria-hidden className="size-4" strokeWidth={1.8} />
               <span className="hidden md:inline">{n.label}</span>
+              {n.to === '/host/approvals' && !!waiting && (
+                <span className="rounded-full bg-rose-600 px-1.5 text-xs font-semibold text-white">{waiting}</span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -177,20 +189,27 @@ function Footer({ gap }: { gap: boolean }) {
   )
 }
 
+/** One line under the host and admin pages, where the marketing footer only gets in the way. */
+function SlimFooter() {
+  return <footer className="mt-8 border-t border-line py-4 text-center text-xs text-muted">© {YEAR} HST</footer>
+}
+
 /** Shell for every route; `chat` is the assistant (Đức), shown on all pages. */
 export default function Layout({ chat }: { chat?: ReactNode }) {
   // The landing page is full-bleed, handles its own containers, and has the header over its hero.
-  const landing = useLocation().pathname === '/'
+  const { pathname } = useLocation()
+  const landing = pathname === '/'
+  const work = isWorkArea(pathname)
   const solid = useScrolledPast(typeof window === 'undefined' ? 0 : window.innerHeight * 0.6, landing)
 
   return (
     <DucProvider>
       <div className="flex min-h-screen flex-col bg-canvas text-ink">
-        <Header overlay={!solid} landing={landing} />
-        <main className={landing ? 'flex-1' : 'mx-auto w-full max-w-6xl flex-1 px-4 py-6'}>
+        <Header overlay={!solid} landing={landing} wide={work} />
+        <main className={landing ? 'flex-1' : cx('mx-auto w-full flex-1 px-4 py-6', work ? 'max-w-7xl' : 'max-w-6xl')}>
           <Outlet />
         </main>
-        <Footer gap={!landing} />
+        {work ? <SlimFooter /> : <Footer gap={!landing} />}
         {chat}
       </div>
     </DucProvider>

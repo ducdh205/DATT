@@ -1,12 +1,14 @@
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type TouchEvent } from 'react'
 import { cx } from '../lib/cx'
 
 const ARROW = 'absolute top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy-900 shadow hover:bg-white'
+/** A finger must travel this many pixels sideways to change the photo. */
+const SWIPE = 40
 
 /**
  * Photos in a modal <dialog>: the big photo with ‹ ›, a thumbnail strip below, "2 / 23" counter.
- * Open while `index` is a number (the photo to start at). ← → move (wrapping), Esc / ✕ / backdrop close.
+ * Open while `index` is a number (the photo to start at). ← → or a swipe move (wrapping), Esc / ✕ / backdrop close.
  */
 export default function Lightbox({
   images,
@@ -49,6 +51,17 @@ export default function Lightbox({
     if (e.key === 'ArrowRight') go(1)
     else if (e.key === 'ArrowLeft') go(-1)
   }
+  const touchX = useRef<number | null>(null)
+  // Two fingers are a pinch-zoom, not a swipe.
+  const onTouchStart = (e: TouchEvent) => {
+    touchX.current = e.touches.length === 1 ? e.touches[0].clientX : null
+  }
+  const onTouchEnd = (e: TouchEvent) => {
+    if (touchX.current === null || total < 2) return
+    const moved = e.changedTouches[0].clientX - touchX.current
+    touchX.current = null
+    if (Math.abs(moved) > SWIPE) go(moved < 0 ? 1 : -1)
+  }
   // A click on the dialog element itself (not its content) is a click on the backdrop.
   const onBackdrop = (e: MouseEvent) => {
     if (e.target === e.currentTarget) onClose()
@@ -69,11 +82,11 @@ export default function Lightbox({
       {/* The white frame is its own element, so only the real backdrop (the dialog itself) closes on click. */}
       {open && total > 0 && (
         <div data-testid="lightbox-frame" className="space-y-4 rounded-3xl bg-white p-4 shadow-2xl sm:p-6">
-          <div className="relative">
+          <div className="relative" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
             <img
               src={images[current]}
               alt={`${name}, ảnh ${current + 1} / ${total}`}
-              className="h-[min(60vh,34rem)] w-full rounded-2xl bg-mist-100 object-contain"
+              className="aspect-[4/3] w-full sm:aspect-auto sm:h-[min(60vh,34rem)] rounded-2xl bg-mist-100 object-contain"
             />
             <button type="button" aria-label="Đóng" onClick={onClose} className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-white/90 text-navy-900 shadow hover:bg-white">
               <X aria-hidden className="size-5" strokeWidth={1.8} />

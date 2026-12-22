@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ImageOff } from 'lucide-react'
+import { ImageOff, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import FilterTabs from '../../components/host/FilterTabs'
 import HomestayTimes from '../../components/host/HomestayTimes'
 import { Badge, Button, Card, Input, PageAlert, PageTitle, QueryStatus, Select } from '../../components/ui'
 import { apiFetch, errorMessage } from '../../lib/api'
+import { cx } from '../../lib/cx'
 import { ROOM_TYPE_LABELS, formatVnd, roomTypeLabel } from '../../lib/format'
 import type { Homestay, HostRoom, RoomSummary } from '../../lib/types'
 
@@ -22,22 +24,89 @@ const SORTS = [
   { value: 'createdAt-desc', label: 'Mới thêm' },
 ]
 
-function Tile({ label, value }: { label: string; value?: number }) {
-  return (
-    <Card className="flex-1">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="font-display text-3xl font-bold text-navy-900">{value ?? '–'}</p>
-    </Card>
+function Cover({ room }: { room: HostRoom }) {
+  return room.coverImage ? (
+    <img src={room.coverImage} alt={room.name} loading="lazy" className="size-14 shrink-0 rounded-lg object-cover" />
+  ) : (
+    <span className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-mist-100 text-muted" title="Chưa có ảnh">
+      <ImageOff aria-hidden className="size-5" />
+    </span>
   )
 }
 
-function Cover({ room }: { room: HostRoom }) {
-  return room.coverImage ? (
-    <img src={room.coverImage} alt={room.name} className="size-12 rounded-lg object-cover" />
-  ) : (
-    <span className="flex size-12 items-center justify-center rounded-lg bg-mist-100 text-muted" title="Chưa có ảnh">
-      <ImageOff aria-hidden className="size-5" />
-    </span>
+/** On/off switch: open for guests, or paused. Reversible, so it acts at once. */
+function OpenSwitch({ room, busy, onToggle }: { room: HostRoom; busy: boolean; onToggle: () => void }) {
+  const on = room.status === 'active'
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={`Nhận khách: ${room.name}`}
+      disabled={busy}
+      onClick={onToggle}
+      className="inline-flex items-center gap-2 text-sm disabled:opacity-50 md:w-32"
+    >
+      <span className={cx('flex h-5 w-9 items-center rounded-full p-0.5 transition-colors', on ? 'bg-emerald-600' : 'bg-silver-200')}>
+        <span className={cx('size-4 rounded-full bg-white shadow-sm transition-transform', on && 'translate-x-4')} />
+      </span>
+      <span className={on ? 'text-ink' : 'text-muted'}>{on ? 'Đang mở' : 'Tạm ngưng'}</span>
+    </button>
+  )
+}
+
+/** One room: photo, name and facts, price, open switch, actions. One line on desktop, two on phones. */
+function RoomRow({ room: r, busy, onToggle, onRemove }: { room: HostRoom; busy: boolean; onToggle: () => void; onRemove: () => void }) {
+  return (
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3 text-sm sm:px-4 md:gap-x-8">
+      <div className={cx('flex min-w-0 flex-1 basis-full items-center gap-3 md:basis-0', r.status === 'inactive' && 'opacity-60')}>
+        <Cover room={r} />
+        <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="min-w-0">
+            <Link to={`/host/rooms/${r.id}`} className="font-semibold text-navy-900 hover:underline">
+              {r.name}
+            </Link>
+            <p className="text-muted">
+              {r.homestay.name} · {roomTypeLabel(r.roomType)} · {r.capacity} khách
+            </p>
+          </div>
+          <div className="flex shrink-0 items-baseline gap-2 sm:block sm:text-right">
+            <p className="font-semibold text-navy-900">{formatVnd(r.pricePerNight)}</p>
+            {r.weekendPrice ? <p className="text-xs text-muted">T6–T7 {formatVnd(r.weekendPrice)}</p> : null}
+          </div>
+        </div>
+      </div>
+      <OpenSwitch room={r} busy={busy} onToggle={onToggle} />
+      <div className="ml-auto flex gap-1">
+        <Link to={`/host/rooms/${r.id}`} className="rounded-xl border border-silver-200 px-3 py-1.5 font-semibold text-navy-900 hover:bg-mist-100">
+          Sửa
+        </Link>
+        <Button variant="ghost" className="px-2.5 text-muted hover:text-rose-700" aria-label={`Xóa ${r.name}`} title="Xóa phòng" disabled={busy} onClick={onRemove}>
+          <Trash2 aria-hidden className="size-4" />
+        </Button>
+      </div>
+    </li>
+  )
+}
+
+function HomestayRow({ h }: { h: Homestay }) {
+  const st = HOMESTAY_STATUS[h.status] ?? { label: h.status, tone: 'slate' as const }
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-3 sm:px-4">
+      <div>
+        <h2 className="flex flex-wrap items-center gap-2 font-semibold text-navy-900">
+          <Link to={`/homestays/${h.id}`} className="hover:underline">
+            {h.name}
+          </Link>
+          <Badge tone={st.tone}>{st.label}</Badge>
+        </h2>
+        {h.adminHiddenReason && <p className="mt-1 text-sm font-medium text-rose-700">Bị admin ẩn: {h.adminHiddenReason}</p>}
+        <p className="text-sm text-muted">
+          {h.province} · {h.address}
+        </p>
+      </div>
+      <HomestayTimes homestay={h} />
+    </li>
   )
 }
 
@@ -51,6 +120,9 @@ function useDebounced(value: string, ms: number) {
   return v
 }
 
+type View = '' | 'active' | 'inactive' | 'homestays'
+
+/** /host/rooms: rooms (all / open / paused) and, in the last tab, the homestays with their check-in and check-out times. */
 export default function HostRoomsPage() {
   const qc = useQueryClient()
   const [params, setParams] = useSearchParams()
@@ -59,7 +131,7 @@ export default function HostRoomsPage() {
   const [error, setError] = useState<string | null>(null)
 
   const homestayId = params.get('homestayId') ?? ''
-  const status = params.get('status') ?? ''
+  const view = (params.get('view') ?? '') as View
   const roomType = params.get('roomType') ?? ''
   const sort = params.get('sort') ?? 'name-asc'
   const setParam = (key: string, value: string) => {
@@ -73,23 +145,28 @@ export default function HostRoomsPage() {
   const query = new URLSearchParams({ sort: sortBy, order })
   if (q) query.set('q', q)
   if (homestayId) query.set('homestayId', homestayId)
-  if (status) query.set('status', status)
+  if (view === 'active' || view === 'inactive') query.set('status', view)
   if (roomType) query.set('roomType', roomType)
 
   const rooms = useQuery({
     queryKey: ['host', 'rooms', query.toString()],
     queryFn: () => apiFetch<HostRoom[]>(`/host/rooms?${query}`),
+    placeholderData: (previous) => previous, // keep the list and the counts while a filter loads
   })
   const homestays = useQuery({ queryKey: ['host', 'homestays'], queryFn: () => apiFetch<Homestay[]>('/host/homestays') })
   const summary = (rooms.data?.meta as { summary?: RoomSummary } | undefined)?.summary
 
-  const remove = useMutation({
-    mutationFn: (id: number) => apiFetch(`/rooms/${id}`, { method: 'DELETE' }),
+  const refresh = {
     onSuccess: () => {
       setError(null)
-      qc.invalidateQueries({ queryKey: ['host'] })
+      return qc.invalidateQueries({ queryKey: ['host'] })
     },
-    onError: (e) => setError(errorMessage(e)),
+    onError: (e: unknown) => setError(errorMessage(e)),
+  }
+  const remove = useMutation({ mutationFn: (id: number) => apiFetch(`/rooms/${id}`, { method: 'DELETE' }), ...refresh })
+  const toggle = useMutation({
+    mutationFn: (r: HostRoom) => apiFetch(`/rooms/${r.id}`, { method: 'PATCH', json: { status: r.status === 'active' ? 'inactive' : 'active' } }),
+    ...refresh,
   })
 
   return (
@@ -98,133 +175,99 @@ export default function HostRoomsPage() {
         actions={
           <Link
             to={`/host/rooms/new${homestayId ? `?homestayId=${homestayId}` : ''}`}
-            className="inline-flex items-center justify-center rounded-xl bg-navy-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-navy-700"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-navy-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-navy-700"
           >
+            <Plus aria-hidden className="size-4" />
             Thêm phòng
           </Link>
         }
       >
         Phòng
       </PageTitle>
+      <FilterTabs<View>
+        label="Xem"
+        options={[
+          { value: '', label: 'Tất cả phòng', count: summary?.total },
+          { value: 'active', label: 'Đang mở', count: summary?.active },
+          { value: 'inactive', label: 'Tạm ngưng', count: summary?.inactive },
+          { value: 'homestays', label: 'Homestay & giờ nhận trả', count: homestays.data?.data.length },
+        ]}
+        value={view}
+        onChange={(v) => setParam('view', v)}
+      />
       {error && <PageAlert>{error}</PageAlert>}
 
-      <div className="mb-6 flex flex-wrap gap-4">
-        <Tile label="Tổng số phòng" value={summary?.total} />
-        <Tile label="Đang mở" value={summary?.active} />
-        <Tile label="Tạm ngưng" value={summary?.inactive} />
-      </div>
-
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <Input type="search" aria-label="Tìm phòng" placeholder="Tìm theo tên phòng" value={text} onChange={(e) => setText(e.target.value)} />
-        <Select aria-label="Homestay" value={homestayId} onChange={(e) => setParam('homestayId', e.target.value)}>
-          <option value="">Tất cả homestay</option>
-          {homestays.data?.data.map((h) => (
-            <option key={h.id} value={h.id}>
-              {h.name}
-            </option>
-          ))}
-        </Select>
-        <Select aria-label="Trạng thái" value={status} onChange={(e) => setParam('status', e.target.value)}>
-          <option value="">Mọi trạng thái</option>
-          <option value="active">Đang mở</option>
-          <option value="inactive">Tạm ngưng</option>
-        </Select>
-        <Select aria-label="Loại phòng" value={roomType} onChange={(e) => setParam('roomType', e.target.value)}>
-          <option value="">Mọi loại phòng</option>
-          {Object.keys(ROOM_TYPE_LABELS).map((t) => (
-            <option key={t} value={t}>
-              {roomTypeLabel(t)}
-            </option>
-          ))}
-        </Select>
-        <Select aria-label="Sắp xếp" value={sort} onChange={(e) => setParam('sort', e.target.value)}>
-          {SORTS.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </Select>
-      </div>
-
-      <QueryStatus query={rooms} />
-      {rooms.data && rooms.data.data.length === 0 && <p className="text-muted">Không có phòng nào phù hợp.</p>}
-      {rooms.data && rooms.data.data.length > 0 && (
-        <Card className="p-0">
-          <table className="w-full text-left text-sm">
-            <thead className="hidden border-b border-line text-muted md:table-header-group">
-              <tr>
-                <th className="p-3 font-medium">Ảnh</th>
-                <th className="p-3 font-medium">Tên phòng</th>
-                <th className="p-3 font-medium">Homestay</th>
-                <th className="p-3 font-medium">Loại</th>
-                <th className="p-3 font-medium">Sức chứa</th>
-                <th className="p-3 font-medium">Giá/đêm</th>
-                <th className="p-3 font-medium">Trạng thái</th>
-                <th className="p-3" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-mist-100">
-              {rooms.data.data.map((r) => (
-                <tr key={r.id} className="flex flex-wrap items-center gap-x-3 p-3 md:table-row md:p-0">
-                  <td className="md:p-3">
-                    <Cover room={r} />
-                  </td>
-                  <td className="min-w-0 flex-1 basis-40 font-medium md:p-3">{r.name}</td>
-                  <td className="text-muted md:p-3">{r.homestay.name}</td>
-                  <td className="text-muted md:p-3">{roomTypeLabel(r.roomType)}</td>
-                  <td className="text-muted md:p-3">{r.capacity} khách</td>
-                  <td className="font-semibold text-navy-900 md:p-3">{formatVnd(r.pricePerNight)}</td>
-                  <td className="md:p-3">
-                    {r.status === 'active' ? <Badge tone="emerald">Đang mở</Badge> : <Badge>Tạm ngưng</Badge>}
-                  </td>
-                  <td className="ml-auto md:p-3">
-                    <div className="flex justify-end gap-1">
-                      <Link to={`/host/rooms/${r.id}`} className="rounded-xl border border-silver-200 px-3 py-1.5 font-semibold text-navy-900 hover:bg-mist-100">
-                        Sửa
-                      </Link>
-                      <Button
-                        variant="ghost"
-                        disabled={remove.isPending}
-                        onClick={() => window.confirm(`Xóa phòng "${r.name}"?`) && remove.mutate(r.id)}
-                      >
-                        Xóa
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-      )}
-
-      <h2 className="mb-3 mt-10 font-display text-2xl font-bold text-navy-900">Homestay của tôi</h2>
-      <QueryStatus query={homestays} />
-      {homestays.data && homestays.data.data.length === 0 && (
-        <p className="text-muted">Bạn chưa có homestay nào. Bạn có thể nhờ trợ lý ảo tạo homestay mới.</p>
-      )}
-      <div className="space-y-3">
-        {homestays.data?.data.map((h) => {
-          const st = HOMESTAY_STATUS[h.status] ?? { label: h.status, tone: 'slate' as const }
-          return (
-            <Card key={h.id} className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h3 className="flex items-center gap-2 font-semibold">
-                  <Link to={`/homestays/${h.id}`} className="hover:underline">
-                    {h.name}
-                  </Link>
-                  <Badge tone={st.tone}>{st.label}</Badge>
-                </h3>
-                {h.adminHiddenReason && <p className="mt-1 text-sm font-medium text-rose-700">Bị admin ẩn: {h.adminHiddenReason}</p>}
-                <p className="text-sm text-muted">
-                  {h.province} · {h.address}
-                </p>
-              </div>
-              <HomestayTimes homestay={h} />
+      {view === 'homestays' ? (
+        <>
+          <QueryStatus query={homestays} />
+          {homestays.data && homestays.data.data.length === 0 && (
+            <p className="text-muted">Bạn chưa có homestay nào. Bạn có thể nhờ trợ lý ảo tạo homestay mới.</p>
+          )}
+          {homestays.data && homestays.data.data.length > 0 && (
+            <Card className="p-0!">
+              <ul className="divide-y divide-mist-100">
+                {homestays.data.data.map((h) => (
+                  <HomestayRow key={h.id} h={h} />
+                ))}
+              </ul>
             </Card>
-          )
-        })}
-      </div>
+          )}
+        </>
+      ) : (
+        <>
+          <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Input
+              type="search"
+              aria-label="Tìm phòng"
+              placeholder="Tìm theo tên phòng"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              className="col-span-2 lg:col-span-1"
+            />
+            <Select aria-label="Homestay" value={homestayId} onChange={(e) => setParam('homestayId', e.target.value)} className="col-span-2 lg:col-span-1">
+              <option value="">Tất cả homestay</option>
+              {homestays.data?.data.map((h) => (
+                <option key={h.id} value={h.id}>
+                  {h.name}
+                </option>
+              ))}
+            </Select>
+            <Select aria-label="Loại phòng" value={roomType} onChange={(e) => setParam('roomType', e.target.value)}>
+              <option value="">Mọi loại phòng</option>
+              {Object.keys(ROOM_TYPE_LABELS).map((t) => (
+                <option key={t} value={t}>
+                  {roomTypeLabel(t)}
+                </option>
+              ))}
+            </Select>
+            <Select aria-label="Sắp xếp" value={sort} onChange={(e) => setParam('sort', e.target.value)}>
+              {SORTS.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          <QueryStatus query={rooms} />
+          {rooms.data && rooms.data.data.length === 0 && <Card className="py-10 text-center text-muted">Không có phòng nào phù hợp.</Card>}
+          {rooms.data && rooms.data.data.length > 0 && (
+            <Card className="p-0!">
+              <ul className="divide-y divide-mist-100">
+                {rooms.data.data.map((r) => (
+                  <RoomRow
+                    key={r.id}
+                    room={r}
+                    busy={remove.isPending || toggle.isPending}
+                    onToggle={() => toggle.mutate(r)}
+                    onRemove={() => window.confirm(`Xóa phòng "${r.name}"?`) && remove.mutate(r.id)}
+                  />
+                ))}
+              </ul>
+            </Card>
+          )}
+        </>
+      )}
     </div>
   )
 }

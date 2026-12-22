@@ -58,12 +58,11 @@ export default function SectionNav({ sections, onAsk }: { sections: NavSection[]
     if (!el) return
     e.preventDefault()
     el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' })
-    history.replaceState(null, '', `#${id}`)
     setActive(id)
   }
 
   return (
-    <div ref={bar} data-section-nav style={{ top }} className="sticky z-20 -mx-4 border-b border-line bg-white/95 px-4 backdrop-blur">
+    <div ref={bar} data-section-nav style={{ top }} className="sticky z-20 -mx-4 border-b border-line bg-canvas/95 px-4 backdrop-blur">
       <div className="flex items-center gap-4">
         <nav aria-label="Mục trên trang" className="-mb-px flex flex-1 gap-6 overflow-x-auto">
           {sections.map((s) => (

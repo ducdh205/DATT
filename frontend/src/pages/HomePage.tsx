@@ -8,7 +8,7 @@ import Steps from '../components/landing/Steps'
 import TrustStrip from '../components/landing/TrustStrip'
 import WaveDivider from '../components/landing/WaveDivider'
 
-/** Landing page: search first, then a short story — where to go, meet Đức, how booking works, favourites. */
+/** Landing page: search first, then a short story — where to go, favourites, meet Đức, how booking works. */
 export default function HomePage() {
   return (
     <>
@@ -16,10 +16,10 @@ export default function HomePage() {
       <TrustStrip />
       <Destinations />
       <WaveDivider />
+      <Featured />
       <MeetDuc />
       <QuoteBand />
       <Steps />
-      <Featured />
       <FinalCta />
     </>
   )

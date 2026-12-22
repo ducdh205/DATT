@@ -5,3 +5,6 @@ export function homeFor(role: string): string {
 
 /** The room search page (grid + filters). The home page is the landing page. */
 export const SEARCH_PATH = '/tim-phong'
+
+/** Host and admin pages: wider, with a one-line footer and a small Đức button that does not cover the tables. */
+export const isWorkArea = (pathname: string) => /^\/(host|admin)(\/|$)/.test(pathname)

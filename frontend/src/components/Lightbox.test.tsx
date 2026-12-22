@@ -34,6 +34,21 @@ describe('Lightbox', () => {
     expect(screen.getByText('3 / 3')).toBeInTheDocument()
   })
 
+  it('a swipe changes the photo; a tap or a pinch does not', () => {
+    setup(0)
+    const swipe = (from: number, to: number, fingers = 1) => {
+      fireEvent.touchStart(shown(), { touches: Array(fingers).fill({ clientX: from }) })
+      fireEvent.touchEnd(shown(), { changedTouches: [{ clientX: to }] })
+    }
+    swipe(200, 100)
+    expect(screen.getByText('2 / 3')).toBeInTheDocument()
+    swipe(100, 200)
+    expect(screen.getByText('1 / 3')).toBeInTheDocument()
+    swipe(200, 190)
+    swipe(200, 100, 2)
+    expect(screen.getByText('1 / 3')).toBeInTheDocument()
+  })
+
   it('clicking a thumbnail jumps to it; the current one has aria-current="true"', async () => {
     setup(0)
     const third = screen.getByRole('button', { name: 'Xem ảnh 3', hidden: true })
