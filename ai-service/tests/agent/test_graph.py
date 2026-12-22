@@ -2,7 +2,7 @@ import httpx
 import respx
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 
-from app.agent.nodes import LIMIT_REPLY, OUT_OF_SCOPE_REPLY, REFUSE_REPLIES
+from app.agent.replies import LIMIT_REPLY, OUT_OF_SCOPE_REPLY, REFUSE_REPLIES
 from app.agent.router import RouteDecision, route
 from app.rag.models import RewrittenQuery
 from tests.agent.graph_helpers import API, call, cfg, chunk, make

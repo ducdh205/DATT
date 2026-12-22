@@ -13,18 +13,15 @@ export async function createChatLog(input: CreateChatLogInput) {
 
 export async function setFeedback(id: number, feedback: 1 | -1) {
   const { count } = await prisma.chatLog.updateMany({ where: { id }, data: { feedback } });
-  if (!count) throw notFound('Không tìm thấy log hội thoại');
+  if (count === 0) throw notFound('Không tìm thấy log hội thoại');
   return { id, feedback };
 }
 
-export async function listChatLogs(q: ListChatLogsQuery) {
-  const where: Prisma.ChatLogWhereInput = {
-    ...(q.feedback != null ? { feedback: q.feedback } : {}),
-    ...(q.intent ? { intent: q.intent } : {}),
-  };
-  const [items, total] = await Promise.all([
-    prisma.chatLog.findMany({ where, orderBy: { id: 'desc' }, ...pageArgs(q) }),
+export async function listChatLogs(query: ListChatLogsQuery) {
+  const where: Prisma.ChatLogWhereInput = { feedback: query.feedback, intent: query.intent };
+  const [logs, total] = await Promise.all([
+    prisma.chatLog.findMany({ where, orderBy: { id: 'desc' }, ...pageArgs(query) }),
     prisma.chatLog.count({ where }),
   ]);
-  return { data: items, meta: pageMeta(q, total) };
+  return { data: logs, meta: pageMeta(query, total) };
 }

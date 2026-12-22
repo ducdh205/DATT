@@ -50,6 +50,8 @@ export default function RoomForm({ room, busy, onSubmit, onCancel }: { room?: Ro
     })
   }
 
+  const saveLabel = room ? 'Lưu thay đổi' : 'Thêm phòng'
+
   return (
     <form onSubmit={submit} aria-label={room ? `Sửa ${room.name}` : 'Thêm phòng'} className="space-y-3">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -115,7 +117,7 @@ export default function RoomForm({ room, busy, onSubmit, onCancel }: { room?: Ro
       </div>
       <div className="flex gap-2">
         <Button type="submit" disabled={busy}>
-          {busy ? 'Đang lưu…' : room ? 'Lưu thay đổi' : 'Thêm phòng'}
+          {busy ? 'Đang lưu…' : saveLabel}
         </Button>
         <Button type="button" variant="secondary" onClick={onCancel}>
           Hủy

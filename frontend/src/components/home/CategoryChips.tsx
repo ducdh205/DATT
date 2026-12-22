@@ -6,7 +6,7 @@ import { CATEGORIES } from '../../lib/destinations'
 import type { RoomFilters } from '../../lib/filters'
 import { AMENITY_LABELS } from '../../lib/format'
 import type { AmenityCode } from '../../lib/types'
-import { nextWeekend } from './stay'
+import { nextWeekend } from '../../lib/stay'
 
 const QUICK = CATEGORIES.map((c) => c.amenity)
 const OTHERS = (Object.keys(AMENITY_LABELS) as AmenityCode[]).filter((code) => !QUICK.includes(code))

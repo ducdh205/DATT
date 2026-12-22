@@ -1,4 +1,4 @@
-"""Guest tools: bookings of the signed-in guest. Write tools here go through the confirmation gate."""
+"""Công cụ cho khách đã đăng nhập: đặt, xem, sửa, hủy đơn và gửi đánh giá."""
 
 import re
 from datetime import date
@@ -42,40 +42,49 @@ class CancelBookingArgs(ToolArgs):
     reason: str | None = Field(default=None, max_length=1000, description="Lý do hủy (nếu khách nêu)")
 
 
+class CreateReviewArgs(ToolArgs):
+    booking_id: int = Field(description="Id đơn đặt phòng đã hoàn thành")
+    rating: int = Field(ge=1, le=5, description="Số sao 1-5")
+    comment: str = Field(min_length=1, max_length=2000, description="Nhận xét của khách")
+
+
 def guest_tools(deps: ToolDeps) -> list[BaseTool]:
-    c = deps.client
+    client = deps.client
 
     async def create_booking(room_id: int, check_in: date, check_out: date, num_guests: int, note: str | None = None) -> str:
         body = {"roomId": room_id, "checkIn": iso(check_in), "checkOut": iso(check_out), "numGuests": num_guests}
         if note:
             body["note"] = note
-        return render(await c.post(f"{API}/bookings", json=body))
+        return render(await client.post(f"{API}/bookings", json=body))
 
     async def list_my_bookings(status: str | None = None) -> str:
-        return render(await c.get(f"{API}/bookings/mine", params={"status": status, "limit": 10}))
+        return render(await client.get(f"{API}/bookings/mine", params={"status": status, "limit": 10}))
 
     async def get_booking(booking_ref: str) -> str:
         ref = booking_ref.strip().lstrip("#").upper()
         if not _BOOKING_REF.match(ref):
             return "LỖI INVALID_REF: Mã đơn không hợp lệ (cần id số hoặc mã dạng HS + 6 ký tự)."
-        return render(await c.get(f"{API}/bookings/{ref}"))
+        return render(await client.get(f"{API}/bookings/{ref}"))
 
     async def update_booking(
         booking_id: int, check_in: date | None = None, check_out: date | None = None, num_guests: int | None = None, note: str | None = None
     ) -> str:
         body = {"checkIn": iso(check_in), "checkOut": iso(check_out), "numGuests": num_guests, "note": note}
-        body = {k: v for k, v in body.items() if v is not None}
+        body = {key: value for key, value in body.items() if value is not None}
         if not body:
             return NO_CHANGES
-        return render(await c.patch(f"{API}/bookings/{booking_id}", json=body))
+        return render(await client.patch(f"{API}/bookings/{booking_id}", json=body))
 
     async def cancel_booking(booking_id: int, reason: str | None = None) -> str:
-        r = await c.post(f"{API}/bookings/{booking_id}/cancel", json={"reason": reason} if reason else {})
-        if not r.ok:
-            return format_error(r)
-        if r.status == 202:
+        result = await client.post(f"{API}/bookings/{booking_id}/cancel", json={"reason": reason} if reason else {})
+        if not result.ok:
+            return format_error(result)
+        if result.status == 202:  # quá hạn hủy miễn phí
             return f"ĐÃ GỬI YÊU CẦU HỦY MUỘN #{booking_id} cho chủ nhà duyệt. Đơn vẫn giữ nguyên cho tới khi được duyệt."
-        return f"ĐÃ HỦY đơn #{booking_id}. " + dumps(r.data)
+        return f"ĐÃ HỦY đơn #{booking_id}. " + dumps(result.data)
+
+    async def create_review(booking_id: int, rating: int, comment: str) -> str:
+        return render(await client.post(f"{API}/reviews", json={"bookingId": booking_id, "rating": rating, "comment": comment}))
 
     return [
         make_tool(
@@ -97,5 +106,11 @@ def guest_tools(deps: ToolDeps) -> list[BaseTool]:
             "Hủy đơn đặt phòng của khách. Nếu đã quá hạn hủy miễn phí, hệ thống gửi yêu cầu cho chủ nhà duyệt thay vì hủy ngay. Cần khách xác nhận.",
             CancelBookingArgs,
             cancel_booking,
+        ),
+        make_tool(
+            "create_review",
+            "Gửi đánh giá (1-5 sao và nhận xét) cho một đơn đặt phòng ĐÃ HOÀN THÀNH của khách; mỗi đơn chỉ đánh giá một lần. Cần khách xác nhận.",
+            CreateReviewArgs,
+            create_review,
         ),
     ]

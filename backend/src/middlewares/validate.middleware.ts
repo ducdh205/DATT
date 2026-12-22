@@ -4,21 +4,22 @@ import { HttpError } from '../utils/http-error';
 
 type Schemas = { body?: ZodSchema; query?: ZodSchema; params?: ZodSchema };
 
-/** Validate and replace req.body / req.query / req.params with the parsed values; 400 VALIDATION_ERROR on failure. */
+/**
+ * Kiểm tra dữ liệu gửi lên theo schema zod. Đúng thì thay bằng dữ liệu đã đổi kiểu ('12' → 12, bỏ trường thừa),
+ * sai thì trả 400 VALIDATION_ERROR kèm tên trường bị sai.
+ */
 export function validate(schemas: Schemas): RequestHandler {
   return (req, _res, next) => {
     for (const part of ['params', 'query', 'body'] as const) {
       const schema = schemas[part];
       if (!schema) continue;
+
       const result = schema.safeParse(req[part]);
       if (!result.success) {
-        const msg = result.error.issues
-          .map((i) => `${[part, ...i.path].join('.')}: ${i.message}`)
-          .join('; ');
-        return next(new HttpError(400, 'VALIDATION_ERROR', msg));
+        const messages = result.error.issues.map((issue) => `${[part, ...issue.path].join('.')}: ${issue.message}`);
+        return next(new HttpError(400, 'VALIDATION_ERROR', messages.join('; ')));
       }
-      // req.query is a getter in Express 5 but a plain property in Express 4.
-      (req as unknown as Record<string, unknown>)[part] = result.data;
+      req[part] = result.data;
     }
     next();
   };

@@ -1,4 +1,4 @@
-"""Turn a context-dependent follow-up into a standalone query plus metadata filters."""
+"""Viết lại câu hỏi nối tiếp thành câu hỏi đủ ý, và rút ra tỉnh, homestay để lọc."""
 
 import logging
 
@@ -15,20 +15,24 @@ HISTORY_WINDOW = 6
 
 
 def _history_text(history: list[BaseMessage]) -> str:
-    return "\n".join(f"{'Người dùng' if m.type == 'human' else 'Trợ lý'}: {m.content}" for m in history[-HISTORY_WINDOW:])
+    lines = [f"{'Người dùng' if message.type == 'human' else 'Trợ lý'}: {message.content}" for message in history[-HISTORY_WINDOW:]]
+    return "\n".join(lines) or "(trống)"
 
 
 def rewrite_query(llm: BaseChatModel, history: list[BaseMessage], question: str) -> RewrittenQuery:
-    """Never raises: on any LLM/parse failure the original question is searched as-is."""
+    """LLM lỗi thì tìm bằng chính câu hỏi gốc."""
     messages = [
         SystemMessage(REWRITE_SYSTEM),
-        HumanMessage(f"Lịch sử hội thoại:\n{_history_text(history) or '(trống)'}\n\nCâu hỏi cuối: {question}"),
+        HumanMessage(f"Lịch sử hội thoại:\n{_history_text(history)}\n\nCâu hỏi cuối: {question}"),
     ]
     try:
-        out = llm.with_structured_output(RewrittenQuery).invoke(messages)
-        r = out if isinstance(out, RewrittenQuery) else RewrittenQuery.model_validate(out)
-    except Exception as e:  # noqa: BLE001 — a rewrite failure must not break retrieval
-        log.warning("rewrite_query failed, using the original question: %s", e)
+        output = llm.with_structured_output(RewrittenQuery).invoke(messages)
+        rewritten = output if isinstance(output, RewrittenQuery) else RewrittenQuery.model_validate(output)
+    except Exception as error:  # noqa: BLE001
+        log.warning("rewrite_query failed, using the original question: %s", error)
         return RewrittenQuery(query=question)
-    province = canonical_province(r.province) if r.province else None
-    return RewrittenQuery(query=r.query.strip() or question, province=province, homestay_id=r.homestay_id)
+    return RewrittenQuery(
+        query=rewritten.query.strip() or question,
+        province=canonical_province(rewritten.province) if rewritten.province else None,
+        homestay_id=rewritten.homestay_id,
+    )

@@ -1,4 +1,6 @@
-"""Ingestion: fetch SourceDocs → chunk → dense + sparse embed → upsert into Qdrant.
+"""Đưa tài liệu vào kho tìm kiếm: lấy từ backend → cắt nhỏ → đổi thành vector → ghi vào Qdrant.
+
+Chạy tay cho toàn bộ dữ liệu:
 
     uv run python -m app.ingest.pipeline --full [--out ../eval/results/ingest.json]
 """
@@ -21,7 +23,7 @@ from app.ingest.source import DocSource
 from app.ingest.sparse import encode_sparse_doc
 from app.ingest.store import delete_where, ensure_collection, point_id, upsert_chunks
 
-PRUNE_BATCH = 1024  # point ids scrolled / deleted per Qdrant call
+PRUNE_BATCH = 1024  # số điểm xử lý trong mỗi lần gọi Qdrant
 
 
 class IngestReport(BaseModel):
@@ -53,55 +55,60 @@ class Ingestor:
         self.batch = batch
 
     def _chunks(self, docs: list[SourceDoc]) -> list[Chunk]:
-        emb = as_langchain(self.embedder) if self.strategy == "semantic" else None
-        return [c for d in docs for c in chunk_document(d, self.strategy, self.size, self.overlap, self.length_fn, emb)]
+        embeddings = as_langchain(self.embedder) if self.strategy == "semantic" else None
+        chunks: list[Chunk] = []
+        for doc in docs:
+            chunks.extend(chunk_document(doc, self.strategy, self.size, self.overlap, self.length_fn, embeddings))
+        return chunks
 
     def _embed(self, chunks: list[Chunk]) -> tuple[list[list[float]], list[SparseVector]]:
+        texts = [chunk.text for chunk in chunks]
         dense: list[list[float]] = []
-        for start in range(0, len(chunks), self.batch):
-            dense.extend(self.embedder.embed_documents([c.text for c in chunks[start : start + self.batch]]))
-        return dense, [encode_sparse_doc(c.text) for c in chunks]
+        for start in range(0, len(texts), self.batch):
+            dense.extend(self.embedder.embed_documents(texts[start : start + self.batch]))
+        return dense, [encode_sparse_doc(text) for text in texts]
 
     def _prepare(self, docs: list[SourceDoc]) -> tuple[list[Chunk], list[list[float]], list[SparseVector]]:
-        """Chunk and embed `docs`, then make sure the collection exists. Nothing in Qdrant is changed yet."""
+        """Làm hết phần dễ lỗi (cắt nhỏ, tính vector) trước khi đụng vào dữ liệu trong Qdrant."""
         chunks = self._chunks(docs)
         dense, sparse = self._embed(chunks)
         ensure_collection(self.client, self.collection, self.embedder.dim)
         return chunks, dense, sparse
 
     def _prune_except(self, keep: set[str]) -> None:
-        """Delete every point whose id is not in `keep` (docs that left the source, chunks past a doc's new count)."""
+        """Xóa mọi điểm không nằm trong `keep`: tài liệu đã bị xóa, hoặc đoạn thừa khi tài liệu ngắn lại."""
         stale: list[models.ExtendedPointId] = []
         offset = None
         while True:
             points, offset = self.client.scroll(self.collection, limit=PRUNE_BATCH, offset=offset, with_payload=False, with_vectors=False)
-            stale.extend(p.id for p in points if str(p.id) not in keep)
-            if offset is None:
+            stale.extend(point.id for point in points if str(point.id) not in keep)
+            if offset is None:  # đã đọc tới trang cuối
                 break
         for start in range(0, len(stale), PRUNE_BATCH):
             batch = stale[start : start + PRUNE_BATCH]
             self.client.delete(self.collection, points_selector=models.PointIdsList(points=batch), wait=True)
 
     def ingest_all(self) -> IngestReport:
-        """Make the collection match the source: upsert every chunk (ids derive from chunk_id), then drop the rest."""
+        """Đưa toàn bộ tài liệu vào kho. Id của điểm sinh từ chunk_id nên ghi lại sẽ đè lên bản cũ, còn lại thì xóa."""
         docs = self.source.fetch()
         chunks, dense, sparse = self._prepare(docs)
         upsert_chunks(self.client, self.collection, chunks, dense, sparse)
-        self._prune_except({point_id(c.chunk_id) for c in chunks})
-        self.source.mark_indexed([d.doc_id for d in docs])
+        self._prune_except({point_id(chunk.chunk_id) for chunk in chunks})
+        self.source.mark_indexed([doc.doc_id for doc in docs])
         return IngestReport(docs=len(docs), chunks=len(chunks))
 
     def sync(self, homestay_id: int | None = None, doc_ids: list[str] | None = None, deleted: bool = False) -> IngestReport:
+        """Cập nhật một homestay hoặc vài tài liệu vừa thay đổi. deleted=True thì chỉ xóa."""
         if homestay_id is None and not doc_ids:
             raise ValueError("sync needs homestay_id or doc_ids")
         if homestay_id is not None and doc_ids:
-            raise ValueError("sync takes homestay_id or doc_ids, not both")  # the backend feed ignores docIds then
-        # Fetch, chunk and embed first: if the backend or the model fails, nothing has been deleted yet.
+            raise ValueError("sync takes homestay_id or doc_ids, not both")
+        # Chuẩn bị xong mới xóa bản cũ: nếu backend hoặc model lỗi thì dữ liệu cũ vẫn còn.
         docs = [] if deleted else self.source.fetch(homestay_id=homestay_id, doc_ids=doc_ids)
         chunks, dense, sparse = self._prepare(docs)
         delete_where(self.client, self.collection, doc_ids=doc_ids, homestay_id=homestay_id)
         upsert_chunks(self.client, self.collection, chunks, dense, sparse)
-        self.source.mark_indexed([d.doc_id for d in docs])
+        self.source.mark_indexed([doc.doc_id for doc in docs])
         return IngestReport(docs=len(docs), chunks=len(chunks))
 
 
@@ -110,34 +117,34 @@ def build_ingestor() -> Ingestor:
     from app.ingest.embeddings import make_embedder
     from app.ingest.source import BackendDocSource
 
-    s = get_settings()
+    settings = get_settings()
     return Ingestor(
-        QdrantClient(url=s.qdrant_url),
-        s.collection,
-        make_embedder(s.embed_model),  # type: ignore[arg-type]
-        BackendDocSource(s.backend_url, s.service_key),
-        size=s.chunk_size,
-        overlap=s.chunk_overlap,
+        QdrantClient(url=settings.qdrant_url),
+        settings.collection,
+        make_embedder(settings.embed_model),  # type: ignore[arg-type]
+        BackendDocSource(settings.backend_url, settings.service_key),
+        size=settings.chunk_size,
+        overlap=settings.chunk_overlap,
     )
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--full", action="store_true", required=True)
-    ap.add_argument("--out", type=Path, default=None, help="write a JSON report (docs, chunks, seconds)")
-    args = ap.parse_args()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--full", action="store_true", required=True)
+    parser.add_argument("--out", type=Path, default=None, help="write a JSON report (docs, chunks, seconds)")
+    args = parser.parse_args()
 
-    ing = build_ingestor()
-    t0 = time.perf_counter()
-    report = ing.ingest_all()
+    ingestor = build_ingestor()
+    started_at = time.perf_counter()
+    report = ingestor.ingest_all()
     result = {
         **report.model_dump(),
-        "seconds": round(time.perf_counter() - t0, 1),
-        "embedder": ing.embedder.name,
-        "collection": ing.collection,
-        "points": ing.client.count(ing.collection).count,
-        "chunk_size": ing.size,
-        "chunk_overlap": ing.overlap,
+        "seconds": round(time.perf_counter() - started_at, 1),
+        "embedder": ingestor.embedder.name,
+        "collection": ingestor.collection,
+        "points": ingestor.client.count(ingestor.collection).count,
+        "chunk_size": ingestor.size,
+        "chunk_overlap": ingestor.overlap,
     }
     text = json.dumps(result, ensure_ascii=False, indent=2)
     print(text)

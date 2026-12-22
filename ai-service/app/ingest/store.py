@@ -1,4 +1,4 @@
-"""Qdrant hybrid collection: named dense vector `dense` (cosine) + sparse `bm25` (IDF modifier)."""
+"""Ghi và xóa dữ liệu trong Qdrant. Mỗi đoạn tài liệu có hai vector: `dense` (ý nghĩa) và `bm25` (từ khóa)."""
 
 import uuid
 
@@ -12,6 +12,7 @@ UPSERT_BATCH = 256
 
 
 def ensure_collection(client: QdrantClient, name: str, dense_dim: int) -> None:
+    """Tạo collection nếu chưa có, kèm chỉ mục cho các trường dùng để lọc."""
     if client.collection_exists(name):
         return
     client.create_collection(
@@ -25,6 +26,7 @@ def ensure_collection(client: QdrantClient, name: str, dense_dim: int) -> None:
 
 
 def point_id(chunk_id: str) -> str:
+    """Qdrant cần id dạng UUID. Cùng chunk_id luôn cho cùng UUID, nên ghi lại sẽ đè lên bản cũ."""
     return str(uuid.uuid5(uuid.NAMESPACE_URL, chunk_id))
 
 
@@ -33,11 +35,11 @@ def upsert_chunks(client: QdrantClient, name: str, chunks: list[Chunk], dense: l
         raise ValueError("chunks, dense and sparse must have the same length")
     points = [
         models.PointStruct(
-            id=point_id(c.chunk_id),
-            vector={DENSE: d, SPARSE: s},
-            payload={**c.metadata, "chunk_id": c.chunk_id, "doc_id": c.doc_id, "text": c.text},
+            id=point_id(chunk.chunk_id),
+            vector={DENSE: dense_vector, SPARSE: sparse_vector},
+            payload={**chunk.metadata, "chunk_id": chunk.chunk_id, "doc_id": chunk.doc_id, "text": chunk.text},
         )
-        for c, d, s in zip(chunks, dense, sparse)
+        for chunk, dense_vector, sparse_vector in zip(chunks, dense, sparse)
     ]
     for start in range(0, len(points), UPSERT_BATCH):
         client.upsert(name, points[start : start + UPSERT_BATCH], wait=True)
@@ -51,5 +53,5 @@ def delete_where(client: QdrantClient, name: str, *, doc_ids: list[str] | None =
     if homestay_id is not None:
         conditions.append(models.FieldCondition(key="homestay_id", match=models.MatchValue(value=homestay_id)))
     if not conditions:
-        return  # never wipe the collection by accident
+        return  # không có điều kiện thì không xóa gì, tránh lỡ tay xóa cả kho
     client.delete(name, points_selector=models.FilterSelector(filter=models.Filter(should=conditions)), wait=True)

@@ -25,7 +25,7 @@ export const listBookingsQuery = z.object({ status: bookingStatus.optional(), ..
 
 export const reasonSchema = z.object({ reason: z.string().trim().max(1000).optional() });
 
-/** ai-service sends the chat thread when cancelling on the user's behalf (links the approval to the chat). */
+/** Khi trợ lý AI hủy đơn thay khách, nó gửi kèm mã cuộc trò chuyện để báo lại kết quả duyệt vào đó. */
 export const threadIdHeader = z.string().trim().max(128).optional();
 
 export const idOrCodeParams = z.object({

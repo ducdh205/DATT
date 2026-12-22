@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countdown, isLateCancel, lastFreeCancelDay, tabOf, weekday, type MyBooking } from './stay'
+import { countdown, isLateCancel, lastFreeCancelDay, tabOf, weekday, type MyBooking } from './myBooking'
 
 const booking = (over: Partial<MyBooking> = {}, cancellationPolicy = 'moderate') =>
   ({

@@ -8,6 +8,7 @@ import { isUniqueViolation } from '../utils/prisma-error';
 import type { LoginInput, RegisterInput } from '../validators/auth.validator';
 
 const emailTaken = () => new HttpError(409, 'EMAIL_TAKEN', 'Email đã được sử dụng');
+// Không nói rõ sai email hay sai mật khẩu, để người lạ không dò được email nào đã đăng ký.
 const invalidCredentials = () => new HttpError(401, 'INVALID_CREDENTIALS', 'Email hoặc mật khẩu không đúng');
 
 export async function register(input: RegisterInput) {
@@ -23,16 +24,18 @@ export async function register(input: RegisterInput) {
       },
     });
     return { user: toPublicUser(user), token: signToken(user) };
-  } catch (e) {
-    // Two concurrent registrations with the same email: the unique index decides.
-    if (isUniqueViolation(e)) throw emailTaken();
-    throw e;
+  } catch (error) {
+    // Hai người đăng ký cùng email cùng lúc: cả hai qua được bước kiểm tra trên, cột unique chặn người đến sau.
+    if (isUniqueViolation(error)) throw emailTaken();
+    throw error;
   }
 }
 
 export async function login(input: LoginInput) {
   const user = await prisma.user.findUnique({ where: { email: input.email } });
-  if (!user || !(await bcrypt.compare(input.password, user.passwordHash))) throw invalidCredentials();
+  if (!user) throw invalidCredentials();
+  const passwordMatches = await bcrypt.compare(input.password, user.passwordHash);
+  if (!passwordMatches) throw invalidCredentials();
   if (user.status === 'locked') throw accountLocked(user.lockedReason);
   return { user: toPublicUser(user), token: signToken(user) };
 }

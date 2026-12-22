@@ -14,6 +14,7 @@ import { useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { apiFetch } from '../../lib/api'
 import { cx } from '../../lib/cx'
+import { queryKeys } from '../../lib/queryKeys'
 import type { AdminStats } from '../../lib/types'
 
 const SECTIONS: { to: string; label: string; icon: LucideIcon; end?: boolean; badge?: true }[] = [
@@ -29,7 +30,7 @@ const SECTIONS: { to: string; label: string; icon: LucideIcon; end?: boolean; ba
 
 /** Shared by the sidebar badge and the overview page (same query key, one request). */
 export const adminStatsQuery = {
-  queryKey: ['admin', 'stats'],
+  queryKey: queryKeys.adminStats,
   queryFn: () => apiFetch<AdminStats>('/admin/stats'),
 }
 

@@ -1,12 +1,12 @@
 import type { Role, User } from '@prisma/client';
 
-/** What the API ever returns about a user: everything except the password hash. */
+/** Thông tin người dùng được phép trả cho client: mọi thứ trừ mật khẩu đã mã hóa. */
 export type PublicUser = Omit<User, 'passwordHash'>;
 
-/** Identity attached to an authenticated request (from the JWT, re-checked in the DB). */
+/** Người đang đăng nhập, nằm trong req.user. */
 export type AuthUser = { id: number; role: Role };
 
-export function toPublicUser(u: User): PublicUser {
-  const { passwordHash: _passwordHash, ...rest } = u;
+export function toPublicUser(user: User): PublicUser {
+  const { passwordHash: _passwordHash, ...rest } = user;
   return rest;
 }

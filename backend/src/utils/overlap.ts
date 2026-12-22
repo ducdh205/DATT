@@ -5,8 +5,9 @@ import { dateOnly, todayVN } from './dates';
 import { HttpError } from './http-error';
 
 /**
- * Bookings that block the stay [checkIn, checkOut): blocking (pending/confirmed/checked_in) and
- * a.checkIn < checkOut && a.checkOut > checkIn. A check-out on the new check-in day does not overlap.
+ * Điều kiện tìm các đơn trùng ngày với kỳ ở [checkIn, checkOut).
+ * Hai kỳ ở trùng nhau khi đơn cũ bắt đầu trước lúc mình trả phòng VÀ kết thúc sau lúc mình nhận phòng.
+ * Đơn cũ trả phòng đúng ngày mình nhận phòng thì không trùng.
  */
 export function overlapWhere(checkIn: Date, checkOut: Date) {
   return {
@@ -16,14 +17,14 @@ export function overlapWhere(checkIn: Date, checkOut: Date) {
   } satisfies Prisma.BookingWhereInput;
 }
 
-/** Bookings that still have to be honoured: pending/confirmed not yet started, or a guest staying right now. */
+/** Các đơn vẫn phải phục vụ: chưa tới ngày nhận phòng, hoặc khách đang ở. */
 function activeFutureBookingsWhere(): Prisma.BookingWhereInput {
   return {
     OR: [{ status: { in: ACTIVE_STATUSES }, checkIn: { gte: dateOnly(todayVN()) } }, { status: 'checked_in' }],
   };
 }
 
-/** 409 `code` when bookings matching `where` are still upcoming ("<label> còn N đơn đặt sắp tới"). */
+/** Chặn việc xóa phòng/homestay khi vẫn còn đơn sắp tới. */
 export async function assertNoFutureBookings(where: Prisma.BookingWhereInput, code: string, label: string) {
   const blocking = await prisma.booking.count({ where: { ...where, ...activeFutureBookingsWhere() } });
   if (blocking > 0) throw new HttpError(409, code, `${label} còn ${blocking} đơn đặt sắp tới, không thể xóa`);

@@ -7,22 +7,22 @@ import { HttpError, notFound } from '../utils/http-error';
 import { assertNoFutureBookings } from '../utils/overlap';
 import { assertCanManage, managedHomestaysWhere } from '../utils/ownership';
 import { findHomestay } from './homestay.service';
-import type { Notifier } from './notifier.service';
+import { syncHomestay } from './notifier.service';
 import type { CreateRoomInput, UpdateRoomInput } from '../validators/room.validator';
 import type { HostRoomsQuery } from '../validators/host.validator';
 
+/** Mã tiện ích → id. Báo lỗi nếu có mã không tồn tại. */
 async function amenityIds(tx: Prisma.TransactionClient, codes: string[]): Promise<number[]> {
-  const unique = [...new Set(codes)];
-  const rows = await tx.amenity.findMany({ where: { code: { in: unique } } });
-  if (rows.length !== unique.length) {
-    const known = new Set(rows.map((r) => r.code));
-    const unknown = unique.filter((c) => !known.has(c));
-    throw new HttpError(400, 'UNKNOWN_AMENITY', `Tiện ích không tồn tại: ${unknown.join(', ')}`);
+  const amenities = await tx.amenity.findMany({ where: { code: { in: codes } } });
+  const knownCodes = amenities.map((amenity) => amenity.code);
+  const unknownCodes = codes.filter((code) => !knownCodes.includes(code));
+  if (unknownCodes.length > 0) {
+    throw new HttpError(400, 'UNKNOWN_AMENITY', `Tiện ích không tồn tại: ${[...new Set(unknownCodes)].join(', ')}`);
   }
-  return rows.map((r) => r.id);
+  return amenities.map((amenity) => amenity.id);
 }
 
-/** Room that is not soft-deleted, with its homestay, that `user` manages. 404 if missing, 403 if not theirs. */
+/** Phòng chưa xóa mà người dùng quản lý. Không có phòng: 404; phòng của người khác: 403. */
 export async function findManagedRoom(user: AuthUser, id: number) {
   const room = await prisma.room.findFirst({ where: { id, deletedAt: null }, include: { homestay: true } });
   if (!room) throw notFound('Không tìm thấy phòng');
@@ -30,7 +30,7 @@ export async function findManagedRoom(user: AuthUser, id: number) {
   return room;
 }
 
-export async function createRoom(user: AuthUser, homestayId: number, input: CreateRoomInput, notifier: Notifier) {
+export async function createRoom(user: AuthUser, homestayId: number, input: CreateRoomInput) {
   assertCanManage(user, await findHomestay(homestayId));
   const { amenityCodes, ...data } = input;
   const room = await prisma.$transaction(async (tx) => {
@@ -40,11 +40,11 @@ export async function createRoom(user: AuthUser, homestayId: number, input: Crea
       include: roomInclude,
     });
   });
-  notifier.syncHomestay(homestayId);
+  syncHomestay(homestayId);
   return serializeRoom(room);
 }
 
-export async function updateRoom(user: AuthUser, id: number, input: UpdateRoomInput, notifier: Notifier) {
+export async function updateRoom(user: AuthUser, id: number, input: UpdateRoomInput) {
   const existing = await findManagedRoom(user, id);
   const { amenityCodes, ...data } = input;
   const room = await prisma.$transaction(async (tx) => {
@@ -55,51 +55,54 @@ export async function updateRoom(user: AuthUser, id: number, input: UpdateRoomIn
     }
     return tx.room.update({ where: { id }, data, include: roomInclude });
   });
-  notifier.syncHomestay(existing.homestayId);
+  syncHomestay(existing.homestayId);
   return serializeRoom(room);
 }
 
-export async function deleteRoom(user: AuthUser, id: number, notifier: Notifier) {
+export async function deleteRoom(user: AuthUser, id: number) {
   const existing = await findManagedRoom(user, id);
   await assertNoFutureBookings({ roomId: id }, 'ROOM_HAS_FUTURE_BOOKINGS', 'Phòng');
   await prisma.room.update({ where: { id }, data: { deletedAt: new Date() } });
-  notifier.syncHomestay(existing.homestayId);
+  syncHomestay(existing.homestayId);
   return { id, deleted: true };
 }
 
 const ROOM_SORT = { name: 'name', price: 'pricePerNight', capacity: 'capacity', createdAt: 'createdAt' } as const;
 
-/**
- * The host's live rooms with homestay and cover photo, searched by name (case/accent-insensitive, đ = d; filtered
- * in memory because MySQL collations keep đ apart from d — a host has few rooms),
- * filtered and sorted. `meta.summary` counts the rooms of the property in scope, ignoring search/status/type filters.
- */
-export async function listHostRooms(user: AuthUser, q: HostRoomsQuery) {
-  const base = {
-    deletedAt: null,
-    homestay: { ...managedHomestaysWhere(user), ...(q.homestayId ? { id: q.homestayId } : {}) },
-  } satisfies Prisma.RoomWhereInput;
-  const where: Prisma.RoomWhereInput = {
-    ...base,
-    ...(q.status ? { status: q.status } : {}),
-    ...(q.roomType ? { roomType: q.roomType } : {}),
-  };
-  const [rows, byStatus] = await Promise.all([
-    prisma.room.findMany({
-      where,
-      include: { ...roomInclude, homestay: { select: { id: true, name: true } } },
-      orderBy: [{ [ROOM_SORT[q.sort]]: q.order }, { id: 'asc' }],
-    }),
-    prisma.room.groupBy({ by: ['status'], where: base, _count: { _all: true } }),
+/** Đếm phòng theo trạng thái cho các tab, không tính ô tìm kiếm hay bộ lọc. */
+async function countByStatus(where: Prisma.RoomWhereInput) {
+  const [active, inactive] = await Promise.all([
+    prisma.room.count({ where: { ...where, status: 'active' } }),
+    prisma.room.count({ where: { ...where, status: 'inactive' } }),
   ]);
-  const needle = q.q ? foldVi(q.q) : '';
-  const matches = needle ? rows.filter((r) => foldVi(r.name).includes(needle)) : rows;
-  const count = (s: 'active' | 'inactive') => byStatus.find((g) => g.status === s)?._count._all ?? 0;
-  return {
-    data: matches.map(({ homestay, ...room }) => {
-      const r = serializeRoom(room);
-      return { ...r, homestay, coverImage: r.images[0]?.url ?? null };
+  return { total: active + inactive, active, inactive };
+}
+
+/**
+ * Trang "Phòng" của chủ nhà. Tìm theo tên không phân biệt dấu ("phong doi" ra "Phòng Đôi"): MySQL coi đ khác d
+ * nên phần này lọc bằng code. Mỗi chủ nhà có ít phòng nên vẫn nhanh.
+ */
+export async function listHostRooms(user: AuthUser, query: HostRoomsQuery) {
+  const homestayWhere = managedHomestaysWhere(user);
+  if (query.homestayId) homestayWhere.id = query.homestayId;
+  const ownRooms: Prisma.RoomWhereInput = { deletedAt: null, homestay: homestayWhere };
+
+  const [rooms, summary] = await Promise.all([
+    prisma.room.findMany({
+      where: { ...ownRooms, status: query.status, roomType: query.roomType || undefined },
+      include: { ...roomInclude, homestay: { select: { id: true, name: true } } },
+      orderBy: [{ [ROOM_SORT[query.sort]]: query.order }, { id: 'asc' }],
     }),
-    meta: { summary: { total: count('active') + count('inactive'), active: count('active'), inactive: count('inactive') } },
-  };
+    countByStatus(ownRooms),
+  ]);
+
+  const searchText = foldVi(query.q ?? '');
+  const data = rooms
+    .filter((room) => foldVi(room.name).includes(searchText)) // ô tìm trống thì khớp mọi phòng
+    .map(({ homestay, ...room }) => ({
+      ...serializeRoom(room),
+      homestay,
+      coverImage: room.images[0]?.url ?? null,
+    }));
+  return { data, meta: { summary } };
 }

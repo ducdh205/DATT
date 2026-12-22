@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { ApiError, apiFetch, errorMessage } from '../../lib/api'
 import { Alert, Button, Input } from '../ui'
-import { isLateCancel, type MyBooking } from './stay'
+import { isLateCancel, type MyBooking } from './myBooking'
 
 /** Asks before cancelling and says what will happen: cancelled at once, or a request the host must approve. */
 export default function CancelForm({ booking, onDone, onClose }: { booking: MyBooking; onDone: (awaitingHost: boolean) => void; onClose: () => void }) {
@@ -19,6 +19,8 @@ export default function CancelForm({ booking, onDone, onClose }: { booking: MyBo
     e.preventDefault()
     cancel.mutate()
   }
+  const sendLabel = late ? 'Gửi yêu cầu' : 'Xác nhận hủy'
+
   return (
     <form onSubmit={submit} aria-label="Hủy đơn" className="space-y-3 border-t border-line bg-rose-50/50 p-4">
       <p className="font-semibold text-navy-900">{late ? 'Gửi yêu cầu hủy cho chủ nhà?' : 'Hủy đơn này miễn phí?'}</p>
@@ -34,7 +36,7 @@ export default function CancelForm({ booking, onDone, onClose }: { booking: MyBo
           Giữ đơn
         </Button>
         <Button type="submit" variant="danger" disabled={cancel.isPending}>
-          {cancel.isPending ? 'Đang gửi...' : late ? 'Gửi yêu cầu' : 'Xác nhận hủy'}
+          {cancel.isPending ? 'Đang gửi...' : sendLabel}
         </Button>
       </div>
     </form>

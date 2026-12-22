@@ -2,7 +2,7 @@ import jwt from 'jsonwebtoken';
 import { config } from '../config';
 import type { AuthUser } from '../models/user.model';
 
-/** HS256, 7 days, payload { sub: userId, role }. */
+/** Tạo token đăng nhập, hạn 7 ngày. `sub` (subject) là tên chuẩn của JWT cho id người dùng. */
 export function signToken(user: AuthUser): string {
   return jwt.sign({ sub: user.id, role: user.role }, config.jwtSecret, {
     algorithm: 'HS256',
@@ -10,7 +10,7 @@ export function signToken(user: AuthUser): string {
   });
 }
 
-/** Returns the user id from a valid token; throws on bad signature / expiry / malformed payload. */
+/** Kiểm tra token và trả về id người dùng. Token sai chữ ký hoặc hết hạn thì ném lỗi. */
 export function verifyToken(token: string): number {
   const payload = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] }) as jwt.JwtPayload;
   const id = Number(payload.sub);

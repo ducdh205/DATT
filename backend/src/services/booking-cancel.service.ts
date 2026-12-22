@@ -1,0 +1,63 @@
+import type { ApprovalRequest } from '@prisma/client';
+import { prisma } from '../config/prisma';
+import { ACTIVE_STATUSES, bookingInclude, serializeBooking } from '../models/booking.model';
+import type { AuthUser } from '../models/user.model';
+import { bookingNotFound, invalidStatus } from '../utils/booking-errors';
+import { isFreeCancellation } from '../utils/cancellation';
+import { toDateString } from '../utils/dates';
+import { withBookingLock } from '../utils/db-lock';
+import { HttpError } from '../utils/http-error';
+
+export type CancelResult =
+  | { status: 'cancelled'; booking: ReturnType<typeof serializeBooking> }
+  | { status: 'pending_approval'; approvalRequest: ApprovalRequest };
+
+/**
+ * Khách hủy đơn:
+ * - đơn chưa được xác nhận, hoặc còn trong hạn hủy miễn phí: hủy ngay;
+ * - đã quá hạn: tạo yêu cầu cho chủ nhà duyệt, đơn giữ nguyên cho tới khi có quyết định.
+ *
+ * threadId: cuộc chat đã gửi yêu cầu, nếu khách hủy qua trợ lý AI.
+ */
+export async function cancelBooking(
+  user: AuthUser,
+  id: number,
+  reason: string | undefined,
+  threadId: string | undefined,
+  now: Date = new Date(),
+): Promise<CancelResult> {
+  const booking = await prisma.booking.findUnique({ where: { id }, include: bookingInclude });
+  if (!booking || booking.guestId !== user.id) throw bookingNotFound();
+  const { homestay } = booking.room;
+
+  return withBookingLock<CancelResult>(id, async (tx) => {
+    const current = await tx.booking.findUniqueOrThrow({ where: { id } });
+    if (!ACTIVE_STATUSES.includes(current.status)) throw invalidStatus(current.status);
+
+    const checkIn = toDateString(current.checkIn);
+    if (current.status === 'pending' || isFreeCancellation(homestay.cancellationPolicy, checkIn, now)) {
+      const cancelled = await tx.booking.update({
+        where: { id },
+        data: { status: 'cancelled', statusReason: reason ?? null },
+        include: bookingInclude,
+      });
+      return { status: 'cancelled', booking: serializeBooking(cancelled) };
+    }
+
+    const waitingRequest = await tx.approvalRequest.findFirst({
+      where: { type: 'late_cancellation', status: 'pending', payload: { path: '$.bookingId', equals: id } },
+    });
+    if (waitingRequest) throw new HttpError(409, 'APPROVAL_PENDING', 'Yêu cầu hủy đơn này đang chờ chủ nhà duyệt');
+
+    const approvalRequest = await tx.approvalRequest.create({
+      data: {
+        type: 'late_cancellation',
+        payload: reason ? { bookingId: id, reason } : { bookingId: id },
+        requestedBy: user.id,
+        homestayId: homestay.id,
+        threadId: threadId ?? null,
+      },
+    });
+    return { status: 'pending_approval', approvalRequest };
+  });
+}

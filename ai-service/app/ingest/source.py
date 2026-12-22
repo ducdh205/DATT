@@ -1,4 +1,4 @@
-"""Where ingestion reads documents from: the backend's /internal/docs feed, or a static list (tests)."""
+"""Nơi lấy tài liệu: API /internal/docs của backend, hoặc một danh sách có sẵn (cho test)."""
 
 import logging
 from typing import Protocol
@@ -11,6 +11,8 @@ log = logging.getLogger(__name__)
 
 
 class DocSource(Protocol):
+    """Bất kỳ lớp nào có hai hàm dưới đây đều dùng làm nguồn tài liệu được."""
+
     def fetch(self, homestay_id: int | None = None, doc_ids: list[str] | None = None) -> list[SourceDoc]: ...
 
     def mark_indexed(self, doc_ids: list[str]) -> None: ...
@@ -19,7 +21,7 @@ class DocSource(Protocol):
 class BackendDocSource:
     def __init__(self, base_url: str, service_key: str, timeout: float = 10.0):
         self.base_url = base_url.rstrip("/")
-        self.service_key = service_key
+        self.headers = {"X-Service-Key": service_key}
         self.timeout = timeout
 
     def fetch(self, homestay_id: int | None = None, doc_ids: list[str] | None = None) -> list[SourceDoc]:
@@ -28,18 +30,17 @@ class BackendDocSource:
             params["homestayId"] = homestay_id
         if doc_ids:
             params["docIds"] = ",".join(doc_ids)
-        r = httpx.get(f"{self.base_url}/internal/docs", params=params, headers={"X-Service-Key": self.service_key}, timeout=self.timeout)
-        r.raise_for_status()
-        return [SourceDoc.model_validate(d) for d in r.json()["data"]]
-
+        response = httpx.get(f"{self.base_url}/internal/docs", params=params, headers=self.headers, timeout=self.timeout)
+        response.raise_for_status()
+        return [SourceDoc.model_validate(doc) for doc in response.json()["data"]]
 
     def mark_indexed(self, doc_ids: list[str]) -> None:
-        """Tell the backend these docs are searchable now. Only a status for the admin page, so a failure is just logged."""
+        """Báo cho backend biết các tài liệu này đã tìm kiếm được. Chỉ để hiện trên trang admin, nên lỗi thì bỏ qua."""
         try:
-            r = httpx.post(f"{self.base_url}/internal/docs/indexed", json={"docIds": doc_ids}, headers={"X-Service-Key": self.service_key}, timeout=self.timeout)
-            r.raise_for_status()
-        except httpx.HTTPError as e:
-            log.warning("could not mark %d docs as indexed: %s", len(doc_ids), e)
+            response = httpx.post(f"{self.base_url}/internal/docs/indexed", json={"docIds": doc_ids}, headers=self.headers, timeout=self.timeout)
+            response.raise_for_status()
+        except httpx.HTTPError as error:
+            log.warning("could not mark %d docs as indexed: %s", len(doc_ids), error)
 
 
 class StaticDocSource:
@@ -48,12 +49,12 @@ class StaticDocSource:
         self.indexed: list[str] = []
 
     def fetch(self, homestay_id: int | None = None, doc_ids: list[str] | None = None) -> list[SourceDoc]:
-        out = self.docs
+        docs = list(self.docs)
         if homestay_id is not None:
-            out = [d for d in out if d.metadata.homestay_id == homestay_id]
+            docs = [doc for doc in docs if doc.metadata.homestay_id == homestay_id]
         if doc_ids:
-            out = [d for d in out if d.doc_id in doc_ids]
-        return list(out)
+            docs = [doc for doc in docs if doc.doc_id in doc_ids]
+        return docs
 
     def mark_indexed(self, doc_ids: list[str]) -> None:
         self.indexed.extend(doc_ids)

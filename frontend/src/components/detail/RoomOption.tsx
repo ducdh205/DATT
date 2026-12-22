@@ -4,10 +4,11 @@ import { AMENITY_ICONS } from '../../lib/amenityIcons'
 import { cx } from '../../lib/cx'
 import { AMENITY_LABELS, formatVnd, roomAmenityCodes, roomTypeLabel } from '../../lib/format'
 import type { Room } from '../../lib/types'
+import { useAvailability } from '../../lib/useAvailability'
 import Lightbox from '../Lightbox'
 import SafeImage from '../SafeImage'
 import { Badge, Button } from '../ui'
-import { useAvailability, type Stay } from './stay'
+import type { Stay } from './stayUrl'
 
 /** The room's photo; with photos it is a button that opens them in the lightbox, with a count when there are several. */
 function RoomPhoto({ room }: { room: Room }) {
@@ -32,7 +33,7 @@ function RoomPhoto({ room }: { room: Room }) {
 
 /** Why this room does not suit the stay; nothing when it does. */
 function StayBadge({ room, stay }: { room: Room; stay: Stay }) {
-  const availability = useAvailability(room.id, stay)
+  const availability = useAvailability(room.id, stay.checkIn, stay.checkOut)
   if (stay.guests && stay.guests > room.capacity) return <Badge tone="amber">Không đủ {stay.guests} khách</Badge>
   if (availability.data && !availability.data.data.available) return <Badge tone="rose">Đã kín ngày này</Badge>
   return null

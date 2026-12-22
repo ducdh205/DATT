@@ -1,29 +1,25 @@
-import { ah } from '../utils/async-handler';
-import type { Notifier } from '../services/notifier.service';
 import * as roomSearchService from '../services/room-search.service';
 import * as roomService from '../services/room.service';
+import { asyncHandler, getId, getQuery } from '../utils/request';
+import type { SearchRoomsQuery, StayQuery } from '../validators/room.validator';
 
-export function roomController(notifier: Notifier) {
-  return {
-    search: ah(async (req, res) => {
-      res.json(await roomSearchService.searchRooms(req.query as never));
-    }),
+export const search = asyncHandler(async (req, res) => {
+  res.json(await roomSearchService.searchRooms(getQuery<SearchRoomsQuery>(req)));
+});
 
-    get: ah(async (req, res) => {
-      res.json({ data: await roomSearchService.getRoom(Number(req.params.id), req.user) });
-    }),
+export const get = asyncHandler(async (req, res) => {
+  res.json({ data: await roomSearchService.getRoom(getId(req), req.user) });
+});
 
-    availability: ah(async (req, res) => {
-      const { checkIn, checkOut } = req.query as unknown as { checkIn: string; checkOut: string };
-      res.json({ data: await roomSearchService.availability(Number(req.params.id), checkIn, checkOut, req.user) });
-    }),
+export const availability = asyncHandler(async (req, res) => {
+  const { checkIn, checkOut } = getQuery<StayQuery>(req);
+  res.json({ data: await roomSearchService.availability(getId(req), checkIn, checkOut, req.user) });
+});
 
-    update: ah(async (req, res) => {
-      res.json({ data: await roomService.updateRoom(req.user!, Number(req.params.id), req.body, notifier) });
-    }),
+export const update = asyncHandler(async (req, res) => {
+  res.json({ data: await roomService.updateRoom(req.user!, getId(req), req.body) });
+});
 
-    remove: ah(async (req, res) => {
-      res.json({ data: await roomService.deleteRoom(req.user!, Number(req.params.id), notifier) });
-    }),
-  };
-}
+export const remove = asyncHandler(async (req, res) => {
+  res.json({ data: await roomService.deleteRoom(req.user!, getId(req)) });
+});

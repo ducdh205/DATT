@@ -6,7 +6,7 @@ import { STATUS_LABELS, STATUS_TONES, formatDayMonth, formatVnd, nightsBetween }
 import SafeImage from '../SafeImage'
 import { Badge, Button } from '../ui'
 import ReviewForm from './ReviewForm'
-import { tabOf, type MyBooking } from './stay'
+import { tabOf, type MyBooking } from './myBooking'
 
 /** A finished or cancelled booking on a slim row: review it, or book the same room again. */
 export default function PastRow({ booking: b, onReviewed }: { booking: MyBooking; onReviewed: () => void }) {

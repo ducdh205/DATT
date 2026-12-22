@@ -2,71 +2,72 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { BLOCKING_STATUSES, bookingInclude, serializeBooking } from '../models/booking.model';
 import type { AuthUser } from '../models/user.model';
-import { DAY_MS, dateOnly, toDateString, todayVN } from '../utils/dates';
-import { managedHomestaysWhere } from '../utils/ownership';
+import { addDays, dateOnly, toDateString, todayVN } from '../utils/dates';
 import { overlapWhere } from '../utils/overlap';
+import { managedHomestaysWhere } from '../utils/ownership';
 import { stayFlags } from '../utils/stay-flags';
 import type { CalendarQuery, OverviewQuery } from '../validators/host.validator';
 
-/** Booking shape used by the host desk: the usual booking plus guest contact and stay flags. */
+const homestaySelect = { ...bookingInclude.room.select.homestay.select, checkInTime: true, checkOutTime: true };
+
+/** Như bookingInclude, thêm liên hệ của khách và giờ nhận/trả phòng. */
 const deskInclude = {
-  ...bookingInclude,
   guest: { select: { id: true, name: true, phone: true } },
-  room: {
-    select: {
-      ...bookingInclude.room.select,
-      homestay: { select: { ...bookingInclude.room.select.homestay.select, checkInTime: true, checkOutTime: true } },
-    },
-  },
+  room: { select: { ...bookingInclude.room.select, homestay: { select: homestaySelect } } },
 } satisfies Prisma.BookingInclude;
 
-type DeskBooking = Prisma.BookingGetPayload<{ include: typeof deskInclude }>;
-
-function serializeDesk(b: DeskBooking, now: Date) {
-  const s = serializeBooking(b);
-  return { ...s, guest: b.guest, flags: stayFlags(s, b.room.homestay, now) };
-}
-
-/** Homestays in scope: managed by the user, optionally narrowed to one. */
-function scope(user: AuthUser, homestayId?: number): Prisma.HomestayWhereInput {
-  return { ...managedHomestaysWhere(user), ...(homestayId ? { id: homestayId } : {}) };
+/** Homestay người dùng quản lý; có homestayId thì chỉ một homestay đó. */
+function homestayWhere(user: AuthUser, homestayId?: number): Prisma.HomestayWhereInput {
+  const where = managedHomestaysWhere(user);
+  if (homestayId) where.id = homestayId;
+  return where;
 }
 
 /**
- * Today board for `date` (default: today in Vietnam). The three lists are disjoint:
- * arrivals = confirmed with checkIn ≤ date < checkOut; inHouse = checked_in leaving after date;
- * departures = checked_in due out on or before date.
+ * Trang "Hôm nay" của chủ nhà. Mỗi đơn chỉ nằm trong một danh sách:
+ * - arrivals: đã xác nhận, đang chờ khách đến;
+ * - inHouse: khách đang ở, chưa tới ngày trả;
+ * - departures: khách phải trả phòng hôm nay, hoặc đã quá ngày trả.
  */
-export async function hostOverview(user: AuthUser, q: OverviewQuery, now: Date = new Date()) {
-  const date = q.date ?? todayVN(now);
+export async function hostOverview(user: AuthUser, query: OverviewQuery, now: Date = new Date()) {
+  const date = query.date ?? todayVN(now);
   const day = dateOnly(date);
-  const room = { deletedAt: null, homestay: scope(user, q.homestayId) } satisfies Prisma.RoomWhereInput;
-  const list = (where: Prisma.BookingWhereInput) =>
-    prisma.booking.findMany({ where: { ...where, room }, include: deskInclude, orderBy: { room: { name: 'asc' } } });
+  const room: Prisma.RoomWhereInput = { deletedAt: null, homestay: homestayWhere(user, query.homestayId) };
+  const activeRoom: Prisma.RoomWhereInput = { ...room, status: 'active' };
+  const occupiedTonight: Prisma.BookingWhereInput = {
+    status: { in: BLOCKING_STATUSES },
+    checkIn: { lte: day },
+    checkOut: { gt: day },
+  };
+
+  const loadBookings = async (where: Prisma.BookingWhereInput) => {
+    const bookings = await prisma.booking.findMany({
+      where: { ...where, room },
+      include: deskInclude,
+      orderBy: { room: { name: 'asc' } },
+    });
+    return bookings.map((booking) => {
+      const data = serializeBooking(booking);
+      return { ...data, guest: booking.guest, flags: stayFlags(data, booking.room.homestay, now) };
+    });
+  };
 
   const [arrivals, inHouse, departures, pendingCount, staleConfirmedCount, totalActiveRooms, occupiedRooms] =
     await Promise.all([
-      list({ status: 'confirmed', checkIn: { lte: day }, checkOut: { gt: day } }),
-      list({ status: 'checked_in', checkOut: { gt: day } }),
-      list({ status: 'checked_in', checkOut: { lte: day } }),
+      loadBookings({ status: 'confirmed', checkIn: { lte: day }, checkOut: { gt: day } }),
+      loadBookings({ status: 'checked_in', checkOut: { gt: day } }),
+      loadBookings({ status: 'checked_in', checkOut: { lte: day } }),
       prisma.booking.count({ where: { status: 'pending', room } }),
       prisma.booking.count({ where: { status: 'confirmed', checkOut: { lte: day }, room } }),
-      prisma.room.count({ where: { ...room, status: 'active' } }),
-      prisma.room.count({
-        where: {
-          ...room,
-          status: 'active',
-          bookings: { some: { status: { in: BLOCKING_STATUSES }, checkIn: { lte: day }, checkOut: { gt: day } } },
-        },
-      }),
+      prisma.room.count({ where: activeRoom }),
+      prisma.room.count({ where: { ...activeRoom, bookings: { some: occupiedTonight } } }),
     ]);
 
-  const out = (bs: DeskBooking[]) => bs.map((b) => serializeDesk(b, now));
   return {
     date,
-    arrivals: out(arrivals),
-    inHouse: out(inHouse),
-    departures: out(departures),
+    arrivals,
+    inHouse,
+    departures,
     pendingCount,
     staleConfirmedCount,
     freeTonight: totalActiveRooms - occupiedRooms,
@@ -74,17 +75,16 @@ export async function hostOverview(user: AuthUser, q: OverviewQuery, now: Date =
   };
 }
 
-/**
- * Read-only room × day grid: `days` dates from `from` (default today in Vietnam), every non-deleted room in scope
- * (ordered by homestay, then room name) with the bookings that intersect [from, from + days): those holding the
- * room, plus finished stays (not ones that left early, whose remaining nights are free again).
- */
-export async function hostCalendar(user: AuthUser, q: CalendarQuery, now: Date = new Date()) {
-  const start = dateOnly(q.from ?? todayVN(now));
-  const days = Array.from({ length: q.days }, (_, i) => toDateString(new Date(start.getTime() + i * DAY_MS)));
-  const end = new Date(start.getTime() + q.days * DAY_MS);
+/** Lịch phòng: mỗi phòng một dòng, mỗi ngày một cột, kèm các đơn nằm trong khoảng ngày đang xem. */
+export async function hostCalendar(user: AuthUser, query: CalendarQuery, now: Date = new Date()) {
+  const today = dateOnly(todayVN(now));
+  const start = query.from ? dateOnly(query.from) : today;
+  const end = addDays(start, query.days);
+  const days: string[] = [];
+  for (let i = 0; i < query.days; i++) days.push(toDateString(addDays(start, i)));
+
   const rooms = await prisma.room.findMany({
-    where: { deletedAt: null, homestay: scope(user, q.homestayId) },
+    where: { deletedAt: null, homestay: homestayWhere(user, query.homestayId) },
     orderBy: [{ homestay: { name: 'asc' } }, { name: 'asc' }],
     select: {
       id: true,
@@ -94,8 +94,9 @@ export async function hostCalendar(user: AuthUser, q: CalendarQuery, now: Date =
       bookings: {
         where: {
           OR: [
-            overlapWhere(start, end),
-            { status: 'completed', checkIn: { lt: end }, checkOut: { gt: start, lte: dateOnly(todayVN(now)) } },
+            overlapWhere(start, end), // đơn đang giữ phòng
+            // Đơn đã xong. Bỏ đơn trả phòng sớm (ngày trả còn ở tương lai) vì các đêm còn lại đã trống.
+            { status: 'completed', checkIn: { lt: end }, checkOut: { gt: start, lte: today } },
           ],
         },
         orderBy: { checkIn: 'asc' },
@@ -103,15 +104,18 @@ export async function hostCalendar(user: AuthUser, q: CalendarQuery, now: Date =
       },
     },
   });
+
   return {
     days,
-    rooms: rooms.map(({ bookings, ...r }) => ({
-      ...r,
-      bookings: bookings.map(({ guest, checkIn, checkOut, ...b }) => ({
-        ...b,
-        checkIn: toDateString(checkIn),
-        checkOut: toDateString(checkOut),
-        guestName: guest.name,
+    rooms: rooms.map((room) => ({
+      ...room,
+      bookings: room.bookings.map((booking) => ({
+        id: booking.id,
+        code: booking.code,
+        status: booking.status,
+        checkIn: toDateString(booking.checkIn),
+        checkOut: toDateString(booking.checkOut),
+        guestName: booking.guest.name,
       })),
     })),
   };

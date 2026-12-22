@@ -1,4 +1,4 @@
-"""Ingestion endpoints, called by the backend (X-Service-Key) when knowledge changes."""
+"""API cập nhật kho tìm kiếm, backend gọi khi homestay hoặc tài liệu thay đổi."""
 
 import logging
 from functools import lru_cache
@@ -19,7 +19,7 @@ router = APIRouter(prefix="/ingest", tags=["ingest"], dependencies=[Depends(requ
 
 @lru_cache
 def get_ingestor() -> Ingestor:
-    return build_ingestor()  # one embedder/model per process
+    return build_ingestor()  # lru_cache: chỉ tạo một lần, vì model rất nặng
 
 
 class SyncRequest(CamelModel):
@@ -37,22 +37,19 @@ class SyncRequest(CamelModel):
 
 
 async def _clear_cache(cache: Any) -> None:
+    """Dữ liệu đổi thì xóa hết câu trả lời đã lưu, vì cache không ghi câu nào lấy từ tài liệu nào."""
     if cache is None:
         return
     try:
         await cache.clear()
-    except Exception as e:  # noqa: BLE001
-        log.warning("answer cache clear failed: %s", e)
-
-
-# Cache invalidation is deliberately coarse: any re-index drops every cached answer instead of only the ones built
-# from the changed documents (cached answers do not record which chunks they came from; re-indexing is rare).
+    except Exception as error:  # noqa: BLE001
+        log.warning("answer cache clear failed: %s", error)
 
 
 @router.post("/full", status_code=status.HTTP_202_ACCEPTED)
 def ingest_full(background: BackgroundTasks, ingestor: Ingestor = Depends(get_ingestor), cache: Any = Depends(get_cache)) -> dict[str, str]:
     background.add_task(ingestor.ingest_all)
-    background.add_task(_clear_cache, cache)  # background tasks run in order: after the new index is in place
+    background.add_task(_clear_cache, cache)  # chạy sau khi ingest_all xong
     return {"status": "started"}
 
 
@@ -62,7 +59,7 @@ def ingest_sync(
 ) -> IngestReport:
     try:
         report = ingestor.sync(homestay_id=body.homestay_id, doc_ids=body.doc_ids, deleted=body.deleted)
-    except httpx.HTTPError as e:
-        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="backend_unavailable") from e
+    except httpx.HTTPError as error:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="backend_unavailable") from error
     background.add_task(_clear_cache, cache)
     return report

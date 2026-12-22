@@ -68,3 +68,20 @@ async def test_cache_failure_falls_back_to_retrieval():
     h = make(main=[AIMessage("Có [1].")], fast=_knowledge_turn(), chunks=[chunk("faq:1")], cache=Broken())
     out = await h.graph.ainvoke({"messages": [HumanMessage("chính sách hủy?")]}, cfg("c5"))
     assert out["messages"][-1].content == "Có [1]." and len(h.retriever.calls) == 1
+
+
+async def test_cached_answer_keeps_a_price_its_documents_support():
+    text = "Phụ thu trẻ em là 100.000đ mỗi đêm [1]."
+    h = make(main=[AIMessage(text)], fast=_knowledge_turn() * 2, chunks=[chunk("faq:1", "Phụ thu trẻ em: 100.000đ mỗi đêm.")], cache=SpyCache())
+    for thread in ("p1", "p2"):
+        out = await h.graph.ainvoke({"messages": [HumanMessage("phụ thu trẻ em?")]}, cfg(thread))
+        assert out["messages"][-1].content == text
+    assert out["flags"] == ["cached"]
+
+
+async def test_answer_with_an_unsupported_price_is_not_cached():
+    cache = SpyCache()
+    h = make(main=[AIMessage("Phụ thu là 999.000đ [1].")], fast=_knowledge_turn(), chunks=[chunk("faq:1", "Có phụ thu trẻ em.")], cache=cache)
+    out = await h.graph.ainvoke({"messages": [HumanMessage("phụ thu trẻ em?")]}, cfg("p3"))
+    assert "unverified_price" in out["flags"]
+    assert cache.puts == []

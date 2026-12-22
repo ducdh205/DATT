@@ -1,4 +1,4 @@
-"""Prometheus metrics for chat runs, exposed at GET /metrics."""
+"""Số liệu cho Prometheus (số lượt chat, thời gian chờ, số token...), xem ở GET /metrics."""
 
 from fastapi import APIRouter, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest

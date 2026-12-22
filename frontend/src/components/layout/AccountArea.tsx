@@ -1,0 +1,60 @@
+import { LogOut } from 'lucide-react'
+import { startTransition, type ComponentProps } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../auth/AuthContext'
+import { cx } from '../../lib/cx'
+import { Button } from '../ui'
+
+type HeaderButtonProps = ComponentProps<typeof Button> & { overlay: boolean; overlayClass: string }
+
+/** Nút trên thanh đầu trang. Khi thanh nằm đè lên ảnh lớn của trang chủ thì nút có chữ trắng, nền trong. */
+function HeaderButton({ overlay, overlayClass, variant, ...rest }: HeaderButtonProps) {
+  if (!overlay) return <Button variant={variant} {...rest} />
+  return (
+    <button
+      type="button"
+      className={cx('inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold text-white transition-colors', overlayClass)}
+      {...rest}
+    />
+  )
+}
+
+/** Góc phải đầu trang: tên người dùng và nút đăng xuất, hoặc hai nút đăng nhập và đăng ký. */
+export default function AccountArea({ overlay }: { overlay: boolean }) {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  function signOut() {
+    navigate('/')
+    // Đăng xuất cùng lượt vẽ với chuyển trang. Nếu không, trang cần đăng nhập sẽ thấy "chưa có user" trước và đẩy về /login.
+    startTransition(logout)
+  }
+
+  if (!user) {
+    return (
+      <div className="flex gap-2">
+        <HeaderButton overlay={overlay} overlayClass="hover:bg-white/10" variant="ghost" onClick={() => navigate('/login')}>
+          Đăng nhập
+        </HeaderButton>
+        <HeaderButton overlay={overlay} overlayClass="border border-white/60 hover:bg-white hover:text-navy-900" onClick={() => navigate('/register')}>
+          Đăng ký
+        </HeaderButton>
+      </div>
+    )
+  }
+
+  return (
+    <div className={cx('flex shrink-0 items-center gap-2 text-sm md:gap-3', overlay ? 'text-white' : 'text-ink')}>
+      <span className="flex items-center gap-2" data-testid="current-user">
+        <span aria-hidden className={cx('flex size-8 items-center justify-center rounded-full text-xs font-bold', overlay ? 'bg-white text-navy-900' : 'bg-navy-900 text-white')}>
+          {user.name.trim().charAt(0).toUpperCase()}
+        </span>
+        <span className="hidden md:inline">{user.name}</span>
+      </span>
+      <HeaderButton overlay={overlay} overlayClass="border border-white/60 hover:bg-white/10" variant="secondary" aria-label="Đăng xuất" onClick={signOut}>
+        <LogOut aria-hidden className="size-4 md:hidden" />
+        <span className="hidden md:inline">Đăng xuất</span>
+      </HeaderButton>
+    </div>
+  )
+}

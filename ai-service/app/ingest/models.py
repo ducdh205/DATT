@@ -1,5 +1,7 @@
-"""Ingestion data contracts. SourceDoc mirrors backend/src/models/source-doc.model.ts
-(camelCase on the wire, snake_case in Python)."""
+"""Các kiểu dữ liệu khi đưa tài liệu vào kho tìm kiếm.
+
+SourceDoc phải giống backend/src/models/source-doc.model.ts. Backend gửi docId, bên này đọc thành doc_id.
+"""
 
 from typing import Any, Literal
 
@@ -41,7 +43,7 @@ class SourceDoc(BaseModel):
 
 
 class Chunk(BaseModel):
-    chunk_id: str  # f"{doc_id}#{index}"
+    chunk_id: str  # ví dụ "homestay:3:rules#0"
     doc_id: str
-    text: str  # f"{title}\n{chunk_body}" — the title gives every chunk its context
-    metadata: dict[str, Any]  # doc metadata (snake_case, None dropped) + doc_type, title, chunk_index
+    text: str  # tiêu đề tài liệu + nội dung đoạn
+    metadata: dict[str, Any]  # province, homestay_id, doc_type, title... dùng để lọc

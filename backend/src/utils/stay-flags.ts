@@ -1,34 +1,37 @@
 import type { BookingStatus } from '@prisma/client';
 import { todayVN } from './dates';
 
-/** Hours after the standard check-in time before a guest who has not arrived counts as late. */
+/** Quá giờ nhận phòng bao nhiêu tiếng mà khách chưa tới thì coi là đến muộn. */
 export const LATE_ARRIVAL_HOURS = 4;
 
 export type StayFlags = { lateArrival: boolean; overdueCheckout: boolean };
 
-const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
-
-/** Minutes since midnight in Vietnam (UTC+7, no DST). */
-function minutesVN(now: Date): number {
-  return (now.getUTCHours() * 60 + now.getUTCMinutes() + 7 * 60) % (24 * 60);
+/** '14:30' → 870 (số phút tính từ 0 giờ). */
+function toMinutes(time: string): number {
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours * 60 + minutes;
 }
 
-/**
- * Display-only warnings for the host:
- * - lateArrival: confirmed, not checked in, and past check-in day or past checkInTime + 4h on it;
- * - overdueCheckout: checked_in, and past check-out day or past checkOutTime on it.
- */
+/** Số phút tính từ 0 giờ ở Việt Nam (UTC+7). */
+function minutesNowVN(now: Date): number {
+  const minutesUtc = now.getUTCHours() * 60 + now.getUTCMinutes();
+  return (minutesUtc + 7 * 60) % (24 * 60);
+}
+
+/** Cảnh báo cho chủ nhà: khách đến muộn, hoặc khách ở quá giờ trả phòng. Chỉ để hiển thị. */
 export function stayFlags(
-  b: { status: BookingStatus; checkIn: string; checkOut: string },
-  h: { checkInTime: string; checkOutTime: string },
+  booking: { status: BookingStatus; checkIn: string; checkOut: string },
+  homestay: { checkInTime: string; checkOutTime: string },
   now: Date,
 ): StayFlags {
   const today = todayVN(now);
-  const nowMin = minutesVN(now);
-  const lateArrival =
-    b.status === 'confirmed' &&
-    (today > b.checkIn || (today === b.checkIn && nowMin >= minutes(h.checkInTime) + LATE_ARRIVAL_HOURS * 60));
-  const overdueCheckout =
-    b.status === 'checked_in' && (today > b.checkOut || (today === b.checkOut && nowMin >= minutes(h.checkOutTime)));
-  return { lateArrival, overdueCheckout };
+  const minutesNow = minutesNowVN(now);
+  const isPast = (day: string, minutes: number) => today > day || (today === day && minutesNow >= minutes);
+
+  const lateFrom = toMinutes(homestay.checkInTime) + LATE_ARRIVAL_HOURS * 60;
+  const overdueFrom = toMinutes(homestay.checkOutTime);
+  return {
+    lateArrival: booking.status === 'confirmed' && isPast(booking.checkIn, lateFrom),
+    overdueCheckout: booking.status === 'checked_in' && isPast(booking.checkOut, overdueFrom),
+  };
 }

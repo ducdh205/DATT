@@ -1,6 +1,6 @@
-"""Semantic answer cache for the knowledge branch only (answers that do not depend on who asks).
+"""Cache câu trả lời theo ý nghĩa: câu hỏi mới gần giống câu đã hỏi (từ 95%) thì dùng lại câu trả lời.
 
-Keyed by the embedding of the rewritten, standalone question; a hit needs cosine distance <= 0.05 (similarity >= 0.95).
+Chỉ dùng cho nhánh hỏi đáp tài liệu, nơi câu trả lời giống nhau với mọi người hỏi.
 """
 
 import logging
@@ -15,8 +15,8 @@ from app.rag.answer import Source
 
 log = logging.getLogger(__name__)
 
-DEFAULT_THRESHOLD = 0.05
-DEFAULT_TTL = 24 * 3600
+DEFAULT_THRESHOLD = 0.05  # khoảng cách tối đa giữa hai vector: 0 là giống hệt
+DEFAULT_TTL = 24 * 3600  # giây
 
 
 class CachedAnswer(BaseModel):
@@ -34,12 +34,15 @@ class AnswerCache(Protocol):
 
 def _cosine_distance(a: list[float], b: list[float]) -> float:
     dot = sum(x * y for x, y in zip(a, b))
-    na, nb = math.sqrt(sum(x * x for x in a)), math.sqrt(sum(y * y for y in b))
-    return 1.0 - dot / (na * nb) if na and nb else 1.0
+    length_a = math.sqrt(sum(x * x for x in a))
+    length_b = math.sqrt(sum(y * y for y in b))
+    if not length_a or not length_b:
+        return 1.0
+    return 1.0 - dot / (length_a * length_b)
 
 
 class InMemorySemanticCache:
-    """Linear-scan cache for tests and single-process demos (no TTL)."""
+    """Cache trong bộ nhớ, dùng cho test."""
 
     def __init__(self, embedder: DenseEmbedder, threshold: float = DEFAULT_THRESHOLD):
         self.embedder = embedder
@@ -47,11 +50,11 @@ class InMemorySemanticCache:
         self._items: list[tuple[list[float], CachedAnswer]] = []
 
     async def get(self, query: str) -> CachedAnswer | None:
-        v = self.embedder.embed_query(query)
+        query_vector = self.embedder.embed_query(query)
         best: CachedAnswer | None = None
         best_distance = math.inf
         for vector, answer in self._items:
-            distance = _cosine_distance(v, vector)
+            distance = _cosine_distance(query_vector, vector)
             if distance < best_distance:
                 best, best_distance = answer, distance
         return best if best_distance <= self.threshold else None
@@ -64,7 +67,7 @@ class InMemorySemanticCache:
 
 
 class RedisSemanticCache:
-    """redisvl SemanticCache with our own embedder (vectors are computed here, off the event loop)."""
+    """Cache thật, lưu trong Redis bằng thư viện redisvl."""
 
     def __init__(self, redis_url: str, embedder: DenseEmbedder, threshold: float = DEFAULT_THRESHOLD, ttl: int = DEFAULT_TTL, name: str = "answer_cache"):
         from redisvl.extensions.cache.llm import SemanticCache

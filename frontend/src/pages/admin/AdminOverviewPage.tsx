@@ -7,12 +7,13 @@ import { PageTitle, QueryStatus } from '../../components/ui'
 import { apiFetch } from '../../lib/api'
 import { cx } from '../../lib/cx'
 import { addDays, formatVnd, todayVn } from '../../lib/format'
+import { queryKeys } from '../../lib/queryKeys'
 import type { AdminStats } from '../../lib/types'
 
 /** How many rows an admin list has for `query` (one-row request, read from meta.total). */
 function useCount(resource: string, query: string) {
   const q = useQuery({
-    queryKey: ['admin', resource, 'count', query],
+    queryKey: queryKeys.adminCount(resource, query),
     queryFn: () => apiFetch<unknown[]>(`/admin/${resource}?limit=1&${query}`),
   })
   return q.data?.meta?.total

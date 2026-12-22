@@ -1,4 +1,4 @@
-"""One Vietnamese sentence per pending write action, shown on the confirmation card."""
+"""Viết một câu tiếng Việt cho mỗi thao tác đang chờ, hiện trên thẻ xác nhận."""
 
 import asyncio
 from datetime import date
@@ -27,44 +27,48 @@ _FIELD_LABELS = {
 }
 
 
-def vnd(n: int | float) -> str:
-    return f"{int(n):,}".replace(",", ".") + "đ"
+def vnd(amount: int | float) -> str:
+    return f"{int(amount):,}".replace(",", ".") + "đ"
 
 
-def _d(v: Any) -> date | None:
-    if isinstance(v, date):
-        return v
+def _parse_date(value: Any) -> date | None:
+    if isinstance(value, date):
+        return value
     try:
-        return date.fromisoformat(str(v))
+        return date.fromisoformat(str(value))
     except (TypeError, ValueError):
         return None
 
 
-def _range(check_in: Any, check_out: Any) -> str:
-    a, b = _d(check_in), _d(check_out)
-    if not (a and b):
+def _date_range(check_in: Any, check_out: Any) -> str:
+    start, end = _parse_date(check_in), _parse_date(check_out)
+    if not (start and end):
         return f"từ {check_in} đến {check_out}"
-    start = f"{a:%d/%m}" if a.year == b.year else f"{a:%d/%m/%Y}"
-    return f"từ {start} đến {b:%d/%m/%Y}"
+    start_text = f"{start:%d/%m}" if start.year == end.year else f"{start:%d/%m/%Y}"
+    return f"từ {start_text} đến {end:%d/%m/%Y}"
 
 
-async def _room_label(client: BackendClient, room_id: Any) -> str:
-    r = await client.get(f"{API}/rooms/{room_id}")
-    name = r.data.get("name") if r.ok and isinstance(r.data, dict) else None
-    return f"phòng {name} (#{room_id})" if name else f"phòng #{room_id}"
+def _date_change(check_in: Any, check_out: Any) -> str:
+    """Khách có thể chỉ đổi một đầu của kỳ ở, khi đó chỉ nói ngày được đổi."""
+    if check_in and check_out:
+        return f"đổi ngày {_date_range(check_in, check_out)}"
+    label, value = ("nhận", check_in) if check_in else ("trả", check_out)
+    day = _parse_date(value)
+    return f"đổi ngày {label} phòng thành {f'{day:%d/%m/%Y}' if day else value}"
 
 
 def _changes(args: dict[str, Any], skip: set[str]) -> str:
+    """Liệt kê các trường được sửa: "tên: Phòng Mây, giá 500.000đ/đêm"."""
     parts = []
-    for k, v in args.items():
-        if k in skip or v is None:
+    for name, value in args.items():
+        if name in skip or value is None:
             continue
-        if k == "price_per_night":
-            parts.append(f"giá {vnd(v)}/đêm")
-        elif k == "num_guests":
-            parts.append(f"{v} khách")
+        if name == "price_per_night":
+            parts.append(f"giá {vnd(value)}/đêm")
+        elif name == "num_guests":
+            parts.append(f"{value} khách")
         else:
-            parts.append(f"{_FIELD_LABELS.get(k, k)}: {v}")
+            parts.append(f"{_FIELD_LABELS.get(name, name)}: {value}")
     return ", ".join(parts)
 
 
@@ -72,34 +76,48 @@ def _reason(args: dict[str, Any]) -> str:
     return f" (lý do: {args['reason']})" if args.get("reason") else ""
 
 
+async def _get_field(client: BackendClient, path: str, field: str, params: dict | None = None) -> Any:
+    """Đọc một trường từ backend, None nếu không đọc được."""
+    result = await client.get(path, params=params)
+    return result.data.get(field) if result.ok and isinstance(result.data, dict) else None
+
+
+async def _room_label(client: BackendClient, room_id: Any) -> str:
+    name = await _get_field(client, f"{API}/rooms/{room_id}", "name")
+    return f"phòng {name} (#{room_id})" if name else f"phòng #{room_id}"
+
+
 async def _total_price(client: BackendClient, args: dict[str, Any]) -> Any:
     params = {"checkIn": str(args.get("check_in")), "checkOut": str(args.get("check_out"))}
-    r = await client.get(f"{API}/rooms/{args.get('room_id')}/availability", params=params)
-    return r.data.get("totalPrice") if r.ok and isinstance(r.data, dict) else None
+    return await _get_field(client, f"{API}/rooms/{args.get('room_id')}/availability", "totalPrice", params)
 
 
 async def _summarize_create_booking(args: dict[str, Any], client: BackendClient) -> str:
-    # the room name and the price are independent lookups: fetch them at the same time
+    # Tên phòng và tổng tiền không phụ thuộc nhau nên lấy cùng lúc cho nhanh.
     room, total = await asyncio.gather(_room_label(client, args.get("room_id")), _total_price(client, args))
-    s = f"Đặt {room} {_range(args.get('check_in'), args.get('check_out'))} cho {args.get('num_guests')} khách"
+    text = f"Đặt {room} {_date_range(args.get('check_in'), args.get('check_out'))} cho {args.get('num_guests')} khách"
     if total is not None:
-        s += f", tổng {vnd(total)}"
+        text += f", tổng {vnd(total)}"
     if args.get("note"):
-        s += f", ghi chú: {args['note']}"
-    return s[0].upper() + s[1:]
+        text += f", ghi chú: {args['note']}"
+    return text
+
+
+def _summarize_update_booking(args: dict[str, Any]) -> str:
+    parts = []
+    if args.get("check_in") or args.get("check_out"):
+        parts.append(_date_change(args.get("check_in"), args.get("check_out")))
+    other_changes = _changes(args, skip={"booking_id", "check_in", "check_out"})
+    if other_changes:
+        parts.append(other_changes)
+    return f"Sửa đơn đặt phòng #{args.get('booking_id')}: " + ", ".join(parts)
 
 
 async def summarize_action(name: str, args: dict, client: BackendClient) -> str:
     if name == "create_booking":
         return await _summarize_create_booking(args, client)
     if name == "update_booking":
-        parts = []
-        if args.get("check_in") or args.get("check_out"):
-            parts.append(f"đổi ngày {_range(args.get('check_in'), args.get('check_out'))}")
-        rest = _changes(args, {"booking_id", "check_in", "check_out"})
-        if rest:
-            parts.append(rest)
-        return f"Sửa đơn đặt phòng #{args.get('booking_id')}: " + ", ".join(parts)
+        return _summarize_update_booking(args)
     if name == "cancel_booking":
         return f"Hủy đơn đặt phòng #{args.get('booking_id')}{_reason(args)}"
     if name == "create_review":

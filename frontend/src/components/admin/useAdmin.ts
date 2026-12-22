@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { apiFetch, errorMessage } from '../../lib/api'
+import { queryKeys } from '../../lib/queryKeys'
 
 const ADMIN_PAGE_SIZE = 20
 
@@ -17,7 +18,7 @@ export function useAdminList<T>(path: string, filterKeys: string[]) {
   const request = new URLSearchParams({ page: String(page), limit: String(ADMIN_PAGE_SIZE) })
   for (const [key, value] of Object.entries(filters)) if (value) request.set(key, value)
   const query = useQuery({
-    queryKey: ['admin', path, request.toString()],
+    queryKey: queryKeys.adminList(path, request.toString()),
     queryFn: () => apiFetch<T[]>(`${path}?${request}`),
     placeholderData: keepPreviousData,
   })
@@ -60,7 +61,7 @@ export function useAdminAction() {
     onMutate: () => setNotice(null),
     onSuccess: (_, { done }) => {
       setNotice({ tone: 'success', text: done })
-      qc.invalidateQueries({ queryKey: ['admin'] })
+      qc.invalidateQueries({ queryKey: queryKeys.allAdmin })
     },
     onError: (e) => setNotice({ tone: 'error', text: errorMessage(e) }),
   })

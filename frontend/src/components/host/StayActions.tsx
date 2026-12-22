@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiFetch, errorMessage } from '../../lib/api'
+import { queryKeys } from '../../lib/queryKeys'
 import type { Booking } from '../../lib/types'
 import { Button } from '../ui'
 
@@ -38,7 +39,7 @@ export default function StayActions({ booking, today, onResult }: { booking: Boo
     mutationFn: (a: Action) => apiFetch<Booking>(`/bookings/${booking.id}/${a}`, { method: 'POST' }),
     onSuccess: (_, a) => {
       onResult?.({ done: DONE[a](guest) })
-      return qc.invalidateQueries({ queryKey: ['host'] })
+      return qc.invalidateQueries({ queryKey: queryKeys.allHost })
     },
     onError: (e) => onResult?.({ error: errorMessage(e) }),
   })

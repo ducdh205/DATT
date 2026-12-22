@@ -3,6 +3,7 @@ import { Star } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { apiFetch } from '../../lib/api'
 import { formatRating, formatVnd, reviewedRating } from '../../lib/format'
+import { queryKeys } from '../../lib/queryKeys'
 import type { SimilarHomestay } from '../../lib/types'
 import SafeImage from '../SafeImage'
 
@@ -35,7 +36,7 @@ function Card({ h }: { h: SimilarHomestay }) {
 /** "Mọi người cũng xem": other homestays in the same province. Nothing at all when there are none. */
 export default function SimilarHomestays({ homestayId }: { homestayId: number }) {
   const similar = useQuery({
-    queryKey: ['homestay-similar', homestayId],
+    queryKey: queryKeys.similarHomestays(homestayId),
     queryFn: () => apiFetch<SimilarHomestay[]>(`/homestays/${homestayId}/similar`, { auth: false }),
   })
   const items = similar.data?.data ?? []

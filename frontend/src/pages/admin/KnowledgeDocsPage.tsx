@@ -7,6 +7,7 @@ import DocForm, { DocTypeOptions, type DocInput } from '../../components/DocForm
 import { Badge, Button, Card, PageTitle, Select } from '../../components/ui'
 import { apiFetch, errorMessage } from '../../lib/api'
 import { DOC_TYPE_LABELS, formatDateTime } from '../../lib/format'
+import { queryKeys } from '../../lib/queryKeys'
 import type { KnowledgeDoc } from '../../lib/types'
 
 /** The document as one line of plain text, without a first heading that only repeats the title. */
@@ -52,7 +53,7 @@ export default function KnowledgeDocsPage() {
     onSuccess: () => {
       setNotice({ tone: 'success', text })
       setEditing(null)
-      qc.invalidateQueries({ queryKey: ['admin', '/knowledge-docs'] })
+      qc.invalidateQueries({ queryKey: queryKeys.allAdminList('/knowledge-docs') })
     },
     onError: showError,
   })

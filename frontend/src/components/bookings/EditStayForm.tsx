@@ -1,13 +1,13 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { apiFetch, errorMessage } from '../../lib/api'
 import { addDays, formatVnd, nightsBetween, todayVn } from '../../lib/format'
-import { MAX_NIGHTS } from '../../lib/stay'
-import type { Availability } from '../../lib/types'
+import { MAX_NIGHTS, stayProblem } from '../../lib/stay'
+import { useAvailability } from '../../lib/useAvailability'
 import { Alert, Button, DateInput, Field, Select } from '../ui'
-import type { MyBooking } from './stay'
+import type { MyBooking } from './myBooking'
 
-/** New dates / guests for a booking, with the new price before saving. */
+/** Sửa ngày và số khách của một đơn, xem trước giá mới. */
 export default function EditStayForm({ booking, onDone, onClose }: { booking: MyBooking; onDone: (needsConfirm: boolean) => void; onClose: () => void }) {
   const [checkIn, setCheckIn] = useState(booking.checkIn)
   const [checkOut, setCheckOut] = useState(booking.checkOut)
@@ -15,20 +15,16 @@ export default function EditStayForm({ booking, onDone, onClose }: { booking: My
   const capacity = booking.room?.capacity ?? booking.numGuests
   const datesChanged = checkIn !== booking.checkIn || checkOut !== booking.checkOut
   const nights = nightsBetween(checkIn, checkOut)
-  const validDates = checkIn >= todayVn() && nights >= 1 && nights <= MAX_NIGHTS
+  const validDates = stayProblem(checkIn, checkOut) === null
 
-  // Only the price is used: `available` counts this booking itself as a clash, so the server decides on save.
-  const quote = useQuery({
-    queryKey: ['availability', booking.roomId, checkIn, checkOut],
-    queryFn: () => apiFetch<Availability>(`/rooms/${booking.roomId}/availability?checkIn=${checkIn}&checkOut=${checkOut}`),
-    enabled: datesChanged && validDates,
-  })
+  // Chỉ dùng giá. Không dùng `available` vì server tính cả đơn này là trùng ngày; khi lưu server sẽ kiểm tra lại.
+  const quote = useAvailability(booking.roomId, checkIn, checkOut, datesChanged)
   const save = useMutation({
     mutationFn: () => apiFetch(`/bookings/${booking.id}`, { method: 'PATCH', json: { checkIn, checkOut, numGuests: guests } }),
     onSuccess: () => onDone(datesChanged),
   })
 
-  /** A later check-in moves the check-out along, keeping the number of nights. */
+  /** Ngày nhận vượt qua ngày trả thì dời cả ngày trả, giữ nguyên số đêm. */
   function changeCheckIn(next: string) {
     if (!next) return
     if (next >= checkOut) setCheckOut(addDays(next, Math.max(1, nights)))

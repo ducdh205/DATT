@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 from langchain_core.runnables import RunnableLambda
 from langchain_core.tracers.langchain import LangChainTracer
 
-from app.agent.nodes import chat_config, tag_current_run
+from app.agent.context import chat_config, tag_current_run
 from app.prompts import PROMPT_VERSION
 
 

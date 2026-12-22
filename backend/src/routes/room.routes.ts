@@ -1,10 +1,9 @@
 import { Router } from 'express';
-import { roomController } from '../controllers/room.controller';
+import * as room from '../controllers/room.controller';
 import * as roomImages from '../controllers/room-image.controller';
 import { hostOrAdmin, optionalAuth } from '../middlewares/auth.middleware';
 import { imageUpload } from '../middlewares/upload.middleware';
 import { validate } from '../middlewares/validate.middleware';
-import type { Notifier } from '../services/notifier.service';
 import { idParams } from '../utils/pagination';
 import {
   reorderImagesSchema,
@@ -15,17 +14,15 @@ import {
 } from '../validators/room.validator';
 
 /** /api/v1/rooms */
-export function roomRoutes(notifier: Notifier): Router {
-  const r = Router();
-  const c = roomController(notifier);
-
-  r.get('/search', validate({ query: searchRoomsQuery }), c.search); // must precede /:id
-  r.get('/:id', optionalAuth, validate({ params: idParams }), c.get);
-  r.get('/:id/availability', optionalAuth, validate({ params: idParams, query: stayQuery }), c.availability);
-  r.patch('/:id', ...hostOrAdmin, validate({ params: idParams, body: updateRoomSchema }), c.update);
-  r.delete('/:id', ...hostOrAdmin, validate({ params: idParams }), c.remove);
-  r.post('/:id/images', ...hostOrAdmin, validate({ params: idParams }), imageUpload, roomImages.upload);
-  r.put('/:id/images/order', ...hostOrAdmin, validate({ params: idParams, body: reorderImagesSchema }), roomImages.reorder);
-  r.delete('/:id/images/:imageId', ...hostOrAdmin, validate({ params: roomImageParams }), roomImages.remove);
-  return r;
+export function roomRoutes(): Router {
+  const router = Router();
+  router.get('/search', validate({ query: searchRoomsQuery }), room.search); // must precede /:id
+  router.get('/:id', optionalAuth, validate({ params: idParams }), room.get);
+  router.get('/:id/availability', optionalAuth, validate({ params: idParams, query: stayQuery }), room.availability);
+  router.patch('/:id', ...hostOrAdmin, validate({ params: idParams, body: updateRoomSchema }), room.update);
+  router.delete('/:id', ...hostOrAdmin, validate({ params: idParams }), room.remove);
+  router.post('/:id/images', ...hostOrAdmin, validate({ params: idParams }), imageUpload, roomImages.upload);
+  router.put('/:id/images/order', ...hostOrAdmin, validate({ params: idParams, body: reorderImagesSchema }), roomImages.reorder);
+  router.delete('/:id/images/:imageId', ...hostOrAdmin, validate({ params: roomImageParams }), roomImages.remove);
+  return router;
 }

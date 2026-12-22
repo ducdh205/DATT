@@ -1,26 +1,39 @@
 import { z } from 'zod';
 
-const TZ = 'Asia/Ho_Chi_Minh';
+/**
+ * Quy ước ngày trong backend:
+ * - API dùng chuỗi 'YYYY-MM-DD';
+ * - MySQL (cột DATE) đọc qua Prisma thành Date lúc 0 giờ UTC.
+ */
 
-export const DAY_MS = 86_400_000;
+const VIETNAM = 'Asia/Ho_Chi_Minh';
 
-/** 'YYYY-MM-DD' → Date at UTC midnight, which is how Prisma stores/reads MySQL DATE columns. */
-export function dateOnly(s: string): Date {
-  return new Date(`${s}T00:00:00Z`);
+export const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** '2026-12-22' → Date lúc 0 giờ UTC, đúng dạng Prisma cần cho cột DATE. */
+export function dateOnly(day: string): Date {
+  return new Date(`${day}T00:00:00Z`);
 }
 
-/** Date (UTC midnight, as read from a DATE column) → 'YYYY-MM-DD'. */
-export function toDateString(d: Date): string {
-  return d.toISOString().slice(0, 10);
+/** Ngược lại với dateOnly: Date → '2026-12-22'. */
+export function toDateString(date: Date): string {
+  return date.toISOString().slice(0, 10);
 }
 
-/** Today's calendar date in Vietnam as 'YYYY-MM-DD'. */
+export function addDays(date: Date, days: number): Date {
+  return new Date(date.getTime() + days * DAY_MS);
+}
+
+/** Ngày hôm nay ở Việt Nam, dạng 'YYYY-MM-DD' (định dạng en-CA viết đúng kiểu này). */
 export function todayVN(now: Date = new Date()): string {
-  // en-CA formats as YYYY-MM-DD
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: VIETNAM, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }
 
+/** Schema zod cho một ngày. Bước refine loại ngày không có thật, ví dụ '2026-02-30'. */
 export const dateString = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Ngày phải có dạng YYYY-MM-DD')
-  .refine((s) => toDateString(dateOnly(s)) === s, 'Ngày không hợp lệ');
+  .refine((day) => {
+    const date = dateOnly(day);
+    return !Number.isNaN(date.getTime()) && toDateString(date) === day;
+  }, 'Ngày không hợp lệ');

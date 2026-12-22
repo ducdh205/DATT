@@ -1,15 +1,16 @@
-import { ah } from '../utils/async-handler';
 import * as hostDesk from '../services/host-desk.service';
 import * as roomService from '../services/room.service';
+import { asyncHandler, getQuery } from '../utils/request';
+import type { CalendarQuery, HostRoomsQuery, OverviewQuery } from '../validators/host.validator';
 
-export const overview = ah(async (req, res) => {
-  res.json({ data: await hostDesk.hostOverview(req.user!, req.query as never) });
+export const overview = asyncHandler(async (req, res) => {
+  res.json({ data: await hostDesk.hostOverview(req.user!, getQuery<OverviewQuery>(req)) });
 });
 
-export const calendar = ah(async (req, res) => {
-  res.json({ data: await hostDesk.hostCalendar(req.user!, req.query as never) });
+export const calendar = asyncHandler(async (req, res) => {
+  res.json({ data: await hostDesk.hostCalendar(req.user!, getQuery<CalendarQuery>(req)) });
 });
 
-export const rooms = ah(async (req, res) => {
-  res.json(await roomService.listHostRooms(req.user!, req.query as never));
+export const rooms = asyncHandler(async (req, res) => {
+  res.json(await roomService.listHostRooms(req.user!, getQuery<HostRoomsQuery>(req)));
 });

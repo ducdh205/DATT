@@ -1,11 +1,15 @@
 from types import SimpleNamespace
 
-from langchain_core.messages import AIMessage, AIMessageChunk, ToolMessage
+import pytest
+from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage, ToolMessage
 
-from app.agent.nodes import OUT_OF_SCOPE_REPLY
-from app.agent.tools.registry import WRITE_TOOLS, build_tools
-from app.api.stream import TOOL_LABELS, stream_run
+from app.agent.replies import OUT_OF_SCOPE_REPLY
+from app.agent.router import RouteDecision
+from app.agent.tools.registry import TOOLS, build_tools
+from app.api.stream import stream_run
 from app.rag.answer import Source
+from app.rag.models import RewrittenQuery
+from tests.agent.graph_helpers import cfg, chunk, make
 
 AGENT = {"langgraph_node": "agent"}
 
@@ -45,7 +49,7 @@ async def test_tokens_tool_lifecycle_rooms_done_in_order():
     )
     assert [e["event"] for e in events] == ["token", "token", "tool_start", "tool_end", "rooms", "done"]
     assert events[0]["data"] == {"text": "Để mình"}
-    assert events[2]["data"] == {"tool": "search_rooms", "label": TOOL_LABELS["search_rooms"]}
+    assert events[2]["data"] == {"tool": "search_rooms", "label": TOOLS["search_rooms"].label}
     assert events[3]["data"] == {"tool": "search_rooms", "ok": True}
     assert events[4]["data"] == {"items": [{"id": 12, "name": "Deluxe"}]}
     done = events[5]["data"]
@@ -93,7 +97,24 @@ async def test_cancelled_or_failed_tool_is_not_ok():
     assert [e["data"] for e in events if e["event"] == "tool_end"] == [{"tool": "delete_room", "ok": False}, {"tool": "get_booking", "ok": False}]
 
 
-def test_every_tool_has_a_label():
+def test_every_tool_is_listed_in_the_table():
     deps = SimpleNamespace(client=None, retriever=None, reranker=None)
     names = {t.name for role in ("guest", "host") for t in build_tools(deps, role)}
-    assert names | WRITE_TOOLS <= set(TOOL_LABELS)
+    assert names == set(TOOLS)
+
+
+@pytest.mark.parametrize(
+    ("intent", "extra"),
+    [("chitchat", []), ("knowledge", [RewrittenQuery(query="chính sách hủy")])],
+)
+async def test_tokens_of_chitchat_and_knowledge_replies_are_counted(intent, extra):
+    reply = AIMessage("Chào bạn.", usage_metadata={"input_tokens": 120, "output_tokens": 30, "total_tokens": 150})
+    h = make(main=[reply], fast=[RouteDecision(intent=intent), *extra], chunks=[chunk("faq:1")])
+    logged = []
+
+    async def on_finish(stats, answer):
+        logged.append((stats.tokens_in, stats.tokens_out))
+
+    async for _ in stream_run(h.graph, {"messages": [HumanMessage("xin chào")]}, cfg(f"usage-{intent}"), on_finish=on_finish):
+        pass
+    assert logged == [(120, 30)]

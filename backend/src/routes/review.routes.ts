@@ -1,20 +1,19 @@
 import { Router } from 'express';
-import { hostStats, reviewController } from '../controllers/review.controller';
+import * as review from '../controllers/review.controller';
 import { guestOnly, hostOrAdmin } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
-import type { Notifier } from '../services/notifier.service';
 import { createReviewSchema, hostStatsQuery } from '../validators/review.validator';
 
 /** /api/v1/reviews — guests review their completed stays. */
-export function reviewRoutes(notifier: Notifier): Router {
-  const r = Router();
-  r.post('/', ...guestOnly, validate({ body: createReviewSchema }), reviewController(notifier).create);
-  return r;
+export function reviewRoutes(): Router {
+  const router = Router();
+  router.post('/', ...guestOnly, validate({ body: createReviewSchema }), review.create);
+  return router;
 }
 
 /** /api/v1/stats — host revenue / occupancy. */
 export function statsRoutes(): Router {
-  const r = Router();
-  r.get('/host', ...hostOrAdmin, validate({ query: hostStatsQuery }), hostStats);
-  return r;
+  const router = Router();
+  router.get('/host', ...hostOrAdmin, validate({ query: hostStatsQuery }), review.hostStats);
+  return router;
 }

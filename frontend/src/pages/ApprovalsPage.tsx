@@ -7,6 +7,7 @@ import { Badge, Button, Card, PageAlert, PageTitle, QueryStatus } from '../compo
 import { apiFetch, errorMessage } from '../lib/api'
 import { askRejectReason } from '../lib/ask'
 import { STATUS_LABELS, formatDate, formatTime } from '../lib/format'
+import { queryKeys } from '../lib/queryKeys'
 import type { ApprovalRequest, ApprovalStatus } from '../lib/types'
 
 const TYPE_LABELS: Record<ApprovalRequest['type'], string> = {
@@ -28,7 +29,7 @@ export default function ApprovalsPage() {
   const [done, setDone] = useState<string | null>(null)
   const { user } = useAuth()
   const byStatus = (s: ApprovalStatus) => ({
-    queryKey: ['approvals', s],
+    queryKey: queryKeys.approvals(s),
     queryFn: () => apiFetch<ApprovalRequest[]>(`/approvals?status=${s}&limit=50`),
   })
   const list = useQuery(byStatus(status))
@@ -36,18 +37,23 @@ export default function ApprovalsPage() {
   // only an admin may publish a homestay; its host just sees the request waiting
   const canDecide = (a: ApprovalRequest) => a.type !== 'homestay_publish' || user?.role === 'admin'
 
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: queryKeys.allApprovals })
+    qc.invalidateQueries({ queryKey: queryKeys.adminStats }) // pending badge in the admin sidebar
+  }
+
   const decide = useMutation({
     mutationFn: ({ id, action, reason }: { id: number; action: 'approve' | 'reject'; reason?: string }) =>
       apiFetch<ApprovalRequest>(`/approvals/${id}/${action}`, { method: 'POST', json: reason ? { reason } : {} }),
     onSuccess: (_, { action }) => {
       setError(null)
       setDone(action === 'approve' ? 'Đã duyệt yêu cầu.' : 'Đã từ chối yêu cầu.')
-      qc.invalidateQueries({ queryKey: ['approvals'] })
+      refresh()
     },
     onError: (e) => {
       setDone(null)
       setError(errorMessage(e))
-      qc.invalidateQueries({ queryKey: ['approvals'] })
+      refresh()
     },
   })
 

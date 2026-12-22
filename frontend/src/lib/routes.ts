@@ -1,6 +1,8 @@
 /** Where each role lands after logging in or registering. */
 export function homeFor(role: string): string {
-  return role === 'host' ? '/host' : role === 'admin' ? '/admin' : '/'
+  if (role === 'host') return '/host'
+  if (role === 'admin') return '/admin'
+  return '/'
 }
 
 /** The room search page (grid + filters). The home page is the landing page. */

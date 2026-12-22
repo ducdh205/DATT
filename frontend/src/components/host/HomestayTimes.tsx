@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { apiFetch, errorMessage } from '../../lib/api'
+import { queryKeys } from '../../lib/queryKeys'
 import type { Homestay } from '../../lib/types'
 import { Button, Select } from '../ui'
 
@@ -31,7 +32,7 @@ export default function HomestayTimes({ homestay }: { homestay: Homestay }) {
   const changed = checkInTime !== savedIn || checkOutTime !== savedOut
   const save = useMutation({
     mutationFn: () => apiFetch<Homestay>(`/homestays/${homestay.id}`, { method: 'PATCH', json: { checkInTime, checkOutTime } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['host'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.allHost }),
   })
 
   return (

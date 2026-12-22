@@ -1,10 +1,8 @@
-/**
- * A guest's name as shown on public reviews: the last word (the given name) whole, earlier words as
- * initials — "Hoàng Phương Thảo" → "H. P. Thảo". Empty names become "Khách".
- */
-export function shortName(full: string): string {
-  const words = full.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return 'Khách';
-  const last = words.pop()!;
-  return [...words.map((w) => `${w.charAt(0).toUpperCase()}.`), last].join(' ');
+/** Rút gọn tên khách khi hiện ở đánh giá công khai: "Hoàng Phương Thảo" → "H. P. Thảo". Tên rỗng → "Khách". */
+export function shortName(fullName: string): string {
+  const words = fullName.trim().split(/\s+/);
+  const givenName = words.pop();
+  if (!givenName) return 'Khách';
+  const initials = words.map((word) => `${word.charAt(0).toUpperCase()}.`);
+  return [...initials, givenName].join(' ');
 }

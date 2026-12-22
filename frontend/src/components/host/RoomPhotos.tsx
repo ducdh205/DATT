@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Star, Trash2, Upload } from 'lucide-react'
 import { useState, type ChangeEvent } from 'react'
 import { apiFetch, errorMessage } from '../../lib/api'
 import { cx } from '../../lib/cx'
+import { queryKeys } from '../../lib/queryKeys'
 import type { RoomImage } from '../../lib/types'
 import { Alert, Badge } from '../ui'
 
@@ -27,7 +28,7 @@ export default function RoomPhotos({ roomId, images }: { roomId: number; images:
   const done = {
     onSuccess: () => {
       setError(null)
-      qc.invalidateQueries({ queryKey: ['host'] })
+      qc.invalidateQueries({ queryKey: queryKeys.allHost })
     },
     onError: (e: unknown) => setError(errorMessage(e)),
   }

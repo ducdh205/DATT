@@ -5,6 +5,7 @@ import { apiFetch } from '../../lib/api'
 import { DESTINATIONS } from '../../lib/destinations'
 import { pickFeatured } from '../../lib/featured'
 import { filtersToQuery } from '../../lib/filters'
+import { queryKeys } from '../../lib/queryKeys'
 import { SEARCH_PATH } from '../../lib/routes'
 import type { RoomSearchItem } from '../../lib/types'
 import Reveal from '../Reveal'
@@ -28,7 +29,7 @@ export default function Featured() {
   // One query per province: the search lists rooms by id, so a single page would only hold the first province.
   const { picks, loading } = useQueries({
     queries: DESTINATIONS.map(({ province }) => ({
-      queryKey: ['rooms', 'featured', province],
+      queryKey: queryKeys.featuredRooms(province),
       queryFn: () => apiFetch<RoomSearchItem[]>(`/rooms/search?${filtersToQuery({ province })}&limit=20`, { auth: false }),
       staleTime: 5 * 60_000,
     })),

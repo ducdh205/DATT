@@ -1,17 +1,13 @@
-import type { Notifier } from '../services/notifier.service';
 import * as reviewService from '../services/review.service';
 import * as statsService from '../services/stats.service';
-import { ah } from '../utils/async-handler';
+import { asyncHandler, getQuery } from '../utils/request';
+import type { HostStatsQuery } from '../validators/review.validator';
 
-export function reviewController(notifier: Notifier) {
-  return {
-    create: ah(async (req, res) => {
-      res.status(201).json({ data: await reviewService.createReview(req.user!, req.body, notifier) });
-    }),
-  };
-}
+export const create = asyncHandler(async (req, res) => {
+  res.status(201).json({ data: await reviewService.createReview(req.user!, req.body) });
+});
 
 /** GET /stats/host */
-export const hostStats = ah(async (req, res) => {
-  res.json({ data: await statsService.hostStats(req.user!, req.query as never) });
+export const hostStats = asyncHandler(async (req, res) => {
+  res.json({ data: await statsService.hostStats(req.user!, getQuery<HostStatsQuery>(req)) });
 });

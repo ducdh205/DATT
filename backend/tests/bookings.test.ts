@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { createApp } from '../src/app';
-import { EXPIRED_REASON, expireStalePending } from '../src/services/booking.service';
+import { EXPIRED_REASON, expireStalePending } from '../src/services/booking-host.service';
 import { prisma } from '../src/config/prisma';
 import { addImages, daysFromNow as D, makeBooking, makeHomestay, makeRoom, makeUser, resetDb } from './helpers';
 

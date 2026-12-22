@@ -4,14 +4,15 @@ import swaggerUi from 'swagger-ui-express';
 import { config } from './config';
 import { buildOpenApiDocument } from './openapi';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
-import { NoopNotifier, type Notifier } from './services/notifier.service';
+import { NoopNotifier, type Notifier, setNotifier } from './services/notifier.service';
 import { apiRoutes } from './routes';
 import { internalRoutes } from './routes/internal.routes';
 
 export type AppDeps = { notifier?: Notifier };
 
+/** Tạo app Express. Test truyền vào một notifier giả để không gọi ai-service thật. */
 export function createApp(deps: AppDeps = {}): Express {
-  const notifier = deps.notifier ?? new NoopNotifier();
+  setNotifier(deps.notifier ?? new NoopNotifier());
   const app = express();
   app.disable('x-powered-by');
   app.use(cors());
@@ -26,9 +27,9 @@ export function createApp(deps: AppDeps = {}): Express {
   });
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(undefined, { swaggerOptions: { url: '/docs.json' } }));
 
-  // uploaded room photos (read-only; never dotfiles or directory listings)
+  // Ảnh phòng đã tải lên: chỉ xem được từng file, không xem được danh sách thư mục.
   app.use('/uploads', express.static(config.uploadDir, { dotfiles: 'deny', index: false, maxAge: '7d' }));
-  app.use('/api/v1', apiRoutes({ notifier }));
+  app.use('/api/v1', apiRoutes());
   app.use('/internal', internalRoutes());
 
   app.use(notFoundHandler);

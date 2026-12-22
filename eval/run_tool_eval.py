@@ -107,22 +107,22 @@ def login(backend_url: str, email: str, password: str) -> dict:
 async def run_case(graph: Any, case: dict, identity: dict | None, run_id: uuid.UUID | None = None) -> dict:
     from langchain_core.messages import AIMessage, HumanMessage
 
-    from app.agent.nodes import chat_config
+    from app.agent.context import chat_config
     from app.agent.tools.registry import WRITE_TOOLS
-    from app.api.stream import _Mapper
+    from app.api.events import EventMapper
 
     ident = identity or {}
     config = chat_config(f"eval-{case['id']}-{uuid.uuid4().hex[:8]}", ident.get("token"), ident.get("role"), ident.get("user_id"))
     if run_id is not None:
         config["run_id"] = run_id  # lets a caller find this turn's trace in LangSmith
-    mapper = _Mapper()
+    mapper = EventMapper()
     calls: list[dict] = []
     intent, interrupted, first_token_ms = None, False, None
     t0 = time.perf_counter()
     async for mode, chunk in graph.astream({"messages": [HumanMessage(case["message"])]}, config, stream_mode=["messages", "updates"]):
         if mode == "messages":
             msg, meta = chunk
-            if first_token_ms is None and any(e["event"] == "token" for e in mapper.message(msg, meta or {})):
+            if first_token_ms is None and any(e["event"] == "token" for e in mapper.on_token(msg, meta or {})):
                 first_token_ms = int((time.perf_counter() - t0) * 1000)
             continue
         for node, upd in (chunk or {}).items():
