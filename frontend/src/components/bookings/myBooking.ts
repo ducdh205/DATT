@@ -45,6 +45,19 @@ export function isLateCancel(booking: MyBooking, today = todayVn()): boolean {
   return booking.status === 'confirmed' && lastDay !== null && today > lastDay
 }
 
+const OTHER_CANCELLERS = ['Chủ nhà hủy', 'Admin hủy', 'Quá hạn', 'Hủy muộn đã được duyệt'] // đầu câu lý do do backend ghi
+const NO_SHOW_REASON = 'Khách không đến'
+
+/** Ai đã hủy đơn và vì sao, viết cho khách đọc. null nếu đơn không bị hủy. */
+export function cancelNote({ status, statusReason }: MyBooking): string | null {
+  const withReason = (who: string) => (statusReason ? `${who}: ${statusReason}` : who)
+  if (status === 'rejected') return withReason('Chủ nhà từ chối')
+  if (status !== 'cancelled') return null
+  if (statusReason === NO_SHOW_REASON) return 'Chủ nhà báo bạn không đến'
+  if (statusReason && OTHER_CANCELLERS.some((start) => statusReason.startsWith(start))) return statusReason
+  return withReason('Bạn đã hủy')
+}
+
 const WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
 
 /** '2026-12-22' → 'T3' */

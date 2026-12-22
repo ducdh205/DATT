@@ -66,6 +66,18 @@ export async function apiFetch<T>(path: string, init: ApiInit = {}): Promise<{ d
   return { data: body?.data as T, meta: body?.meta }
 }
 
+const MAX_PAGE_SIZE = 50 // backend không trả quá số này mỗi trang
+
+/** Tải mọi trang của một danh sách. Chỉ dùng cho danh sách của một người, không quá dài. */
+export async function fetchAllPages<T>(path: string): Promise<{ data: T[] }> {
+  const loadPage = (page: number) => apiFetch<T[]>(`${path}?limit=${MAX_PAGE_SIZE}&page=${page}`)
+  const first = await loadPage(1)
+  const pageCount = Math.ceil((first.meta?.total ?? 0) / MAX_PAGE_SIZE)
+  const otherPages = Array.from({ length: Math.max(0, pageCount - 1) }, (_, i) => loadPage(i + 2))
+  const pages = [first, ...(await Promise.all(otherPages))]
+  return { data: pages.flatMap((page) => page.data) }
+}
+
 export function errorMessage(e: unknown): string {
   if (e instanceof ApiError) return e.message
   return 'Đã có lỗi xảy ra.'

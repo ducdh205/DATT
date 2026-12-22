@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, CalendarCog, Clock, MapPin, Moon, Phone, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
+import { ArrowRight, CalendarCog, Clock, MapPin, Moon, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiFetch } from '../../lib/api'
@@ -9,8 +9,10 @@ import { queryKeys } from '../../lib/queryKeys'
 import type { Homestay } from '../../lib/types'
 import SafeImage from '../SafeImage'
 import { Badge, Button } from '../ui'
+import BookingContact from './BookingContact'
 import CancelForm from './CancelForm'
 import EditStayForm from './EditStayForm'
+import RequestStatus from './RequestStatus'
 import { countdown, isLateCancel, lastFreeCancelDay, weekday, type MyBooking } from './myBooking'
 
 function DateBlock({ label, date, time }: { label: string; date: string; time: string }) {
@@ -88,12 +90,7 @@ export default function TripCard({ booking: b, onEdited, onCancelled }: {
                 {address}
               </a>
             )}
-            {b.host?.phone && (
-              <a href={`tel:${b.host.phone}`} className="flex w-fit items-center gap-1 text-sm font-medium text-ocean-500 hover:underline">
-                <Phone aria-hidden className="size-4 shrink-0" strokeWidth={1.8} />
-                {b.host.name} · {b.host.phone}
-              </a>
-            )}
+            <BookingContact booking={b} />
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -117,12 +114,7 @@ export default function TripCard({ booking: b, onEdited, onCancelled }: {
             </div>
           </div>
 
-          {change && (
-            <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-ink">
-              Xin đổi sang {formatDayMonth(change.checkIn)} → {formatDayMonth(change.checkOut)}, {change.numGuests} khách, {formatVnd(change.totalPrice)}. Trong lúc
-              chờ, đơn vẫn giữ ngày ở trên.
-            </p>
-          )}
+          <RequestStatus booking={b} onWithdrawn={() => onEdited('Đã rút lại yêu cầu, đơn giữ như cũ')} />
 
           {(next || canCancel) && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">

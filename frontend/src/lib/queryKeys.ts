@@ -12,7 +12,7 @@ export const queryKeys = {
   roomSearch: (query: string) => ['rooms', 'search', query],
   featuredRooms: (province: string) => ['rooms', 'featured', province],
   allAvailability: (roomId: number) => ['availability', roomId],
-  availability: (roomId: number, checkIn: string, checkOut: string) => ['availability', roomId, checkIn, checkOut],
+  availability: (roomId: number, checkIn: string, checkOut: string, movingBookingId?: number) => ['availability', roomId, checkIn, checkOut, movingBookingId],
 
   // Khách
   myBookings: ['bookings', 'mine'],

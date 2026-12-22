@@ -74,9 +74,10 @@ describe('HomestayDetailPage', () => {
     expect(document.querySelector('details')).toBeNull()
   })
 
-  it('broken dates in the address do not break the page', async () => {
+  it('broken or missing dates: nothing is picked for the visitor, and nothing can be booked yet', async () => {
     renderDetail(homestay.rooms, '/homestays/3?checkIn=abc&checkOut=xyz')
-    expect(await screen.findByLabelText('Nhận phòng')).not.toHaveValue('')
+    expect(await screen.findByLabelText('Nhận phòng')).toHaveValue('')
+    expect(screen.getAllByText('Chọn ngày').length).toBeGreaterThan(0)
   })
 
   it('opens on the first room that holds everyone and marks the ones that do not', async () => {

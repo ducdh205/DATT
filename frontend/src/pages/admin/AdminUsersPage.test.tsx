@@ -81,4 +81,20 @@ describe('AdminUsersPage', () => {
     await waitFor(() => expect(posts[0].path).toBe('/api/admin/users/3/unlock'))
     expect(within(row('Quản trị')).queryByRole('button', { name: 'Khóa' })).toBeNull()
   })
+
+  it('someone who forgot the password: the admin gives a temporary one, shown once', async () => {
+    const hoa = { ...an, id: 4, name: 'Lê Hoa', phone: '0900000004', resetRequestedAt: '2026-12-21T00:00:00.000Z' }
+    mockApi({
+      'GET /api/auth/me': me,
+      'GET /api/admin/users': () => json(200, { data: [an, hoa], meta: { page: 1, limit: 20, total: 2 } }),
+      'POST /api/admin/users/4/reset-password': { temporaryPassword: 'Ab3dE5gH7k' },
+    })
+    renderWithProviders(<AdminUsersPage />)
+    await screen.findByText('Lê Hoa')
+    expect(within(row('Nguyễn An')).queryByRole('button', { name: 'Cấp mật khẩu' })).toBeNull()
+    await userEvent.click(within(row('Lê Hoa')).getByRole('button', { name: 'Cấp mật khẩu' }))
+    expect(within(screen.getByRole('dialog')).getByText('0900000004')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Cấp mật khẩu tạm' }))
+    expect(await screen.findByText('Ab3dE5gH7k')).toBeInTheDocument()
+  })
 })

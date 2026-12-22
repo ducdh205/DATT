@@ -6,8 +6,10 @@ import { RequireRole } from './auth/RequireRole'
 import ChatWidget from './chat/ChatWidget'
 import Layout from './components/Layout'
 import AdminLayout from './components/admin/AdminLayout'
+import AccountPage from './pages/AccountPage'
 import ApprovalsPage from './pages/ApprovalsPage'
 import ComingSoon from './pages/ComingSoon'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import HomePage from './pages/HomePage'
 import HomestayDetailPage from './pages/HomestayDetailPage'
 import LoginPage from './pages/LoginPage'
@@ -56,8 +58,12 @@ export function AppRoutes() {
         <Route path="/homestays/:id" element={<HomestayDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
         {/* Each group below is only shown to logged-in users with that role. */}
+        <Route element={<RequireRole roles={['guest', 'host', 'admin']}><Outlet /></RequireRole>}>
+          <Route path="/account" element={<AccountPage />} />
+        </Route>
         <Route element={<RequireRole roles={['guest']}><Outlet /></RequireRole>}>
           <Route path="/bookings" element={<MyBookingsPage />} />
         </Route>

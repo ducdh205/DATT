@@ -1,5 +1,6 @@
 import { Star } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError, errorMessage } from '../lib/api'
 import { formatRating, formatVnd, reviewedRating } from '../lib/format'
@@ -79,11 +80,16 @@ export default function BookingPanel({ room, homestay, stay, onStayChange }: Pro
   const guestProblem = guests > room.capacity ? `Phòng này tối đa ${room.capacity} khách.` : null
   const problem = dateProblem ?? guestProblem
   const soldOut = result !== undefined && !result.available
-  const canBook = user?.role === 'guest' && !problem
+  const hasDates = checkIn !== '' && checkOut !== ''
+  const canBook = user?.role === 'guest' && hasDates && !problem
+  const sending = useRef(false) // booking.isPending đổi chậm hơn một nhịp, không chặn kịp cú bấm đúp rất nhanh
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    if (canBook) booking.mutate({ roomId: room.id, checkIn, checkOut, numGuests: guests, note: note || undefined })
+    if (!canBook || sending.current) return
+    sending.current = true
+    const input = { roomId: room.id, checkIn, checkOut, numGuests: guests, note: note || undefined }
+    booking.mutate(input, { onSettled: () => (sending.current = false) })
   }
 
   if (booking.isSuccess) return <Booked booking={booking.data.data} room={room} homestay={homestay} stay={stay} guests={guests} />
@@ -99,17 +105,26 @@ export default function BookingPanel({ room, homestay, stay, onStayChange }: Pro
       <div className="text-sm" aria-live="polite">
         <AvailabilityNote problem={problem} checking={availability.isFetching} error={availability.error} result={result} />
       </div>
-      {result?.available && !problem && <PriceBreakdown room={room} stay={stay} quote={result} />}
+      {hasDates && result?.available && !problem && <PriceBreakdown room={room} stay={stay} quote={result} />}
       {user?.role === 'guest' && <NoteField note={note} onChange={setNote} />}
+      {user?.role === 'guest' && !user.phone && (
+        <p className="text-sm text-muted">
+          Bạn chưa có số điện thoại để chủ nhà gọi.{' '}
+          <Link to="/account" className="font-semibold text-ocean-500 hover:underline">
+            Thêm số
+          </Link>
+        </p>
+      )}
       {booking.error && !overlapShown && <Alert>{errorMessage(booking.error)}</Alert>}
       <BookingAction
         user={user}
         isOwner={user?.id === homestay.hostId}
         loginHref={`/login?next=${encodeURIComponent(thisPage)}`}
-        disabled={problem !== null || soldOut}
+        disabled={problem !== null || soldOut || !hasDates}
+        hasDates={hasDates}
         sending={booking.isPending}
       />
-      <BookingTerms homestay={homestay} checkIn={dateProblem ? null : checkIn} />
+      <BookingTerms homestay={homestay} checkIn={dateProblem || !hasDates ? null : checkIn} />
     </form>
   )
 }

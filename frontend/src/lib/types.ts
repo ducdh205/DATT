@@ -124,6 +124,8 @@ export type Booking = {
   /** Khách đã xin hủy muộn, đang chờ chủ nhà trả lời. */
   cancelRequested?: boolean
   dateChangeRequest?: DateChange | null
+  /** Chủ nhà vừa từ chối yêu cầu hủy hoặc đổi ngày của khách (chỉ có ở GET /bookings/mine). */
+  refusedRequest?: { type: ApprovalType; reason: string | null } | null
   /** Host desk warnings (overview only). */
   flags?: StayFlags
 }
@@ -158,7 +160,13 @@ export type HostCalendar = {
 export type HostRoom = Room & { homestay: { id: number; name: string }; coverImage: string | null }
 export type RoomSummary = { total: number; active: number; inactive: number }
 
-export type Availability = { available: boolean; nights: number; totalPrice: number }
+export type Availability = {
+  available: boolean
+  nights: number
+  totalPrice: number
+  /** Mã đơn của chính người đang xem, nếu đơn đó giữ những ngày này. */
+  yourBookingCode?: string | null
+}
 
 export type ApprovalType = 'late_cancellation' | 'date_change' | 'homestay_publish'
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected'
@@ -223,7 +231,7 @@ export type KnowledgeDoc = {
 
 export type UserStatus = 'active' | 'locked'
 
-export type AdminUser = User & { status: UserStatus; lockedReason: string | null; lockedAt: string | null; createdAt: string }
+export type AdminUser = User & { status: UserStatus; lockedReason: string | null; lockedAt: string | null; resetRequestedAt?: string | null; createdAt: string }
 
 export type AdminHomestayState = 'published' | 'pending_review' | 'rejected' | 'admin_hidden' | 'deleted'
 

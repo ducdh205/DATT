@@ -1,6 +1,6 @@
 import { LogOut } from 'lucide-react'
 import { startTransition, type ComponentProps } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { cx } from '../../lib/cx'
 import { Button } from '../ui'
@@ -45,12 +45,12 @@ export default function AccountArea({ overlay }: { overlay: boolean }) {
 
   return (
     <div className={cx('flex shrink-0 items-center gap-2 text-sm md:gap-3', overlay ? 'text-white' : 'text-ink')}>
-      <span className="flex items-center gap-2" data-testid="current-user">
+      <Link to="/account" title="Tài khoản của tôi" className="flex items-center gap-2 hover:underline" data-testid="current-user">
         <span aria-hidden className={cx('flex size-8 items-center justify-center rounded-full text-xs font-bold', overlay ? 'bg-white text-navy-900' : 'bg-navy-900 text-white')}>
           {user.name.trim().charAt(0).toUpperCase()}
         </span>
-        <span className="hidden md:inline">{user.name}</span>
-      </span>
+        <span className="sr-only md:not-sr-only">{user.name}</span>
+      </Link>
       <HeaderButton overlay={overlay} overlayClass="border border-white/60 hover:bg-white/10" variant="secondary" aria-label="Đăng xuất" onClick={signOut}>
         <LogOut aria-hidden className="size-4 md:hidden" />
         <span className="hidden md:inline">Đăng xuất</span>

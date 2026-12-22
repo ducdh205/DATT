@@ -32,7 +32,7 @@ export default function AuthShell({ title, greeting = 'Chào mừng bạn trở 
   // Only paths inside the app, so a crafted link cannot send the user to another site.
   const next = rawNext && /^\/(?![/\\])/.test(rawNext) ? rawNext : null
 
-  if (user) return <Navigate to={destination(user.role, next)} replace />
+  if (user) return <Navigate to={destination(user.role, next)} state={{ fromLogin: true }} replace />
   if (!ready) return <p className="p-8 text-center text-muted">Đang tải...</p>
   return (
     <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-line bg-white shadow-[0_20px_60px_-30px_rgba(11,42,91,0.35)] md:grid-cols-2">

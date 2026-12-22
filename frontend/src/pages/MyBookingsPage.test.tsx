@@ -99,7 +99,7 @@ describe('MyBookingsPage', () => {
     const sent: unknown[] = []
     const change = { checkIn: inDays(20), checkOut: inDays(23), numGuests: 2, totalPrice: 2100000 }
     mockPage(() => [{ ...booking, dateChangeRequest: sent.length > 0 ? change : null }], {
-      'GET /api/rooms/12/availability': { available: false, nights: 3, totalPrice: 2100000 },
+      'GET /api/rooms/12/availability': { available: true, nights: 3, totalPrice: 2100000 },
       'PATCH /api/bookings/31': (_path: string, init?: RequestInit) => {
         sent.push(JSON.parse(String(init?.body)))
         return json(202, { data: { ...booking, dateChangeRequest: change } })
@@ -121,7 +121,7 @@ describe('MyBookingsPage', () => {
   it('changes the dates of a pending booking after showing the new price', async () => {
     const sent: unknown[] = []
     mockPage(() => [{ ...booking, status: 'pending' }], {
-      'GET /api/rooms/12/availability': { available: false, nights: 3, totalPrice: 2100000 },
+      'GET /api/rooms/12/availability': { available: true, nights: 3, totalPrice: 2100000 },
       'PATCH /api/bookings/31': (_path: string, init?: RequestInit) => {
         sent.push(JSON.parse(String(init?.body)))
         return json(200, { data: { ...booking, status: 'pending' } })
@@ -178,5 +178,63 @@ describe('MyBookingsPage', () => {
     expect(screen.getAllByRole('article')).toHaveLength(10)
     await userEvent.click(screen.getByRole('button', { name: 'Xem thêm 2 đơn' }))
     expect(screen.getAllByRole('article')).toHaveLength(12)
+  })
+
+  it('loads every page, so old trips and the counts are complete', async () => {
+    const row = (id: number) => ({ ...booking, id, code: `HS${id}`, status: 'cancelled' })
+    mockPage(() => [], {
+      'GET /api/bookings/mine': (path: string) => {
+        const page = Number(new URLSearchParams(path.split('?')[1]).get('page'))
+        const rows = page === 1 ? Array.from({ length: 50 }, (_, i) => row(i + 1)) : [row(51), row(52)]
+        return json(200, { data: rows, meta: { page, limit: 50, total: 52 } })
+      },
+    })
+    renderWithProviders(<MyBookingsPage />)
+    expect(await screen.findByRole('tab', { name: /^Đã hủy\s*52$/ })).toBeInTheDocument()
+  })
+
+  it('a waiting cancel request can be taken back', async () => {
+    let waiting = true
+    mockPage(() => [{ ...booking, checkIn: inDays(2), checkOut: inDays(4), cancelRequested: waiting }], {
+      'POST /api/bookings/31/withdraw': () => {
+        waiting = false
+        return json(200, { data: {} })
+      },
+    })
+    renderWithProviders(<MyBookingsPage />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Rút lại yêu cầu' }))
+    expect(await screen.findByText('Đã rút lại yêu cầu, đơn giữ như cũ')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Hủy đơn' })).toBeInTheDocument()
+  })
+
+  it('says when the host refused, with the reason', async () => {
+    mockPage(() => [{ ...booking, refusedRequest: { type: 'date_change', reason: 'Kín phòng' } } as Row])
+    renderWithProviders(<MyBookingsPage />)
+    expect(await screen.findByText('Chủ nhà không đồng ý đổi ngày: Kín phòng. Đơn vẫn giữ như cũ.')).toBeInTheDocument()
+  })
+
+  it('new dates that are taken are refused before saving', async () => {
+    mockPage(() => [{ ...booking, status: 'pending' }], { 'GET /api/rooms/12/availability': { available: false, nights: 2, totalPrice: 1 } })
+    renderWithProviders(<MyBookingsPage />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Sửa đơn' }))
+    fireEvent.change(screen.getByLabelText('Nhận phòng'), { target: { value: inDays(21) } })
+    expect(await screen.findByText(/Phòng đã có người đặt/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Lưu thay đổi' })).toBeDisabled()
+  })
+
+  it('an old trip still shows its code, the host phone, the note and who cancelled', async () => {
+    mockPage(() => [
+      { ...booking, id: 1, code: 'HSDONE01', status: 'completed', reviewRating: 5, note: 'Đến muộn', host: { name: 'Bùi Thị An', phone: '0900000001' } } as Row,
+      { ...booking, id: 2, code: 'HSOFF001', status: 'cancelled', statusReason: 'Chủ nhà hủy: hỏng nước' } as Row,
+      { ...booking, id: 3, code: 'HSOFF002', status: 'cancelled', statusReason: 'bận việc' } as Row,
+    ])
+    renderWithProviders(<MyBookingsPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: /Đã ở/ }))
+    expect(screen.getByText('HSDONE01')).toBeInTheDocument()
+    expect(screen.getByText('Ghi chú của bạn: Đến muộn')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Bùi Thị An · 0900000001' })).toHaveAttribute('href', 'tel:0900000001')
+    await userEvent.click(screen.getByRole('tab', { name: /Đã hủy/ }))
+    expect(screen.getByText('Chủ nhà hủy: hỏng nước')).toBeInTheDocument()
+    expect(screen.getByText('Bạn đã hủy: bận việc')).toBeInTheDocument()
   })
 })

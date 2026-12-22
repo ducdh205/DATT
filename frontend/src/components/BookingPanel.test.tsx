@@ -39,8 +39,8 @@ const homestay: Homestay = {
 const availability = { available: true, nights: 2, totalPrice: 1800000 }
 
 /** The page keeps the stay; here a small stand-in does. */
-function Panel({ guests }: { guests?: number }) {
-  const [stay, setStay] = useState<Stay>({ checkIn: '2027-12-17', checkOut: '2027-12-19', guests })
+function Panel({ guests, dates = { checkIn: '2027-12-17', checkOut: '2027-12-19' } }: { guests?: number; dates?: Pick<Stay, 'checkIn' | 'checkOut'> }) {
+  const [stay, setStay] = useState<Stay>({ ...dates, guests })
   return <BookingPanel room={room} homestay={homestay} stay={stay} onStayChange={setStay} />
 }
 
@@ -84,6 +84,37 @@ describe('BookingPanel', () => {
     expect(screen.getByRole('status')).toHaveFocus()
   })
 
+  it('two very quick clicks send one booking, and the second click does not follow the new link', async () => {
+    let sent = 0
+    renderPanel('guest', {
+      'POST /api/bookings': () => {
+        sent++
+        return json(201, { data: { id: 1, code: 'HSABC123', status: 'pending' } })
+      },
+    })
+    const book = await screen.findByRole('button', { name: 'Đặt phòng' })
+    await screen.findByText('Còn phòng những ngày này')
+    fireEvent.click(book)
+    fireEvent.click(book)
+    const link = await screen.findByRole('link', { name: 'Xem đơn của tôi' })
+    expect(sent).toBe(1)
+    expect(fireEvent.click(link)).toBe(false) // false: trang đã chặn cú bấm này
+  })
+
+  it('after a reload, says the dates are taken by the guest themselves', async () => {
+    renderPanel('guest', { 'GET /api/rooms/7/availability': { ...availability, available: false, yourBookingCode: 'HSABC123' } })
+    expect(await screen.findByText(/Bạn đã đặt phòng này/)).toHaveTextContent('HSABC123')
+    expect(screen.queryByText(/đã có người đặt/)).toBeNull()
+  })
+
+  it('without dates it asks for them and never calls the server', async () => {
+    localStorage.setItem('token', 'tok')
+    const api = mockApi({ 'GET /api/auth/me': { id: 11, name: 'Hà', email: 'g@x.vn', role: 'guest' } })
+    renderWithProviders(<Panel dates={{ checkIn: '', checkOut: '' }} />)
+    expect(await screen.findByRole('button', { name: 'Chọn ngày để đặt' })).toBeDisabled()
+    expect(api.mock.calls.some(([url]) => String(url).includes('availability'))).toBe(false)
+  })
+
   it('explains wrong input in Vietnamese and blocks the booking', async () => {
     renderPanel('guest')
     const book = await screen.findByRole('button', { name: 'Đặt phòng' })
@@ -98,6 +129,7 @@ describe('BookingPanel', () => {
     renderPanel('guest')
     await screen.findByRole('button', { name: 'Đặt phòng' })
     fireEvent.change(screen.getByLabelText('Nhận phòng'), { target: { value: '' } })
+    fireEvent.blur(screen.getByLabelText('Nhận phòng'))
     expect(screen.getByLabelText('Nhận phòng')).toHaveValue('2027-12-17')
     fireEvent.change(screen.getByLabelText('Nhận phòng'), { target: { value: '2027-12-25' } })
     expect(screen.getByLabelText('Trả phòng')).toHaveValue('2027-12-27')

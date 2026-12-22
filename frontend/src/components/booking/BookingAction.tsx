@@ -13,10 +13,10 @@ function ActionWithNote({ note, children }: { note: string; children: ReactNode 
   )
 }
 
-type Props = { user: User | null; isOwner: boolean; loginHref: string; disabled: boolean; sending: boolean }
+type Props = { user: User | null; isOwner: boolean; loginHref: string; disabled: boolean; sending: boolean; hasDates: boolean }
 
 /** Nút cuối khung đặt phòng. Mỗi loại người dùng thấy một nút khác nhau, chỉ khách mới đặt được. */
-export default function BookingAction({ user, isOwner, loginHref, disabled, sending }: Props) {
+export default function BookingAction({ user, isOwner, loginHref, disabled, sending, hasDates }: Props) {
   if (!user) {
     return (
       <ActionWithNote note="Chưa trừ tiền, chủ nhà xác nhận đơn">
@@ -36,10 +36,11 @@ export default function BookingAction({ user, isOwner, loginHref, disabled, send
     )
   }
   const isGuest = user.role === 'guest'
+  const readyLabel = hasDates ? 'Đặt phòng' : 'Chọn ngày để đặt'
   return (
     <ActionWithNote note={isGuest ? 'Chưa trừ tiền, chủ nhà xác nhận đơn' : 'Chỉ tài khoản khách mới đặt phòng được.'}>
       <Button type="submit" className="w-full py-3" disabled={!isGuest || disabled || sending}>
-        {sending ? 'Đang đặt...' : 'Đặt phòng'}
+        {sending ? 'Đang đặt...' : readyLabel}
       </Button>
     </ActionWithNote>
   )
