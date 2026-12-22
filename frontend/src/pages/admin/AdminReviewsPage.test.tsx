@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { json, mockApi, renderWithProviders } from '../../test/render'
 import AdminReviewsPage from './AdminReviewsPage'
 
@@ -34,7 +34,6 @@ beforeEach(() => {
     },
   })
 })
-afterEach(() => vi.restoreAllMocks())
 
 const row = (text: string) => screen.getByText(text).closest('tr')!
 
@@ -56,8 +55,9 @@ describe('AdminReviewsPage', () => {
     await screen.findByText('Spam quảng cáo')
     expect(within(row('Lời lẽ xúc phạm')).getByText('Đã ẩn')).toBeInTheDocument()
     expect(within(row('Lời lẽ xúc phạm')).getByText('Vi phạm')).toBeInTheDocument()
-    vi.spyOn(window, 'prompt').mockReturnValue('Spam')
     await userEvent.click(within(row('Spam quảng cáo')).getByRole('button', { name: 'Ẩn' }))
+    await userEvent.type(screen.getByLabelText('Lý do'), 'Spam')
+    await userEvent.click(screen.getByRole('button', { name: 'Ẩn đánh giá' }))
     await waitFor(() => expect(posts[0]).toEqual({ path: '/api/admin/reviews/1/hide', body: { reason: 'Spam' } }))
     await userEvent.click(within(row('Lời lẽ xúc phạm')).getByRole('button', { name: 'Hiện lại' }))
     await waitFor(() => expect(posts[1].path).toBe('/api/admin/reviews/2/unhide'))

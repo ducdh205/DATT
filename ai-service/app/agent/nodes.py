@@ -267,7 +267,8 @@ def make_nodes(deps: GraphDeps) -> dict[str, Any]:
         if not isinstance(last, AIMessage):
             return {}
         turn = msgs[last_human_index(msgs) :]
-        evidence = [str(m.content) for m in turn if isinstance(m, ToolMessage)]
+        # The guest's own question counts too: echoing their budget ("dưới 800k") is not an invented price.
+        evidence = [str(m.content) for m in turn if isinstance(m, (ToolMessage, HumanMessage))]
         evidence += [c.text for c in as_models(state.get("retrieved"), RetrievedChunk)]
         checked = check_output(str(last.content), evidence)
         update: dict[str, Any] = {"flags": _flags(state, *checked.flags)}

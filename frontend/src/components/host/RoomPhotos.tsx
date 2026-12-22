@@ -84,7 +84,7 @@ export default function RoomPhotos({ roomId, images }: { roomId: number; images:
       {images.length === 0 ? (
         <p className="text-sm text-muted">Phòng chưa có ảnh.</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2">
           {images.map((img, i) => (
             <li
               key={img.id}

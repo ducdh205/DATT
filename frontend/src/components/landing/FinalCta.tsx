@@ -7,9 +7,9 @@ export default function FinalCta() {
   return (
     <section className="relative isolate overflow-hidden bg-navy-900">
       <div aria-hidden className="wave-pattern absolute inset-0 -z-10" />
-      <Reveal className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 py-20 text-center sm:py-24">
+      <Reveal className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 py-14 text-center sm:py-24">
         <Eyebrow light>Sẵn sàng?</Eyebrow>
-        <h2 className="font-display text-3xl text-white sm:text-[42px]">Hành trình tiếp theo của bạn</h2>
+        <h2 className="font-display text-3xl text-balance text-white sm:text-[42px]">Hành trình tiếp theo của bạn</h2>
         <p className="max-w-xl text-mist-100/85">Chọn một điểm đến, phần còn lại để Đức lo.</p>
         <Link
           to={SEARCH_PATH}

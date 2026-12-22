@@ -137,3 +137,23 @@ describe('chat logs', () => {
     expect(knowledge.body.meta.total).toBe(1);
   });
 });
+
+describe('POST /internal/docs/indexed', () => {
+  it('marks only the given knowledge docs, leaves updatedAt alone; editing a doc resets the mark', async () => {
+    const make = (title: string) => prisma.knowledgeDoc.create({ data: { title, docType: 'faq', source: 'x', content: 'Nội dung' } });
+    const [a, b] = [await make('A'), await make('B')];
+    const get = (id: number) => prisma.knowledgeDoc.findUniqueOrThrow({ where: { id } });
+
+    expect((await request(app).post('/internal/docs/indexed').send({ docIds: [] })).status).toBe(401);
+    const res = await request(app).post('/internal/docs/indexed').set(KEY).send({ docIds: [`kb:${a.id}`, 'homestay:1:rules'] });
+    expect(res.body).toEqual({ data: { updated: 1 } });
+    const marked = await get(a.id);
+    expect(marked.indexedAt).not.toBeNull();
+    expect(marked.updatedAt).toEqual(a.updatedAt);
+    expect((await get(b.id)).indexedAt).toBeNull();
+
+    const admin = await makeUser('admin');
+    await request(app).patch(`/api/v1/knowledge-docs/${a.id}`).set(auth(admin.token)).send({ title: 'A2' }).expect(200);
+    expect((await get(a.id)).indexedAt).toBeNull();
+  });
+});

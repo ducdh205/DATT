@@ -3,6 +3,7 @@ import { Star } from 'lucide-react'
 import { apiFetch } from '../../lib/api'
 import { formatDate, formatRating, ratingLabel } from '../../lib/format'
 import type { HomestayReview, ReviewsMeta } from '../../lib/types'
+import ClampText from './ClampText'
 
 const STARS = ['5', '4', '3', '2', '1'] as const
 
@@ -27,7 +28,7 @@ function ReviewCard({ r }: { r: HomestayReview }) {
         <p className="shrink-0 text-xs text-faint">{formatDate(r.createdAt)}</p>
       </div>
       <Stars n={r.rating} />
-      <p className="line-clamp-4 text-sm leading-relaxed text-ink">{r.comment}</p>
+      <ClampText text={r.comment} max={320} clamp="line-clamp-5" className="text-sm" />
     </article>
   )
 }
@@ -80,7 +81,7 @@ export default function ReviewsSection({ homestayId, rating, reviewCount }: { ho
       {pages.isLoading && <p className="text-sm text-muted">Đang tải đánh giá...</p>}
       {pages.isError && <p className="text-sm text-muted">Chưa tải được đánh giá, bạn thử lại sau nhé.</p>}
       {reviews.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           {reviews.map((r) => (
             <ReviewCard key={r.id} r={r} />
           ))}

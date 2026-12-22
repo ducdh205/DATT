@@ -1,87 +1,159 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { addDays, todayVn } from '../lib/format'
 import { json, mockApi, renderWithProviders } from '../test/render'
 import MyBookingsPage from './MyBookingsPage'
+
+const inDays = (n: number) => addDays(todayVn(), n)
 
 const booking = {
   id: 31,
   code: 'HS7K2P9Q',
   roomId: 12,
   guestId: 11,
-  checkIn: '2026-12-20',
-  checkOut: '2026-12-22',
+  checkIn: inDays(20),
+  checkOut: inDays(22),
   numGuests: 2,
   totalPrice: 1400000,
   status: 'confirmed',
+  reviewRating: null as number | null,
   createdAt: '2026-12-01T00:00:00.000Z',
-  room: { id: 12, name: 'Deluxe Đồi Thông', homestay: { id: 3, name: 'Mây Lang Thang', province: 'Đà Lạt' } },
+  room: { id: 12, name: 'Deluxe Đồi Thông', capacity: 3, homestay: { id: 3, name: 'Mây Lang Thang', province: 'Đà Lạt', cancellationPolicy: 'moderate' } },
+}
+type Row = typeof booking & { cancelRequested?: boolean; host?: { name: string; phone: string } }
+
+/** Mock the page's calls; `list` is read on every request so a test can change it. */
+function mockPage(list: () => Row[], more: Record<string, unknown> = {}) {
+  mockApi({
+    'GET /api/auth/me': { id: 11, name: 'Hà', email: 'g@x.vn', role: 'guest' },
+    'GET /api/bookings/mine': () => json(200, { data: list(), meta: { page: 1, limit: 50, total: list().length } }),
+    'GET /api/homestays/3': { id: 3, address: '12 Trại Mát', checkInTime: '15:00', checkOutTime: '11:00' },
+    ...more,
+  })
 }
 
 describe('MyBookingsPage', () => {
-  it('shows each booking with its room photo, and offers a search when there are none', async () => {
-    localStorage.setItem('token', 'tok')
-    let list = [{ ...booking, room: { ...booking.room, coverImage: 'https://images.unsplash.com/photo-1-a' } }]
-    mockApi({
-      'GET /api/auth/me': { id: 11, name: 'Hà', email: 'g@x.vn', role: 'guest' },
-      'GET /api/bookings/mine': () => json(200, { data: list, meta: { page: 1, limit: 20, total: list.length } }),
-    })
-    const { unmount } = renderWithProviders(<MyBookingsPage />)
-    expect(await screen.findByRole('img', { name: 'Deluxe Đồi Thông' })).toHaveAttribute('src', 'https://images.unsplash.com/photo-1-a')
-    unmount()
-    list = []
+  beforeEach(() => localStorage.setItem('token', 'tok'))
+
+  it('opens on the upcoming trips, soonest first, with countdown, address and times', async () => {
+    mockPage(() => [
+      { ...booking, id: 1, code: 'HSCANCEL', status: 'cancelled' },
+      { ...booking, id: 2, code: 'HSLATER1' },
+      { ...booking, id: 3, code: 'HSSOONER', checkIn: inDays(1), checkOut: inDays(2) },
+    ])
     renderWithProviders(<MyBookingsPage />)
-    expect(await screen.findByRole('link', { name: /Tìm homestay/ })).toHaveAttribute('href', '/')
+    const cards = await screen.findAllByRole('article')
+    expect(cards).toHaveLength(2)
+    expect(within(cards[0]).getByText('Ngày mai')).toBeInTheDocument()
+    expect(within(cards[1]).getByText('Còn 20 ngày')).toBeInTheDocument()
+    expect(await within(cards[0]).findByRole('link', { name: '12 Trại Mát, Đà Lạt' })).toBeInTheDocument()
+    expect(within(cards[0]).getByText('từ 15:00')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('tab', { name: /Đã hủy/ }))
+    expect(screen.getAllByRole('article')).toHaveLength(1)
   })
 
+  it('offers a search when there is no trip', async () => {
+    mockPage(() => [])
+    renderWithProviders(<MyBookingsPage />)
+    expect(await screen.findByRole('link', { name: /Tìm homestay/ })).toHaveAttribute('href', '/tim-phong')
+    expect(screen.queryByRole('tab')).toBeNull()
+  })
 
-  it('shows a pending-approval badge when a late cancel returns 202', async () => {
-    localStorage.setItem('token', 'tok')
-    const cancel = { called: 0 }
-    mockApi({
-      'GET /api/auth/me': { id: 11, name: 'Hà', email: 'g@x.vn', role: 'guest' },
-      'GET /api/bookings/mine': () => json(200, { data: [booking], meta: { page: 1, limit: 20, total: 1 } }),
+  it('cancels at once while it is free', async () => {
+    let status = 'confirmed'
+    mockPage(() => [{ ...booking, status }], {
       'POST /api/bookings/31/cancel': () => {
-        cancel.called++
+        status = 'cancelled'
+        return json(200, { data: { status: 'cancelled' } })
+      },
+    })
+    renderWithProviders(<MyBookingsPage />)
+    expect(await screen.findByText(/Hủy miễn phí đến hết/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Hủy đơn' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Xác nhận hủy' }))
+    expect(await screen.findByText('Đã hủy đơn HS7K2P9Q')).toBeInTheDocument()
+    expect(await screen.findByText('Bạn chưa có chuyến nào sắp tới')).toBeInTheDocument()
+  })
+
+  it('sends a late cancel to the host with the reason, and offers no date change', async () => {
+    const sent: unknown[] = []
+    mockPage(() => [{ ...booking, checkIn: inDays(2), checkOut: inDays(4), cancelRequested: sent.length > 0, host: { name: 'Bùi Thị An', phone: '0900000001' } }], {
+      'POST /api/bookings/31/cancel': (_path: string, init?: RequestInit) => {
+        sent.push(JSON.parse(String(init?.body)))
         return json(202, { data: { status: 'pending_approval', approvalRequest: { id: 5 } } })
       },
     })
     renderWithProviders(<MyBookingsPage />)
-    expect(await screen.findByText('HS7K2P9Q')).toBeInTheDocument()
-    expect(screen.getByText('1.400.000đ')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Hủy đơn' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Xác nhận hủy' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Hủy đơn' }))
+    expect(screen.queryByRole('button', { name: 'Sửa đơn' })).toBeNull()
+    await userEvent.type(screen.getByLabelText('Lý do hủy'), 'Con ốm')
+    await userEvent.click(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
     expect(await screen.findByText('Chờ chủ nhà duyệt hủy')).toBeInTheDocument()
-    expect(cancel.called).toBe(1)
+    expect(screen.getByRole('link', { name: 'Bùi Thị An · 0900000001' })).toHaveAttribute('href', 'tel:0900000001')
+    expect(sent).toEqual([{ reason: 'Con ốm' }])
+    expect(screen.queryByRole('button', { name: 'Hủy đơn' })).toBeNull()
   })
 
-  it('marks the booking cancelled when the cancel is immediate', async () => {
-    localStorage.setItem('token', 'tok')
-    let cancelled = false
-    mockApi({
-      'GET /api/auth/me': { id: 11, name: 'Hà', email: 'g@x.vn', role: 'guest' },
-      'GET /api/bookings/mine': () => json(200, { data: [{ ...booking, status: cancelled ? 'cancelled' : 'pending' }] }),
-      'POST /api/bookings/31/cancel': () => {
-        cancelled = true
-        return json(200, { data: { status: 'cancelled', booking: { ...booking, status: 'cancelled' } } })
+  it('changes the dates after showing the new price', async () => {
+    const sent: unknown[] = []
+    mockPage(() => [booking], {
+      'GET /api/rooms/12/availability': { available: false, nights: 3, totalPrice: 2100000 },
+      'PATCH /api/bookings/31': (_path: string, init?: RequestInit) => {
+        sent.push(JSON.parse(String(init?.body)))
+        return json(200, { data: { ...booking, status: 'pending' } })
       },
     })
     renderWithProviders(<MyBookingsPage />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Hủy đơn' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Xác nhận hủy' }))
-    expect(await screen.findByText('Đã hủy')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Hủy đơn' })).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: 'Sửa đơn' }))
+    expect(screen.getByRole('button', { name: 'Lưu thay đổi' })).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Trả phòng'), { target: { value: inDays(23) } })
+    expect(await screen.findByText('2.100.000đ')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+    expect(await screen.findByText('Đã đổi ngày, chờ chủ nhà xác nhận')).toBeInTheDocument()
+    expect(sent).toEqual([{ checkIn: inDays(20), checkOut: inDays(23), numGuests: 2 }])
   })
 
   it('shows an in-house stay as "Đang ở" without a cancel button', async () => {
-    localStorage.setItem('token', 'tok')
-    const list = [{ ...booking, status: 'checked_in' }]
-    mockApi({
-      'GET /api/auth/me': { id: 11, name: 'Hà', email: 'g@x.vn', role: 'guest' },
-      'GET /api/bookings/mine': () => json(200, { data: list, meta: { page: 1, limit: 20, total: 1 } }),
-    })
+    mockPage(() => [{ ...booking, status: 'checked_in', checkIn: inDays(-1), checkOut: inDays(1) }])
     renderWithProviders(<MyBookingsPage />)
     expect(await screen.findByText('Đang ở')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Hủy đơn/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Hủy đơn' })).toBeNull()
+  })
+
+  it('finds the stays left to review and sends one', async () => {
+    const sent: unknown[] = []
+    const stay = { ...booking, status: 'completed', checkIn: '2026-11-02', checkOut: '2026-11-04' }
+    let rating: number | null = null
+    mockPage(() => [{ ...stay, id: 41, reviewRating: 5 }, { ...stay, id: 40, reviewRating: rating }], {
+      'POST /api/reviews': (_path: string, init?: RequestInit) => {
+        sent.push(JSON.parse(String(init?.body)))
+        rating = 4
+        return json(201, { data: { id: 1 } })
+      },
+    })
+    renderWithProviders(<MyBookingsPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: /Đã ở/ }))
+    expect(screen.getByText('Tháng 11/2026')).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(2)
+    await userEvent.click(screen.getByRole('button', { name: /Chưa đánh giá/ }))
+    expect(screen.getAllByRole('article')).toHaveLength(1)
+    await userEvent.click(screen.getByRole('button', { name: 'Đánh giá' }))
+    await userEvent.click(screen.getByRole('radio', { name: '4 sao' }))
+    await userEvent.type(screen.getByLabelText('Nhận xét'), 'Rất sạch')
+    await userEvent.click(screen.getByRole('button', { name: 'Gửi đánh giá' }))
+    expect(await screen.findByText('Cảm ơn bạn đã đánh giá')).toBeInTheDocument()
+    expect(sent).toEqual([{ bookingId: 40, rating: 4, comment: 'Rất sạch' }])
+    expect(await screen.findAllByRole('article')).toHaveLength(2)
+  })
+
+  it('shows ten past stays at a time', async () => {
+    const stay = { ...booking, status: 'completed', checkIn: '2026-11-02', checkOut: '2026-11-04' }
+    mockPage(() => Array.from({ length: 12 }, (_, i) => ({ ...stay, id: i + 1 })))
+    renderWithProviders(<MyBookingsPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: /Đã ở/ }))
+    expect(screen.getAllByRole('article')).toHaveLength(10)
+    await userEvent.click(screen.getByRole('button', { name: 'Xem thêm 2 đơn' }))
+    expect(screen.getAllByRole('article')).toHaveLength(12)
   })
 })

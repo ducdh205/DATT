@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { json, mockApi, renderWithProviders } from '../test/render'
 import ApprovalsPage from './ApprovalsPage'
 
@@ -17,6 +17,8 @@ const lateCancel = {
   homestay: { id: 3, name: 'Mây Homestay' },
   booking: { id: 31, code: 'HS7K2P9Q', checkIn: '2026-12-05', checkOut: '2026-12-07', status: 'confirmed', room: { id: 9, name: 'Phòng Đồi' } },
 }
+
+afterEach(() => vi.restoreAllMocks())
 
 describe('ApprovalsPage', () => {
   it('shows request details; approving calls the API and removes the row from the pending list', async () => {
@@ -40,8 +42,27 @@ describe('ApprovalsPage', () => {
     expect(within(row).getByText(/Hồ Văn Hà/)).toBeInTheDocument()
     expect(within(row).getByText(/bận việc đột xuất/)).toBeInTheDocument()
 
-    await userEvent.click(within(row).getByRole('button', { name: 'Duyệt' }))
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    await userEvent.click(within(row).getByRole('button', { name: 'Đồng ý hủy' }))
     await waitFor(() => expect(screen.queryByText('HS7K2P9Q')).not.toBeInTheDocument())
     expect(posted).toEqual(['/api/approvals/5/approve'])
+  })
+
+  it('a host cannot decide a homestay-publish request, an admin can', async () => {
+    const publish = { ...lateCancel, id: 6, type: 'homestay_publish', payload: { homestayId: 3 }, booking: null }
+    const as = (role: string) => {
+      localStorage.setItem('token', 'tok')
+      mockApi({
+        'GET /api/auth/me': { id: 2, name: 'Sơn', email: 'h@x.vn', role },
+        'GET /api/approvals': () => json(200, { data: [publish], meta: { page: 1, limit: 50, total: 1 } }),
+      })
+      return renderWithProviders(<ApprovalsPage />)
+    }
+    const { unmount } = as('host')
+    expect(await screen.findByText('Chờ quản trị viên duyệt')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Duyệt' })).not.toBeInTheDocument()
+    unmount()
+    as('admin')
+    expect(await screen.findByRole('button', { name: 'Duyệt' })).toBeInTheDocument()
   })
 })

@@ -1,44 +1,70 @@
 import { useQuery } from '@tanstack/react-query'
+import { BedDouble, ChevronRight, ClipboardCheck, DoorOpen, LogIn, LogOut, Phone, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import RoomCalendar from '../../components/host/RoomCalendar'
-import StayActions from '../../components/host/StayActions'
+import { Link, useSearchParams } from 'react-router-dom'
+import RoomCalendar, { occupancy } from '../../components/host/RoomCalendar'
+import StayActions, { type ActionResult } from '../../components/host/StayActions'
 import StayFlags from '../../components/host/StayFlags'
 import { Button, Card, PageAlert, PageTitle, QueryStatus, Select } from '../../components/ui'
 import { apiFetch } from '../../lib/api'
-import { addDays, formatDate, formatDayMonth, todayVn } from '../../lib/format'
+import { cx } from '../../lib/cx'
+import { addDays, formatDayMonth, todayVn } from '../../lib/format'
 import type { Booking, Homestay, HostCalendar, HostOverview } from '../../lib/types'
 
 const WINDOW = 14
 
-function StayRow({ b, today, onError }: { b: Booking; today: string; onError: (m: string) => void }) {
+/** Icon, big number and label: the head of every card on this page. */
+function Count({ icon: Icon, value, label, alert }: { icon: LucideIcon; value: string | number; label: string; alert?: boolean }) {
   return (
-    <li className="space-y-1 py-3 text-sm">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">{b.guest?.name}</span>
-        {b.guest?.phone && <span className="text-muted">{b.guest.phone}</span>}
-        <StayFlags flags={b.flags} />
+    <div className="flex items-center gap-3">
+      <span className={cx('flex size-9 shrink-0 items-center justify-center rounded-xl sm:size-10', alert ? 'bg-amber-100 text-amber-800' : 'bg-mist-100 text-navy-900')}>
+        <Icon aria-hidden className="size-5" />
+      </span>
+      <div className="min-w-0">
+        <p className="font-display text-2xl font-bold leading-tight text-navy-900">{value}</p>
+        <p className="text-sm leading-snug text-muted">{label}</p>
       </div>
-      <p className="text-muted">
-        {b.room?.name} · {formatDate(b.checkIn)} → {formatDate(b.checkOut)} · {b.numGuests} khách
-      </p>
-      <StayActions booking={b} today={today} onError={onError} />
+    </div>
+  )
+}
+
+function StayRow({ b, today, onResult }: { b: Booking; today: string; onResult: (r: ActionResult) => void }) {
+  return (
+    <li className="space-y-2.5 py-3 text-sm last:pb-0">
+      <div className="space-y-0.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to={`/host/bookings?code=${b.code}`} className="font-semibold text-navy-900 hover:underline">
+            {b.guest?.name}
+          </Link>
+          <StayFlags flags={b.flags} />
+        </div>
+        <p className="text-ink">{b.room?.name}</p>
+        <p className="text-muted">
+          {formatDayMonth(b.checkIn)}–{formatDayMonth(b.checkOut)} · {b.numGuests} khách
+        </p>
+        {b.guest?.phone && (
+          <a href={`tel:${b.guest.phone}`} className="inline-flex items-center gap-1 font-medium text-ocean-500">
+            <Phone aria-hidden className="size-3.5" />
+            {b.guest.phone}
+          </a>
+        )}
+      </div>
+      <StayActions booking={b} today={today} onResult={onResult} />
     </li>
   )
 }
 
-function Column({ title, items, today, onError }: { title: string; items: Booking[]; today: string; onError: (m: string) => void }) {
+/** One column of today's board: how many, then who. */
+function Board({ icon, label, items, today, onResult }: { icon: LucideIcon; label: string; items: Booking[]; today: string; onResult: (r: ActionResult) => void }) {
   return (
-    <Card>
-      <h2 className="font-semibold text-navy-900">
-        {title} <span className="text-muted">({items.length})</span>
-      </h2>
+    <Card className={cx('flex flex-col', items.length > 0 && 'col-span-2 lg:col-span-1')}>
+      <Count icon={icon} value={items.length} label={label} />
       {items.length === 0 ? (
-        <p className="pt-3 text-sm text-muted">Không có</p>
+        <p className="hidden flex-1 items-center justify-center text-sm text-faint lg:flex">Không có khách</p>
       ) : (
-        <ul className="divide-y divide-mist-100">
+        <ul className="mt-3 divide-y divide-mist-100 border-t border-mist-100 lg:max-h-96 lg:overflow-y-auto">
           {items.map((b) => (
-            <StayRow key={b.id} b={b} today={today} onError={onError} />
+            <StayRow key={b.id} b={b} today={today} onResult={onResult} />
           ))}
         </ul>
       )}
@@ -49,10 +75,20 @@ function Column({ title, items, today, onError }: { title: string; items: Bookin
 /** Host landing page: who arrives, who is in, who leaves today, and a 14-day room calendar. */
 export default function HostOverviewPage() {
   const today = todayVn()
-  const [homestayId, setHomestayId] = useState('')
-  const [from, setFrom] = useState(today)
-  const [error, setError] = useState<string | null>(null)
+  // homestay and calendar start live in the URL, so Back from a booking returns to the same view
+  const [params, setParams] = useSearchParams()
+  const homestayId = params.get('homestayId') ?? ''
+  const from = params.get('from') ?? today
+  const [result, setResult] = useState<ActionResult>({})
   const hs = homestayId ? `homestayId=${homestayId}` : ''
+
+  function setParam(key: string, value: string) {
+    const next = new URLSearchParams(params)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    setParams(next, { replace: true })
+  }
+  const showFrom = (day: string) => setParam('from', day === today ? '' : day)
 
   const homestays = useQuery({ queryKey: ['host', 'homestays'], queryFn: () => apiFetch<Homestay[]>('/host/homestays') })
   const overview = useQuery({
@@ -62,6 +98,7 @@ export default function HostOverviewPage() {
   const calendar = useQuery({
     queryKey: ['host', 'calendar', from, homestayId],
     queryFn: () => apiFetch<HostCalendar>(`/host/calendar?from=${from}&days=${WINDOW}${hs ? `&${hs}` : ''}`),
+    placeholderData: (previous) => previous, // keep the grid on screen while the next 14 days load
   })
   const o = overview.data?.data
 
@@ -69,7 +106,7 @@ export default function HostOverviewPage() {
     <div>
       <PageTitle
         actions={
-          <Select aria-label="Homestay" value={homestayId} onChange={(e) => setHomestayId(e.target.value)} className="w-56">
+          <Select aria-label="Homestay" value={homestayId} onChange={(e) => setParam('homestayId', e.target.value)} className="sm:w-64">
             <option value="">Tất cả homestay</option>
             {homestays.data?.data.map((h) => (
               <option key={h.id} value={h.id}>
@@ -79,55 +116,75 @@ export default function HostOverviewPage() {
           </Select>
         }
       >
-        Tổng quan
+        Hôm nay{o ? `, ${formatDayMonth(o.date)}` : ''}
       </PageTitle>
-      {error && <PageAlert>{error}</PageAlert>}
+      {result.done && <PageAlert tone="success">{result.done}</PageAlert>}
+      {result.error && <PageAlert>{result.error}</PageAlert>}
       <QueryStatus query={overview} />
       {o && (
         <>
-          <p className="mb-4 text-muted">
-            Hôm nay {formatDayMonth(o.date)} · Trống tối nay: {o.freeTonight}/{o.totalActiveRooms} phòng
-          </p>
           {o.staleConfirmedCount > 0 && (
             <PageAlert tone="info">
-              Có {o.staleConfirmedCount} đơn đã qua ngày trả phòng nhưng chưa được đánh dấu —{' '}
+              {o.staleConfirmedCount} đơn đã qua ngày trả phòng chưa đánh dấu —{' '}
               <Link to="/host/bookings?status=confirmed" className="font-semibold underline">
-                xem Đơn đặt
+                xem
               </Link>
             </PageAlert>
           )}
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <Column title="Sắp đến" items={o.arrivals} today={today} onError={setError} />
-            <Column title="Đang ở" items={o.inHouse} today={today} onError={setError} />
-            <Column title="Trả phòng hôm nay" items={o.departures} today={today} onError={setError} />
-            <Card>
-              <h2 className="font-semibold text-navy-900">Chờ duyệt</h2>
-              <p className="pt-3 text-sm">
-                <Link to="/host/bookings?status=pending" className="font-semibold text-navy-900 underline">
-                  {o.pendingCount} đơn chờ duyệt
-                </Link>
-              </p>
-            </Card>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+            <div className="col-span-2 grid grid-cols-2 gap-3 lg:col-span-1 lg:grid-cols-1 lg:content-start lg:gap-4">
+              <Link
+                to="/host/bookings?status=pending"
+                aria-label={`${o.pendingCount} đơn chờ xác nhận`}
+                className={cx(
+                  'group flex items-center justify-between rounded-2xl border p-3 transition-colors hover:border-navy-700 sm:p-4',
+                  o.pendingCount > 0 ? 'border-amber-300 bg-amber-50' : 'border-line bg-white',
+                )}
+              >
+                <Count icon={ClipboardCheck} value={o.pendingCount} label="đơn chờ xác nhận" alert={o.pendingCount > 0} />
+                <ChevronRight aria-hidden className="hidden size-5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 sm:block" />
+              </Link>
+              <div className="flex items-center rounded-2xl border border-line bg-white p-3 sm:p-4">
+                <Count icon={DoorOpen} value={`${o.freeTonight}/${o.totalActiveRooms}`} label="phòng trống tối nay" />
+              </div>
+            </div>
+            <Board icon={LogIn} label="khách đến" items={o.arrivals} today={today} onResult={setResult} />
+            <Board icon={BedDouble} label="khách đang ở" items={o.inHouse} today={today} onResult={setResult} />
+            <Board icon={LogOut} label="khách trả phòng" items={o.departures} today={today} onResult={setResult} />
           </div>
         </>
       )}
 
-      <div className="mb-3 mt-10 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-2xl font-bold text-navy-900">Lịch phòng</h2>
+      <div className="mb-3 mt-8 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <h2 className="font-display text-2xl font-bold text-navy-900">Lịch phòng</h2>
+          <p className="text-sm text-muted">
+            {formatDayMonth(from)}–{formatDayMonth(addDays(from, WINDOW - 1))}
+            {calendar.data && !calendar.isPlaceholderData && (
+              <>
+                {' · '}lấp đầy <b className="text-navy-900">{occupancy(calendar.data.data)}%</b>
+              </>
+            )}
+          </p>
+        </div>
         <div className="flex gap-2">
-          <Button variant="secondary" aria-label="14 ngày trước" onClick={() => setFrom(addDays(from, -WINDOW))}>
+          <Button variant="secondary" aria-label="14 ngày trước" onClick={() => showFrom(addDays(from, -WINDOW))}>
             ‹
           </Button>
-          <Button variant="secondary" onClick={() => setFrom(today)}>
+          <Button variant="secondary" disabled={from === today} onClick={() => showFrom(today)}>
             Hôm nay
           </Button>
-          <Button variant="secondary" aria-label="14 ngày sau" onClick={() => setFrom(addDays(from, WINDOW))}>
+          <Button variant="secondary" aria-label="14 ngày sau" onClick={() => showFrom(addDays(from, WINDOW))}>
             ›
           </Button>
         </div>
       </div>
       <QueryStatus query={calendar} />
-      {calendar.data && <RoomCalendar data={calendar.data.data} />}
+      {calendar.data && (
+        <div className={cx('transition-opacity', calendar.isPlaceholderData && 'pointer-events-none opacity-50')}>
+          <RoomCalendar data={calendar.data.data} />
+        </div>
+      )}
     </div>
   )
 }

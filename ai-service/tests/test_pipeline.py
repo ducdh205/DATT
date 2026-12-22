@@ -97,3 +97,11 @@ def test_sync_keeps_old_chunks_when_embedding_fails():
     with pytest.raises(RuntimeError):
         ing.sync(homestay_id=1)
     assert chunk_ids(ing) == before
+
+
+def test_indexed_docs_are_reported_to_the_source():
+    ing = make_ingestor(three_docs())
+    ing.ingest_all()
+    assert ing.source.indexed == ["homestay:1", "room:7", "kb:1"]
+    ing.sync(doc_ids=["kb:1"], deleted=True)
+    assert len(ing.source.indexed) == 3  # a deleted doc is not "indexed"

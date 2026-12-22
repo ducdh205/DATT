@@ -1,83 +1,123 @@
 import { useQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { CalendarCheck, CheckCircle2, ClipboardCheck, Home, MessageSquareWarning, Star, UserX, Users, Wallet, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { adminStatsQuery } from '../../components/admin/AdminLayout'
-import { Card, PageTitle, QueryStatus } from '../../components/ui'
-import { formatDayMonth, formatVnd } from '../../lib/format'
+import BookingsChart from '../../components/admin/BookingsChart'
+import { PageTitle, QueryStatus } from '../../components/ui'
+import { apiFetch } from '../../lib/api'
+import { cx } from '../../lib/cx'
+import { addDays, formatVnd, todayVn } from '../../lib/format'
 import type { AdminStats } from '../../lib/types'
 
-function Tile({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
+/** How many rows an admin list has for `query` (one-row request, read from meta.total). */
+function useCount(resource: string, query: string) {
+  const q = useQuery({
+    queryKey: ['admin', resource, 'count', query],
+    queryFn: () => apiFetch<unknown[]>(`/admin/${resource}?limit=1&${query}`),
+  })
+  return q.data?.meta?.total
+}
+
+/** One "to do" chip: rose when there is something to handle, a quiet check mark when there isn't. */
+function Todo({ to, icon: Icon, label, count }: { to: string; icon: LucideIcon; label: string; count?: number }) {
+  const busy = (count ?? 0) > 0
   return (
-    <Card>
-      <section>
-        <h2 className="text-sm text-muted">{label}</h2>
-        <p className="mt-1 font-display text-3xl font-bold text-navy-900">{value}</p>
-        {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
-      </section>
-    </Card>
+    <Link
+      to={to}
+      className={cx(
+        'flex items-center gap-3 rounded-2xl border p-3 transition-colors',
+        busy ? 'border-rose-200 bg-rose-50 hover:bg-rose-100' : 'border-line bg-white hover:bg-mist-100',
+      )}
+    >
+      <span className={cx('grid size-9 shrink-0 place-items-center rounded-xl', busy ? 'bg-rose-600 text-white' : 'bg-mist-100 text-muted')}>
+        {busy ? <Icon aria-hidden className="size-4" /> : <CheckCircle2 aria-hidden className="size-4" />}
+      </span>
+      <span className="min-w-0">
+        <span className={cx('block font-display text-xl font-bold leading-none', busy ? 'text-rose-700' : 'text-faint')}>{count ?? '…'}</span>
+        <span className="mt-1 block text-xs leading-tight text-muted">{label}</span>
+      </span>
+    </Link>
   )
 }
 
-/** Single series → no legend; one hue; bars anchored to the baseline with rounded tops; hover title per bar. */
-function BookingsChart({ days }: { days: AdminStats['bookingsByDay'] }) {
-  const max = Math.max(1, ...days.map((d) => d.count))
+/** A headline number that opens the list behind it. */
+function Tile({ to, label, value, hint, icon: Icon }: { to: string; label: string; value: string; hint: string; icon: LucideIcon }) {
   return (
-    <Card>
-      <h2 className="font-semibold text-navy-900">Đơn mới 30 ngày gần nhất</h2>
-      <div className="mt-4 flex h-40 items-end gap-0.5 border-b border-line" role="img" aria-label="Biểu đồ số đơn mới theo ngày">
-        {days.map((d) => (
-          <div key={d.date} className="group flex h-full flex-1 items-end" data-testid="day-bar" title={`${formatDayMonth(d.date)}: ${d.count} đơn`}>
-            <div
-              className="w-full rounded-t-[4px] bg-ocean-500 transition-colors group-hover:bg-navy-700"
-              style={{ height: d.count ? `${(d.count / max) * 100}%` : '0' }}
-            />
-          </div>
-        ))}
-      </div>
-      <div className="mt-1 flex justify-between text-xs text-faint">
-        <span>{days[0] && formatDayMonth(days[0].date)}</span>
-        <span>{days.length > 0 && formatDayMonth(days[days.length - 1].date)}</span>
-      </div>
-      <table className="sr-only">
-        <caption>Số đơn mới theo ngày</caption>
-        <tbody>
-          {days.map((d) => (
-            <tr key={d.date}>
-              <th scope="row">{formatDayMonth(d.date)}</th>
-              <td>{d.count}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Card>
+    <Link
+      to={to}
+      className="rounded-2xl border border-line bg-white p-4 shadow-[0_4px_20px_-8px_rgba(11,42,91,0.12)] transition-colors hover:border-mist-300"
+    >
+      <section>
+        <div className="flex items-center gap-2 text-muted">
+          <Icon aria-hidden className="size-4 shrink-0" strokeWidth={1.8} />
+          <h2 className="text-sm leading-tight">{label}</h2>
+        </div>
+        <p className="mt-1 font-display text-lg font-bold text-navy-900 sm:text-2xl">{value}</p>
+        <p className="mt-1 text-xs text-muted">{hint}</p>
+      </section>
+    </Link>
+  )
+}
+
+function Tiles({ s }: { s: AdminStats }) {
+  const newBookings = (days: number) => s.bookingsByDay.slice(-days).reduce((n, d) => n + d.count, 0)
+  const monthStart = `${todayVn().slice(0, 7)}-01`
+  const monthEnd = addDays(`${addDays(monthStart, 31).slice(0, 7)}-01`, -1)
+  return (
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <Tile
+        to="/admin/users"
+        icon={Users}
+        label="Người dùng"
+        value={(s.users.guests + s.users.hosts).toLocaleString('vi-VN')}
+        hint={`${s.users.guests} khách · ${s.users.hosts} chủ nhà${s.users.locked ? ` · ${s.users.locked} bị khóa` : ''}`}
+      />
+      <Tile to="/admin/homestays?state=published" icon={Home} label="Homestay" value={s.publishedHomestays.toLocaleString('vi-VN')} hint="đang đăng" />
+      <Tile
+        to="/admin/bookings"
+        icon={CalendarCheck}
+        label="Đơn mới tháng này"
+        value={s.bookingsThisMonth.toLocaleString('vi-VN')}
+        hint={`Hôm nay ${newBookings(1)} · 7 ngày qua ${newBookings(7)}`}
+      />
+      <Tile
+        to={`/admin/bookings?from=${monthStart}&to=${monthEnd}`}
+        icon={Wallet}
+        label="Doanh thu tháng này"
+        value={formatVnd(s.revenueThisMonth)}
+        hint="Theo ngày nhận phòng"
+      />
+    </div>
   )
 }
 
 export default function AdminOverviewPage() {
   const q = useQuery(adminStatsQuery)
   const s = q.data?.data
+  const pendingBookings = useCount('bookings', 'status=pending')
+  const lockedHostBookings = useCount('bookings', 'lockedHost=true') ?? 0
+  const lowReviews = useCount('reviews', 'rating=1&visibility=visible')
+  const badChats = useCount('chat-logs', 'feedback=-1')
 
   return (
     <div>
-      <PageTitle>Tổng quan hệ thống</PageTitle>
+      <PageTitle>Tổng quan</PageTitle>
       <QueryStatus query={q} />
       {s && (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Tile
-              label="Người dùng"
-              value={s.users.guests + s.users.hosts}
-              hint={`${s.users.guests} khách · ${s.users.hosts} chủ nhà · ${s.users.locked} bị khóa`}
-            />
-            <Tile label="Homestay đang đăng" value={s.publishedHomestays} />
-            <Tile label="Đơn tháng này" value={s.bookingsThisMonth} />
-            <Tile label="Doanh thu tháng này" value={formatVnd(s.revenueThisMonth)} hint="Đơn đã xác nhận, đang ở, hoàn thành" />
-          </div>
-          {s.pendingApprovals > 0 && (
-            <Link to="/admin/approvals" className="inline-block rounded-xl bg-mist-100 px-4 py-2 text-sm font-semibold text-navy-900 hover:bg-mist-300">
-              {s.pendingApprovals} yêu cầu chờ duyệt →
-            </Link>
-          )}
+          <section aria-label="Cần xử lý">
+            <h2 className="mb-2 text-sm font-semibold text-navy-900">Cần xử lý</h2>
+            <div className="grid grid-cols-2 gap-3 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+              <Todo to="/admin/approvals" icon={ClipboardCheck} label="yêu cầu chờ duyệt" count={s.pendingApprovals} />
+              <Todo to="/admin/bookings?status=pending" icon={CalendarCheck} label="đơn chờ xác nhận" count={pendingBookings} />
+              {lockedHostBookings > 0 && (
+                <Todo to="/admin/bookings?lockedHost=true" icon={UserX} label="đơn của chủ nhà bị khóa" count={lockedHostBookings} />
+              )}
+              <Todo to="/admin/reviews?rating=1&visibility=visible" icon={Star} label="đánh giá 1★" count={lowReviews} />
+              <Todo to="/admin/chat-logs?feedback=-1" icon={MessageSquareWarning} label="câu trả lời bị 👎" count={badChats} />
+            </div>
+          </section>
+          <Tiles s={s} />
           <BookingsChart days={s.bookingsByDay} />
         </div>
       )}

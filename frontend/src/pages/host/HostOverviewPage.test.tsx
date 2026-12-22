@@ -59,10 +59,11 @@ describe('HostOverviewPage', () => {
     expect(screen.getByText('Khách Ở')).toBeInTheDocument()
     expect(screen.getByText('Khách Đi')).toBeInTheDocument()
     expect(screen.getByText('Quá giờ trả')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Đã nhận phòng' })).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Đã trả phòng' })).toHaveLength(2)
-    expect(screen.getByRole('link', { name: /2 đơn chờ duyệt/ })).toHaveAttribute('href', '/host/bookings?status=pending')
-    expect(screen.getByText(/Trống tối nay: 4\/7 phòng/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Nhận phòng' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Trả phòng' })).toHaveLength(2)
+    expect(screen.getByRole('link', { name: /2 đơn chờ xác nhận/ })).toHaveAttribute('href', '/host/bookings?status=pending')
+    expect(screen.getByText('4/7')).toBeInTheDocument()
+    expect(screen.getByText('phòng trống tối nay')).toBeInTheDocument()
   })
 
   it('warns about confirmed stays past check-out only when there are some', async () => {
@@ -73,7 +74,7 @@ describe('HostOverviewPage', () => {
     unmount()
     setup(3)
     renderWithProviders(<HostOverviewPage />, '/host')
-    expect(await screen.findByText(/Có 3 đơn đã qua ngày trả phòng/)).toBeInTheDocument()
+    expect(await screen.findByText(/3 đơn đã qua ngày trả phòng/)).toBeInTheDocument()
   })
 
   it('moves the calendar 14 days forward with ›', async () => {

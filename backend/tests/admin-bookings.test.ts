@@ -42,6 +42,25 @@ describe('admin bookings', () => {
     expect(ids(await list())).toEqual([b.id, a.id]); // newest check-in first
   });
 
+  it('finds a booking by guest name or phone, but not by the middle of an email', async () => {
+    const named = await makeUser('guest', { name: 'Hồ Văn Hà', phone: '0911222333', email: 'ha@test.local' });
+    const a = await makeBooking(roomId, named.user.id, D(5), D(6));
+    await makeBooking(roomId, guest.user.id, D(7), D(8));
+    const byName = await list(`?q=${encodeURIComponent('Hồ')}`);
+    expect(ids(byName)).toEqual([a.id]);
+    expect(byName.body.data[0].guest.phone).toBe('0911222333');
+    expect(ids(await list('?q=0911222'))).toEqual([a.id]);
+    expect(ids(await list('?q=test.local'))).toEqual([]);
+  });
+
+  it('lists work still to come soonest first: pending, from a date, or of locked hosts', async () => {
+    const late = await makeBooking(roomId, guest.user.id, D(20), D(21), { status: 'pending' });
+    const soon = await makeBooking(roomId, guest.user.id, D(5), D(6), { status: 'pending' });
+    expect(ids(await list('?status=pending'))).toEqual([soon.id, late.id]);
+    expect(ids(await list(`?from=${D(0)}`))).toEqual([soon.id, late.id]);
+    expect(ids(await list())).toEqual([late.id, soon.id]);
+  });
+
   it('filters by status and check-in range (inclusive)', async () => {
     const a = await makeBooking(roomId, guest.user.id, D(5), D(6), { status: 'pending' });
     const b = await makeBooking(roomId, guest.user.id, D(10), D(11));

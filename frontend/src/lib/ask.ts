@@ -7,9 +7,3 @@ export function askRejectReason(): string | undefined | null {
   if (reason === null) return null
   return reason.trim() || undefined
 }
-
-/** Asks for a required reason (lock, hide, cancel). Returns null if cancelled or left blank. */
-export function askRequiredReason(label: string): string | null {
-  const reason = window.prompt(`${label} (bắt buộc):`)
-  return reason?.trim() || null
-}

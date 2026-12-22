@@ -1,9 +1,11 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import type { Homestay, Room } from '../lib/types'
 import { json, mockApi, renderWithProviders } from '../test/render'
 import BookingPanel from './BookingPanel'
+import type { Stay } from './detail/stay'
 
 const room: Room = {
   id: 7,
@@ -33,30 +35,37 @@ const homestay: Homestay = {
   reviewCount: 32,
 }
 
-const availability = { available: true, nights: 2, totalPrice: 1500000 }
+// 2027-12-17 is a Friday: both nights use the weekend price.
+const availability = { available: true, nights: 2, totalPrice: 1800000 }
 
-function renderPanel(role: 'guest' | 'host' | null, extra: Record<string, unknown> = {}) {
+/** The page keeps the stay; here a small stand-in does. */
+function Panel({ guests }: { guests?: number }) {
+  const [stay, setStay] = useState<Stay>({ checkIn: '2027-12-17', checkOut: '2027-12-19', guests })
+  return <BookingPanel room={room} homestay={homestay} stay={stay} onStayChange={setStay} />
+}
+
+function renderPanel(role: 'guest' | 'host' | null, extra: Record<string, unknown> = {}, guests?: number) {
   if (role) localStorage.setItem('token', 'tok')
   mockApi({
     'GET /api/auth/me': { id: 11, name: 'Hà', email: 'g@x.vn', role },
     'GET /api/rooms/7/availability': availability,
     ...extra,
   })
-  renderWithProviders(<BookingPanel room={room} homestay={homestay} initialCheckIn="2026-12-18" initialCheckOut="2026-12-20" />)
+  renderWithProviders(<Panel guests={guests} />)
 }
 
 describe('BookingPanel', () => {
   it('a logged-out visitor sees availability, total, policy and a login link that keeps the dates', async () => {
     renderPanel(null)
     expect(await screen.findByText('Còn phòng những ngày này')).toBeInTheDocument()
-    expect(screen.getByText('Tổng')).toBeInTheDocument()
-    expect(screen.getAllByText('1.500.000đ').length).toBeGreaterThan(0)
+    expect(screen.getByText('Tổng · 2 đêm')).toBeInTheDocument()
+    expect(screen.getAllByText('1.800.000đ').length).toBeGreaterThan(0)
     expect(screen.queryByText(/650\.000đ ×/)).toBeNull()
-    expect(screen.getByText('Cuối tuần (T6, T7): 900.000đ/đêm')).toBeInTheDocument()
-    expect(screen.getByText('Vừa phải — hủy miễn phí trước 5 ngày')).toBeInTheDocument()
-    expect(screen.getByText('Nhận 14:00 · Trả 11:00')).toBeInTheDocument()
+    expect(screen.getByText('900.000đ × 2 đêm cuối tuần')).toBeInTheDocument()
+    expect(screen.getByText('11/12/2027')).toBeInTheDocument() // last free day: 5 days before check-in
+    expect(screen.getByText('Nhận từ 14:00 · Trả trước 11:00')).toBeInTheDocument()
     const login = screen.getByRole('link', { name: 'Đăng nhập để đặt' })
-    expect(decodeURIComponent(login.getAttribute('href')!.split('next=')[1])).toBe('/homestays/3?checkIn=2026-12-18&checkOut=2026-12-20#room-7')
+    expect(decodeURIComponent(login.getAttribute('href')!.split('next=')[1])).toBe('/homestays/3?checkIn=2027-12-17&checkOut=2027-12-19&guests=2#room-7')
   })
 
   it('a guest can book; the note box opens only on demand', async () => {
@@ -70,6 +79,50 @@ describe('BookingPanel', () => {
     await screen.findByText('Còn phòng những ngày này')
     await userEvent.click(book)
     expect(await screen.findByText('HSABC123')).toBeInTheDocument()
+    expect(screen.getByText('Phòng Deluxe')).toBeInTheDocument()
+    expect(screen.getByText('Chờ chủ nhà xác nhận')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveFocus()
+  })
+
+  it('explains wrong input in Vietnamese and blocks the booking', async () => {
+    renderPanel('guest')
+    const book = await screen.findByRole('button', { name: 'Đặt phòng' })
+    fireEvent.change(screen.getByLabelText('Nhận phòng'), { target: { value: '2020-01-01' } })
+    expect(screen.getByText('Ngày nhận phòng đã qua.')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Nhận phòng'), { target: { value: '2027-11-01' } })
+    expect(screen.getByText('Tối đa 30 đêm mỗi lần đặt.')).toBeInTheDocument()
+    expect(book).toBeDisabled()
+  })
+
+  it('ignores a cleared date and moves check-out along with a later check-in', async () => {
+    renderPanel('guest')
+    await screen.findByRole('button', { name: 'Đặt phòng' })
+    fireEvent.change(screen.getByLabelText('Nhận phòng'), { target: { value: '' } })
+    expect(screen.getByLabelText('Nhận phòng')).toHaveValue('2027-12-17')
+    fireEvent.change(screen.getByLabelText('Nhận phòng'), { target: { value: '2027-12-25' } })
+    expect(screen.getByLabelText('Trả phòng')).toHaveValue('2027-12-27')
+  })
+
+  it('− and + stay between one guest and the room limit', async () => {
+    renderPanel(null, {}, 3)
+    await userEvent.click(screen.getByRole('button', { name: 'Thêm khách' }))
+    expect(screen.getByText('4')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Thêm khách' })).toBeDisabled()
+    for (let i = 0; i < 3; i++) await userEvent.click(screen.getByRole('button', { name: 'Bớt khách' }))
+    expect(screen.getByRole('button', { name: 'Bớt khách' })).toBeDisabled()
+  })
+
+  it('a group too big for the room is told so, not silently cut down', async () => {
+    renderPanel('guest', {}, 6)
+    expect(await screen.findByText('Phòng này tối đa 4 khách.')).toBeInTheDocument()
+    expect(screen.getByText('6')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Đặt phòng' })).toBeDisabled()
+  })
+
+  it('the owner gets a link to their rooms instead of a dead button', async () => {
+    renderPanel('host', { 'GET /api/auth/me': { id: 1, name: 'Hà', email: 'h@x.vn', role: 'host' } })
+    expect(await screen.findByRole('link', { name: 'Quản lý phòng của bạn' })).toHaveAttribute('href', '/host/rooms')
+    expect(screen.queryByRole('button', { name: 'Đặt phòng' })).toBeNull()
   })
 
   it('a host sees the price but cannot book', async () => {

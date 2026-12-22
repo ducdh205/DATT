@@ -46,7 +46,7 @@ export async function listHomestays(q: ListAdminHomestaysQuery) {
   const where: Prisma.HomestayWhereInput = {
     ...(q.state ? STATE_WHERE[q.state] : {}),
     ...(q.province ? { province: q.province } : {}),
-    ...(q.q ? { name: { contains: q.q } } : {}),
+    ...(q.q ? { OR: [{ name: { contains: q.q } }, { host: { name: { contains: q.q } } }] } : {}),
   };
   const [rows, total] = await Promise.all([
     prisma.homestay.findMany({ where, include, orderBy: { id: 'desc' }, ...pageArgs(q) }),

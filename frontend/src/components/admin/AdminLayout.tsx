@@ -10,7 +10,8 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { apiFetch } from '../../lib/api'
 import { cx } from '../../lib/cx'
 import type { AdminStats } from '../../lib/types'
@@ -37,10 +38,18 @@ export default function AdminLayout() {
   const stats = useQuery(adminStatsQuery)
   const pending = stats.data?.data.pendingApprovals ?? 0
 
+  // On a phone the sections are a scrolling row: bring the current one into view.
+  const { pathname } = useLocation()
+  const row = useRef<HTMLUListElement>(null)
+  useEffect(() => {
+    const link = row.current?.querySelector<HTMLElement>('[aria-current=page]')
+    if (row.current && link) row.current.scrollLeft = link.offsetLeft - row.current.offsetLeft - 40
+  }, [pathname])
+
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 md:flex-row">
+    <div className="flex flex-col gap-6 md:flex-row">
       <nav aria-label="Quản trị" className="md:w-56 md:shrink-0">
-        <ul className="flex gap-1 overflow-x-auto md:sticky md:top-20 md:flex-col md:overflow-visible">
+        <ul ref={row} className="flex gap-1 overflow-x-auto md:sticky md:top-20 md:flex-col md:overflow-visible">
           {SECTIONS.map((s) => (
             <li key={s.to} className="shrink-0">
               <NavLink

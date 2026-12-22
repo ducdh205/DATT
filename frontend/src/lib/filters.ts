@@ -10,6 +10,7 @@ export type RoomFilters = {
   minPrice?: string
   maxPrice?: string
   amenities?: AmenityCode[]
+  sort?: string // 'price_asc' | 'price_desc'; empty = default order
 }
 
 export function filtersToQuery(f: RoomFilters): string {
@@ -31,6 +32,7 @@ export function readFilters(p: URLSearchParams): RoomFilters {
     guests: get('guests'),
     minPrice: get('minPrice'),
     maxPrice: get('maxPrice'),
+    sort: get('sort'),
     amenities: (p.get('amenities')?.split(',').filter(Boolean) ?? []) as AmenityCode[],
   }
 }

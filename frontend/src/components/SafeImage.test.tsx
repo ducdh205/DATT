@@ -8,6 +8,11 @@ describe('SafeImage', () => {
     expect(screen.getByRole('img', { name: 'Nhà gỗ đồi thông' })).toHaveAttribute('src', 'https://images.unsplash.com/photo-1-a')
   })
 
+  it('does not show the "no photo" icon while a photo loads', () => {
+    const { container } = render(<SafeImage src="https://images.unsplash.com/photo-1-a" alt="Phòng" />)
+    expect(container.querySelector('[data-fallback]')).toBeNull()
+  })
+
   it('drops a broken photo and keeps the fallback background', () => {
     const { container } = render(<SafeImage src="https://images.unsplash.com/photo-404" alt="Phòng lỗi" />)
     fireEvent.error(screen.getByRole('img', { name: 'Phòng lỗi' }))

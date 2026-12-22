@@ -19,6 +19,17 @@ describe('ChatMarkdown', () => {
     expect(screen.queryByText(/\|/)).not.toBeInTheDocument()
   })
 
+  it('shows [n] citations of listed sources as small badges, leaves other brackets alone', () => {
+    render(
+      <MemoryRouter>
+        <ChatMarkdown sources={1}>{'Hoàn 100% [1], xem mục [2].'}</ChatMarkdown>
+      </MemoryRouter>,
+    )
+    expect(screen.getByTitle('Nguồn [1]')).toHaveTextContent('1')
+    expect(screen.queryByRole('link')).toBeNull()
+    expect(screen.getByText(/xem mục \[2\]/)).toBeInTheDocument()
+  })
+
   it('keeps in-app links inside the app and opens others in a new tab', () => {
     md('[Xem phòng](/homestays/3) · [Bản đồ](https://maps.example.com)')
     expect(screen.getByRole('link', { name: 'Xem phòng' })).toHaveAttribute('href', '/homestays/3')

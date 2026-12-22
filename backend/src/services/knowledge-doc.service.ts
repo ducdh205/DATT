@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { config } from '../config';
 import { HttpError, notFound } from '../utils/http-error';
@@ -39,7 +39,7 @@ export async function createKnowledgeDoc(input: CreateKnowledgeDocInput, notifie
 
 export async function updateKnowledgeDoc(id: number, input: UpdateKnowledgeDocInput, notifier: Notifier) {
   await getKnowledgeDoc(id);
-  const doc = await prisma.knowledgeDoc.update({ where: { id }, data: input });
+  const doc = await prisma.knowledgeDoc.update({ where: { id }, data: { ...input, indexedAt: null } }); // until ai-service re-indexes it
   notifier.syncDocs([docId(id)]);
   return doc;
 }
@@ -49,6 +49,13 @@ export async function deleteKnowledgeDoc(id: number, notifier: Notifier) {
   await prisma.knowledgeDoc.delete({ where: { id } });
   notifier.syncDocs([docId(id)], true);
   return { id, deleted: true };
+}
+
+/** ai-service reports the docs it has indexed. Raw SQL so that `updatedAt` (shown as "sửa ...") stays untouched. */
+export async function markIndexed(docIds: string[]): Promise<number> {
+  const ids = docIds.flatMap((d) => (/^kb:\d+$/.test(d) ? [Number(d.slice(3))] : []));
+  if (ids.length === 0) return 0;
+  return prisma.$executeRaw`UPDATE knowledge_docs SET indexed_at = ${new Date()} WHERE id IN (${Prisma.join(ids)})`;
 }
 
 /**

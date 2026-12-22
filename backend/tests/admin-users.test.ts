@@ -39,6 +39,12 @@ describe('admin users', () => {
     expect(r.body.data.map((u: { id: number }) => u.id)).toEqual([guest.user.id]);
   });
 
+  it('searches by phone', async () => {
+    const u = await makeUser('guest', { phone: '0988777666' });
+    const r = await request(app).get('/api/v1/admin/users?q=0988777').set(auth(admin.token));
+    expect(r.body.data.map((x: { id: number }) => x.id)).toEqual([u.user.id]);
+  });
+
   it("lock → locked with reason and time; the user's token is rejected afterwards", async () => {
     const r = await lock(guest.user.id);
     expect(r.status).toBe(200);

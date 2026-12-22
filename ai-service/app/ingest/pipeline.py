@@ -88,6 +88,7 @@ class Ingestor:
         chunks, dense, sparse = self._prepare(docs)
         upsert_chunks(self.client, self.collection, chunks, dense, sparse)
         self._prune_except({point_id(c.chunk_id) for c in chunks})
+        self.source.mark_indexed([d.doc_id for d in docs])
         return IngestReport(docs=len(docs), chunks=len(chunks))
 
     def sync(self, homestay_id: int | None = None, doc_ids: list[str] | None = None, deleted: bool = False) -> IngestReport:
@@ -100,6 +101,7 @@ class Ingestor:
         chunks, dense, sparse = self._prepare(docs)
         delete_where(self.client, self.collection, doc_ids=doc_ids, homestay_id=homestay_id)
         upsert_chunks(self.client, self.collection, chunks, dense, sparse)
+        self.source.mark_indexed([d.doc_id for d in docs])
         return IngestReport(docs=len(docs), chunks=len(chunks))
 
 

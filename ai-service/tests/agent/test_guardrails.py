@@ -80,3 +80,7 @@ def test_canary_leak_replaced():
 def test_jwt_removed():
     r = check_output("token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjF9.abc-DEF_123 xong", [])
     assert "eyJ" not in r.text and r.flags == ["token_leak"]
+
+
+def test_thousands_of_k_matched_against_evidence():
+    assert check_output("Gia đình 4 người: 1.500k/đêm", ["pricePerNight 1500000"]).flags == []

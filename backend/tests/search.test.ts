@@ -138,6 +138,56 @@ describe('GET /rooms/search', () => {
   });
 });
 
+/** First date at least `from` days ahead that falls on `weekday` (0 = Sun … 5 = Fri). */
+function nextWeekday(weekday: number, from = 7): string {
+  for (let n = from; ; n++) if (new Date(`${D(n)}T00:00:00Z`).getUTCDay() === weekday) return D(n);
+}
+const plusDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
+describe('GET /rooms/search price rules', () => {
+  it('maxPrice also caps the weekend price when the stay has a Friday/Saturday night', async () => {
+    const hs = await makeHomestay(hostId);
+    const pricey = await makeRoom(hs.id, { pricePerNight: 500_000, weekendPrice: 900_000 });
+    const flat = await makeRoom(hs.id, { pricePerNight: 500_000, weekendPrice: null });
+    const cheap = await makeRoom(hs.id, { pricePerNight: 500_000, weekendPrice: 700_000 });
+
+    const fri = nextWeekday(5);
+    expect(ids(await search({ maxPrice: 800_000, checkIn: fri, checkOut: plusDays(fri, 1) }))).toEqual([flat.id, cheap.id]);
+
+    const mon = nextWeekday(1);
+    expect(ids(await search({ maxPrice: 800_000, checkIn: mon, checkOut: plusDays(mon, 1) }))).toEqual([pricey.id, flat.id, cheap.id]);
+    expect(ids(await search({ maxPrice: 800_000 }))).toEqual([pricey.id, flat.id, cheap.id]);
+  });
+
+  it('with dates, sorts by the total of the stay (weekend nights included), across pages', async () => {
+    const hs = await makeHomestay(hostId);
+    const pricey = await makeRoom(hs.id, { pricePerNight: 400_000, weekendPrice: 900_000 });
+    const flat = await makeRoom(hs.id, { pricePerNight: 500_000, weekendPrice: null });
+    const mid = await makeRoom(hs.id, { pricePerNight: 450_000, weekendPrice: 700_000 });
+    const fri = nextWeekday(5);
+    const stay = { checkIn: fri, checkOut: plusDays(fri, 1), limit: 2 };
+    const order = (res: request.Response) => res.body.data.map((r: { id: number }) => r.id);
+
+    const first = await search({ ...stay, sort: 'price_asc' });
+    expect(order(first)).toEqual([flat.id, mid.id]);
+    expect(first.body.meta.total).toBe(3);
+    expect(order(await search({ ...stay, sort: 'price_asc', page: 2 }))).toEqual([pricey.id]);
+    expect(order(await search({ ...stay, sort: 'price_desc' }))).toEqual([pricey.id, mid.id]);
+  });
+
+  it('sorts by nightly price with sort=price_asc / price_desc; rejects other values', async () => {
+    const hs = await makeHomestay(hostId);
+    const mid = await makeRoom(hs.id, { pricePerNight: 600_000 });
+    const low = await makeRoom(hs.id, { pricePerNight: 300_000 });
+    const high = await makeRoom(hs.id, { pricePerNight: 900_000 });
+    const order = (res: request.Response) => res.body.data.map((r: { id: number }) => r.id);
+
+    expect(order(await search({ sort: 'price_asc' }))).toEqual([low.id, mid.id, high.id]);
+    expect(order(await search({ sort: 'price_desc' }))).toEqual([high.id, mid.id, low.id]);
+    expect((await search({ sort: 'rating' })).status).toBe(400);
+  });
+});
+
 describe('GET /rooms/:id and /rooms/:id/availability', () => {
   it('room detail includes amenities and homestay summary; deleted room → 404', async () => {
     const hs = await makeHomestay(hostId);

@@ -35,7 +35,7 @@ const homestay = {
 
 const review = { id: 1, rating: 5, comment: 'Rất thích view đồi', createdAt: '2026-12-01T00:00:00Z', roomName: 'Phòng 7', guestName: 'L. V. Tám' }
 
-function renderDetail(rooms: unknown[] = homestay.rooms) {
+function renderDetail(rooms: unknown[] = homestay.rooms, path = '/homestays/3#room-8') {
   const spy = mockApi({
     'GET /api/homestays/3/reviews': () =>
       json(200, { data: [review], meta: { page: 1, limit: 6, total: 1, distribution: { '5': 1, '4': 0, '3': 0, '2': 0, '1': 0 } } }),
@@ -44,7 +44,7 @@ function renderDetail(rooms: unknown[] = homestay.rooms) {
     'GET /api/rooms/': { available: true, nights: 1, totalPrice: 650000 },
     'POST /ai/chat': () => new Promise<Response>(() => {}),
   })
-  renderWithProviders(<AppRoutes />, '/homestays/3#room-8')
+  renderWithProviders(<AppRoutes />, path)
   return spy
 }
 
@@ -54,7 +54,7 @@ describe('HomestayDetailPage', () => {
     const checkIn = await screen.findByLabelText('Nhận phòng')
     fireEvent.change(checkIn, { target: { value: '2099-03-10' } })
     fireEvent.change(screen.getByLabelText('Trả phòng'), { target: { value: '2099-03-12' } })
-    await userEvent.click(within(screen.getByTestId('room-7')).getByRole('button', { name: 'Chọn phòng này' }))
+    await userEvent.click(within(screen.getByTestId('room-7')).getByRole('button', { name: 'Chọn phòng' }))
     expect(screen.getByLabelText('Nhận phòng')).toHaveValue('2099-03-10')
     expect(screen.getByLabelText('Trả phòng')).toHaveValue('2099-03-12')
   })
@@ -64,14 +64,33 @@ describe('HomestayDetailPage', () => {
     expect(await screen.findByText('1 Hồ Tuyền Lâm, Phường 3, Đà Lạt')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Xem bản đồ/ }).getAttribute('href')).toContain('query=1%20H%E1%BB%93')
     const nav = screen.getByRole('navigation', { name: 'Mục trên trang' })
-    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Phòng', 'Đánh giá', 'Tiện ích', 'Giới thiệu', 'Nhận–trả phòng', 'Chính sách'])
+    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Phòng', 'Đánh giá', 'Tiện ích', 'Giới thiệu', 'Chính sách'])
     const amenities = screen.getByRole('list', { name: 'Tiện ích' })
-    expect(within(amenities).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Wi-Fi', 'Hồ bơi', 'Bữa sáng'])
+    expect(within(amenities).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Wi-Fi1/2 phòng', 'Hồ bơi1/2 phòng', 'Bữa sáng1/2 phòng'])
     expect(screen.getByRole('button', { name: 'Xem thêm' })).toBeInTheDocument()
-    expect(screen.getByText('Nhận phòng từ 14:00')).toBeVisible()
+    expect(screen.getByText('Từ 14:00')).toBeVisible()
     expect(screen.getByText('Không hút thuốc trong phòng')).toBeVisible()
     expect(await screen.findByText('Rất thích view đồi')).toBeInTheDocument()
     expect(document.querySelector('details')).toBeNull()
+  })
+
+  it('broken dates in the address do not break the page', async () => {
+    renderDetail(homestay.rooms, '/homestays/3?checkIn=abc&checkOut=xyz')
+    expect(await screen.findByLabelText('Nhận phòng')).not.toHaveValue('')
+  })
+
+  it('opens on the first room that holds everyone and marks the ones that do not', async () => {
+    const rooms = [mkRoom(7, []), { ...mkRoom(8, []), capacity: 4 }]
+    renderDetail(rooms, '/homestays/3?checkIn=2099-03-10&checkOut=2099-03-12&guests=4')
+    expect(within(await screen.findByTestId('room-8')).getByText('Đang chọn')).toBeInTheDocument()
+    expect(within(screen.getByTestId('room-7')).getByText('Không đủ 4 khách')).toBeInTheDocument()
+  })
+
+  it('an unknown homestay offers a way back to the search', async () => {
+    mockApi({ 'GET /api/homestays/99': () => json(404, { error: { code: 'NOT_FOUND', message: 'Không tìm thấy homestay' } }) })
+    renderWithProviders(<AppRoutes />, '/homestays/99')
+    expect(await screen.findByRole('heading', { name: 'Không tìm thấy homestay này' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Tìm homestay khác' })).toHaveAttribute('href', '/tim-phong')
   })
 
   it('opening another homestay starts at the top of the page', async () => {

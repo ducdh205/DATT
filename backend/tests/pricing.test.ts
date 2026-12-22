@@ -1,4 +1,4 @@
-import { calcTotalPrice } from '../src/utils/pricing';
+import { calcTotalPrice, hasWeekendNight } from '../src/utils/pricing';
 import { overlapWhere } from '../src/utils/overlap';
 import { dateOnly, todayVN } from '../src/utils/dates';
 
@@ -46,5 +46,15 @@ describe('todayVN', () => {
   it('uses the Vietnam calendar date (UTC+7)', () => {
     expect(todayVN(new Date('2026-12-01T16:59:00Z'))).toBe('2026-12-01');
     expect(todayVN(new Date('2026-12-01T17:00:00Z'))).toBe('2026-12-02');
+  });
+});
+
+describe('hasWeekendNight', () => {
+  // 2026-12-04 is a Friday
+  it('is true when a Friday or Saturday night is in the stay', () => {
+    expect(hasWeekendNight('2026-12-04', '2026-12-05')).toBe(true); // Fri night
+    expect(hasWeekendNight('2026-12-05', '2026-12-06')).toBe(true); // Sat night
+    expect(hasWeekendNight('2026-12-01', '2026-12-04')).toBe(false); // Tue–Thu nights
+    expect(hasWeekendNight('2026-12-06', '2026-12-07')).toBe(false); // Sun night
   });
 });

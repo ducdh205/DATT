@@ -1,13 +1,15 @@
+import { CalendarDays } from 'lucide-react'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 import { errorMessage } from '../lib/api'
 import { cx } from '../lib/cx'
+import { formatDate } from '../lib/format'
 
 export function Button({ variant = 'primary', className, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'danger' | 'ghost' }) {
   const styles = {
     primary: 'bg-navy-900 text-white shadow-sm hover:bg-navy-700 disabled:bg-mist-300',
     secondary: 'border border-silver-200 bg-white text-navy-900 hover:bg-mist-100 disabled:text-faint',
     danger: 'bg-rose-600 text-white hover:bg-rose-700 disabled:bg-rose-300',
-    ghost: 'text-navy-900 hover:bg-mist-100',
+    ghost: 'text-navy-900 hover:bg-mist-100 disabled:text-faint',
   }[variant]
   return <button className={cx('inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed', styles, className)} {...p} />
 }
@@ -22,10 +24,26 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   )
 }
 
-const inputCls = 'w-full rounded-xl border border-silver-200 bg-white px-3 py-2 text-sm text-ink placeholder:text-faint focus:border-ocean-500 focus:outline-none focus:ring-2 focus:ring-ocean-500/20'
+// 16px on phones: iOS zooms the page into any smaller field.
+const inputCls = 'w-full rounded-xl border border-silver-200 bg-white px-3 py-2 text-base sm:text-sm text-ink placeholder:text-faint focus:border-ocean-500 focus:outline-none focus:ring-2 focus:ring-ocean-500/20'
 
 export function Input({ className, ...p }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cx(inputCls, className)} {...p} />
+}
+
+/**
+ * Native date picker that always reads dd/mm/yyyy: the browser would otherwise use its own language's order.
+ * The real input sits invisibly on top, so clicks, keyboard, labels and validation keep working.
+ */
+export function DateInput({ value, className, bare = false, ...p }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value'> & { value: string; bare?: boolean }) {
+  return (
+    <span className={cx('relative flex items-center justify-between gap-2', bare ? 'rounded focus-within:ring-2 focus-within:ring-ocean-500/40' : cx(inputCls, 'focus-within:border-ocean-500 focus-within:ring-2 focus-within:ring-ocean-500/20'), className)}>
+      <span aria-hidden className={cx('truncate', !value && 'opacity-60')}>{value ? formatDate(value) : 'Chọn ngày'}</span>
+      <CalendarDays aria-hidden className="size-4 shrink-0 opacity-60" strokeWidth={1.8} />
+      {/* max: a 5-digit year typed by mistake is not a date JavaScript can read. */}
+      <input max="9999-12-31" {...p} type="date" value={value} onClick={(e) => e.currentTarget.showPicker?.()} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+    </span>
+  )
 }
 
 export function Select({ className, ...p }: SelectHTMLAttributes<HTMLSelectElement>) {
@@ -68,15 +86,16 @@ export function QueryStatus({ query }: { query: { isLoading: boolean; isError: b
   )
 }
 
-export function Badge({ children, tone = 'slate' }: { children: ReactNode; tone?: 'slate' | 'amber' | 'emerald' | 'rose' | 'sky' }) {
+export function Badge({ children, tone = 'slate', className }: { children: ReactNode; tone?: 'slate' | 'amber' | 'emerald' | 'rose' | 'sky' | 'navy'; className?: string }) {
   const styles = {
     slate: 'bg-mist-100 text-navy-900',
     amber: 'bg-amber-100 text-amber-800',
     emerald: 'bg-emerald-100 text-emerald-800',
     rose: 'bg-rose-100 text-rose-800',
     sky: 'bg-sky-100 text-sky-800',
+    navy: 'bg-navy-900 text-white',
   }[tone]
-  return <span className={cx('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium', styles)}>{children}</span>
+  return <span className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium', styles, className)}>{children}</span>
 }
 
 export function PageTitle({ children, actions }: { children: ReactNode; actions?: ReactNode }) {

@@ -5,6 +5,9 @@ import { Button } from '../ui'
 
 type Action = 'check-in' | 'check-out' | 'no-show'
 
+/** What a list does after an action: exactly one of the two is set. */
+export type ActionResult = { done?: string; error?: string }
+
 /** Which stay buttons the backend accepts for this booking today (same rules as the API). */
 function stayActionsFor(b: Pick<Booking, 'status' | 'checkIn' | 'checkOut'>, today: string): Action[] {
   if (b.status === 'checked_in') return ['check-out']
@@ -12,28 +15,45 @@ function stayActionsFor(b: Pick<Booking, 'status' | 'checkIn' | 'checkOut'>, tod
   return today < b.checkOut ? ['check-in', 'no-show'] : ['check-out', 'no-show']
 }
 
-const LABELS: Record<Action, string> = { 'check-in': 'Đã nhận phòng', 'check-out': 'Đã trả phòng', 'no-show': 'Khách không đến' }
+const LABELS: Record<Action, string> = { 'check-in': 'Nhận phòng', 'check-out': 'Trả phòng', 'no-show': 'Không đến' }
 
-/** "Đã nhận phòng" / "Đã trả phòng" / "Khách không đến" for one booking; refreshes every host query afterwards. */
-export default function StayActions({ booking, today, onError }: { booking: Booking; today: string; onError?: (msg: string) => void }) {
+/** None of these can be undone, so each one asks first. */
+const ASK: Record<Action, (guest: string) => string> = {
+  'check-in': (g) => `${g} đã nhận phòng?`,
+  'check-out': (g) => `${g} đã trả phòng?`,
+  'no-show': (g) => `${g} không đến? Đơn sẽ bị hủy.`,
+}
+
+const DONE: Record<Action, (guest: string) => string> = {
+  'check-in': (g) => `${g} đã nhận phòng.`,
+  'check-out': (g) => `${g} đã trả phòng.`,
+  'no-show': (g) => `Đã hủy đơn của ${g} vì khách không đến.`,
+}
+
+/** "Nhận phòng" / "Trả phòng" / "Không đến" for one booking; refreshes every host query afterwards. */
+export default function StayActions({ booking, today, onResult }: { booking: Booking; today: string; onResult?: (r: ActionResult) => void }) {
   const qc = useQueryClient()
+  const guest = booking.guest?.name ?? `Khách đơn ${booking.code}`
   const act = useMutation({
     mutationFn: (a: Action) => apiFetch<Booking>(`/bookings/${booking.id}/${a}`, { method: 'POST' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['host'] }),
-    onError: (e) => onError?.(errorMessage(e)),
+    onSuccess: (_, a) => {
+      onResult?.({ done: DONE[a](guest) })
+      return qc.invalidateQueries({ queryKey: ['host'] })
+    },
+    onError: (e) => onResult?.({ error: errorMessage(e) }),
   })
   const actions = stayActionsFor(booking, today)
   if (actions.length === 0) return null
 
-  function run(a: Action) {
-    if (a === 'no-show' && !window.confirm('Đánh dấu khách không đến? Đơn sẽ bị hủy.')) return
-    act.mutate(a)
-  }
-
   return (
     <div className="flex flex-wrap gap-2">
       {actions.map((a) => (
-        <Button key={a} variant={a === 'no-show' ? 'ghost' : 'primary'} disabled={act.isPending} onClick={() => run(a)}>
+        <Button
+          key={a}
+          variant={a === 'no-show' ? 'secondary' : 'primary'}
+          disabled={act.isPending}
+          onClick={() => window.confirm(ASK[a](guest)) && act.mutate(a)}
+        >
           {LABELS[a]}
         </Button>
       ))}
