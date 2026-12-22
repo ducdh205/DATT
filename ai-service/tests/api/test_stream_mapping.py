@@ -44,14 +44,14 @@ async def test_tokens_tool_lifecycle_rooms_done_in_order():
             ("updates", {"router": {"intent": "action"}}),
             ("updates", {"agent": {"messages": [AIMessage(content="Để mình tìm", tool_calls=[_tc("search_rooms")])]}}),
             ("updates", {"confirm_gate": None}),
-            ("updates", {"tools": {"messages": [ToolMessage('{"total":16,"rooms":[{"id":12,"name":"Deluxe"}]}', name="search_rooms", tool_call_id="c1")], "tool_rounds": 1}}),
+            ("updates", {"tools": {"messages": [ToolMessage('{"total":16,"stay":{"checkIn":"2026-12-26"},"rooms":[{"id":12,"name":"Deluxe"}]}', name="search_rooms", tool_call_id="c1")], "tool_rounds": 1}}),
         ]
     )
     assert [e["event"] for e in events] == ["token", "token", "tool_start", "tool_end", "rooms", "done"]
     assert events[0]["data"] == {"text": "Để mình"}
     assert events[2]["data"] == {"tool": "search_rooms", "label": TOOLS["search_rooms"].label}
     assert events[3]["data"] == {"tool": "search_rooms", "ok": True}
-    assert events[4]["data"] == {"items": [{"id": 12, "name": "Deluxe"}]}
+    assert events[4]["data"] == {"items": [{"id": 12, "name": "Deluxe"}], "stay": {"checkIn": "2026-12-26"}}
     done = events[5]["data"]
     assert (done["threadId"], done["logId"]) == ("th-1", None)
     assert isinstance(done["firstTokenMs"], int) and done["latencyMs"] >= done["firstTokenMs"]
@@ -71,6 +71,21 @@ async def test_streamed_answer_is_not_repeated_and_sources_follow():
     )
     assert [e["event"] for e in events] == ["token", "sources", "done"]
     assert events[1]["data"] == {"items": [{"docId": "homestay:1", "title": "T", "homestayId": 1}]}
+
+
+async def test_documents_read_by_a_tool_are_listed_as_sources():
+    passages = '[{"n":1,"docId":"a","title":"A","homestayId":3,"text":"x"},{"n":1,"docId":"a","title":"A","homestayId":3,"text":"y"},{"n":2,"docId":"b","title":"B","text":"z"}]'
+    events = await _run([("updates", {"tools": {"messages": [ToolMessage(passages, name="search_knowledge", tool_call_id="k1")]}})])
+    assert events[1] == {
+        "event": "sources",
+        "data": {"items": [{"docId": "a", "title": "A", "homestayId": 3}, {"docId": "b", "title": "B", "homestayId": None}]},
+    }
+
+
+async def test_a_new_booking_is_announced_with_its_code():
+    reply = ToolMessage('{"id":9,"code":"HS7K2P9Q","status":"pending","totalPrice":1}', name="create_booking", tool_call_id="b1")
+    events = await _run([("updates", {"tools": {"messages": [reply]}})])
+    assert events[1] == {"event": "booking", "data": {"id": 9, "code": "HS7K2P9Q", "status": "pending"}}
 
 
 async def test_output_guard_rewrite_becomes_replace():

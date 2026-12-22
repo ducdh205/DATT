@@ -112,29 +112,86 @@ async def _summarize_create_booking(args: dict[str, Any], client: BackendClient)
     return text
 
 
-def _summarize_update_booking(args: dict[str, Any]) -> str:
+async def _load_booking(client: BackendClient, booking_id: Any) -> dict:
+    """Đơn đang được nhắc tới, dict rỗng nếu không đọc được (thẻ khi đó chỉ ghi số đơn)."""
+    result = await client.get(f"{API}/bookings/{booking_id}")
+    return result.data if result.ok and isinstance(result.data, dict) else {}
+
+
+def _booking_label(booking: dict, booking_id: Any) -> str:
+    """Khách nhận ra đơn nhờ mã HS... và tên phòng, không phải nhờ số thứ tự trong database."""
+    if not booking.get("code"):
+        return f"đơn đặt phòng #{booking_id}"
+    room = booking.get("room") or {}
+    homestay = (room.get("homestay") or {}).get("name")
+    place = ", ".join(name for name in (room.get("name"), homestay) if name)
+    return f"đơn {booking['code']}" + (f" ({place})" if place else "")
+
+
+async def _price_change(client: BackendClient, booking: dict, check_in: str, check_out: str) -> str:
+    params = {"checkIn": check_in, "checkOut": check_out, "movingBookingId": booking.get("id")}
+    new_price = await _get_field(client, f"{API}/rooms/{booking.get('roomId')}/availability", "totalPrice", params)
+    old_price = booking.get("totalPrice")
+    if new_price is None or old_price is None:
+        return ""
+    if new_price == old_price:
+        return f"giá giữ nguyên {vnd(old_price)}"
+    return f"giá {vnd(old_price)} → {vnd(new_price)}"
+
+
+async def _summarize_update_booking(args: dict[str, Any], client: BackendClient) -> str:
+    booking = await _load_booking(client, args.get("booking_id"))
     parts = []
+    note = ""
     if args.get("check_in") or args.get("check_out"):
-        parts.append(_date_change(args.get("check_in"), args.get("check_out")))
-    other_changes = _changes(args, skip={"booking_id", "check_in", "check_out"})
-    if other_changes:
-        parts.append(other_changes)
-    return f"Sửa đơn đặt phòng #{args.get('booking_id')}: " + ", ".join(parts)
+        if booking:
+            check_in = str(args.get("check_in") or booking.get("checkIn"))
+            check_out = str(args.get("check_out") or booking.get("checkOut"))
+            old_dates = _date_range(booking.get("checkIn"), booking.get("checkOut"))
+            parts.append(f"đổi ngày {old_dates} thành {_date_range(check_in, check_out)}")
+            parts.append(await _price_change(client, booking, check_in, check_out))
+        else:
+            parts.append(_date_change(args.get("check_in"), args.get("check_out")))
+        if booking.get("status") == "confirmed":
+            note = ". Chủ nhà cần đồng ý với ngày mới, trong lúc chờ đơn vẫn giữ ngày cũ"
+    parts.append(_changes(args, skip={"booking_id", "check_in", "check_out"}))
+    label = _booking_label(booking, args.get("booking_id"))
+    return f"Sửa {label}: " + ", ".join(part for part in parts if part) + note
+
+
+async def _summarize_cancel_booking(args: dict[str, Any], client: BackendClient) -> str:
+    booking = await _load_booking(client, args.get("booking_id"))
+    text = f"Hủy {_booking_label(booking, args.get('booking_id'))}"
+    if booking.get("checkIn"):
+        text += f" {_date_range(booking['checkIn'], booking.get('checkOut'))}"
+    if booking.get("totalPrice") is not None:
+        text += f", tổng {vnd(booking['totalPrice'])}"
+    text += _reason(args)
+    if booking.get("freeCancellation") is True:
+        return text + ". Đơn được hủy ngay, không mất phí"
+    if booking.get("freeCancellation") is False:
+        return text + ". Đã quá hạn hủy miễn phí nên yêu cầu sẽ gửi cho chủ nhà, đơn chỉ hủy khi chủ nhà đồng ý"
+    return text
+
+
+async def _summarize_booking_action(verb: str, args: dict[str, Any], client: BackendClient) -> str:
+    booking = await _load_booking(client, args.get("booking_id"))
+    return f"{verb} {_booking_label(booking, args.get('booking_id'))}"
 
 
 async def summarize_action(name: str, args: dict, client: BackendClient) -> str:
     if name == "create_booking":
         return await _summarize_create_booking(args, client)
     if name == "update_booking":
-        return _summarize_update_booking(args)
+        return await _summarize_update_booking(args, client)
     if name == "cancel_booking":
-        return f"Hủy đơn đặt phòng #{args.get('booking_id')}{_reason(args)}"
+        return await _summarize_cancel_booking(args, client)
     if name == "create_review":
-        return f"Đánh giá đơn đặt phòng #{args.get('booking_id')}: {args.get('rating')}/5 sao, \"{args.get('comment')}\""
+        return f"{await _summarize_booking_action('Đánh giá', args, client)}: {args.get('rating')}/5 sao, \"{args.get('comment')}\""
     if name == "confirm_booking":
-        return f"Xác nhận đơn đặt phòng #{args.get('booking_id')}"
+        return await _summarize_booking_action("Xác nhận", args, client)
     if name == "reject_booking":
-        return f"Từ chối đơn đặt phòng #{args.get('booking_id')}{_reason(args)}"
+        return await _summarize_booking_action("Từ chối", args, client) + _reason(args)
     if name == "create_homestay":
         return f"Tạo homestay {args.get('name')} tại {args.get('province')} (chờ admin duyệt)"
     if name == "update_homestay":

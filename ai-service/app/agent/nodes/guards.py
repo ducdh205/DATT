@@ -8,6 +8,7 @@ from app.agent.guardrails import InputCheck, check_input, check_output
 from app.agent.messages import last_human_index
 from app.agent.replies import REFUSE_REPLIES
 from app.agent.state import AgentState, as_model, as_models
+from app.agent.weekdays import fix_weekdays, today
 from app.rag.models import RetrievedChunk
 
 
@@ -38,7 +39,7 @@ async def refuse(state: AgentState) -> dict:
 
 
 async def output_guard(state: AgentState) -> dict:
-    """Kiểm tra câu trả lời: không lộ prompt hay token, và mọi giá tiền phải có trong dữ liệu đã tra được."""
+    """Kiểm tra câu trả lời: không lộ prompt hay token, giá tiền phải có trong dữ liệu đã tra được, thứ phải khớp ngày."""
     messages = state["messages"]
     answer = messages[-1]
     if not isinstance(answer, AIMessage):
@@ -53,7 +54,8 @@ async def output_guard(state: AgentState) -> dict:
         evidence.append(str(answer.content))  # giá đã được kiểm tra trước khi lưu vào cache
 
     checked = check_output(str(answer.content), evidence)
+    text = fix_weekdays(checked.text, today())
     update: dict[str, Any] = {"flags": [*flags, *checked.flags]}
-    if checked.text != answer.content:
-        update["messages"] = [AIMessage(content=checked.text, id=answer.id)]
+    if text != answer.content:
+        update["messages"] = [answer.model_copy(update={"content": text})]  # cùng id nên thay tin cũ
     return update

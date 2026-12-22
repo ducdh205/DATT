@@ -5,7 +5,7 @@ Graph phát ra hai loại:
 - "updates": phần state mỗi node trả về khi xong → EventMapper.on_update
 
 Sự kiện gửi cho khung chat: token (thêm chữ), replace (thay cả câu trả lời), tool_start, tool_end, rooms (thẻ phòng),
-sources (nguồn), confirm_required (thẻ xác nhận), error, done.
+sources (nguồn), booking (đơn vừa đặt), confirm_required (thẻ xác nhận), error, done.
 """
 
 import json
@@ -17,6 +17,7 @@ from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from app.agent.hitl import confirm_value
 from app.agent.messages import message_text
 from app.agent.replies import CANCELLED_TOOL_RESULT
+from app.agent.tools.common import parse_passages
 from app.agent.tools.registry import tool_label
 from app.chatlog import RunStats
 
@@ -51,22 +52,44 @@ def source_payload(source: Any) -> dict:
     return {"docId": data.get("doc_id"), "title": data.get("title"), "homestayId": data.get("homestay_id")}
 
 
-def _parse_room_list(content: str) -> list | None:
-    """Kết quả của search_rooms có dạng {"total": ..., "rooms": [...]}."""
+def _parse_object(content: str) -> dict:
     try:
-        return json.loads(content)["rooms"]
-    except (ValueError, KeyError, TypeError):
-        return None
+        data = json.loads(content)
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
-def _tool_result_events(message: ToolMessage) -> list[Event]:
+def _room_events(content: str) -> list[Event]:
+    """Kết quả của search_rooms có dạng {"total": ..., "stay": {...}, "rooms": [...]}."""
+    result = _parse_object(content)
+    if "rooms" not in result:
+        return []
+    return [make_event("rooms", {"items": result["rooms"], "stay": result.get("stay")})]
+
+
+def _source_events(content: str) -> list[Event]:
+    """Trợ lý trích số [n] của các đoạn này, nên khung chat phải có danh sách nguồn theo đúng thứ tự đó."""
+    sources = {passage["n"]: {key: passage.get(key) for key in ("docId", "title", "homestayId")} for passage in parse_passages(content)}
+    return [make_event("sources", {"items": list(sources.values())})] if sources else []
+
+
+def _booking_events(content: str) -> list[Event]:
+    booking = _parse_object(content)
+    if not booking.get("code"):
+        return []
+    return [make_event("booking", {key: booking.get(key) for key in ("id", "code", "status")})]
+
+
+_RESULT_EVENTS = {"search_rooms": _room_events, "search_knowledge": _source_events, "create_booking": _booking_events}
+
+
+def tool_result_events(message: ToolMessage) -> list[Event]:
     content = message_text(message)
     ok = not content.startswith("LỖI") and content != CANCELLED_TOOL_RESULT
     events = [make_event("tool_end", {"tool": message.name, "ok": ok})]
-    if ok and message.name == "search_rooms":
-        rooms = _parse_room_list(content)
-        if rooms is not None:
-            events.append(make_event("rooms", {"items": rooms}))
+    if ok and message.name in _RESULT_EVENTS:
+        events += _RESULT_EVENTS[message.name](content)
     return events
 
 
@@ -106,7 +129,7 @@ class EventMapper:
         if node in REPLY_NODES:
             return self._reply_events(node, messages, update.get("sources"))
         if node == "tools":
-            return [event for message in messages if isinstance(message, ToolMessage) for event in _tool_result_events(message)]
+            return [event for message in messages if isinstance(message, ToolMessage) for event in tool_result_events(message)]
         if node == "output_guard":
             return [self._replace(message_text(message)) for message in messages if isinstance(message, AIMessage)]
         return []

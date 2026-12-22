@@ -115,7 +115,9 @@ async def test_summary_delete_room():
     assert await summarize_action("delete_room", {"room_id": 12}, BackendClient(BASE, "t")) == "Xóa phòng Deluxe Đồi Thông (#12)"
 
 
-async def test_summary_cancel_and_reject_need_no_backend():
+@respx.mock
+async def test_summary_falls_back_to_the_booking_number_when_the_backend_fails():
+    respx.get(url__startswith=f"{API}/bookings/").mock(side_effect=httpx.ConnectError("down"))
     c = BackendClient(BASE, "t")
     assert await summarize_action("cancel_booking", {"booking_id": 31, "reason": "bận"}, c) == "Hủy đơn đặt phòng #31 (lý do: bận)"
     assert await summarize_action("reject_booking", {"booking_id": 6, "reason": "Bảo trì"}, c) == "Từ chối đơn đặt phòng #6 (lý do: Bảo trì)"

@@ -48,7 +48,7 @@ FULL_TEXT = 1500  # đủ cho một đoạn tài liệu
 SHORT_TEXT = 80  # đủ để nhận ra đó là gì
 
 # Những trường LLM không cần để trả lời.
-_UNUSED_FIELDS = {"coverImage", "images", "createdAt", "updatedAt", "lat", "lng", "hostId", "guestId", "sortOrder"}
+_UNUSED_FIELDS = {"coverImage", "images", "createdAt", "updatedAt", "lat", "lng", "hostId", "guestId", "sortOrder", "docId", "stay"}
 
 
 def _shrink(data: Any, max_text: int) -> Any:
@@ -92,9 +92,15 @@ def _shrink_current_turn(turn: list[BaseMessage]) -> list[BaseMessage]:
     return [_shrink_message(message, SHORT_TEXT) for message in turn[:last_reply]] + full[last_reply:]
 
 
+def _without_unfinished_calls(messages: list[BaseMessage]) -> list[BaseMessage]:
+    """Khách bấm Dừng hoặc đóng trang giữa chừng thì lệnh gọi công cụ không có kết quả, và nhà cung cấp LLM sẽ báo lỗi."""
+    answered = {message.tool_call_id for message in messages if isinstance(message, ToolMessage)}
+    return [message for message in messages if all(call["id"] in answered for call in getattr(message, "tool_calls", None) or [])]
+
+
 def history_for_llm(messages: list[BaseMessage]) -> list[BaseMessage]:
     """Lượt đang trả lời, cộng các lượt trước đó chừng nào còn đủ chỗ (lượt mới được ưu tiên)."""
-    recent = recent_turns(messages)
+    recent = recent_turns(_without_unfinished_calls(messages))
     current_start = last_human_index(recent)
     result = _shrink_current_turn(recent[current_start:])
     older = [_shrink_message(message, SHORT_TEXT) for message in recent[:current_start]]

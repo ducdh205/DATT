@@ -24,8 +24,17 @@ def _title(chunk: RetrievedChunk) -> str:
     return str(chunk.metadata.get("title") or chunk.doc_id)
 
 
+def document_numbers(chunks: list[RetrievedChunk]) -> dict[str, int]:
+    """Số [n] của từng tài liệu. Các đoạn cùng một tài liệu mang chung một số, đúng bằng vị trí trong danh sách nguồn."""
+    numbers: dict[str, int] = {}
+    for chunk in chunks:
+        numbers.setdefault(chunk.doc_id, len(numbers) + 1)
+    return numbers
+
+
 def format_context(chunks: list[RetrievedChunk]) -> str:
-    return "\n\n".join(f"[{number}] {_title(chunk)}\n{chunk.text}" for number, chunk in enumerate(chunks, 1))
+    numbers = document_numbers(chunks)
+    return "\n\n".join(f"[{numbers[chunk.doc_id]}] {_title(chunk)}\n{chunk.text}" for chunk in chunks)
 
 
 def sources_from(chunks: list[RetrievedChunk]) -> list[Source]:

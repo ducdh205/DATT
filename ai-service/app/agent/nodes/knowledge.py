@@ -24,6 +24,11 @@ def _rewritten_query(state: AgentState) -> str:
     return as_model(state["rewritten"], RewrittenQuery).query
 
 
+def with_sources(reply: AIMessage, sources: list[Source]) -> AIMessage:
+    """Gắn nguồn vào chính câu trả lời, để khách tải lại trang vẫn thấy danh sách nguồn."""
+    return reply.model_copy(update={"additional_kwargs": {"sources": [source.model_dump() for source in sources]}})
+
+
 class KnowledgeNodes:
     def __init__(self, deps: GraphDeps):
         self.deps = deps
@@ -47,7 +52,7 @@ class KnowledgeNodes:
         if cached is None:
             return {}
         return {
-            "messages": [AIMessage(cached.answer)],
+            "messages": [with_sources(AIMessage(cached.answer), cached.sources)],
             "sources": cached.sources,
             "flags": [*(state.get("flags") or []), "cached"],
         }
@@ -65,6 +70,7 @@ class KnowledgeNodes:
         chunks = as_models(state.get("retrieved"), RetrievedChunk)
         reply = plain_reply(await asyncio.to_thread(generate_answer, self.deps.main_llm, last_question(messages), chunks, history))
         sources = sources_from(chunks)
+        reply = with_sources(reply, sources)
         await self._save_to_cache(state, str(reply.content), sources, chunks)
         return {"messages": [reply], "sources": sources}
 

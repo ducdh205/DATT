@@ -8,8 +8,20 @@ from langchain_core.tools import BaseTool
 from pydantic import Field
 
 from app.agent.tools.deps import API, NO_CHANGES, ToolArgs, ToolDeps, dumps, format_error, iso, make_tool, render
+from app.agent.weekdays import today
 
 BookingStatus = Literal["pending", "confirmed", "checked_in", "cancelled", "completed", "rejected"]
+MAX_BOOKINGS = 50  # một trang lớn nhất của backend
+MAX_PAST_ROWS = 10
+UPCOMING_STATUSES = ("pending", "confirmed", "checked_in")
+STATUS_LABELS = {
+    "pending": "chờ chủ nhà xác nhận",
+    "confirmed": "đã xác nhận",
+    "checked_in": "đang ở",
+    "completed": "đã ở xong",
+    "cancelled": "đã hủy",
+    "rejected": "bị chủ nhà từ chối",
+}
 _BOOKING_REF = re.compile(r"^(\d+|HS[A-Z0-9]{6})$")
 
 
@@ -48,6 +60,32 @@ class CreateReviewArgs(ToolArgs):
     comment: str = Field(min_length=1, max_length=2000, description="Nhận xét của khách")
 
 
+def _booking_row(booking: dict) -> dict:
+    """Chỉ giữ những gì cần để kể lại một đơn, vì danh sách có thể dài."""
+    room = booking.get("room") or {}
+    homestay = room.get("homestay") or {}
+    return {
+        **{key: booking.get(key) for key in ("id", "code", "roomId", "checkIn", "checkOut", "numGuests", "totalPrice")},
+        "status": STATUS_LABELS.get(booking.get("status"), booking.get("status")),
+        "room": room.get("name"),
+        "homestay": homestay.get("name"),
+        "province": homestay.get("province"),
+    }
+
+
+def split_by_time(bookings: list[dict], today_iso: str) -> dict:
+    """Chia sẵn đơn sắp tới và đơn cũ. Để LLM tự so ngày thì có lúc nó kể thiếu hoặc kể nhầm đơn đã qua."""
+    upcoming, past = [], []
+    for booking in bookings:
+        is_upcoming = booking.get("status") in UPCOMING_STATUSES and str(booking.get("checkOut")) >= today_iso
+        (upcoming if is_upcoming else past).append(_booking_row(booking))
+    return {
+        "upcoming": sorted(upcoming, key=lambda row: str(row["checkIn"])),
+        "pastOrCancelled": past[:MAX_PAST_ROWS],
+        "pastOrCancelledTotal": len(past),
+    }
+
+
 def guest_tools(deps: ToolDeps) -> list[BaseTool]:
     client = deps.client
 
@@ -58,7 +96,8 @@ def guest_tools(deps: ToolDeps) -> list[BaseTool]:
         return render(await client.post(f"{API}/bookings", json=body))
 
     async def list_my_bookings(status: str | None = None) -> str:
-        return render(await client.get(f"{API}/bookings/mine", params={"status": status, "limit": 10}))
+        result = await client.get(f"{API}/bookings/mine", params={"status": status, "limit": MAX_BOOKINGS})
+        return dumps(split_by_time(result.data or [], iso(today()))) if result.ok else format_error(result)
 
     async def get_booking(booking_ref: str) -> str:
         ref = booking_ref.strip().lstrip("#").upper()
@@ -97,7 +136,7 @@ def guest_tools(deps: ToolDeps) -> list[BaseTool]:
             CreateBookingArgs,
             create_booking,
         ),
-        make_tool("list_my_bookings", "Liệt kê các đơn đặt phòng của khách đang đăng nhập (tối đa 10 đơn mới nhất).", ListMyBookingsArgs, list_my_bookings),
+        make_tool("list_my_bookings", "Liệt kê đơn đặt phòng của khách đang đăng nhập: upcoming là đơn sắp tới (gần nhất trước), pastOrCancelled là đơn đã ở, đã hủy hoặc bị từ chối.", ListMyBookingsArgs, list_my_bookings),
         make_tool("get_booking", "Xem chi tiết một đơn đặt phòng theo id hoặc mã đơn (HS...).", GetBookingArgs, get_booking),
         make_tool(
             "update_booking",
