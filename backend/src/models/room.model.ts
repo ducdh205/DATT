@@ -7,12 +7,12 @@ export const roomInclude = {
 
 export type RoomWithRelations = Prisma.RoomGetPayload<{ include: typeof roomInclude }>;
 
-/** API shape of a room: amenity codes (sorted) instead of join rows, no deletedAt. */
+/** Đổi phòng đọc từ MySQL sang dạng trả cho client: tiện ích chỉ còn mã, bỏ deletedAt. */
 export function serializeRoom(room: RoomWithRelations) {
   const { amenities, images, deletedAt: _deletedAt, ...rest } = room;
   return {
     ...rest,
-    amenities: amenities.map((ra) => ra.amenity.code).sort(),
-    images: images.map((i) => ({ id: i.id, url: i.url, sortOrder: i.sortOrder })),
+    amenities: amenities.map((item) => item.amenity.code).sort(),
+    images: images.map(({ id, url, sortOrder }) => ({ id, url, sortOrder })),
   };
 }

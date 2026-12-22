@@ -17,7 +17,7 @@ export const createHomestaySchema = z.object({
   lng: z.coerce.number().min(-180).max(180).nullable().optional(),
 });
 
-// hostId / status are not accepted from clients (stripped).
+// Không có hostId và status: zod tự bỏ trường lạ, nên client không tự đổi được chủ nhà hay trạng thái.
 export const updateHomestaySchema = createHomestaySchema.partial();
 
 export const listHomestaysQuery = z.object({

@@ -10,6 +10,7 @@ import { internalRoutes } from './routes/internal.routes';
 
 export type AppDeps = { notifier?: Notifier };
 
+/** Tạo app Express. Test truyền vào một notifier giả để không gọi ai-service thật. */
 export function createApp(deps: AppDeps = {}): Express {
   setNotifier(deps.notifier ?? new NoopNotifier());
   const app = express();
@@ -26,7 +27,7 @@ export function createApp(deps: AppDeps = {}): Express {
   });
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(undefined, { swaggerOptions: { url: '/docs.json' } }));
 
-  // uploaded room photos (read-only; never dotfiles or directory listings)
+  // Ảnh phòng đã tải lên: chỉ xem được từng file, không xem được danh sách thư mục.
   app.use('/uploads', express.static(config.uploadDir, { dotfiles: 'deny', index: false, maxAge: '7d' }));
   app.use('/api/v1', apiRoutes());
   app.use('/internal', internalRoutes());

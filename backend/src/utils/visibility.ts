@@ -1,8 +1,8 @@
 import type { HomestayStatus, Prisma, UserStatus } from '@prisma/client';
 
 /**
- * What the public (search, detail pages, booking, AI assistant) may see: published, not hidden by an
- * admin, and the host's account not locked. The owner and admins bypass this through `canManage`.
+ * Homestay mà khách (và trợ lý AI) được thấy: đã đăng, không bị admin ẩn, chủ nhà không bị khóa.
+ * Chủ nhà và admin vẫn xem được homestay chưa công khai nhờ `canManage`.
  */
 export const PUBLIC_HOMESTAY_WHERE = {
   status: 'published',
@@ -10,12 +10,15 @@ export const PUBLIC_HOMESTAY_WHERE = {
   host: { status: 'active' },
 } satisfies Prisma.HomestayWhereInput;
 
-/** Select this on a homestay to call `isPublicHomestay`. */
+/** Thêm vào `select`/`include` của homestay để có đủ dữ liệu gọi isPublicHomestay. */
 export const HOST_STATUS_SELECT = { host: { select: { status: true } } } as const;
 
-export function isPublicHomestay(h: { status: HomestayStatus; adminHiddenAt: Date | null; host: { status: UserStatus } }): boolean {
-  return h.status === 'published' && h.adminHiddenAt === null && h.host.status === 'active';
+type HomestayVisibility = { status: HomestayStatus; adminHiddenAt: Date | null; host: { status: UserStatus } };
+
+/** Cùng quy tắc với PUBLIC_HOMESTAY_WHERE, dùng khi đã đọc homestay ra rồi. */
+export function isPublicHomestay(homestay: HomestayVisibility): boolean {
+  return homestay.status === 'published' && homestay.adminHiddenAt === null && homestay.host.status === 'active';
 }
 
-/** Reviews an admin has not hidden. */
+/** Đánh giá không bị admin ẩn. */
 export const VISIBLE_REVIEW_WHERE = { hiddenAt: null } satisfies Prisma.ReviewWhereInput;

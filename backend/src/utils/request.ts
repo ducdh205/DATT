@@ -1,9 +1,18 @@
-import type { NextFunction, Request, RequestHandler, Response } from 'express';
+import type { Request, RequestHandler, Response } from 'express';
 
-/** Express 4 không tự bắt lỗi của hàm async. Hàm bọc này chuyển lỗi sang errorHandler. */
+// Express 4 không tự bắt lỗi của hàm async. Hai hàm bọc dưới đây chuyển lỗi sang errorHandler.
+
+/** Bọc hàm xử lý cuối cùng của một route (hàm này tự trả lời client). */
 export function asyncHandler(handler: (req: Request, res: Response) => Promise<unknown>): RequestHandler {
-  return (req: Request, res: Response, next: NextFunction) => {
+  return (req, res, next) => {
     handler(req, res).catch(next);
+  };
+}
+
+/** Bọc một bước kiểm tra: không có lỗi thì đi tiếp sang bước sau. */
+export function asyncMiddleware(check: (req: Request) => Promise<void>): RequestHandler {
+  return (req, _res, next) => {
+    check(req).then(() => next(), next);
   };
 }
 

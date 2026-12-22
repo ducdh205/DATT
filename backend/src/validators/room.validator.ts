@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { splitCommas } from '../utils/comma-list';
 import { dateString } from '../utils/dates';
 import { paginationShape } from '../utils/pagination';
 
@@ -29,14 +30,14 @@ export const searchRoomsQuery = z.object({
   amenities: z
     .string()
     .optional()
-    .transform((s) => (s ? s.split(',').map((c) => c.trim()).filter(Boolean) : [])),
+    .transform((text) => splitCommas(text ?? '')),
   sort: z.enum(['price_asc', 'price_desc']).optional(),
   ...paginationShape,
 });
 
 export type SearchRoomsQuery = z.infer<typeof searchRoomsQuery>;
 
-// No homestayId: unknown keys are stripped by zod, so a room can never be moved to another homestay.
+// Không có homestayId: zod tự bỏ trường lạ, nên không ai chuyển được phòng sang homestay khác.
 export const updateRoomSchema = createRoomSchema.partial();
 
 export type CreateRoomInput = z.infer<typeof createRoomSchema>;

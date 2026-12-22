@@ -1,42 +1,48 @@
-import { DAY_MS, dateOnly } from './dates';
+import { addDays, DAY_MS, dateOnly } from './dates';
 import { HttpError } from './http-error';
 
 export const MAX_NIGHTS = 30;
 
-/** Whole nights between two calendar dates (UTC-midnight arithmetic, no timezone drift). */
+/** Số đêm giữa hai ngày: '2026-12-22' → '2026-12-24' là 2 đêm. */
 export function nightsBetween(checkIn: string, checkOut: string): number {
   return Math.round((dateOnly(checkOut).getTime() - dateOnly(checkIn).getTime()) / DAY_MS);
 }
 
-const isWeekendNight = (start: Date, i: number) => {
-  const day = new Date(start.getTime() + i * DAY_MS).getUTCDay(); // 5 = Fri, 6 = Sat
-  return day === 5 || day === 6;
-};
-
-/** Whether the stay includes a Friday or Saturday night (charged at weekendPrice). */
-export function hasWeekendNight(checkIn: string, checkOut: string): boolean {
-  const start = dateOnly(checkIn);
-  return Array.from({ length: nightsBetween(checkIn, checkOut) }, (_, i) => isWeekendNight(start, i)).some(Boolean);
+/** Danh sách các đêm khách ở, mỗi đêm là ngày bắt đầu đêm đó. */
+function listNights(checkIn: string, checkOut: string): Date[] {
+  const nights: Date[] = [];
+  for (let i = 0; i < nightsBetween(checkIn, checkOut); i++) nights.push(addDays(dateOnly(checkIn), i));
+  return nights;
 }
 
-/** Friday and Saturday nights use weekendPrice when set; every other night uses pricePerNight. */
+/** Đêm cuối tuần là đêm thứ Sáu (5) và thứ Bảy (6). */
+function isWeekendNight(night: Date): boolean {
+  const weekday = night.getUTCDay();
+  return weekday === 5 || weekday === 6;
+}
+
+export function hasWeekendNight(checkIn: string, checkOut: string): boolean {
+  return listNights(checkIn, checkOut).some(isWeekendNight);
+}
+
+/** Đêm cuối tuần tính weekendPrice (nếu có), các đêm khác tính pricePerNight. */
 export function calcTotalPrice(
   room: { pricePerNight: number; weekendPrice: number | null },
   checkIn: string,
   checkOut: string,
 ): { nights: number; total: number } {
-  const nights = nightsBetween(checkIn, checkOut);
-  const start = dateOnly(checkIn);
+  const weekendPrice = room.weekendPrice ?? room.pricePerNight;
+  const nights = listNights(checkIn, checkOut);
   let total = 0;
-  for (let i = 0; i < nights; i++) {
-    total += isWeekendNight(start, i) && room.weekendPrice != null ? room.weekendPrice : room.pricePerNight;
+  for (const night of nights) {
+    total += isWeekendNight(night) ? weekendPrice : room.pricePerNight;
   }
-  return { nights, total };
+  return { nights: nights.length, total };
 }
 
-/** checkOut > checkIn, checkIn not before `today`, at most MAX_NIGHTS nights. */
+/** Kiểm tra kỳ ở. So sánh chuỗi 'YYYY-MM-DD' cũng chính là so sánh ngày. */
 export function assertValidStay(checkIn: string, checkOut: string, today: string): void {
-  const invalid = (msg: string) => new HttpError(400, 'INVALID_DATES', msg);
+  const invalid = (message: string) => new HttpError(400, 'INVALID_DATES', message);
   if (checkOut <= checkIn) throw invalid('Ngày trả phòng phải sau ngày nhận phòng');
   if (checkIn < today) throw invalid('Ngày nhận phòng không được ở quá khứ');
   if (nightsBetween(checkIn, checkOut) > MAX_NIGHTS) throw invalid(`Tối đa ${MAX_NIGHTS} đêm mỗi lần đặt`);

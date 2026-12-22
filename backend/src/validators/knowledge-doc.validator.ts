@@ -17,7 +17,7 @@ export const listKnowledgeDocsQuery = z.object({
   province: z.string().trim().min(1).optional(),
   q: z.string().trim().min(1).max(100).optional(),
   ...paginationShape,
-  // The admin page lists every doc at once (no paging UI), so allow a larger page here.
+  // Trang admin hiện hết tài liệu, không phân trang, nên cho phép limit lớn hơn.
   limit: z.coerce.number().int().min(1).max(200).default(10),
 });
 

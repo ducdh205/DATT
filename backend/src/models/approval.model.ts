@@ -1,2 +1,2 @@
-/** payload of a `late_cancellation` request. */
+/** Dữ liệu kèm theo yêu cầu hủy trễ (`late_cancellation`). */
 export type LateCancellationPayload = { bookingId: number; reason?: string };

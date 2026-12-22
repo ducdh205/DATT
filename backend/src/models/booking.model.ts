@@ -1,6 +1,7 @@
 import type { BookingStatus, Prisma } from '@prisma/client';
 import { toDateString } from '../utils/dates';
 
+/** Các bảng đọc kèm theo một đơn: phòng, ảnh bìa và homestay. */
 export const bookingInclude = {
   room: {
     select: {
@@ -16,17 +17,22 @@ export const bookingInclude = {
 
 export type BookingWithRoom = Prisma.BookingGetPayload<{ include: typeof bookingInclude }>;
 
-/** Statuses the guest may still edit or cancel. */
+/** Khách còn được sửa hoặc hủy đơn. */
 export const ACTIVE_STATUSES: BookingStatus[] = ['pending', 'confirmed'];
 
-/** Statuses that hold the room: they block overlapping bookings and room/homestay deletion. */
+/** Đơn đang giữ phòng: không ai đặt trùng ngày được. */
 export const BLOCKING_STATUSES: BookingStatus[] = ['pending', 'confirmed', 'checked_in'];
 
-/** Statuses whose price counts as revenue (host and admin stats). */
+/** Đơn được tính vào doanh thu. */
 export const EARNING_STATUSES: BookingStatus[] = ['confirmed', 'checked_in', 'completed'];
 
-/** API shape of a booking: DATE columns as 'YYYY-MM-DD'. */
-export function serializeBooking(b: BookingWithRoom) {
-  const { images, ...room } = b.room;
-  return { ...b, room: { ...room, coverImage: images[0]?.url ?? null }, checkIn: toDateString(b.checkIn), checkOut: toDateString(b.checkOut) };
+/** Đổi đơn đọc từ MySQL sang dạng trả cho client: ngày là chuỗi, phòng chỉ kèm một ảnh bìa. */
+export function serializeBooking(booking: BookingWithRoom) {
+  const { images, ...room } = booking.room;
+  return {
+    ...booking,
+    room: { ...room, coverImage: images[0]?.url ?? null },
+    checkIn: toDateString(booking.checkIn),
+    checkOut: toDateString(booking.checkOut),
+  };
 }

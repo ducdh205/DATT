@@ -1,15 +1,17 @@
 import { z } from 'zod';
+import { splitCommas } from '../utils/comma-list';
 import { paginationShape } from '../utils/pagination';
 
 export const internalDocsQuery = z.object({
   homestayId: z.coerce.number().int().positive().optional(),
+  // Để trống `?docIds=` cũng như không gửi: lấy tất cả tài liệu.
   docIds: z
     .string()
     .optional()
-    .transform((s) => (s ? s.split(',').map((d) => d.trim()).filter(Boolean) : undefined)),
+    .transform((text) => (text ? splitCommas(text) : undefined)),
 });
 
-/** Doc ids as in the /internal/docs feed; only knowledge docs ("kb:<id>") keep an index time, the rest are ignored. */
+/** Mã các tài liệu vừa được đưa vào kho tìm kiếm. Chỉ tài liệu "kb:<id>" được ghi lại thời điểm, mã khác bỏ qua. */
 export const markIndexedSchema = z.object({ docIds: z.array(z.string().max(100)).max(10_000) });
 
 const optionalInt = z.number().int().min(0).nullable().optional();

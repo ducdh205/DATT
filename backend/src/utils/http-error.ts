@@ -1,3 +1,4 @@
+/** Lỗi có mã HTTP. Service chỉ cần throw, errorHandler sẽ trả về { error: { code, message } }. */
 export class HttpError extends Error {
   constructor(
     public readonly status: number,

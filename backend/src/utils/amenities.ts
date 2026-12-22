@@ -1,4 +1,4 @@
-/** Fixed amenity catalogue (seeded). Codes are what clients and the AI agent use. */
+/** Danh sách tiện ích cố định, được seed vào MySQL. Frontend và trợ lý AI dùng `code`. */
 export const AMENITIES = [
   { code: 'wifi', name: 'Wi-Fi' },
   { code: 'parking', name: 'Chỗ đậu xe' },
@@ -14,4 +14,4 @@ export const AMENITIES = [
   { code: 'balcony', name: 'Ban công' },
 ] as const;
 
-export const AMENITY_CODES: string[] = AMENITIES.map((a) => a.code);
+export const AMENITY_CODES: string[] = AMENITIES.map((amenity) => amenity.code);

@@ -1,5 +1,5 @@
-import { config } from './config';
 import { createApp } from './app';
+import { config } from './config';
 import { expireStalePending } from './services/booking-host.service';
 import { HttpNotifier } from './services/notifier.service';
 
@@ -10,11 +10,14 @@ app.listen(config.port, () => {
   console.log(`backend listening on :${config.port}`);
 });
 
-/** Cancel pending bookings left unconfirmed past their check-in day, now and every hour. */
-function expirePending() {
-  expireStalePending()
-    .then((n) => n > 0 && console.log(`expired ${n} stale pending booking(s)`))
-    .catch((err) => console.error('expire pending bookings failed', err));
+/** Hủy các đơn đã tới ngày nhận phòng mà chủ nhà vẫn chưa xác nhận. Chạy lúc khởi động và mỗi giờ. */
+async function expirePending() {
+  try {
+    const count = await expireStalePending();
+    if (count > 0) console.log(`expired ${count} stale pending booking(s)`);
+  } catch (error) {
+    console.error('expire pending bookings failed', error);
+  }
 }
 expirePending();
 setInterval(expirePending, HOUR_MS).unref();

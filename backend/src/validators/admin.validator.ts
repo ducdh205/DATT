@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { dateString } from '../utils/dates';
 import { paginationShape } from '../utils/pagination';
 
-/** Every strong admin action (lock, hide, cancel) must say why. */
+/** Admin khóa, ẩn hoặc hủy thì bắt buộc ghi lý do. */
 export const requiredReasonSchema = z.object({ reason: z.string().trim().min(1).max(500) });
 
 export const listUsersQuery = z.object({

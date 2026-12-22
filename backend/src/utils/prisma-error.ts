@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 
-/** A unique index rejected the write (Prisma P2002). */
-export function isUniqueViolation(e: unknown): boolean {
-  return e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002';
+/** MySQL từ chối ghi vì trùng giá trị ở cột unique (mã lỗi P2002 của Prisma). */
+export function isUniqueViolation(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 }

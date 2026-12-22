@@ -4,10 +4,14 @@ import type { DocType, SourceDoc } from '../models/source-doc.model';
 import { FREE_CANCELLATION_DAYS } from '../utils/cancellation';
 import { PUBLIC_HOMESTAY_WHERE, VISIBLE_REVIEW_WHERE } from '../utils/visibility';
 
-export type HomestayForDocs = Homestay & {
-  rooms: (Room & { amenities: (RoomAmenity & { amenity: Amenity })[] })[];
-  reviews: { rating: number; comment: string; createdAt: Date }[];
-};
+/**
+ * Biến dữ liệu trong MySQL thành các "tài liệu" dạng chữ để ai-service đưa vào kho tìm kiếm.
+ * Mỗi homestay có: giới thiệu, nội quy, chính sách hủy, đánh giá (nếu có) và một tài liệu cho mỗi phòng.
+ */
+
+type RoomForDocs = Room & { amenities: (RoomAmenity & { amenity: Amenity })[] };
+type ReviewForDocs = { rating: number; comment: string; createdAt: Date };
+export type HomestayForDocs = Homestay & { rooms: RoomForDocs[]; reviews: ReviewForDocs[] };
 
 const POLICY_LABEL: Record<CancellationPolicy, string> = {
   flexible: 'Linh hoạt (flexible)',
@@ -15,173 +19,190 @@ const POLICY_LABEL: Record<CancellationPolicy, string> = {
   strict: 'Nghiêm ngặt (strict)',
 };
 
-const vnd = (n: number) => `${n.toLocaleString('vi-VN')}đ`;
-const latest = (...dates: Date[]) => new Date(Math.max(...dates.map((d) => d.getTime())));
+const formatVnd = (amount: number) => `${amount.toLocaleString('vi-VN')}đ`;
 
-function policyText(h: Homestay): string {
-  const days = FREE_CANCELLATION_DAYS[h.cancellationPolicy];
+/** Nối các đoạn văn, cách nhau một dòng trống, bỏ đoạn rỗng. */
+const joinParagraphs = (parts: string[]) => parts.filter(Boolean).join('\n\n');
+
+// ----- Nội dung từng loại tài liệu -----
+
+function overviewText(homestay: Homestay, rooms: RoomForDocs[]): string {
+  const location = [homestay.address, homestay.district, homestay.province].filter(Boolean).join(', ');
+  const roomList = rooms.map((room) => `${room.name} (${room.roomType}, tối đa ${room.capacity} khách)`).join('; ');
+  return joinParagraphs([
+    `# ${homestay.name}`,
+    `Địa chỉ: ${location}.`,
+    homestay.description,
+    `Nhận phòng từ ${homestay.checkInTime}, trả phòng trước ${homestay.checkOutTime}.`,
+    roomList && `Các loại phòng: ${roomList}.`,
+  ]);
+}
+
+function policyText(homestay: Homestay): string {
+  const days = FREE_CANCELLATION_DAYS[homestay.cancellationPolicy];
   return [
-    `Chính sách hủy của ${h.name}: ${POLICY_LABEL[h.cancellationPolicy]}.`,
+    `Chính sách hủy của ${homestay.name}: ${POLICY_LABEL[homestay.cancellationPolicy]}.`,
     `Khách được hủy miễn phí nếu hủy trước ít nhất ${days} ngày so với ngày nhận phòng (tính từ 0 giờ ngày nhận phòng, giờ Việt Nam).`,
     `Đơn đang chờ xác nhận có thể hủy ngay bất cứ lúc nào.`,
     `Sau thời hạn ${days} ngày, yêu cầu hủy đơn đã xác nhận sẽ được gửi cho chủ nhà duyệt; đơn giữ nguyên cho tới khi chủ nhà quyết định.`,
-    `Giờ nhận phòng: ${h.checkInTime}. Giờ trả phòng: ${h.checkOutTime}.`,
+    `Giờ nhận phòng: ${homestay.checkInTime}. Giờ trả phòng: ${homestay.checkOutTime}.`,
   ].join('\n');
 }
 
-export function buildHomestayDocs(h: HomestayForDocs): SourceDoc[] {
-  const base = { province: h.province, homestayId: h.id, source: 'homestay' };
-  const doc = (suffix: string, docType: DocType, title: string, content: string, updatedAt: Date): SourceDoc => ({
-    docId: `homestay:${h.id}:${suffix}`,
+function reviewsText(homestay: HomestayForDocs): string {
+  const { reviews } = homestay;
+  const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
+  return [
+    `# Đánh giá của khách về ${homestay.name}`,
+    `Điểm trung bình ${average.toFixed(1)}/5 từ ${reviews.length} đánh giá.`,
+    ...reviews.map((review) => `- ${review.rating}/5: ${review.comment}`),
+  ].join('\n');
+}
+
+function roomText(room: RoomForDocs, homestay: Homestay): string {
+  const amenities = room.amenities.map((item) => item.amenity.name).join(', ');
+  let size = `Loại phòng: ${room.roomType}. Sức chứa tối đa ${room.capacity} khách.`;
+  if (room.areaM2) size += ` Diện tích ${room.areaM2} m².`;
+  let price = `Giá tham khảo: ${formatVnd(room.pricePerNight)}/đêm`;
+  if (room.weekendPrice !== null) price += `, tối thứ Sáu và thứ Bảy ${formatVnd(room.weekendPrice)}/đêm`;
+
+  return joinParagraphs([
+    `# ${room.name} tại ${homestay.name} (${homestay.province})`,
+    size,
+    `${price}.`,
+    amenities && `Tiện ích: ${amenities}.`,
+    room.description,
+  ]);
+}
+
+// ----- Ghép thành tài liệu -----
+
+export function buildHomestayDocs(homestay: HomestayForDocs): SourceDoc[] {
+  const { id, name, province, updatedAt } = homestay;
+  const rooms = homestay.rooms.filter((room) => room.deletedAt === null);
+
+  const homestayDoc = (part: string, docType: DocType, title: string, content: string, date = updatedAt): SourceDoc => ({
+    docId: `homestay:${id}:${part}`,
     docType,
     title,
     content,
-    metadata: { ...base, updatedAt: updatedAt.toISOString() },
+    metadata: { province, homestayId: id, source: 'homestay', updatedAt: date.toISOString() },
   });
-  const rooms = h.rooms.filter((r) => r.deletedAt === null);
-  const location = [h.address, h.district, h.province].filter(Boolean).join(', ');
 
-  const docs: SourceDoc[] = [
-    doc(
-      'overview',
-      'homestay_overview',
-      `${h.name} – ${h.province}`,
-      [
-        `# ${h.name}`,
-        `Địa chỉ: ${location}.`,
-        h.description,
-        `Nhận phòng từ ${h.checkInTime}, trả phòng trước ${h.checkOutTime}.`,
-        rooms.length
-          ? `Các loại phòng: ${rooms.map((r) => `${r.name} (${r.roomType}, tối đa ${r.capacity} khách)`).join('; ')}.`
-          : '',
-      ]
-        .filter(Boolean)
-        .join('\n\n'),
-      h.updatedAt,
-    ),
-    doc('rules', 'house_rules', `Nội quy ${h.name}`, `# Nội quy ${h.name}\n\n${h.houseRules}`, h.updatedAt),
-    doc('policy', 'cancellation_policy', `Chính sách hủy ${h.name}`, policyText(h), h.updatedAt),
+  const docs = [
+    homestayDoc('overview', 'homestay_overview', `${name} – ${province}`, overviewText(homestay, rooms)),
+    homestayDoc('rules', 'house_rules', `Nội quy ${name}`, `# Nội quy ${name}\n\n${homestay.houseRules}`),
+    homestayDoc('policy', 'cancellation_policy', `Chính sách hủy ${name}`, policyText(homestay)),
   ];
 
-  if (h.reviews.length) {
-    const avg = h.reviews.reduce((s, r) => s + r.rating, 0) / h.reviews.length;
-    docs.push(
-      doc(
-        'reviews',
-        'reviews',
-        `Đánh giá của khách về ${h.name}`,
-        [
-          `# Đánh giá của khách về ${h.name}`,
-          `Điểm trung bình ${avg.toFixed(1)}/5 từ ${h.reviews.length} đánh giá.`,
-          ...h.reviews.map((r) => `- ${r.rating}/5: ${r.comment}`),
-        ].join('\n'),
-        latest(h.updatedAt, ...h.reviews.map((r) => r.createdAt)),
-      ),
-    );
+  if (homestay.reviews.length > 0) {
+    const times = homestay.reviews.map((review) => review.createdAt.getTime());
+    const latest = new Date(Math.max(updatedAt.getTime(), ...times));
+    docs.push(homestayDoc('reviews', 'reviews', `Đánh giá của khách về ${name}`, reviewsText(homestay), latest));
   }
 
-  for (const r of rooms) {
-    const amenities = r.amenities.map((a) => a.amenity.name);
+  for (const room of rooms) {
     docs.push({
-      docId: `room:${r.id}`,
+      docId: `room:${room.id}`,
       docType: 'room',
-      title: `${r.name} – ${h.name}`,
-      content: [
-        `# ${r.name} tại ${h.name} (${h.province})`,
-        `Loại phòng: ${r.roomType}. Sức chứa tối đa ${r.capacity} khách.${r.areaM2 ? ` Diện tích ${r.areaM2} m².` : ''}`,
-        `Giá tham khảo: ${vnd(r.pricePerNight)}/đêm${r.weekendPrice != null ? `, tối thứ Sáu và thứ Bảy ${vnd(r.weekendPrice)}/đêm` : ''}.`,
-        amenities.length ? `Tiện ích: ${amenities.join(', ')}.` : '',
-        r.description,
-      ]
-        .filter(Boolean)
-        .join('\n\n'),
-      metadata: { ...base, roomId: r.id, updatedAt: r.updatedAt.toISOString() },
+      title: `${room.name} – ${name}`,
+      content: roomText(room, homestay),
+      metadata: {
+        province,
+        homestayId: id,
+        source: 'homestay',
+        roomId: room.id,
+        updatedAt: room.updatedAt.toISOString(),
+      },
     });
   }
   return docs;
 }
 
-export function buildKnowledgeDoc(k: KnowledgeDoc): SourceDoc {
+export function buildKnowledgeDoc(doc: KnowledgeDoc): SourceDoc {
+  const metadata: SourceDoc['metadata'] = { updatedAt: doc.updatedAt.toISOString(), source: doc.source };
+  if (doc.province) metadata.province = doc.province;
   return {
-    docId: `kb:${k.id}`,
-    docType: k.docType as DocType,
-    title: k.title,
-    content: k.content,
-    metadata: {
-      ...(k.province ? { province: k.province } : {}),
-      updatedAt: k.updatedAt.toISOString(),
-      source: k.source,
-    },
+    docId: `kb:${doc.id}`,
+    docType: doc.docType as DocType,
+    title: doc.title,
+    content: doc.content,
+    metadata,
   };
 }
 
-/** Published homestays (optionally restricted to `ids`) with everything the builders need. */
+// ----- Đọc dữ liệu từ MySQL -----
+
+/** Các homestay đang công khai kèm phòng và đánh giá. Không truyền ids thì lấy tất cả. */
 async function loadHomestays(ids?: number[]): Promise<HomestayForDocs[]> {
   const homestays = await prisma.homestay.findMany({
-    where: { ...PUBLIC_HOMESTAY_WHERE, ...(ids ? { id: { in: ids } } : {}) },
+    where: { ...PUBLIC_HOMESTAY_WHERE, id: { in: ids } },
     include: { rooms: { include: { amenities: { include: { amenity: true } } }, orderBy: { id: 'asc' } } },
     orderBy: { id: 'asc' },
   });
-  if (!homestays.length) return [];
+  const homestaysWithReviews = new Map<number, HomestayForDocs>();
+  for (const homestay of homestays) homestaysWithReviews.set(homestay.id, { ...homestay, reviews: [] });
+
+  // Đánh giá gắn với đơn, đơn gắn với phòng, phòng gắn với homestay.
   const reviews = await prisma.review.findMany({
     where: { ...VISIBLE_REVIEW_WHERE, booking: { room: { homestayId: { in: homestays.map((h) => h.id) } } } },
-    select: { rating: true, comment: true, createdAt: true, booking: { select: { room: { select: { homestayId: true } } } } },
+    select: {
+      rating: true,
+      comment: true,
+      createdAt: true,
+      booking: { select: { room: { select: { homestayId: true } } } },
+    },
     orderBy: { createdAt: 'asc' },
   });
-  const reviewsByHomestay = new Map<number, HomestayForDocs['reviews']>();
   for (const { rating, comment, createdAt, booking } of reviews) {
-    const homestayId = booking.room.homestayId;
-    if (!reviewsByHomestay.has(homestayId)) reviewsByHomestay.set(homestayId, []);
-    reviewsByHomestay.get(homestayId)!.push({ rating, comment, createdAt });
+    homestaysWithReviews.get(booking.room.homestayId)?.reviews.push({ rating, comment, createdAt });
   }
-  return homestays.map((h) => ({ ...h, reviews: reviewsByHomestay.get(h.id) ?? [] }));
+  return [...homestaysWithReviews.values()];
 }
 
-const toSourceDocs = (homestays: HomestayForDocs[], kbs: KnowledgeDoc[]): SourceDoc[] => [
-  ...homestays.flatMap(buildHomestayDocs),
-  ...kbs.map(buildKnowledgeDoc),
-];
+/** Lấy số trong mã tài liệu: idsOf('kb', ['kb:3', 'room:5']) → [3]. */
+function idsOf(prefix: 'homestay' | 'room' | 'kb', docIds: string[]): number[] {
+  const pattern = new RegExp(`^${prefix}:(\\d+)(:|$)`);
+  const ids: number[] = [];
+  for (const docId of docIds) {
+    const match = pattern.exec(docId);
+    if (match) ids.push(Number(match[1]));
+  }
+  return ids;
+}
 
-const DOC_ID = /^(?:homestay:(\d+):(?:overview|rules|policy|reviews)|room:(\d+)|kb:(\d+))$/;
+/** Tạo đúng các tài liệu được yêu cầu. Mã không tồn tại thì bỏ qua. */
+async function docsByIds(docIds: string[]): Promise<SourceDoc[]> {
+  // Tài liệu của phòng được tạo cùng homestay, nên phải tìm homestay của các phòng đó.
+  const rooms = await prisma.room.findMany({
+    where: { id: { in: idsOf('room', docIds) } },
+    select: { homestayId: true },
+  });
+  const homestayIds = [...idsOf('homestay', docIds), ...rooms.map((room) => room.homestayId)];
+  const [homestays, knowledgeDocs] = await Promise.all([
+    loadHomestays(homestayIds),
+    prisma.knowledgeDoc.findMany({ where: { id: { in: idsOf('kb', docIds) } } }),
+  ]);
+  const docs = [...homestays.flatMap(buildHomestayDocs), ...knowledgeDocs.map(buildKnowledgeDoc)];
+  return docs.filter((doc) => docIds.includes(doc.docId));
+}
 
 /**
- * Feed for ai-service ingestion:
- * - homestayId → every doc of that homestay ([] when it is not published, so a re-index removes it);
- * - docIds → exactly those docs (unknown ids are skipped);
- * - neither → every published homestay plus every knowledge doc.
+ * API /internal/docs cho ai-service:
+ * - có homestayId: mọi tài liệu của homestay đó (rỗng nếu đang ẩn, để ai-service xóa khỏi kho tìm kiếm);
+ * - có docIds: đúng các tài liệu đó;
+ * - không có gì: tất cả.
  */
-export async function fetchSourceDocs(opts: { homestayId?: number; docIds?: string[] }): Promise<SourceDoc[]> {
-  if (opts.homestayId != null) {
-    return (await loadHomestays([opts.homestayId])).flatMap(buildHomestayDocs);
+export async function fetchSourceDocs(options: { homestayId?: number; docIds?: string[] }): Promise<SourceDoc[]> {
+  if (options.homestayId !== undefined) {
+    const homestays = await loadHomestays([options.homestayId]);
+    return homestays.flatMap(buildHomestayDocs);
   }
-  if (opts.docIds) return docsByIds(opts.docIds);
-  const [homestays, kbs] = await Promise.all([
+  if (options.docIds) return docsByIds(options.docIds);
+
+  const [homestays, knowledgeDocs] = await Promise.all([
     loadHomestays(),
     prisma.knowledgeDoc.findMany({ orderBy: { id: 'asc' } }),
   ]);
-  return toSourceDocs(homestays, kbs);
-}
-
-/** Build every homestay/knowledge doc the ids point at (a room id pulls in its homestay), keep only the wanted ones. */
-async function docsByIds(docIds: string[]): Promise<SourceDoc[]> {
-  const wanted = new Set(docIds);
-  const homestayIds = new Set<number>();
-  const roomIds: number[] = [];
-  const kbIds: number[] = [];
-  for (const id of wanted) {
-    const m = DOC_ID.exec(id);
-    if (!m) continue;
-    if (m[1]) homestayIds.add(Number(m[1]));
-    if (m[2]) roomIds.push(Number(m[2]));
-    if (m[3]) kbIds.push(Number(m[3]));
-  }
-  if (roomIds.length) {
-    const rooms = await prisma.room.findMany({ where: { id: { in: roomIds } }, select: { homestayId: true } });
-    rooms.forEach((r) => homestayIds.add(r.homestayId));
-  }
-  const [homestays, kbs] = await Promise.all([
-    homestayIds.size ? loadHomestays([...homestayIds]) : Promise.resolve([]),
-    kbIds.length ? prisma.knowledgeDoc.findMany({ where: { id: { in: kbIds } } }) : Promise.resolve([]),
-  ]);
-  return toSourceDocs(homestays, kbs).filter((d) => wanted.has(d.docId));
+  return [...homestays.flatMap(buildHomestayDocs), ...knowledgeDocs.map(buildKnowledgeDoc)];
 }
