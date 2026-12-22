@@ -1,5 +1,10 @@
 import { cx } from '../../lib/cx'
 
+function countColors(selected: boolean, alert?: boolean): string {
+  if (selected) return 'bg-white/20'
+  return alert ? 'bg-amber-100 text-amber-800' : 'bg-mist-100 text-muted'
+}
+
 /** A row of big pill buttons for a status filter: every choice visible, one tap. Scrolls sideways on phones. */
 export default function FilterTabs<T extends string>({
   label,
@@ -30,7 +35,7 @@ export default function FilterTabs<T extends string>({
           >
             {o.label}{' '}
             {!!o.count && (
-              <span className={cx('rounded-full px-1.5 text-xs leading-5', on ? 'bg-white/20' : o.alert ? 'bg-amber-100 text-amber-800' : 'bg-mist-100 text-muted')}>
+              <span className={cx('rounded-full px-1.5 text-xs leading-5', countColors(on, o.alert))}>
                 {o.count}
               </span>
             )}

@@ -21,20 +21,20 @@
 ## Các bước
 
 ### Backend
-- [ ] 1. Bộ lọc danh sách viết bằng `if` / giá trị `undefined`; bỏ `as never` trong controller.
-- [ ] 2. Tách `booking.service.ts`: đặt/sửa đơn, xem danh sách, chủ nhà xử lý đơn, hủy đơn.
-- [ ] 3. Không truyền `notifier` qua từng hàm nữa; mọi controller viết cùng một kiểu.
-- [ ] 4. Chuyển `listRoutes`, `mountPath` khỏi `openapi.ts` sang thư mục test.
+- [x] 1. Bộ lọc danh sách viết bằng `if` / giá trị `undefined`; bỏ `as never` trong controller.
+- [x] 2. Tách `booking.service.ts`: đặt/sửa đơn, xem danh sách, chủ nhà xử lý đơn, hủy đơn.
+- [x] 3. Không truyền `notifier` qua từng hàm nữa; mọi controller viết cùng một kiểu.
+- [x] 4. Chuyển `listRoutes`, `mountPath` khỏi `openapi.ts` sang thư mục test.
 
 ### AI service
-- [ ] 5. Tách `agent/nodes.py` theo nhánh của đồ thị.
-- [ ] 6. Một bảng duy nhất cho nhãn và cờ "cần xác nhận" của công cụ; gộp `extra.py`.
-- [ ] 7. Tách `api/stream.py`: đổi sự kiện và chạy đồ thị.
+- [x] 5. Tách `agent/nodes.py` theo nhánh của đồ thị.
+- [x] 6. Một bảng duy nhất cho nhãn và cờ "cần xác nhận" của công cụ; gộp `extra.py`.
+- [x] 7. Tách `api/stream.py`: đổi sự kiện và chạy đồ thị.
 
 ### Frontend
-- [ ] 8. Gộp quy tắc ngày ở vào `lib/stay.ts`.
-- [ ] 9. Gom `queryKey` vào `lib/queryKeys.ts`.
-- [ ] 10. Chia nhỏ `BookingPanel`, `HostRoomsPage`, `HomestayDetailPage`, `SearchPage`; tách phần gọi API khỏi phần giao diện.
+- [x] 8. Gộp quy tắc ngày ở vào `lib/stay.ts`.
+- [x] 9. Gom `queryKey` vào `lib/queryKeys.ts`.
+- [x] 10. Chia nhỏ `BookingPanel`, `HostRoomsPage`, `HomestayDetailPage`, `SearchPage`; tách phần gọi API khỏi phần giao diện. Làm thêm: `Layout`, `HostBookingsPage`, `AdminBookingsPage`, `HostOverviewPage`.
 
 ## Phần khó nhưng phải giữ (chỉ thêm giải thích)
 

@@ -105,6 +105,7 @@ src/
   routes/        khai báo đường dẫn + middleware + controller; index.ts gom tất cả dưới /api/v1
   controllers/   nhận request, gọi service, trả {data, meta?}
   services/      nghiệp vụ và phân quyền dữ liệu (ownership, khóa đặt phòng, ...); notifier gọi ai-service
+  openapi/       tài liệu API cho Swagger (/docs): endpoints.ts là danh sách, index.ts dựng file OpenAPI
   utils/         hàm thuần: ngày, giá, overlap, phân trang, lỗi HTTP, JWT
   app.ts         createApp(deps), dùng cho test và server
   server.ts      khởi động HTTP server
