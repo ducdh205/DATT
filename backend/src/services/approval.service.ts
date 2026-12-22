@@ -1,91 +1,117 @@
 import type { ApprovalRequest, Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
-import { ACTIVE_STATUSES } from '../models/booking.model';
 import type { LateCancellationPayload } from '../models/approval.model';
+import { ACTIVE_STATUSES } from '../models/booking.model';
 import type { AuthUser } from '../models/user.model';
 import { forbidden, HttpError, notFound } from '../utils/http-error';
 import { pageArgs, pageMeta } from '../utils/pagination';
-import { syncHomestay } from './notifier.service';
 import type { ListApprovalsQuery } from '../validators/approval.validator';
+import { syncHomestay } from './notifier.service';
 
-export async function listApprovals(user: AuthUser, q: ListApprovalsQuery) {
-  const where: Prisma.ApprovalRequestWhereInput = {
-    ...(user.role === 'admin' ? {} : { homestay: { hostId: user.id } }),
-    ...(q.status ? { status: q.status } : {}),
-    ...(q.type ? { type: q.type } : {}),
-  };
-  const [items, total] = await Promise.all([
+/** Id đơn mà yêu cầu hủy muộn nhắc tới; các loại yêu cầu khác không gắn với đơn nào. */
+function bookingIdOf(request: ApprovalRequest): number | null {
+  if (request.type !== 'late_cancellation') return null;
+  return (request.payload as LateCancellationPayload).bookingId;
+}
+
+/** Các đơn được nhắc tới trong danh sách yêu cầu, tra theo id. */
+async function loadBookings(requests: ApprovalRequest[]) {
+  const ids = requests.map(bookingIdOf).filter((id) => id !== null);
+  const bookings = await prisma.booking.findMany({
+    where: { id: { in: ids } },
+    select: {
+      id: true,
+      code: true,
+      checkIn: true,
+      checkOut: true,
+      status: true,
+      room: { select: { id: true, name: true } },
+    },
+  });
+  return new Map(bookings.map((booking) => [booking.id, booking]));
+}
+
+/** Admin thấy mọi yêu cầu, chủ nhà chỉ thấy yêu cầu thuộc homestay của mình. */
+export async function listApprovals(user: AuthUser, query: ListApprovalsQuery) {
+  const where: Prisma.ApprovalRequestWhereInput = { status: query.status, type: query.type };
+  if (user.role !== 'admin') where.homestay = { hostId: user.id };
+
+  const [requests, total] = await Promise.all([
     prisma.approvalRequest.findMany({
       where,
       orderBy: { createdAt: 'desc' },
       include: { requester: { select: { id: true, name: true } }, homestay: { select: { id: true, name: true } } },
-      ...pageArgs(q),
+      ...pageArgs(query),
     }),
     prisma.approvalRequest.count({ where }),
   ]);
-  // late_cancellation payloads reference a booking: attach its code and dates for display
-  const bookingIdOf = (a: ApprovalRequest) =>
-    a.type === 'late_cancellation' ? (a.payload as LateCancellationPayload).bookingId : undefined;
-  const bookingIds = items.map(bookingIdOf).filter((id): id is number => typeof id === 'number');
-  const bookings = bookingIds.length
-    ? await prisma.booking.findMany({
-        where: { id: { in: bookingIds } },
-        select: { id: true, code: true, checkIn: true, checkOut: true, status: true, room: { select: { id: true, name: true } } },
-      })
-    : [];
-  const byId = new Map(bookings.map((b) => [b.id, b]));
-  const data = items.map((a) => {
-    const bookingId = bookingIdOf(a);
-    return { ...a, booking: bookingId === undefined ? null : (byId.get(bookingId) ?? null) };
+
+  const bookings = await loadBookings(requests);
+  const data = requests.map((request) => {
+    const bookingId = bookingIdOf(request);
+    const booking = bookingId === null ? null : (bookings.get(bookingId) ?? null);
+    return { ...request, booking };
   });
-  return { data, meta: pageMeta(q, total) };
+  return { data, meta: pageMeta(query, total) };
 }
 
-/**
- * late_cancellation: the homestay's host or an admin decides.
- * homestay_publish: admins only (a host must not publish their own listing).
- */
+/** Hủy muộn: chủ nhà hoặc admin duyệt. Đăng homestay: chỉ admin, vì chủ nhà không được tự duyệt cho mình. */
 async function loadForDecision(user: AuthUser, id: number) {
-  const ar = await prisma.approvalRequest.findUnique({ where: { id }, include: { homestay: true } });
-  if (!ar) throw notFound('Không tìm thấy yêu cầu duyệt');
-  const isAdmin = user.role === 'admin';
-  const isOwnerHost = user.role === 'host' && ar.homestay?.hostId === user.id;
-  if (ar.type === 'homestay_publish' ? !isAdmin : !(isAdmin || isOwnerHost)) throw forbidden();
-  return ar;
+  const request = await prisma.approvalRequest.findUnique({ where: { id }, include: { homestay: true } });
+  if (!request) throw notFound('Không tìm thấy yêu cầu duyệt');
+  if (user.role === 'admin') return request;
+
+  const isOwner = user.role === 'host' && request.homestay?.hostId === user.id;
+  if (request.type === 'homestay_publish' || !isOwner) throw forbidden();
+  return request;
 }
 
-async function decide(user: AuthUser, id: number, to: 'approved' | 'rejected', reason: string | undefined) {
-  const ar = await loadForDecision(user, id);
-  const publishedHomestayId = to === 'approved' && ar.type === 'homestay_publish' ? ar.homestayId : null;
-  const decided = await prisma.$transaction(async (tx) => {
-    // conditional update: two deciders racing → exactly one wins
-    const { count } = await tx.approvalRequest.updateMany({
-      where: { id, status: 'pending' },
-      data: { status: to, decidedBy: user.id, decidedAt: new Date(), decisionReason: reason ?? null },
-    });
-    if (count === 0) throw new HttpError(409, 'APPROVAL_DECIDED', 'Yêu cầu này đã được xử lý');
+type Decision = { status: 'approved' | 'rejected'; decidedBy: number; decisionReason: string | null };
 
-    if (to === 'approved' && ar.type === 'late_cancellation') {
-      const p = ar.payload as LateCancellationPayload;
-      const cancelled = await tx.booking.updateMany({
-        where: { id: p.bookingId, status: { in: ACTIVE_STATUSES } },
-        data: { status: 'cancelled', statusReason: p.reason ?? 'Hủy muộn đã được duyệt' },
-      });
-      // e.g. the guest has checked in meanwhile: nothing to cancel, keep the request pending (the host can reject it)
-      if (cancelled.count === 0) {
-        const b = await tx.booking.findUnique({ where: { id: p.bookingId }, select: { status: true } });
-        throw new HttpError(409, 'INVALID_STATUS', `Không thể hủy: đơn đang ở trạng thái ${b?.status ?? 'không tồn tại'}`);
-      }
+/** Chỉ đổi khi yêu cầu còn 'pending', nên hai người cùng bấm một lúc thì chỉ người đầu tiên thành công. */
+async function saveDecision(tx: Prisma.TransactionClient, id: number, decision: Decision) {
+  const { count } = await tx.approvalRequest.updateMany({
+    where: { id, status: 'pending' },
+    data: { ...decision, decidedAt: new Date() },
+  });
+  if (count === 0) throw new HttpError(409, 'APPROVAL_DECIDED', 'Yêu cầu này đã được xử lý');
+}
+
+/** Hủy đơn theo yêu cầu đã duyệt. Khách đã nhận phòng thì báo lỗi, và yêu cầu vẫn ở trạng thái chờ. */
+async function cancelRequestedBooking(tx: Prisma.TransactionClient, payload: LateCancellationPayload) {
+  const { count } = await tx.booking.updateMany({
+    where: { id: payload.bookingId, status: { in: ACTIVE_STATUSES } },
+    data: { status: 'cancelled', statusReason: payload.reason ?? 'Hủy muộn đã được duyệt' },
+  });
+  if (count > 0) return;
+
+  const booking = await tx.booking.findUnique({ where: { id: payload.bookingId }, select: { status: true } });
+  const status = booking?.status ?? 'không tồn tại';
+  throw new HttpError(409, 'INVALID_STATUS', `Không thể hủy: đơn đang ở trạng thái ${status}`);
+}
+
+export async function approve(user: AuthUser, id: number) {
+  const request = await loadForDecision(user, id);
+  // Chạy trong một transaction: nếu hủy đơn bị lỗi thì quyết định duyệt cũng không được lưu.
+  const decided = await prisma.$transaction(async (tx) => {
+    await saveDecision(tx, id, { status: 'approved', decidedBy: user.id, decisionReason: null });
+    if (request.type === 'late_cancellation') {
+      await cancelRequestedBooking(tx, request.payload as LateCancellationPayload);
     }
-    if (publishedHomestayId) {
-      await tx.homestay.update({ where: { id: publishedHomestayId }, data: { status: 'published' } });
+    if (request.type === 'homestay_publish' && request.homestayId) {
+      await tx.homestay.update({ where: { id: request.homestayId }, data: { status: 'published' } });
     }
     return tx.approvalRequest.findUniqueOrThrow({ where: { id } });
   });
-  if (publishedHomestayId) syncHomestay(publishedHomestayId);
+
+  if (request.type === 'homestay_publish' && request.homestayId) syncHomestay(request.homestayId);
   return decided;
 }
 
-export const approve = (user: AuthUser, id: number) => decide(user, id, 'approved', undefined);
-export const reject = (user: AuthUser, id: number, reason: string | undefined) =>
-  decide(user, id, 'rejected', reason);
+export async function reject(user: AuthUser, id: number, reason: string | undefined) {
+  await loadForDecision(user, id);
+  return prisma.$transaction(async (tx) => {
+    await saveDecision(tx, id, { status: 'rejected', decidedBy: user.id, decisionReason: reason ?? null });
+    return tx.approvalRequest.findUniqueOrThrow({ where: { id } });
+  });
+}

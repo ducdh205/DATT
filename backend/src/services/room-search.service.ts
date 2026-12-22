@@ -1,106 +1,125 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
+import { roomInclude, serializeRoom } from '../models/room.model';
+import type { AuthUser } from '../models/user.model';
 import { dateOnly, todayVN } from '../utils/dates';
 import { HttpError, notFound } from '../utils/http-error';
-import { canManage } from '../utils/ownership';
-import { HOST_STATUS_SELECT, isPublicHomestay, PUBLIC_HOMESTAY_WHERE } from '../utils/visibility';
 import { overlapWhere } from '../utils/overlap';
+import { canManage } from '../utils/ownership';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import { assertValidStay, calcTotalPrice, hasWeekendNight } from '../utils/pricing';
-import type { AuthUser } from '../models/user.model';
-import type { SearchRoomsQuery } from '../validators/room.validator';
-import { roomInclude, serializeRoom } from '../models/room.model';
+import { HOST_STATUS_SELECT, isPublicHomestay, PUBLIC_HOMESTAY_WHERE } from '../utils/visibility';
+import type { SearchRoomsQuery, StayQuery } from '../validators/room.validator';
 import { NO_RATING, roomRatings } from './rating.service';
 
-type Stay = { checkIn: string; checkOut: string };
-
-function stayFrom(q: { checkIn?: string; checkOut?: string }): Stay | null {
-  if (!q.checkIn && !q.checkOut) return null;
-  if (!q.checkIn || !q.checkOut) throw new HttpError(400, 'INVALID_DATES', 'Cần cả ngày nhận và ngày trả phòng');
-  assertValidStay(q.checkIn, q.checkOut, todayVN());
-  return { checkIn: q.checkIn, checkOut: q.checkOut };
+/** Ngày ở khách đã chọn; null nếu khách chưa chọn ngày. */
+function readStay(query: SearchRoomsQuery): StayQuery | null {
+  const { checkIn, checkOut } = query;
+  if (!checkIn && !checkOut) return null;
+  if (!checkIn || !checkOut) throw new HttpError(400, 'INVALID_DATES', 'Cần cả ngày nhận và ngày trả phòng');
+  assertValidStay(checkIn, checkOut, todayVN());
+  return { checkIn, checkOut };
 }
 
-/** Nights and total price of `stay` in `room`, as the API returns them. */
-function priceFor(room: { pricePerNight: number; weekendPrice: number | null }, stay: Stay) {
+function priceFor(room: { pricePerNight: number; weekendPrice: number | null }, stay: StayQuery) {
   const { nights, total } = calcTotalPrice(room, stay.checkIn, stay.checkOut);
   return { nights, totalPrice: total };
 }
 
-const SORTS: Record<NonNullable<SearchRoomsQuery['sort']>, Prisma.RoomOrderByWithRelationInput[]> = {
-  price_asc: [{ pricePerNight: 'asc' }, { id: 'asc' }],
-  price_desc: [{ pricePerNight: 'desc' }, { id: 'asc' }],
-};
-
-/** A max price is per night: a stay with a Friday/Saturday night also needs the weekend price under it. */
-function weekendPriceCap(q: SearchRoomsQuery, stay: Stay | null): Prisma.RoomWhereInput[] {
-  if (q.maxPrice == null || !stay || !hasWeekendNight(stay.checkIn, stay.checkOut)) return [];
-  return [{ OR: [{ weekendPrice: null }, { weekendPrice: { lte: q.maxPrice } }] }];
-}
-
-const include = {
+const searchInclude = {
   amenities: { include: { amenity: true } },
   homestay: true,
   images: { orderBy: { sortOrder: 'asc' }, take: 1 },
 } satisfies Prisma.RoomInclude;
 
-/** One page of rooms ordered by what the whole stay costs; the total is computed, so MySQL cannot sort by it. */
-async function pageByStayTotal(where: Prisma.RoomWhereInput, q: SearchRoomsQuery, stay: Stay) {
-  const { skip, take } = pageArgs(q);
-  const dir = q.sort === 'price_desc' ? -1 : 1;
-  const prices = await prisma.room.findMany({ where, select: { id: true, pricePerNight: true, weekendPrice: true } });
-  const ids = prices
-    .map((r) => ({ id: r.id, total: priceFor(r, stay).totalPrice }))
-    .sort((a, b) => dir * (a.total - b.total) || a.id - b.id)
-    .slice(skip, skip + take)
-    .map((r) => r.id);
-  const rooms = await prisma.room.findMany({ where: { id: { in: ids } }, include });
-  return rooms.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
-}
+type FoundRoom = Prisma.RoomGetPayload<{ include: typeof searchInclude }>;
 
-export async function searchRooms(q: SearchRoomsQuery) {
-  const stay = stayFrom(q);
-  const where: Prisma.RoomWhereInput = {
+function buildWhere(query: SearchRoomsQuery, stay: StayQuery | null): Prisma.RoomWhereInput {
+  // Mỗi tiện ích là một điều kiện riêng: phòng phải có đủ tất cả.
+  const conditions: Prisma.RoomWhereInput[] = query.amenities.map((code) => ({
+    amenities: { some: { amenity: { code } } },
+  }));
+  if (stay) {
+    conditions.push({ bookings: { none: overlapWhere(dateOnly(stay.checkIn), dateOnly(stay.checkOut)) } });
+  }
+  // Giá tối đa tính theo đêm: ở qua tối thứ Sáu, thứ Bảy thì giá cuối tuần cũng phải nằm trong mức đó.
+  if (stay && query.maxPrice !== undefined && hasWeekendNight(stay.checkIn, stay.checkOut)) {
+    conditions.push({ OR: [{ weekendPrice: null }, { weekendPrice: { lte: query.maxPrice } }] });
+  }
+
+  // Giá trị undefined (khách không lọc) được Prisma bỏ qua.
+  return {
     deletedAt: null,
     status: 'active',
-    homestay: { ...PUBLIC_HOMESTAY_WHERE, ...(q.province ? { province: q.province } : {}) },
-    ...(q.guests ? { capacity: { gte: q.guests } } : {}),
-    pricePerNight: { gte: q.minPrice, lte: q.maxPrice }, // undefined bounds are ignored by Prisma
-    AND: [...q.amenities.map((code) => ({ amenities: { some: { amenity: { code } } } })), ...weekendPriceCap(q, stay)],
-    ...(stay ? { bookings: { none: overlapWhere(dateOnly(stay.checkIn), dateOnly(stay.checkOut)) } } : {}),
+    homestay: { ...PUBLIC_HOMESTAY_WHERE, province: query.province },
+    capacity: { gte: query.guests },
+    pricePerNight: { gte: query.minPrice, lte: query.maxPrice },
+    AND: conditions,
   };
-  const [rooms, total] = await Promise.all([
-    q.sort && stay
-      ? pageByStayTotal(where, q, stay)
-      : prisma.room.findMany({ where, include, orderBy: q.sort ? SORTS[q.sort] : { id: 'asc' }, ...pageArgs(q) }),
-    prisma.room.count({ where }),
-  ]);
-  const ratings = await roomRatings(rooms.map((r) => r.id));
-  const data = rooms.map((r) => ({
-    id: r.id,
-    name: r.name,
-    roomType: r.roomType,
-    capacity: r.capacity,
-    pricePerNight: r.pricePerNight,
-    weekendPrice: r.weekendPrice,
-    amenities: r.amenities.map((a) => a.amenity.code).sort(),
-    homestay: { id: r.homestay.id, name: r.homestay.name, province: r.homestay.province, district: r.homestay.district },
-    coverImage: r.images[0]?.url ?? null,
-    ...(ratings.get(r.id) ?? NO_RATING),
-    ...(stay ? priceFor(r, stay) : {}),
-  }));
-  return { data, meta: pageMeta(q, total) };
 }
 
-/** Live room whose homestay is visible to `user` (published, or managed by them). */
+/** Một trang phòng, sắp theo giá mỗi đêm hoặc theo id. */
+async function pageByNightPrice(where: Prisma.RoomWhereInput, query: SearchRoomsQuery): Promise<FoundRoom[]> {
+  const orderBy: Prisma.RoomOrderByWithRelationInput[] = [{ id: 'asc' }];
+  if (query.sort === 'price_asc') orderBy.unshift({ pricePerNight: 'asc' });
+  if (query.sort === 'price_desc') orderBy.unshift({ pricePerNight: 'desc' });
+  return prisma.room.findMany({ where, include: searchInclude, orderBy, ...pageArgs(query) });
+}
+
+/**
+ * Một trang phòng, sắp theo tổng tiền cả kỳ ở. Tổng tiền do code tính ra nên MySQL không sắp xếp được:
+ * 1. lấy giá của mọi phòng phù hợp rồi tự sắp xếp; 2. cắt lấy một trang; 3. tải đầy đủ các phòng trong trang đó.
+ */
+async function pageByStayTotal(where: Prisma.RoomWhereInput, query: SearchRoomsQuery, stay: StayQuery): Promise<FoundRoom[]> {
+  const prices = await prisma.room.findMany({ where, select: { id: true, pricePerNight: true, weekendPrice: true } });
+  const totals = prices.map((room) => ({ id: room.id, total: priceFor(room, stay).totalPrice }));
+  const direction = query.sort === 'price_desc' ? -1 : 1;
+  totals.sort((a, b) => direction * (a.total - b.total) || a.id - b.id);
+
+  const { skip, take } = pageArgs(query);
+  const pageIds = totals.slice(skip, skip + take).map((room) => room.id);
+  const rooms = await prisma.room.findMany({ where: { id: { in: pageIds } }, include: searchInclude });
+  return rooms.sort((a, b) => pageIds.indexOf(a.id) - pageIds.indexOf(b.id)); // MySQL không giữ thứ tự của pageIds
+}
+
+export async function searchRooms(query: SearchRoomsQuery) {
+  const stay = readStay(query);
+  const where = buildWhere(query, stay);
+  const [rooms, total] = await Promise.all([
+    query.sort && stay ? pageByStayTotal(where, query, stay) : pageByNightPrice(where, query),
+    prisma.room.count({ where }),
+  ]);
+
+  const ratings = await roomRatings(rooms.map((room) => room.id));
+  const data = rooms.map((room) => ({
+    id: room.id,
+    name: room.name,
+    roomType: room.roomType,
+    capacity: room.capacity,
+    pricePerNight: room.pricePerNight,
+    weekendPrice: room.weekendPrice,
+    amenities: room.amenities.map((a) => a.amenity.code).sort(),
+    homestay: {
+      id: room.homestay.id,
+      name: room.homestay.name,
+      province: room.homestay.province,
+      district: room.homestay.district,
+    },
+    coverImage: room.images[0]?.url ?? null,
+    ...(ratings.get(room.id) ?? NO_RATING),
+    ...(stay && priceFor(room, stay)), // số đêm và tổng tiền, chỉ có khi khách đã chọn ngày
+  }));
+  return { data, meta: pageMeta(query, total) };
+}
+
+/** Phòng chưa xóa, thuộc homestay mà người xem được thấy. */
 async function visibleRoom(id: number, user?: AuthUser) {
   const room = await prisma.room.findFirst({
     where: { id, deletedAt: null },
     include: { ...roomInclude, homestay: { include: HOST_STATUS_SELECT } },
   });
-  if (!room || (!isPublicHomestay(room.homestay) && !canManage(user, room.homestay))) {
-    throw notFound('Không tìm thấy phòng');
-  }
+  if (!room) throw notFound('Không tìm thấy phòng');
+  if (!isPublicHomestay(room.homestay) && !canManage(user, room.homestay)) throw notFound('Không tìm thấy phòng');
   return room;
 }
 
@@ -123,9 +142,9 @@ export async function getRoom(id: number, user?: AuthUser) {
 
 export async function availability(id: number, checkIn: string, checkOut: string, user?: AuthUser) {
   assertValidStay(checkIn, checkOut, todayVN());
-  const [room, clash] = await Promise.all([
+  const [room, overlapping] = await Promise.all([
     visibleRoom(id, user),
     prisma.booking.count({ where: { roomId: id, ...overlapWhere(dateOnly(checkIn), dateOnly(checkOut)) } }),
   ]);
-  return { available: clash === 0 && room.status === 'active', ...priceFor(room, { checkIn, checkOut }) };
+  return { available: overlapping === 0 && room.status === 'active', ...priceFor(room, { checkIn, checkOut }) };
 }

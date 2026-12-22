@@ -13,39 +13,46 @@ const include = {
     },
   },
 } satisfies Prisma.ReviewInclude;
-type Row = Prisma.ReviewGetPayload<{ include: typeof include }>;
 
-function serialize(r: Row) {
-  const { booking, bookingId: _bookingId, ...rest } = r;
+type ReviewRow = Prisma.ReviewGetPayload<{ include: typeof include }>;
+
+/** Đưa khách, phòng, homestay ra ngoài cùng để frontend dễ dùng, bỏ phần booking trung gian. */
+function serialize(row: ReviewRow) {
+  const { booking, bookingId: _bookingId, ...review } = row;
   const { homestay, ...room } = booking.room;
-  return { ...rest, guest: booking.guest, homestay, room };
+  return { ...review, guest: booking.guest, homestay, room };
 }
 
-export async function listReviews(q: ListAdminReviewsQuery) {
-  const where: Prisma.ReviewWhereInput = {
-    ...(q.rating ? { rating: q.rating } : {}),
-    ...(q.visibility === 'hidden' ? { hiddenAt: { not: null } } : q.visibility === 'visible' ? { hiddenAt: null } : {}),
-  };
-  const [rows, total] = await Promise.all([
-    prisma.review.findMany({ where, include, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], ...pageArgs(q) }),
+export async function listReviews(query: ListAdminReviewsQuery) {
+  const where: Prisma.ReviewWhereInput = { rating: query.rating };
+  if (query.visibility === 'hidden') where.hiddenAt = { not: null };
+  if (query.visibility === 'visible') where.hiddenAt = null;
+
+  const [reviews, total] = await Promise.all([
+    prisma.review.findMany({ where, include, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], ...pageArgs(query) }),
     prisma.review.count({ where }),
   ]);
-  return { data: rows.map(serialize), meta: pageMeta(q, total) };
+  return { data: reviews.map(serialize), meta: pageMeta(query, total) };
 }
 
-async function setHidden(id: number, reason: string | null) {
-  const r = await prisma.review.findUnique({ where: { id } });
-  if (!r) throw notFound('Không tìm thấy đánh giá');
-  if (reason !== null && r.hiddenAt) throw new HttpError(409, 'INVALID_STATUS', 'Đánh giá đã bị ẩn');
-  if (reason === null && !r.hiddenAt) throw new HttpError(409, 'INVALID_STATUS', 'Đánh giá đang hiển thị');
-  const updated = await prisma.review.update({
-    where: { id },
-    data: reason === null ? { hiddenAt: null, hiddenReason: null } : { hiddenAt: new Date(), hiddenReason: reason },
-    include,
-  });
-  syncHomestay(updated.booking.room.homestay.id);
-  return serialize(updated);
+async function isHidden(id: number): Promise<boolean> {
+  const review = await prisma.review.findUnique({ where: { id } });
+  if (!review) throw notFound('Không tìm thấy đánh giá');
+  return review.hiddenAt !== null;
 }
 
-export const hideReview = (id: number, reason: string) => setHidden(id, reason);
-export const unhideReview = (id: number) => setHidden(id, null);
+async function saveHidden(id: number, data: { hiddenAt: Date | null; hiddenReason: string | null }) {
+  const review = await prisma.review.update({ where: { id }, data, include });
+  syncHomestay(review.booking.room.homestay.id);
+  return serialize(review);
+}
+
+export async function hideReview(id: number, reason: string) {
+  if (await isHidden(id)) throw new HttpError(409, 'INVALID_STATUS', 'Đánh giá đã bị ẩn');
+  return saveHidden(id, { hiddenAt: new Date(), hiddenReason: reason });
+}
+
+export async function unhideReview(id: number) {
+  if (!(await isHidden(id))) throw new HttpError(409, 'INVALID_STATUS', 'Đánh giá đang hiển thị');
+  return saveHidden(id, { hiddenAt: null, hiddenReason: null });
+}

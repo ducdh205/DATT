@@ -7,46 +7,42 @@ import { isUniqueViolation } from '../utils/prisma-error';
 import { shortName } from '../utils/short-name';
 import { VISIBLE_REVIEW_WHERE } from '../utils/visibility';
 import { syncHomestay } from './notifier.service';
-import type { CreateReviewInput } from '../validators/review.validator';
+import type { CreateReviewInput, ListReviewsQuery } from '../validators/review.validator';
 
-const STARS = ['5', '4', '3', '2', '1'] as const;
-export type StarDistribution = Record<(typeof STARS)[number], number>;
+/** Số đánh giá của từng mức sao, ví dụ { 5: 10, 4: 3, 3: 0, 2: 0, 1: 1 }. */
+async function countByStar(where: Prisma.ReviewWhereInput): Promise<Record<number, number>> {
+  const groups = await prisma.review.groupBy({ by: ['rating'], where, _count: { _all: true } });
+  const distribution: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+  for (const group of groups) distribution[group.rating] = group._count._all;
+  return distribution;
+}
 
-/**
- * Public reviews of a homestay, newest first, with the room name and a short guest name (never the
- * email). `meta.distribution` counts every review of the homestay by star, not just this page.
- */
-export async function listHomestayReviews(homestayId: number, q: { page: number; limit: number }) {
+/** Đánh giá công khai của một homestay, mới nhất trước. Tên khách được viết tắt, không bao giờ kèm email. */
+export async function listHomestayReviews(homestayId: number, query: ListReviewsQuery) {
   const where: Prisma.ReviewWhereInput = { ...VISIBLE_REVIEW_WHERE, booking: { room: { homestayId } } };
-  const [rows, total, groups] = await Promise.all([
+  const [reviews, total, distribution] = await Promise.all([
     prisma.review.findMany({
       where,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       include: { booking: { select: { room: { select: { name: true } }, guest: { select: { name: true } } } } },
-      ...pageArgs(q),
+      ...pageArgs(query),
     }),
     prisma.review.count({ where }),
-    prisma.review.groupBy({ by: ['rating'], where, _count: { _all: true } }),
+    countByStar(where), // tính trên mọi đánh giá, không chỉ trang này
   ]);
-  const distribution = Object.fromEntries(STARS.map((s) => [s, 0])) as StarDistribution;
-  for (const g of groups) {
-    const key = String(g.rating) as keyof StarDistribution;
-    if (key in distribution) distribution[key] = g._count._all;
-  }
-  return {
-    data: rows.map((r) => ({
-      id: r.id,
-      rating: r.rating,
-      comment: r.comment,
-      createdAt: r.createdAt,
-      roomName: r.booking.room.name,
-      guestName: shortName(r.booking.guest.name),
-    })),
-    meta: { ...pageMeta(q, total), distribution },
-  };
+
+  const data = reviews.map((review) => ({
+    id: review.id,
+    rating: review.rating,
+    comment: review.comment,
+    createdAt: review.createdAt,
+    roomName: review.booking.room.name,
+    guestName: shortName(review.booking.guest.name),
+  }));
+  return { data, meta: { ...pageMeta(query, total), distribution } };
 }
 
-/** One review per completed booking, by the guest who made it. The homestay's reviews doc is re-indexed. */
+/** Khách đánh giá đơn đã hoàn thành của mình, mỗi đơn một lần. */
 export async function createReview(user: AuthUser, input: CreateReviewInput) {
   const booking = await prisma.booking.findUnique({ where: { id: input.bookingId }, include: { room: true } });
   if (!booking || booking.guestId !== user.id) throw notFound('Không tìm thấy đơn đặt phòng');
@@ -58,9 +54,7 @@ export async function createReview(user: AuthUser, input: CreateReviewInput) {
     syncHomestay(booking.room.homestayId);
     return review;
   } catch (e) {
-    if (isUniqueViolation(e)) {
-      throw new HttpError(409, 'REVIEW_EXISTS', 'Đơn này đã được đánh giá');
-    }
+    if (isUniqueViolation(e)) throw new HttpError(409, 'REVIEW_EXISTS', 'Đơn này đã được đánh giá');
     throw e;
   }
 }
