@@ -29,6 +29,9 @@ export function todayVN(now: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: VIETNAM, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }
 
+/** Thời điểm một ngày ở Việt Nam bắt đầu, dùng để so với cột createdAt (lưu theo giờ UTC). */
+export const startOfDayVN = (day: string) => new Date(`${day}T00:00:00+07:00`);
+
 /** Schema zod cho một ngày. Bước refine loại ngày không có thật, ví dụ '2026-02-30'. */
 export const dateString = z
   .string()

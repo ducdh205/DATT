@@ -6,13 +6,15 @@ import { pageArgs, pageMeta } from '../utils/pagination';
 import type { ListUsersQuery } from '../validators/admin.validator';
 import { hashPassword, newTemporaryPassword } from '../utils/password';
 import { syncHomestay } from './notifier.service';
+import { idsContaining } from './text-search.service';
 
 export async function listUsers(query: ListUsersQuery) {
   // Điều kiện nào là undefined thì Prisma bỏ qua, tức là không lọc theo điều kiện đó.
   const where: Prisma.UserWhereInput = { role: query.role, status: query.status };
   if (query.resetRequested === 'true') where.resetRequestedAt = { not: null };
   if (query.q) {
-    where.OR = [{ name: { contains: query.q } }, { email: { contains: query.q } }, { phone: { contains: query.q } }];
+    const idsByName = await idsContaining('users', query.q);
+    where.OR = [{ id: { in: idsByName } }, { email: { contains: query.q } }, { phone: { contains: query.q } }];
   }
 
   const [users, total] = await Promise.all([

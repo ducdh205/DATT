@@ -3,11 +3,11 @@ import { prisma } from '../config/prisma';
 import { ACTIVE_STATUSES, bookingInclude, serializeBooking } from '../models/booking.model';
 import type { AuthUser } from '../models/user.model';
 import { bookingNotFound, invalidStatus } from '../utils/booking-errors';
-import { isFreeCancellation } from '../utils/cancellation';
 import { toDateString } from '../utils/dates';
 import { withBookingLock } from '../utils/db-lock';
 import { HttpError } from '../utils/http-error';
 import { assertNoWaitingRequest, closeWaitingRequests, hasWaitingRequest } from './booking-request.service';
+import { canCancelFreely } from './free-cancellation.service';
 
 export type CancelResult =
   | { status: 'cancelled'; booking: ReturnType<typeof serializeBooking> }
@@ -15,7 +15,7 @@ export type CancelResult =
 
 /**
  * Khách hủy đơn:
- * - đơn chưa được xác nhận, hoặc còn trong hạn hủy miễn phí: hủy ngay;
+ * - đơn chưa được xác nhận, còn trong hạn hủy miễn phí, hoặc homestay đã ngừng hoạt động: hủy ngay;
  * - đã quá hạn: tạo yêu cầu cho chủ nhà duyệt, đơn giữ nguyên cho tới khi có quyết định.
  *
  * threadId: cuộc chat đã gửi yêu cầu, nếu khách hủy qua trợ lý AI.
@@ -36,7 +36,7 @@ export async function cancelBooking(
     if (!ACTIVE_STATUSES.includes(current.status)) throw invalidStatus(current.status);
 
     const checkIn = toDateString(current.checkIn);
-    if (current.status === 'pending' || isFreeCancellation(homestay.cancellationPolicy, checkIn, now)) {
+    if (await canCancelFreely(current.status, homestay, checkIn, now)) {
       const cancelled = await tx.booking.update({
         where: { id },
         data: { status: 'cancelled', statusReason: reason ?? null },

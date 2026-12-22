@@ -68,6 +68,31 @@ describe('admin bookings', () => {
     expect(ids(await list(`?from=${D(10)}&to=${D(10)}`))).toEqual([b.id]);
   });
 
+  it('dateBy=createdAt filters by the day the booking was made, in Vietnam time', async () => {
+    const make = async (createdAt: string) => {
+      const booking = await makeBooking(roomId, guest.user.id, D(5), D(6), { status: 'cancelled' });
+      await prisma.booking.update({ where: { id: booking.id }, data: { createdAt: new Date(createdAt) } });
+      return booking.id;
+    };
+    const first = await make('2026-11-30T17:30:00Z'); // 0:30 ngày 1/12 ở Việt Nam
+    const last = await make('2026-12-31T16:30:00Z'); // 23:30 ngày 31/12
+    await make('2026-11-30T16:30:00Z'); // 23:30 ngày 30/11
+    await make('2026-12-31T17:30:00Z'); // 0:30 ngày 1/1
+    expect(ids(await list('?dateBy=createdAt&from=2026-12-01&to=2026-12-31'))).toEqual([last, first]);
+  });
+
+  it('stage: upcoming = still to come, stayed = the guest came; homestayId keeps one homestay', async () => {
+    const pending = await makeBooking(roomId, guest.user.id, D(5), D(6), { status: 'pending' });
+    const confirmed = await makeBooking(otherRoomId, guest.user.id, D(7), D(8));
+    await makeBooking(roomId, guest.user.id, D(-3), D(-2)); // quá ngày mà chưa chốt
+    const inHouse = await makeBooking(roomId, guest.user.id, D(-1), D(1), { status: 'checked_in' });
+    const done = await makeBooking(roomId, guest.user.id, D(-9), D(-8), { status: 'completed' });
+    expect(ids(await list('?stage=upcoming'))).toEqual([pending.id, confirmed.id]);
+    expect(ids(await list('?stage=stayed'))).toEqual([inHouse.id, done.id]);
+    const { homestayId } = await prisma.room.findUniqueOrThrow({ where: { id: otherRoomId } });
+    expect(ids(await list(`?stage=upcoming&homestayId=${homestayId}`))).toEqual([confirmed.id]);
+  });
+
   it('detail returns the note, status reason and stay times', async () => {
     const a = await makeBooking(roomId, guest.user.id, D(5), D(6), { note: 'Đến muộn', statusReason: null });
     const r = await request(app).get(`/api/v1/admin/bookings/${a.id}`).set(auth(admin.token));

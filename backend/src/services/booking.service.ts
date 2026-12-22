@@ -16,6 +16,7 @@ import { isUniqueViolation } from '../utils/prisma-error';
 import { HOST_STATUS_SELECT, isPublicHomestay } from '../utils/visibility';
 import type { CreateBookingInput, UpdateBookingInput } from '../validators/booking.validator';
 import { assertNoWaitingRequest } from './booking-request.service';
+import { canCancelFreely } from './free-cancellation.service';
 
 /** Khách xem, đặt và sửa đơn. Danh sách: booking-list. Chủ nhà xử lý: booking-host. Hủy: booking-cancel. */
 
@@ -117,8 +118,7 @@ export async function getBooking(user: AuthUser, idOrCode: string) {
   if (!canSee) throw bookingNotFound(); // trả 404 chứ không phải 403, để người lạ không dò được mã đơn nào có thật
   const serialized = serializeBooking(booking);
   // Khách hủy lúc này thì được hủy ngay, hay phải chờ chủ nhà đồng ý? Trợ lý AI cần biết để ghi lên thẻ xác nhận.
-  const freeCancellation =
-    booking.status === 'pending' || isFreeCancellation(booking.room.homestay.cancellationPolicy, serialized.checkIn, new Date());
+  const freeCancellation = await canCancelFreely(booking.status, booking.room.homestay, serialized.checkIn, new Date());
   return { ...serialized, freeCancellation };
 }
 

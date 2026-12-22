@@ -4,6 +4,7 @@ import { bookingInclude, EARNING_STATUSES, serializeBooking } from '../models/bo
 import type { AuthUser } from '../models/user.model';
 import { managedHomestaysWhere } from '../utils/ownership';
 import { pageArgs, pageMeta } from '../utils/pagination';
+import { isPublicHomestay } from '../utils/visibility';
 import type { ListBookingsQuery } from '../validators/booking.validator';
 import { loadRefusedRequests, loadWaitingRequests } from './booking-request.service';
 
@@ -19,16 +20,28 @@ async function loadRatings(bookingIds: number[]) {
   return new Map(reviews.map((review) => [review.bookingId, review.rating]));
 }
 
-/** Tên và số điện thoại của chủ nhà: id chủ nhà → liên hệ. */
-async function loadHosts(hostIds: number[]) {
-  const hosts = await prisma.user.findMany({
-    where: { id: { in: hostIds } },
-    select: { id: true, name: true, phone: true },
+/** Những gì khách cần để đi: địa chỉ, giờ nhận/trả phòng, liên hệ chủ nhà, và homestay còn hoạt động không. */
+async function loadStayInfo(homestayIds: number[]) {
+  const homestays = await prisma.homestay.findMany({
+    where: { id: { in: homestayIds } },
+    include: { host: { select: { name: true, phone: true, status: true } } },
   });
-  return new Map(hosts.map((host) => [host.id, { name: host.name, phone: host.phone }]));
+  return new Map(
+    homestays.map((homestay) => {
+      const { address, district, checkInTime, checkOutTime, host } = homestay;
+      return [
+        homestay.id,
+        {
+          place: { address, district, checkInTime, checkOutTime },
+          host: { name: host.name, phone: host.phone },
+          paused: !isPublicHomestay(homestay),
+        },
+      ];
+    }),
+  );
 }
 
-/** Đơn của khách, kèm: số sao đã chấm, yêu cầu hủy/đổi ngày đang chờ hoặc vừa bị từ chối, và liên hệ chủ nhà khi đơn đã được xác nhận. */
+/** Đơn của khách, kèm: số sao đã chấm, yêu cầu hủy/đổi ngày đang chờ hoặc vừa bị từ chối, thông tin chuyến đi, và liên hệ chủ nhà khi đơn đã được xác nhận. */
 export async function listMine(user: AuthUser, query: ListBookingsQuery) {
   const where: Prisma.BookingWhereInput = { guestId: user.id, status: query.status };
   const [bookings, total] = await Promise.all([
@@ -36,21 +49,26 @@ export async function listMine(user: AuthUser, query: ListBookingsQuery) {
     prisma.booking.count({ where }),
   ]);
 
-  const [ratings, waitingRequestsOf, refusedRequestOf, hosts] = await Promise.all([
+  const [ratings, waitingRequestsOf, refusedRequestOf, stayInfo] = await Promise.all([
     loadRatings(bookings.map((booking) => booking.id)),
     loadWaitingRequests({ requestedBy: user.id }),
     loadRefusedRequests(user.id),
-    loadHosts(bookings.map((booking) => booking.room.homestay.hostId)),
+    loadStayInfo(bookings.map((booking) => booking.room.homestay.id)),
   ]);
 
   const data = bookings.map((booking) => {
     const isAccepted = EARNING_STATUSES.includes(booking.status); // chủ nhà đã nhận đơn; ở xong vẫn cần gọi khi quên đồ
+    const info = stayInfo.get(booking.room.homestay.id)!;
+    const serialized = serializeBooking(booking);
+    const { room } = serialized;
     return {
-      ...serializeBooking(booking),
+      ...serialized,
+      room: { ...room, homestay: { ...room.homestay, ...info.place } },
+      homestayPaused: info.paused,
       reviewRating: ratings.get(booking.id) ?? null,
       ...waitingRequestsOf(booking.id),
       refusedRequest: booking.status === 'confirmed' ? refusedRequestOf(booking.id) : null,
-      host: isAccepted ? (hosts.get(booking.room.homestay.hostId) ?? null) : null,
+      host: isAccepted ? info.host : null,
     };
   });
   return { data, meta: pageMeta(query, total) };
