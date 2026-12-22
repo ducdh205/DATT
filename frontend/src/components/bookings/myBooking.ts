@@ -2,9 +2,12 @@ import { nightsBetween, todayVn } from '../../lib/format'
 import { freeCancelUntil } from '../../lib/stay'
 import type { Booking } from '../../lib/types'
 
+export type OwnReview = { id: number; rating: number; comment: string; canEdit: boolean }
+
 /** Một đơn ở trang "Đơn của tôi". GET /bookings/mine trả thêm vài trường so với Booking thường. */
 export type MyBooking = Omit<Booking, 'room'> & {
-  reviewRating?: number | null
+  /** Đánh giá khách đã viết. canEdit: chủ nhà chưa trả lời nên còn sửa được. */
+  review?: OwnReview | null
   /** Người để liên hệ, chỉ có sau khi chủ nhà xác nhận đơn. */
   host?: { name: string; phone: string | null } | null
   /** Homestay bị ẩn hoặc chủ nhà bị khóa: đơn vẫn còn, nhưng khách nên hỏi lại và được hủy ngay. */

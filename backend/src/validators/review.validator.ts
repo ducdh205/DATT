@@ -3,11 +3,13 @@ import { dateOnly, dateString } from '../utils/dates';
 import { paginationShape } from '../utils/pagination';
 import { nightsBetween } from '../utils/pricing';
 
-export const createReviewSchema = z.object({
-  bookingId: z.coerce.number().int().positive(),
+/** Khách sửa đánh giá: gửi lại cả số sao lẫn nhận xét. */
+export const updateReviewSchema = z.object({
   rating: z.coerce.number().int().min(1).max(5),
   comment: z.string().trim().min(1).max(2000),
 });
+
+export const createReviewSchema = updateReviewSchema.extend({ bookingId: z.coerce.number().int().positive() });
 
 /** Trang chi tiết hiện 6 đánh giá mỗi trang. */
 export const listReviewsQuery = z.object({ ...paginationShape, limit: paginationShape.limit.removeDefault().default(6) });
@@ -35,6 +37,7 @@ export const hostStatsQuery = hostStatsRange
   });
 
 export type CreateReviewInput = z.infer<typeof createReviewSchema>;
+export type UpdateReviewInput = z.infer<typeof updateReviewSchema>;
 export type HostStatsQuery = z.infer<typeof hostStatsQuery>;
 export type HostReviewsQuery = z.infer<typeof hostReviewsQuery>;
 export type ListReviewsQuery = z.infer<typeof listReviewsQuery>;

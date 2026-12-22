@@ -7,18 +7,10 @@ import { pageArgs, pageMeta } from '../utils/pagination';
 import { isPublicHomestay } from '../utils/visibility';
 import type { ListBookingsQuery } from '../validators/booking.validator';
 import { loadRefusedRequests, loadWaitingRequests } from './booking-request.service';
+import { loadOwnReviews } from './review.service';
 
 /** Đơn nhận phòng muộn nhất đứng trước. */
 const orderBy: Prisma.BookingOrderByWithRelationInput[] = [{ checkIn: 'desc' }, { id: 'desc' }];
-
-/** Số sao khách đã chấm cho từng đơn: id đơn → số sao. */
-async function loadRatings(bookingIds: number[]) {
-  const reviews = await prisma.review.findMany({
-    where: { bookingId: { in: bookingIds } },
-    select: { bookingId: true, rating: true },
-  });
-  return new Map(reviews.map((review) => [review.bookingId, review.rating]));
-}
 
 /** Những gì khách cần để đi: địa chỉ, giờ nhận/trả phòng, liên hệ chủ nhà, và homestay còn hoạt động không. */
 async function loadStayInfo(homestayIds: number[]) {
@@ -49,8 +41,8 @@ export async function listMine(user: AuthUser, query: ListBookingsQuery) {
     prisma.booking.count({ where }),
   ]);
 
-  const [ratings, waitingRequestsOf, refusedRequestOf, stayInfo] = await Promise.all([
-    loadRatings(bookings.map((booking) => booking.id)),
+  const [reviews, waitingRequestsOf, refusedRequestOf, stayInfo] = await Promise.all([
+    loadOwnReviews(bookings.map((booking) => booking.id)),
     loadWaitingRequests({ requestedBy: user.id }),
     loadRefusedRequests(user.id),
     loadStayInfo(bookings.map((booking) => booking.room.homestay.id)),
@@ -65,7 +57,7 @@ export async function listMine(user: AuthUser, query: ListBookingsQuery) {
       ...serialized,
       room: { ...room, homestay: { ...room.homestay, ...info.place } },
       homestayPaused: info.paused,
-      reviewRating: ratings.get(booking.id) ?? null,
+      review: reviews.get(booking.id) ?? null,
       ...waitingRequestsOf(booking.id),
       refusedRequest: booking.status === 'confirmed' ? refusedRequestOf(booking.id) : null,
       host: isAccepted ? info.host : null,

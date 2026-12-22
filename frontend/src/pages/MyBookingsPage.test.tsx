@@ -17,7 +17,7 @@ const booking = {
   numGuests: 2,
   totalPrice: 1400000,
   status: 'confirmed',
-  reviewRating: null as number | null,
+  review: null as { id: number; rating: number; comment: string; canEdit: boolean } | null,
   createdAt: '2026-12-01T00:00:00.000Z',
   room: { id: 12, name: 'Deluxe Đồi Thông', capacity: 3, homestay: { id: 3, name: 'Mây Lang Thang', province: 'Đà Lạt', cancellationPolicy: 'moderate', address: '12 Trại Mát', checkInTime: '15:00', checkOutTime: '11:00' } },
 }
@@ -157,11 +157,11 @@ describe('MyBookingsPage', () => {
   it('finds the stays left to review and sends one', async () => {
     const sent: unknown[] = []
     const stay = { ...booking, status: 'completed', checkIn: '2026-11-02', checkOut: '2026-11-04' }
-    let rating: number | null = null
-    mockPage(() => [{ ...stay, id: 41, reviewRating: 5 }, { ...stay, id: 40, reviewRating: rating }], {
+    let review: Row['review'] = null
+    mockPage(() => [{ ...stay, id: 41, review: { id: 8, rating: 5, comment: 'Thích', canEdit: false } }, { ...stay, id: 40, review }], {
       'POST /api/reviews': (_path: string, init?: RequestInit) => {
         sent.push(JSON.parse(String(init?.body)))
-        rating = 4
+        review = { id: 9, rating: 4, comment: 'Rất sạch', canEdit: true }
         return json(201, { data: { id: 1 } })
       },
     })
@@ -172,12 +172,38 @@ describe('MyBookingsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: /Chưa đánh giá/ }))
     expect(screen.getAllByRole('article')).toHaveLength(1)
     await userEvent.click(screen.getByRole('button', { name: 'Đánh giá' }))
-    await userEvent.click(screen.getByRole('radio', { name: '4 sao' }))
     await userEvent.type(screen.getByLabelText('Nhận xét'), 'Rất sạch')
+    expect(screen.getAllByRole('radio', { checked: false })).toHaveLength(5) // không chấm sẵn sao thay khách
+    expect(screen.getByRole('button', { name: 'Gửi đánh giá' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('radio', { name: '4 sao' }))
     await userEvent.click(screen.getByRole('button', { name: 'Gửi đánh giá' }))
     expect(await screen.findByText('Cảm ơn bạn đã đánh giá')).toBeInTheDocument()
     expect(sent).toEqual([{ bookingId: 40, rating: 4, comment: 'Rất sạch' }])
     expect(await screen.findAllByRole('article')).toHaveLength(2)
+  })
+
+  it('a sent review can be corrected until the host has replied', async () => {
+    const sent: unknown[] = []
+    const stay = { ...booking, status: 'completed', checkIn: '2026-11-02', checkOut: '2026-11-04' }
+    let review = { id: 9, rating: 1, comment: 'Bấm nhầm', canEdit: true }
+    mockPage(() => [{ ...stay, id: 40, review }, { ...stay, id: 41, review: { id: 8, rating: 5, comment: 'Thích', canEdit: false } }], {
+      'PATCH /api/reviews/9': (_path: string, init?: RequestInit) => {
+        const body = JSON.parse(String(init?.body))
+        sent.push(body)
+        review = { ...review, ...body }
+        return json(200, { data: review })
+      },
+    })
+    renderWithProviders(<MyBookingsPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: /Đã ở/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Sửa đánh giá' })) // chỉ một nút: đơn kia đã được trả lời
+    expect(screen.getByRole('radio', { name: '1 sao' })).toBeChecked()
+    expect(screen.getByLabelText('Nhận xét')).toHaveValue('Bấm nhầm')
+    await userEvent.click(screen.getByRole('radio', { name: '5 sao' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu đánh giá' }))
+    expect(await screen.findByText('Đã sửa đánh giá')).toBeInTheDocument()
+    expect(sent).toEqual([{ rating: 5, comment: 'Bấm nhầm' }])
+    expect(screen.queryByRole('form', { name: 'Đánh giá chuyến đi' })).toBeNull()
   })
 
   it('shows ten past stays at a time', async () => {
@@ -234,7 +260,7 @@ describe('MyBookingsPage', () => {
 
   it('an old trip still shows its code, the host phone, the note and who cancelled', async () => {
     mockPage(() => [
-      { ...booking, id: 1, code: 'HSDONE01', status: 'completed', reviewRating: 5, note: 'Đến muộn', host: { name: 'Bùi Thị An', phone: '0900000001' } } as Row,
+      { ...booking, id: 1, code: 'HSDONE01', status: 'completed', review: { id: 8, rating: 5, comment: 'Thích', canEdit: false }, note: 'Đến muộn', host: { name: 'Bùi Thị An', phone: '0900000001' } } as Row,
       { ...booking, id: 2, code: 'HSOFF001', status: 'cancelled', statusReason: 'Chủ nhà hủy: hỏng nước' } as Row,
       { ...booking, id: 3, code: 'HSOFF002', status: 'cancelled', statusReason: 'bận việc' } as Row,
     ])

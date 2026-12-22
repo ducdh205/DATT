@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react'
+import { Pencil, Star } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cx } from '../../lib/cx'
@@ -17,6 +17,11 @@ export default function PastRow({ booking: b, onReviewed }: { booking: MyBooking
   const cancelText = cancelNote(b)
   // The tab already says "Đã ở" / "Đã hủy"; only an unusual status needs its own badge.
   const plain = b.status === 'completed' || b.status === 'cancelled'
+
+  function finishReview() {
+    setReviewing(false)
+    onReviewed()
+  }
 
   return (
     <article className="overflow-hidden rounded-2xl border border-line bg-white">
@@ -44,19 +49,25 @@ export default function PastRow({ booking: b, onReviewed }: { booking: MyBooking
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:flex-col sm:items-end">
             <span className={cx('font-bold', cancelled ? 'text-faint' : 'text-navy-900')}>{formatVnd(b.totalPrice)}</span>
             <div className="flex items-center gap-3">
-              {b.reviewRating != null && (
+              {b.review && (
                 <span className="flex items-center gap-1 text-sm font-semibold text-navy-900">
                   <Star aria-hidden className="size-4 fill-ocean-500 text-ocean-500" strokeWidth={1.8} />
                   <span className="sr-only">Bạn đã đánh giá</span>
-                  {b.reviewRating}
+                  {b.review.rating}
                 </span>
+              )}
+              {b.review?.canEdit && !reviewing && (
+                <button type="button" onClick={() => setReviewing(true)} className="inline-flex items-center gap-1 whitespace-nowrap py-1 text-sm font-semibold text-ocean-500 hover:underline">
+                  <Pencil aria-hidden className="size-3.5" strokeWidth={1.8} />
+                  Sửa đánh giá
+                </button>
               )}
               {place && !b.homestayPaused && (
                 <Link to={`/homestays/${place.id}#room-${b.roomId}`} className="whitespace-nowrap py-1 text-sm font-semibold text-ocean-500 hover:underline">
                   Đặt lại
                 </Link>
               )}
-              {b.status === 'completed' && b.reviewRating == null && !reviewing && (
+              {b.status === 'completed' && !b.review && !reviewing && (
                 <Button className="whitespace-nowrap" onClick={() => setReviewing(true)}>
                   <Star aria-hidden className="size-4" strokeWidth={1.8} />
                   Đánh giá
@@ -66,7 +77,7 @@ export default function PastRow({ booking: b, onReviewed }: { booking: MyBooking
           </div>
         </div>
       </div>
-      {reviewing && b.reviewRating == null && <ReviewForm bookingId={b.id} onClose={() => setReviewing(false)} onDone={onReviewed} />}
+      {reviewing && <ReviewForm bookingId={b.id} review={b.review} onClose={() => setReviewing(false)} onDone={finishReview} />}
     </article>
   )
 }

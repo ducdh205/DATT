@@ -12,7 +12,7 @@ import {
 } from '../validators/booking.validator';
 import { decisionSchema, listApprovalsQuery } from '../validators/approval.validator';
 import { calendarQuery, hostRoomsQuery, overviewQuery } from '../validators/host.validator';
-import { createReviewSchema, hostReviewsQuery, hostStatsRange, listReviewsQuery, replySchema } from '../validators/review.validator';
+import { createReviewSchema, hostReviewsQuery, hostStatsRange, listReviewsQuery, replySchema, updateReviewSchema } from '../validators/review.validator';
 import {
   createKnowledgeDocSchema,
   listKnowledgeDocsQuery,
@@ -91,6 +91,7 @@ export const endpoints: Endpoint[] = [
   { method: 'post', path: '/api/v1/approvals/{id}/reject', tag: 'approvals', summary: 'Từ chối yêu cầu (homestay_publish bắt buộc có lý do)', auth: 'host|admin', params: idParams, body: decisionSchema, errors: ['409 APPROVAL_DECIDED'] },
 
   { method: 'post', path: '/api/v1/reviews', tag: 'reviews', summary: 'Khách đánh giá đơn đã hoàn thành (mỗi đơn một lần)', auth: 'guest', body: createReviewSchema, status: 201, errors: ['400 BOOKING_NOT_COMPLETED', '409 REVIEW_EXISTS'] },
+  { method: 'patch', path: '/api/v1/reviews/{id}', tag: 'reviews', summary: 'Khách sửa đánh giá của mình, tới khi chủ nhà trả lời hoặc admin ẩn', auth: 'guest', params: idParams, body: updateReviewSchema, errors: ['404 NOT_FOUND', '409 REVIEW_LOCKED'] },
   { method: 'put', path: '/api/v1/reviews/{id}/reply', tag: 'reviews', summary: 'Chủ nhà trả lời đánh giá (gửi lần nữa là sửa)', auth: 'host|admin', params: idParams, body: replySchema },
   { method: 'get', path: '/api/v1/stats/host', tag: 'stats', summary: 'Doanh thu, số đơn, công suất phòng theo tháng (đơn confirmed + completed; tối đa 366 ngày)', auth: 'host|admin', query: hostStatsRange },
 
