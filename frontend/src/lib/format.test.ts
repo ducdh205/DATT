@@ -43,7 +43,7 @@ describe('host stay labels', () => {
   it('labels checked_in as "Đang ở"', () => {
     expect(STATUS_LABELS.checked_in).toBe('Đang ở')
     expect(STATUS_TONES.checked_in).toBe('sky')
-    expect(STATUS_TONES.completed).toBe('slate')
+    expect(STATUS_TONES.completed).toBe('navy')
   })
 
   it('formatTime shows Vietnam clock time and date', () => {

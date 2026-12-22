@@ -5,8 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import HomestayTimes from '../../components/host/HomestayTimes'
 import { Badge, Button, Card, Input, PageAlert, PageTitle, QueryStatus, Select } from '../../components/ui'
 import { apiFetch, errorMessage } from '../../lib/api'
-import { formatVnd } from '../../lib/format'
-import { ROOM_TYPE_LABELS, roomTypeLabel } from '../../components/RoomForm'
+import { ROOM_TYPE_LABELS, formatVnd, roomTypeLabel } from '../../lib/format'
 import type { Homestay, HostRoom, RoomSummary } from '../../lib/types'
 
 const HOMESTAY_STATUS: Record<string, { label: string; tone: 'emerald' | 'amber' | 'slate' }> = {

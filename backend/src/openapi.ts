@@ -21,7 +21,7 @@ import {
   updateKnowledgeDocSchema,
 } from './validators/knowledge-doc.validator';
 import { listAdminBookingsQuery, listAdminHomestaysQuery, listAdminReviewsQuery, listUsersQuery, requiredReasonSchema } from './validators/admin.validator';
-import { createChatLogSchema, feedbackSchema, internalDocsQuery, listChatLogsQuery } from './validators/internal.validator';
+import { createChatLogSchema, feedbackSchema, internalDocsQuery, listChatLogsQuery, markIndexedSchema } from './validators/internal.validator';
 
 extendZodWithOpenApi(z);
 
@@ -110,6 +110,7 @@ const endpoints: Endpoint[] = [
   { method: 'post', path: `${V1}/admin/reviews/{id}/unhide`, tag: 'admin', summary: 'Hiện lại đánh giá', auth: 'admin', params: idParams, errors: ['404 NOT_FOUND', '409 INVALID_STATUS'] },
 
   { method: 'get', path: '/internal/docs', tag: 'internal', summary: 'SourceDoc[] cho ai-service (homestayId | docIds | toàn bộ)', auth: 'service', query: internalDocsQuery },
+  { method: 'post', path: '/internal/docs/indexed', tag: 'internal', summary: 'ai-service báo các tài liệu đã index', auth: 'service', body: markIndexedSchema },
   { method: 'post', path: '/internal/chat-logs', tag: 'internal', summary: 'ai-service ghi log hội thoại', auth: 'service', body: createChatLogSchema, status: 201 },
   { method: 'patch', path: '/internal/chat-logs/{id}/feedback', tag: 'internal', summary: 'Ghi 👍/👎', auth: 'service', params: idParams, body: feedbackSchema },
 ];

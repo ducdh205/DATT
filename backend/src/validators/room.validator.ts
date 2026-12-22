@@ -29,6 +29,7 @@ export const searchRoomsQuery = z.object({
     .string()
     .optional()
     .transform((s) => (s ? s.split(',').map((c) => c.trim()).filter(Boolean) : [])),
+  sort: z.enum(['price_asc', 'price_desc']).optional(),
   ...paginationShape,
 });
 

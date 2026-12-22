@@ -1,4 +1,4 @@
-import { CalendarCheck, ClipboardCheck, Compass, Inbox, LayoutDashboard, BedDouble, ShieldCheck, type LucideIcon } from 'lucide-react'
+import { CalendarCheck, ClipboardCheck, Compass, Inbox, LayoutDashboard, BedDouble, LogOut, ShieldCheck, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
@@ -52,19 +52,20 @@ function Header({ overlay, landing }: { overlay: boolean; landing: boolean }) {
         overlay ? 'border-white/20 bg-transparent' : 'border-line bg-white/90 backdrop-blur',
       )}
     >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3">
+      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 md:gap-4">
         <NavLink to="/" aria-label="Trang chủ HST">
           <Logo light={overlay} />
         </NavLink>
-        <nav className="flex flex-1 flex-wrap gap-1">
+        <nav className="flex min-w-0 flex-1 gap-1">
           {NAV.filter((n) => n.roles.includes(who)).map((n) => (
             <NavLink
               key={n.to}
               to={n.to}
               end={n.end}
+              title={n.label}
               className={({ isActive }) =>
                 cx(
-                  'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm',
+                  'inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-sm md:px-3',
                   overlay
                     ? 'text-white/90 hover:bg-white/10 hover:text-white'
                     : isActive
@@ -74,25 +75,27 @@ function Header({ overlay, landing }: { overlay: boolean; landing: boolean }) {
               }
             >
               <n.icon aria-hidden className="size-4" strokeWidth={1.8} />
-              {n.label}
+              <span className="hidden md:inline">{n.label}</span>
             </NavLink>
           ))}
         </nav>
         {user ? (
-          <div className={cx('flex items-center gap-3 text-sm', overlay ? 'text-white' : 'text-ink')}>
+          <div className={cx('flex shrink-0 items-center gap-2 text-sm md:gap-3', overlay ? 'text-white' : 'text-ink')}>
             <span className="flex items-center gap-2" data-testid="current-user">
               <span aria-hidden className={cx('flex size-8 items-center justify-center rounded-full text-xs font-bold', overlay ? 'bg-white text-navy-900' : 'bg-navy-900 text-white')}>
                 {user.name.trim().charAt(0).toUpperCase()}
               </span>
-              {user.name}
+              <span className="hidden md:inline">{user.name}</span>
             </span>
             {overlay ? (
-              <button type="button" className={cx(overlayBtn, 'border border-white/60 hover:bg-white/10')} onClick={signOut}>
-                Đăng xuất
+              <button type="button" aria-label="Đăng xuất" className={cx(overlayBtn, 'border border-white/60 hover:bg-white/10')} onClick={signOut}>
+                <LogOut aria-hidden className="size-4 md:hidden" />
+                <span className="hidden md:inline">Đăng xuất</span>
               </button>
             ) : (
-              <Button variant="secondary" onClick={signOut}>
-                Đăng xuất
+              <Button variant="secondary" aria-label="Đăng xuất" onClick={signOut}>
+                <LogOut aria-hidden className="size-4 md:hidden" />
+                <span className="hidden md:inline">Đăng xuất</span>
               </Button>
             )}
           </div>

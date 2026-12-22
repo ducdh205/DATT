@@ -206,6 +206,17 @@ export async function markNoShow(user: AuthUser, id: number, now: Date = new Dat
   return transition(id, 'confirmed', { status: 'cancelled', statusReason: NO_SHOW_REASON });
 }
 
+export const EXPIRED_REASON = 'Quá hạn: chủ nhà chưa xác nhận trước ngày nhận phòng';
+
+/** Pending bookings whose check-in day has passed can no longer happen: cancel them. Returns how many. */
+export async function expireStalePending(now: Date = new Date()): Promise<number> {
+  const { count } = await prisma.booking.updateMany({
+    where: { status: 'pending', checkIn: { lt: dateOnly(todayVN(now)) } },
+    data: { status: 'cancelled', statusReason: EXPIRED_REASON },
+  });
+  return count;
+}
+
 /** Host of the booking's homestay (or admin) moves a pending booking to `to`. */
 async function decide(user: AuthUser, id: number, to: 'confirmed' | 'rejected', reason?: string) {
   await managedBooking(user, id);

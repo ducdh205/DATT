@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { createApp } from '../src/app';
+import { EXPIRED_REASON, expireStalePending } from '../src/services/booking.service';
 import { prisma } from '../src/config/prisma';
 import { addImages, daysFromNow as D, makeBooking, makeHomestay, makeRoom, makeUser, resetDb } from './helpers';
 
@@ -205,5 +206,22 @@ describe('confirm / reject', () => {
     const b = await makeBooking(roomId, guestA.user.id, D(10), D(11), { status: 'pending' });
     expect((await request(app).post(`/api/v1/bookings/${b.id}/confirm`).set(auth(otherHost.token))).status).toBe(404);
     expect((await request(app).post(`/api/v1/bookings/${b.id}/confirm`).set(auth(guestA.token))).status).toBe(403);
+  });
+});
+
+describe('expireStalePending', () => {
+  it('cancels pending bookings whose check-in day has passed, and nothing else', async () => {
+    const stale = await makeBooking(roomId, guestA.user.id, D(-2), D(1), { status: 'pending' });
+    const today = await makeBooking(roomId, guestA.user.id, D(1), D(2), { status: 'pending', checkIn: new Date(`${D(0)}T00:00:00Z`) });
+    const future = await makeBooking(roomId, guestB.user.id, D(5), D(6), { status: 'pending' });
+    const confirmed = await makeBooking(roomId, guestB.user.id, D(-5), D(-3));
+
+    expect(await expireStalePending()).toBe(1);
+
+    const status = async (id: number) => (await prisma.booking.findUniqueOrThrow({ where: { id } })).status;
+    expect(await prisma.booking.findUniqueOrThrow({ where: { id: stale.id } })).toMatchObject({ status: 'cancelled', statusReason: EXPIRED_REASON });
+    expect(await status(today.id)).toBe('pending');
+    expect(await status(future.id)).toBe('pending');
+    expect(await status(confirmed.id)).toBe('confirmed');
   });
 });

@@ -6,7 +6,7 @@ import { canManage } from '../utils/ownership';
 import { HOST_STATUS_SELECT, isPublicHomestay, PUBLIC_HOMESTAY_WHERE } from '../utils/visibility';
 import { overlapWhere } from '../utils/overlap';
 import { pageArgs, pageMeta } from '../utils/pagination';
-import { assertValidStay, calcTotalPrice } from '../utils/pricing';
+import { assertValidStay, calcTotalPrice, hasWeekendNight } from '../utils/pricing';
 import type { AuthUser } from '../models/user.model';
 import type { SearchRoomsQuery } from '../validators/room.validator';
 import { roomInclude, serializeRoom } from '../models/room.model';
@@ -27,6 +27,17 @@ function priceFor(room: { pricePerNight: number; weekendPrice: number | null }, 
   return { nights, totalPrice: total };
 }
 
+const SORTS: Record<NonNullable<SearchRoomsQuery['sort']>, Prisma.RoomOrderByWithRelationInput[]> = {
+  price_asc: [{ pricePerNight: 'asc' }, { id: 'asc' }],
+  price_desc: [{ pricePerNight: 'desc' }, { id: 'asc' }],
+};
+
+/** A max price is per night: a stay with a Friday/Saturday night also needs the weekend price under it. */
+function weekendPriceCap(q: SearchRoomsQuery, stay: Stay | null): Prisma.RoomWhereInput[] {
+  if (q.maxPrice == null || !stay || !hasWeekendNight(stay.checkIn, stay.checkOut)) return [];
+  return [{ OR: [{ weekendPrice: null }, { weekendPrice: { lte: q.maxPrice } }] }];
+}
+
 export async function searchRooms(q: SearchRoomsQuery) {
   const stay = stayFrom(q);
   const where: Prisma.RoomWhereInput = {
@@ -35,14 +46,14 @@ export async function searchRooms(q: SearchRoomsQuery) {
     homestay: { ...PUBLIC_HOMESTAY_WHERE, ...(q.province ? { province: q.province } : {}) },
     ...(q.guests ? { capacity: { gte: q.guests } } : {}),
     pricePerNight: { gte: q.minPrice, lte: q.maxPrice }, // undefined bounds are ignored by Prisma
-    AND: q.amenities.map((code) => ({ amenities: { some: { amenity: { code } } } })),
+    AND: [...q.amenities.map((code) => ({ amenities: { some: { amenity: { code } } } })), ...weekendPriceCap(q, stay)],
     ...(stay ? { bookings: { none: overlapWhere(dateOnly(stay.checkIn), dateOnly(stay.checkOut)) } } : {}),
   };
   const [rooms, total] = await Promise.all([
     prisma.room.findMany({
       where,
       include: { amenities: { include: { amenity: true } }, homestay: true, images: { orderBy: { sortOrder: 'asc' }, take: 1 } },
-      orderBy: { id: 'asc' },
+      orderBy: q.sort ? SORTS[q.sort] : { id: 'asc' },
       ...pageArgs(q),
     }),
     prisma.room.count({ where }),

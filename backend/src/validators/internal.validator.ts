@@ -9,6 +9,9 @@ export const internalDocsQuery = z.object({
     .transform((s) => (s ? s.split(',').map((d) => d.trim()).filter(Boolean) : undefined)),
 });
 
+/** Doc ids as in the /internal/docs feed; only knowledge docs ("kb:<id>") keep an index time, the rest are ignored. */
+export const markIndexedSchema = z.object({ docIds: z.array(z.string().max(100)).max(10_000) });
+
 const optionalInt = z.number().int().min(0).nullable().optional();
 
 export const createChatLogSchema = z.object({

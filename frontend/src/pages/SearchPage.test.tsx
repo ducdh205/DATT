@@ -70,6 +70,14 @@ describe('SearchPage', () => {
     expect(screen.getByRole('button', { name: /Bộ lọc/ })).toHaveTextContent('1')
   })
 
+  it('sorts by price and keeps the filters', async () => {
+    const { searches } = renderSearch([room, { ...room, id: 6, name: 'Phòng Hai' }], '/tim-phong?guests=2')
+    await screen.findByText('Phòng Hai')
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Sắp xếp' }), 'Giá thấp trước')
+    expect(screen.getByTestId('loc')).toHaveTextContent('guests=2&sort=price_asc')
+    expect(searches().at(-1)).toContain('sort=price_asc')
+  })
+
   it('"Xoá lọc" drops every filter', async () => {
     renderSearch([room], '/tim-phong?province=H%E1%BB%99i+An&amenities=pool')
     await screen.findByText('Phòng Hoài Giang')

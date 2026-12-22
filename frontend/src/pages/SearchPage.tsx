@@ -7,7 +7,7 @@ import { useDuc } from '../chat/DucContext'
 import CategoryChips from '../components/home/CategoryChips'
 import RoomTile from '../components/RoomTile'
 import SearchFilters from '../components/SearchFilters'
-import { Alert, Button, Card } from '../components/ui'
+import { Alert, Button, Card, Select } from '../components/ui'
 import { apiFetch, errorMessage } from '../lib/api'
 import { cx } from '../lib/cx'
 import { filtersToQuery, readFilters, type RoomFilters } from '../lib/filters'
@@ -111,6 +111,18 @@ export default function SearchPage() {
             />
           </Card>
         </div>
+
+        {total > 1 && (
+          <div className="flex justify-end">
+            <div className="w-52">
+              <Select aria-label="Sắp xếp" value={filters.sort ?? ''} onChange={(e) => update({ sort: e.target.value })}>
+                <option value="">Sắp xếp: mặc định</option>
+                <option value="price_asc">Giá thấp trước</option>
+                <option value="price_desc">Giá cao trước</option>
+              </Select>
+            </div>
+          </div>
+        )}
 
         {rooms.isLoading && <SkeletonGrid />}
         {rooms.isError && <Alert>{errorMessage(rooms.error)}</Alert>}

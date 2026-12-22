@@ -39,12 +39,19 @@ function LegacyHomeRedirect({ children }: { children: ReactNode }) {
   return children
 }
 
+/** `/search` is the English path people guess; the search page lives at SEARCH_PATH. */
+function SearchAlias() {
+  const { search } = useLocation()
+  return <Navigate to={SEARCH_PATH + search} replace />
+}
+
 export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout chat={<ChatWidget />} />}>
         <Route path="/" element={<LegacyHomeRedirect><HomePage /></LegacyHomeRedirect>} />
         <Route path={SEARCH_PATH} element={<SearchPage />} />
+        <Route path="/search" element={<SearchAlias />} />
         <Route path="/homestays/:id" element={<HomestayDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />

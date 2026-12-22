@@ -94,12 +94,12 @@ export const STATUS_LABELS: Record<BookingStatus, string> = {
   rejected: 'Bị từ chối',
 }
 
-export const STATUS_TONES: Record<BookingStatus, 'amber' | 'emerald' | 'slate' | 'sky' | 'rose'> = {
+export const STATUS_TONES: Record<BookingStatus, 'amber' | 'emerald' | 'slate' | 'sky' | 'rose' | 'navy'> = {
   pending: 'amber',
   confirmed: 'emerald',
   checked_in: 'sky',
   cancelled: 'slate',
-  completed: 'slate',
+  completed: 'navy',
   rejected: 'rose',
 }
 
@@ -115,5 +115,16 @@ export const DOC_TYPE_LABELS: Record<KnowledgeDocType, string> = {
   platform_policy: 'Chính sách nền tảng',
 }
 
-/** Room types a host can pick (stored as these codes). */
-export const ROOM_TYPES = ['single', 'double', 'twin', 'family', 'dorm', 'bungalow', 'villa']
+/** Room types a host can pick, shown in Vietnamese (the stored code stays English). */
+export const ROOM_TYPE_LABELS: Record<string, string> = {
+  single: 'Phòng đơn',
+  double: 'Phòng đôi',
+  twin: 'Hai giường đơn',
+  triple: 'Phòng ba người',
+  family: 'Phòng gia đình',
+  dorm: 'Phòng tập thể',
+  bungalow: 'Bungalow',
+  villa: 'Nguyên căn / villa',
+}
+
+export const roomTypeLabel = (t: string) => ROOM_TYPE_LABELS[t] ?? t

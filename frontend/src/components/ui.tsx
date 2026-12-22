@@ -68,15 +68,16 @@ export function QueryStatus({ query }: { query: { isLoading: boolean; isError: b
   )
 }
 
-export function Badge({ children, tone = 'slate' }: { children: ReactNode; tone?: 'slate' | 'amber' | 'emerald' | 'rose' | 'sky' }) {
+export function Badge({ children, tone = 'slate', className }: { children: ReactNode; tone?: 'slate' | 'amber' | 'emerald' | 'rose' | 'sky' | 'navy'; className?: string }) {
   const styles = {
     slate: 'bg-mist-100 text-navy-900',
     amber: 'bg-amber-100 text-amber-800',
     emerald: 'bg-emerald-100 text-emerald-800',
     rose: 'bg-rose-100 text-rose-800',
     sky: 'bg-sky-100 text-sky-800',
+    navy: 'bg-navy-900 text-white',
   }[tone]
-  return <span className={cx('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium', styles)}>{children}</span>
+  return <span className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium', styles, className)}>{children}</span>
 }
 
 export function PageTitle({ children, actions }: { children: ReactNode; actions?: ReactNode }) {

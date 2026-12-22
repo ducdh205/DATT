@@ -14,7 +14,7 @@ import SafeImage from '../components/SafeImage'
 import { Alert, Badge, Button, Card } from '../components/ui'
 import { apiFetch, errorMessage } from '../lib/api'
 import { cx } from '../lib/cx'
-import { AMENITY_LABELS, POLICY_LABELS, formatRating, formatVnd, reviewedRating, roomAmenityCodes } from '../lib/format'
+import { AMENITY_LABELS, POLICY_LABELS, formatRating, formatVnd, reviewedRating, roomAmenityCodes, roomTypeLabel } from '../lib/format'
 import { galleryImages } from '../lib/gallery'
 import type { AmenityCode, Homestay, Room } from '../lib/types'
 
@@ -140,7 +140,7 @@ function RoomOption({ room, selected, onPick }: { room: Room; selected: boolean;
           <p className="flex flex-wrap gap-3 text-muted">
             <span className="flex items-center gap-1">
               <BedDouble aria-hidden className="size-4" strokeWidth={1.8} />
-              {room.roomType}
+              {roomTypeLabel(room.roomType)}
             </span>
             {room.areaM2 ? (
               <span className="flex items-center gap-1">

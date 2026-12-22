@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { AMENITY_LABELS, formatVnd, roomAmenityCodes } from '../lib/format'
+import { AMENITY_LABELS, ROOM_TYPE_LABELS, formatVnd, roomAmenityCodes, roomTypeLabel } from '../lib/format'
 import { cx } from '../lib/cx'
 import type { AmenityCode, Room } from '../lib/types'
 import { Button, Field, Input, Select, Textarea } from './ui'
@@ -16,19 +16,6 @@ export type RoomInput = {
   amenityCodes: AmenityCode[]
 }
 
-/** Room types the host can pick, shown in Vietnamese (the stored code stays English). */
-export const ROOM_TYPE_LABELS: Record<string, string> = {
-  single: 'Phòng đơn',
-  double: 'Phòng đôi',
-  twin: 'Hai giường đơn',
-  triple: 'Phòng ba người',
-  family: 'Phòng gia đình',
-  dorm: 'Phòng tập thể',
-  bungalow: 'Bungalow',
-  villa: 'Nguyên căn / villa',
-}
-
-export const roomTypeLabel = (t: string) => ROOM_TYPE_LABELS[t] ?? t
 
 /** "600.000đ" under a price box, so a big number is easy to check before saving. */
 const priceHint = (v: string) => (v && Number(v) > 0 ? `= ${formatVnd(Number(v))}` : undefined)
