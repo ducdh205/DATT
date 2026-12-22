@@ -86,7 +86,7 @@ export async function listApprovals(user: AuthUser, query: ListApprovalsQuery) {
     prisma.approvalRequest.findMany({
       where,
       orderBy: { createdAt: 'desc' },
-      include: { requester: { select: { id: true, name: true } }, homestay: { select: { id: true, name: true } } },
+      include: { requester: { select: { id: true, name: true, phone: true } }, homestay: { select: { id: true, name: true } } },
       ...pageArgs(query),
     }),
     prisma.approvalRequest.count({ where }),

@@ -148,9 +148,9 @@ describe('approvals queue', () => {
     const { booking } = await lateRequest();
     const r = await request(app).get('/api/v1/approvals').set(auth(host.token));
     const item = r.body.data[0];
-    expect(item.requester).toEqual({ id: guest.user.id, name: guest.user.name });
+    expect(item.requester).toEqual({ id: guest.user.id, name: guest.user.name, phone: null });
     expect(item.homestay).toMatchObject({ id: homestayId });
-    expect(item.booking).toMatchObject({ id: booking.id, code: booking.code, checkIn: expect.any(String) });
+    expect(item.booking).toMatchObject({ id: booking.id, code: booking.code, checkIn: expect.any(String), totalPrice: booking.totalPrice });
     expect(item.requester.passwordHash).toBeUndefined();
   });
 

@@ -12,7 +12,7 @@ import {
 } from '../validators/booking.validator';
 import { decisionSchema, listApprovalsQuery } from '../validators/approval.validator';
 import { calendarQuery, hostRoomsQuery, overviewQuery } from '../validators/host.validator';
-import { createReviewSchema, hostStatsRange, listReviewsQuery } from '../validators/review.validator';
+import { createReviewSchema, hostReviewsQuery, hostStatsRange, listReviewsQuery, replySchema } from '../validators/review.validator';
 import {
   createKnowledgeDocSchema,
   listKnowledgeDocsQuery,
@@ -75,20 +75,23 @@ export const endpoints: Endpoint[] = [
   { method: 'post', path: '/api/v1/bookings/{id}/check-in', tag: 'bookings', summary: 'Chủ nhà đánh dấu khách đã nhận phòng (confirmed → checked_in, từ ngày nhận đến trước ngày trả)', auth: 'host|admin', params: idParams, errors: ['409 INVALID_STATUS', '409 TOO_EARLY'] },
   { method: 'post', path: '/api/v1/bookings/{id}/check-out', tag: 'bookings', summary: 'Chủ nhà đánh dấu khách đã trả phòng (checked_in hoặc confirmed đã tới ngày nhận → completed)', auth: 'host|admin', params: idParams, errors: ['409 INVALID_STATUS', '409 TOO_EARLY'] },
   { method: 'post', path: '/api/v1/bookings/{id}/no-show', tag: 'bookings', summary: 'Chủ nhà đánh dấu khách không đến (confirmed → cancelled, lý do "Khách không đến")', auth: 'host|admin', params: idParams, errors: ['409 INVALID_STATUS', '409 TOO_EARLY'] },
+  { method: 'post', path: '/api/v1/bookings/{id}/undo', tag: 'bookings', summary: 'Chủ nhà hoàn tác lần bấm nhận phòng, trả phòng hoặc không đến gần nhất (trong 24 giờ)', auth: 'host|admin', params: idParams, errors: ['409 INVALID_STATUS', '409 UNDO_EXPIRED', '409 REVIEW_EXISTS', '409 BOOKING_OVERLAP'] },
   { method: 'post', path: '/api/v1/bookings/{id}/host-cancel', tag: 'bookings', summary: 'Chủ nhà hủy đơn đã xác nhận (bắt buộc lý do, khách sẽ thấy)', auth: 'host|admin', params: idParams, body: requiredReasonSchema, errors: ['409 INVALID_STATUS'] },
   { method: 'post', path: '/api/v1/bookings/{id}/cancel', tag: 'bookings', summary: 'Khách hủy đơn: 200 nếu miễn phí, 202 pending_approval nếu hủy muộn (header X-Thread-Id tùy chọn)', auth: 'guest', params: idParams, body: reasonSchema, errors: ['409 APPROVAL_PENDING', '409 INVALID_STATUS'] },
   { method: 'post', path: '/api/v1/bookings/{id}/withdraw', tag: 'bookings', summary: 'Khách rút lại yêu cầu hủy muộn hoặc đổi ngày đang chờ', auth: 'guest', params: idParams, errors: ['409 NO_WAITING_REQUEST'] },
   { method: 'get', path: '/api/v1/host/bookings', tag: 'bookings', summary: 'Đơn thuộc các homestay của chủ nhà', auth: 'host|admin', query: listBookingsQuery },
-  { method: 'get', path: '/api/v1/host/homestays', tag: 'homestays', summary: 'Homestay của chủ nhà (mọi trạng thái, kèm phòng; rejectReason là lý do bị từ chối)', auth: 'host|admin' },
+  { method: 'get', path: '/api/v1/host/homestays', tag: 'homestays', summary: 'Homestay của chủ nhà (mọi trạng thái, kèm phòng; rejectReason là lý do bị từ chối, approvedAt là lúc được duyệt)', auth: 'host|admin' },
   { method: 'get', path: '/api/v1/host/overview', tag: 'host', summary: 'Bảng hôm nay: khách sắp đến / đang ở / trả phòng, số đơn chờ duyệt, phòng trống tối nay', auth: 'host|admin', query: overviewQuery },
   { method: 'get', path: '/api/v1/host/calendar', tag: 'host', summary: 'Lịch phòng × ngày (mặc định 14 ngày từ hôm nay, tối đa 31): đơn pending/confirmed/checked_in', auth: 'host|admin', query: calendarQuery },
   { method: 'get', path: '/api/v1/host/rooms', tag: 'host', summary: 'Phòng của chủ nhà: tìm theo tên, lọc homestay/trạng thái/loại, sắp xếp; meta.summary = tổng/đang mở/tạm ngưng', auth: 'host|admin', query: hostRoomsQuery },
+  { method: 'get', path: '/api/v1/host/reviews', tag: 'host', summary: 'Đánh giá của các homestay chủ nhà quản lý (lọc số sao, homestay, chưa trả lời)', auth: 'host|admin', query: hostReviewsQuery },
 
   { method: 'get', path: '/api/v1/approvals', tag: 'approvals', summary: 'Hàng đợi duyệt (host: của mình, admin: tất cả), kèm đơn và ngày mới hoặc homestay cần duyệt', auth: 'host|admin', query: listApprovalsQuery },
   { method: 'post', path: '/api/v1/approvals/{id}/approve', tag: 'approvals', summary: 'Duyệt yêu cầu', auth: 'host|admin', params: idParams, errors: ['409 APPROVAL_DECIDED'] },
   { method: 'post', path: '/api/v1/approvals/{id}/reject', tag: 'approvals', summary: 'Từ chối yêu cầu (homestay_publish bắt buộc có lý do)', auth: 'host|admin', params: idParams, body: decisionSchema, errors: ['409 APPROVAL_DECIDED'] },
 
   { method: 'post', path: '/api/v1/reviews', tag: 'reviews', summary: 'Khách đánh giá đơn đã hoàn thành (mỗi đơn một lần)', auth: 'guest', body: createReviewSchema, status: 201, errors: ['400 BOOKING_NOT_COMPLETED', '409 REVIEW_EXISTS'] },
+  { method: 'put', path: '/api/v1/reviews/{id}/reply', tag: 'reviews', summary: 'Chủ nhà trả lời đánh giá (gửi lần nữa là sửa)', auth: 'host|admin', params: idParams, body: replySchema },
   { method: 'get', path: '/api/v1/stats/host', tag: 'stats', summary: 'Doanh thu, số đơn, công suất phòng theo tháng (đơn confirmed + completed; tối đa 366 ngày)', auth: 'host|admin', query: hostStatsRange },
 
   { method: 'get', path: '/api/v1/knowledge-docs', tag: 'knowledge-docs', summary: 'Danh sách tài liệu tri thức', auth: 'admin', query: listKnowledgeDocsQuery },

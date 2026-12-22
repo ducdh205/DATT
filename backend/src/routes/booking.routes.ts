@@ -2,6 +2,7 @@ import { Router } from 'express';
 import * as booking from '../controllers/booking.controller';
 import * as homestay from '../controllers/homestay.controller';
 import * as host from '../controllers/host.controller';
+import * as review from '../controllers/review.controller';
 import { guestOnly, hostOrAdmin, requireAuth } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { idParams } from '../utils/pagination';
@@ -14,6 +15,7 @@ import {
   updateBookingSchema,
 } from '../validators/booking.validator';
 import { calendarQuery, hostRoomsQuery, overviewQuery } from '../validators/host.validator';
+import { hostReviewsQuery } from '../validators/review.validator';
 
 /** /api/v1/bookings */
 export function bookingRoutes(): Router {
@@ -27,6 +29,7 @@ export function bookingRoutes(): Router {
   router.post('/:id/check-in', ...hostOrAdmin, validate({ params: idParams }), booking.checkIn);
   router.post('/:id/check-out', ...hostOrAdmin, validate({ params: idParams }), booking.checkOut);
   router.post('/:id/no-show', ...hostOrAdmin, validate({ params: idParams }), booking.noShow);
+  router.post('/:id/undo', ...hostOrAdmin, validate({ params: idParams }), booking.undo);
   router.post('/:id/host-cancel', ...hostOrAdmin, validate({ params: idParams, body: requiredReasonSchema }), booking.hostCancel);
   router.post('/:id/cancel', ...guestOnly, validate({ params: idParams, body: reasonSchema }), booking.cancel);
   router.post('/:id/withdraw', ...guestOnly, validate({ params: idParams }), booking.withdraw);
@@ -41,5 +44,6 @@ export function hostRoutes(): Router {
   router.get('/overview', ...hostOrAdmin, validate({ query: overviewQuery }), host.overview);
   router.get('/calendar', ...hostOrAdmin, validate({ query: calendarQuery }), host.calendar);
   router.get('/rooms', ...hostOrAdmin, validate({ query: hostRoomsQuery }), host.rooms);
+  router.get('/reviews', ...hostOrAdmin, validate({ query: hostReviewsQuery }), review.listForHost);
   return router;
 }

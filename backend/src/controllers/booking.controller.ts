@@ -1,6 +1,7 @@
 import * as bookingCancelService from '../services/booking-cancel.service';
 import * as bookingHostService from '../services/booking-host.service';
 import * as bookingListService from '../services/booking-list.service';
+import * as bookingUndoService from '../services/booking-undo.service';
 import * as bookingService from '../services/booking.service';
 import { asyncHandler, getId, getQuery } from '../utils/request';
 import { type ListBookingsQuery, threadIdHeader } from '../validators/booking.validator';
@@ -60,6 +61,10 @@ export const checkOut = asyncHandler(async (req, res) => {
 
 export const noShow = asyncHandler(async (req, res) => {
   res.json({ data: await bookingHostService.markNoShow(req.user!, getId(req)) });
+});
+
+export const undo = asyncHandler(async (req, res) => {
+  res.json({ data: await bookingUndoService.undoLastStep(req.user!, getId(req)) });
 });
 
 export const hostCancel = asyncHandler(async (req, res) => {

@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'express';
 import type { ZodSchema } from 'zod';
 import { HttpError } from '../utils/http-error';
+import { describeIssue, vietnameseErrorMap } from '../utils/vietnamese-errors';
 
 type Schemas = { body?: ZodSchema; query?: ZodSchema; params?: ZodSchema };
 
@@ -14,10 +15,9 @@ export function validate(schemas: Schemas): RequestHandler {
       const schema = schemas[part];
       if (!schema) continue;
 
-      const result = schema.safeParse(req[part]);
+      const result = schema.safeParse(req[part], { errorMap: vietnameseErrorMap });
       if (!result.success) {
-        const messages = result.error.issues.map((issue) => `${[part, ...issue.path].join('.')}: ${issue.message}`);
-        return next(new HttpError(400, 'VALIDATION_ERROR', messages.join('; ')));
+        return next(new HttpError(400, 'VALIDATION_ERROR', result.error.issues.map(describeIssue).join('; ')));
       }
       req[part] = result.data;
     }
