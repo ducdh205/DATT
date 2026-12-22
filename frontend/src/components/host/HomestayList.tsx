@@ -12,8 +12,16 @@ const STATUS: Record<string, { label: string; tone: 'emerald' | 'amber' | 'rose'
   hidden: { label: 'Đã ẩn', tone: 'slate' },
 }
 
+const HIDDEN_BY_ADMIN = { label: 'Bị admin ẩn', tone: 'rose' } as const
+
+/** Admin ẩn thì khách không thấy nữa, dù homestay vẫn ở trạng thái đã đăng. */
+function statusOf({ status, adminHiddenAt }: Homestay) {
+  if (adminHiddenAt) return HIDDEN_BY_ADMIN
+  return STATUS[status] ?? { label: status, tone: 'slate' as const }
+}
+
 function HomestayRow({ homestay }: { homestay: Homestay }) {
-  const status = STATUS[homestay.status] ?? { label: homestay.status, tone: 'slate' as const }
+  const status = statusOf(homestay)
   const editLabel = homestay.status === 'rejected' ? 'Sửa và gửi duyệt lại' : 'Sửa'
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-3 sm:px-4">
@@ -24,7 +32,7 @@ function HomestayRow({ homestay }: { homestay: Homestay }) {
           </Link>
           <Badge tone={status.tone}>{status.label}</Badge>
         </h2>
-        {homestay.adminHiddenReason && <p className="mt-1 text-sm font-medium text-rose-700">Bị admin ẩn: {homestay.adminHiddenReason}</p>}
+        {homestay.adminHiddenReason && <p className="mt-1 text-sm font-medium text-rose-700">Khách không tìm thấy homestay này. Lý do: {homestay.adminHiddenReason}</p>}
         {homestay.rejectReason && <p className="mt-1 text-sm font-medium text-rose-700">Lý do từ chối: {homestay.rejectReason}</p>}
         <p className="text-sm text-muted">
           {homestay.province} · {homestay.address}

@@ -4,6 +4,7 @@ import { HttpError, notFound } from '../utils/http-error';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import type { ListAdminReviewsQuery } from '../validators/admin.validator';
 import { syncHomestay } from './notifier.service';
+import { idsContaining } from './text-search.service';
 
 const include = {
   booking: {
@@ -23,8 +24,25 @@ function serialize(row: ReviewRow) {
   return { ...review, guest: booking.guest, homestay, room };
 }
 
+/** Đánh giá có khách, homestay hoặc nội dung khớp với chữ admin gõ. */
+async function searchWhere(text: string): Promise<Prisma.ReviewWhereInput> {
+  const [guestIds, homestayIds, reviewIds] = await Promise.all([
+    idsContaining('users', text),
+    idsContaining('homestays', text),
+    idsContaining('reviews', text),
+  ]);
+  return {
+    OR: [
+      { id: { in: reviewIds } },
+      { booking: { guestId: { in: guestIds } } },
+      { booking: { room: { homestayId: { in: homestayIds } } } },
+    ],
+  };
+}
+
 export async function listReviews(query: ListAdminReviewsQuery) {
-  const where: Prisma.ReviewWhereInput = { rating: query.rating };
+  const where: Prisma.ReviewWhereInput = query.q ? await searchWhere(query.q) : {};
+  where.rating = query.rating;
   if (query.visibility === 'hidden') where.hiddenAt = { not: null };
   if (query.visibility === 'visible') where.hiddenAt = null;
 

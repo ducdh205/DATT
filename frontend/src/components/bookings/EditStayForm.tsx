@@ -26,8 +26,8 @@ export default function EditStayForm({ booking, onDone, onClose }: { booking: My
   const nights = nightsBetween(checkIn, checkOut)
   const validDates = stayProblem(checkIn, checkOut) === null
 
-  // Chỉ dùng giá. Không dùng `available` vì server tính cả đơn này là trùng ngày; khi lưu server sẽ kiểm tra lại.
-  const quote = useAvailability(booking.roomId, checkIn, checkOut, datesChanged)
+  const quote = useAvailability(booking.roomId, checkIn, checkOut, booking.id)
+  const taken = datesChanged && quote.data?.data.available === false
   const save = useMutation({
     mutationFn: () => apiFetch<MyBooking>(`/bookings/${booking.id}`, { method: 'PATCH', json: { checkIn, checkOut, numGuests: guests } }),
     onSuccess: ({ data }) => onDone(doneMessage(data, datesChanged)),
@@ -40,6 +40,12 @@ export default function EditStayForm({ booking, onDone, onClose }: { booking: My
     if (!next) return
     if (next >= checkOut) setCheckOut(addDays(next, Math.max(1, nights)))
     setCheckIn(next)
+    save.reset() // lỗi của lần lưu trước nói về ngày cũ
+  }
+  function changeCheckOut(next: string) {
+    if (!next) return
+    setCheckOut(next)
+    save.reset()
   }
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -53,7 +59,7 @@ export default function EditStayForm({ booking, onDone, onClose }: { booking: My
           <DateInput aria-label="Nhận phòng" required min={todayVn()} value={checkIn} onChange={(e) => changeCheckIn(e.target.value)} />
         </Field>
         <Field label="Trả phòng">
-          <DateInput aria-label="Trả phòng" required min={addDays(checkIn, 1)} max={addDays(checkIn, MAX_NIGHTS)} value={checkOut} onChange={(e) => e.target.value && setCheckOut(e.target.value)} />
+          <DateInput aria-label="Trả phòng" required min={addDays(checkIn, 1)} max={addDays(checkIn, MAX_NIGHTS)} value={checkOut} onChange={(e) => changeCheckOut(e.target.value)} />
         </Field>
         <div className="max-sm:col-span-2">
           <Field label="Số khách">
@@ -66,7 +72,8 @@ export default function EditStayForm({ booking, onDone, onClose }: { booking: My
         </div>
       </div>
       {!validDates && <Alert>{`Chọn từ 1 đến ${MAX_NIGHTS} đêm, bắt đầu từ hôm nay.`}</Alert>}
-      {datesChanged && validDates && quote.data && (
+      {taken && <Alert>Phòng đã có người đặt trong khoảng ngày này. Bạn thử ngày khác nhé.</Alert>}
+      {datesChanged && validDates && !taken && quote.data && (
         <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
           {`${nights} đêm`}
           <b className="text-lg text-navy-900">{formatVnd(quote.data.data.totalPrice)}</b>
@@ -78,7 +85,7 @@ export default function EditStayForm({ booking, onDone, onClose }: { booking: My
         <Button type="button" variant="ghost" onClick={onClose}>
           Thôi
         </Button>
-        <Button type="submit" disabled={save.isPending || !validDates || (!datesChanged && guests === booking.numGuests)}>
+        <Button type="submit" disabled={save.isPending || !validDates || taken || (!datesChanged && guests === booking.numGuests)}>
           {save.isPending ? 'Đang lưu...' : saveLabel}
         </Button>
       </div>

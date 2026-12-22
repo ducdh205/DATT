@@ -29,6 +29,10 @@ export const unlockUser = asyncHandler(async (req, res) => {
   res.json({ data: await userService.unlockUser(getId(req)) });
 });
 
+export const resetPassword = asyncHandler(async (req, res) => {
+  res.json({ data: await userService.resetPassword(getId(req)) });
+});
+
 // ----- Homestay -----
 
 export const listHomestays = asyncHandler(async (req, res) => {

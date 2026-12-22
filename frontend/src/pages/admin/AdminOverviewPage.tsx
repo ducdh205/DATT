@@ -3,21 +3,12 @@ import { CalendarCheck, CheckCircle2, ClipboardCheck, Home, MessageSquareWarning
 import { Link } from 'react-router-dom'
 import { adminStatsQuery } from '../../components/admin/AdminLayout'
 import BookingsChart from '../../components/admin/BookingsChart'
+import RevenueNotes from '../../components/admin/RevenueNotes'
+import { useAdminCount } from '../../components/admin/useAdmin'
 import { PageTitle, QueryStatus } from '../../components/ui'
-import { apiFetch } from '../../lib/api'
 import { cx } from '../../lib/cx'
 import { addDays, formatVnd, todayVn } from '../../lib/format'
-import { queryKeys } from '../../lib/queryKeys'
 import type { AdminStats } from '../../lib/types'
-
-/** How many rows an admin list has for `query` (one-row request, read from meta.total). */
-function useCount(resource: string, query: string) {
-  const q = useQuery({
-    queryKey: queryKeys.adminCount(resource, query),
-    queryFn: () => apiFetch<unknown[]>(`/admin/${resource}?limit=1&${query}`),
-  })
-  return q.data?.meta?.total
-}
 
 /** One "to do" chip: rose when there is something to handle, a quiet check mark when there isn't. */
 function Todo({ to, icon: Icon, label, count }: { to: string; icon: LucideIcon; label: string; count?: number }) {
@@ -60,34 +51,41 @@ function Tile({ to, label, value, hint, icon: Icon }: { to: string; label: strin
   )
 }
 
+/** Số trên mỗi ô phải bằng số dòng của danh sách mở ra khi bấm vào ô đó. */
 function Tiles({ s }: { s: AdminStats }) {
   const newBookings = (days: number) => s.bookingsByDay.slice(-days).reduce((n, d) => n + d.count, 0)
-  const monthStart = `${todayVn().slice(0, 7)}-01`
+  const today = todayVn()
+  const monthStart = `${today.slice(0, 7)}-01`
   const monthEnd = addDays(`${addDays(monthStart, 31).slice(0, 7)}-01`, -1)
+  const month = `from=${monthStart}&to=${monthEnd}`
+  const { guests, hosts, admins, locked } = s.users
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <Tile
-        to="/admin/users"
-        icon={Users}
-        label="Người dùng"
-        value={(s.users.guests + s.users.hosts).toLocaleString('vi-VN')}
-        hint={`${s.users.guests} khách · ${s.users.hosts} chủ nhà${s.users.locked ? ` · ${s.users.locked} bị khóa` : ''}`}
-      />
-      <Tile to="/admin/homestays?state=published" icon={Home} label="Homestay" value={s.publishedHomestays.toLocaleString('vi-VN')} hint="đang đăng" />
-      <Tile
-        to="/admin/bookings"
-        icon={CalendarCheck}
-        label="Đơn mới tháng này"
-        value={s.bookingsThisMonth.toLocaleString('vi-VN')}
-        hint={`Hôm nay ${newBookings(1)} · 7 ngày qua ${newBookings(7)}`}
-      />
-      <Tile
-        to={`/admin/bookings?from=${monthStart}&to=${monthEnd}`}
-        icon={Wallet}
-        label="Doanh thu tháng này"
-        value={formatVnd(s.revenueThisMonth)}
-        hint="Theo ngày nhận phòng"
-      />
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Tile
+          to="/admin/users"
+          icon={Users}
+          label="Người dùng"
+          value={(guests + hosts + admins).toLocaleString('vi-VN')}
+          hint={`${guests} khách · ${hosts} chủ nhà · ${admins} admin${locked ? ` · ${locked} bị khóa` : ''}`}
+        />
+        <Tile to="/admin/homestays?state=published" icon={Home} label="Homestay" value={s.publishedHomestays.toLocaleString('vi-VN')} hint="Khách đang tìm thấy" />
+        <Tile
+          to={`/admin/bookings?dateBy=createdAt&${month}`}
+          icon={CalendarCheck}
+          label="Đơn mới tháng này"
+          value={s.bookingsThisMonth.toLocaleString('vi-VN')}
+          hint={`Hôm nay ${newBookings(1)} · 7 ngày qua ${newBookings(7)}`}
+        />
+        <Tile
+          to={`/admin/bookings?stage=stayed&${month}`}
+          icon={Wallet}
+          label="Doanh thu tháng này"
+          value={formatVnd(s.revenueThisMonth.stayed)}
+          hint="Đơn khách đã đến ở, theo ngày nhận phòng"
+        />
+      </div>
+      <RevenueNotes revenue={s.revenueThisMonth} today={today} monthStart={monthStart} monthEnd={monthEnd} />
     </div>
   )
 }
@@ -95,10 +93,10 @@ function Tiles({ s }: { s: AdminStats }) {
 export default function AdminOverviewPage() {
   const q = useQuery(adminStatsQuery)
   const s = q.data?.data
-  const pendingBookings = useCount('bookings', 'status=pending')
-  const lockedHostBookings = useCount('bookings', 'lockedHost=true') ?? 0
-  const lowReviews = useCount('reviews', 'rating=1&visibility=visible')
-  const badChats = useCount('chat-logs', 'feedback=-1')
+  const pendingBookings = useAdminCount('bookings', 'status=pending')
+  const lockedHostBookings = useAdminCount('bookings', 'lockedHost=true') ?? 0
+  const lowReviews = useAdminCount('reviews', 'rating=1&visibility=visible')
+  const badChats = useAdminCount('chat-logs', 'feedback=-1')
 
   return (
     <div>

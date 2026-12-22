@@ -34,6 +34,13 @@ def test_format_context_numbers_blocks():
     assert ctx.startswith("[1] Tài liệu a\nA") and "[2] Tài liệu b\nB" in ctx
 
 
+def test_passages_of_one_document_share_its_number_in_the_source_list():
+    chunks = [_c("a", 0, text="A1"), _c("a", 1, text="A2"), _c("b", text="B")]
+    context = format_context(chunks)
+    assert context.startswith("[1] Tài liệu a\nA1") and "[1] Tài liệu a\nA2" in context and "[2] Tài liệu b\nB" in context
+    assert [source.doc_id for source in sources_from(chunks)] == ["a", "b"]
+
+
 def test_no_chunks_returns_fixed_answer_without_calling_llm():
     llm = ScriptedChatModel(responses=[])
     msg = generate_answer(llm, "có hồ bơi không?", [], [])

@@ -5,7 +5,8 @@ import { accountLocked } from '../utils/account';
 import { HttpError } from '../utils/http-error';
 import { signToken } from '../utils/jwt';
 import { isUniqueViolation } from '../utils/prisma-error';
-import type { LoginInput, RegisterInput } from '../validators/auth.validator';
+import { hashPassword } from '../utils/password';
+import type { ChangePasswordInput, LoginInput, RegisterInput, UpdateMeInput } from '../validators/auth.validator';
 
 const emailTaken = () => new HttpError(409, 'EMAIL_TAKEN', 'Email đã được sử dụng');
 // Không nói rõ sai email hay sai mật khẩu, để người lạ không dò được email nào đã đăng ký.
@@ -20,7 +21,7 @@ export async function register(input: RegisterInput) {
         email: input.email,
         phone: input.phone,
         role: input.role,
-        passwordHash: await bcrypt.hash(input.password, 10),
+        passwordHash: await hashPassword(input.password),
       },
     });
     return { user: toPublicUser(user), token: signToken(user) };
@@ -43,4 +44,25 @@ export async function login(input: LoginInput) {
 export async function me(userId: number): Promise<PublicUser> {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
   return toPublicUser(user);
+}
+
+export async function updateMe(userId: number, input: UpdateMeInput): Promise<PublicUser> {
+  return toPublicUser(await prisma.user.update({ where: { id: userId }, data: input }));
+}
+
+export async function changePassword(userId: number, input: ChangePasswordInput) {
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  if (!(await bcrypt.compare(input.currentPassword, user.passwordHash))) {
+    // 400 chứ không phải 401: web hiểu 401 là phiên đã hết và sẽ đăng xuất người dùng.
+    throw new HttpError(400, 'WRONG_PASSWORD', 'Mật khẩu hiện tại không đúng');
+  }
+  await prisma.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(input.newPassword) } });
+}
+
+/**
+ * HST chưa gửi được email, nên "Quên mật khẩu" chỉ ghi lại yêu cầu. Admin gọi cho người đó rồi cấp mật khẩu tạm.
+ * Email không tồn tại cũng không báo, để người lạ không dò được email nào đã đăng ký.
+ */
+export async function requestPasswordReset(email: string) {
+  await prisma.user.updateMany({ where: { email }, data: { resetRequestedAt: new Date() } });
 }

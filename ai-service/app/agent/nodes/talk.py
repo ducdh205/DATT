@@ -9,8 +9,8 @@ from langgraph.store.base import BaseStore
 from app.agent.context import GraphDeps, tag_current_run, user_info
 from app.agent.guardrails import InputCheck
 from app.agent.memory import extract_profile, load_profile, save_profile
-from app.agent.messages import SHORT_HISTORY_TURNS, dialogue, plain_reply, recent_turns
-from app.agent.replies import OUT_OF_SCOPE_REPLY
+from app.agent.messages import SHORT_HISTORY_TURNS, dialogue, message_text, plain_reply, recent_turns
+from app.agent.replies import CANCELLED_REPLY, OUT_OF_SCOPE_REPLY
 from app.agent.router import route
 from app.agent.state import AgentState, as_model
 from app.prompts import CHITCHAT_SYSTEM
@@ -42,6 +42,8 @@ class TalkNodes:
         guard = as_model(state.get("guard"), InputCheck)
         if user_id is None or (guard is not None and not guard.allowed):
             return {}
+        if message_text(state["messages"][-1]) == CANCELLED_REPLY:
+            return {}  # khách chỉ bấm "Để sau", không nói thêm gì để ghi nhớ
         recent = dialogue(state["messages"])[-MEMORY_WINDOW:]
         current = await load_profile(store, user_id)
         updated = await extract_profile(self.deps.fast_llm, current, recent)

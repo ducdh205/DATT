@@ -1,5 +1,5 @@
 import { CalendarDays } from 'lucide-react'
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import { useState, type ButtonHTMLAttributes, type ChangeEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { errorMessage } from '../lib/api'
 import { cx } from '../lib/cx'
 import { formatDate } from '../lib/format'
@@ -35,13 +35,24 @@ export function Input({ className, ...p }: InputHTMLAttributes<HTMLInputElement>
  * Native date picker that always reads dd/mm/yyyy: the browser would otherwise use its own language's order.
  * The real input sits invisibly on top, so clicks, keyboard, labels and validation keep working.
  */
-export function DateInput({ value, className, bare = false, ...p }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value'> & { value: string; bare?: boolean }) {
+export function DateInput({ value, className, bare = false, onChange, ...p }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value'> & { value: string; bare?: boolean }) {
+  // Gõ năm 2027 bằng bàn phím thì trình duyệt báo lần lượt 0002, 0020, 0202, 2027. Ngày đang gõ dở được giữ ở đây;
+  // nếu báo ra ngoài ngay, trang sẽ trả ô về ngày cũ và người dùng không gõ tiếp được.
+  const [typing, setTyping] = useState<string | null>(null)
+
+  function change(event: ChangeEvent<HTMLInputElement>) {
+    const next = event.target.value
+    const yearIsTyped = next >= '1000'
+    setTyping(yearIsTyped ? null : next)
+    if (yearIsTyped || next === '') onChange?.(event)
+  }
+
   return (
     <span className={cx('relative flex items-center justify-between gap-2', bare ? 'rounded focus-within:ring-2 focus-within:ring-ocean-500/40' : cx(inputCls, 'focus-within:border-ocean-500 focus-within:ring-2 focus-within:ring-ocean-500/20'), className)}>
       <span aria-hidden className={cx('truncate', !value && 'opacity-60')}>{value ? formatDate(value) : 'Chọn ngày'}</span>
       <CalendarDays aria-hidden className="size-4 shrink-0 opacity-60" strokeWidth={1.8} />
       {/* max: a 5-digit year typed by mistake is not a date JavaScript can read. */}
-      <input max="9999-12-31" {...p} type="date" value={value} onClick={(e) => e.currentTarget.showPicker?.()} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+      <input max="9999-12-31" {...p} type="date" value={typing ?? value} onChange={change} onBlur={() => setTyping(null)} onClick={(e) => e.currentTarget.showPicker?.()} className="absolute inset-0 size-full cursor-pointer opacity-0" />
     </span>
   )
 }

@@ -112,6 +112,15 @@ describe('chat logs', () => {
     cached: false,
   };
 
+  it('lists the logs of one chat, oldest first, for the assistant only', async () => {
+    const first = await request(app).post('/internal/chat-logs').set(KEY).send(log);
+    await request(app).post('/internal/chat-logs').set(KEY).send({ ...log, threadId: 't-other' });
+    await request(app).patch(`/internal/chat-logs/${first.body.data.id}/feedback`).set(KEY).send({ feedback: 1 });
+    const listed = await request(app).get('/internal/chat-logs').query({ threadId: 't-1' }).set(KEY);
+    expect(listed.body.data).toEqual([{ id: first.body.data.id, answer: log.answer, feedback: 1 }]);
+    expect((await request(app).get('/internal/chat-logs').query({ threadId: 't-1' })).status).toBe(401);
+  });
+
   it('internal create needs service key; feedback patch; admin lists with filters; guest → 403', async () => {
     expect((await request(app).post('/internal/chat-logs').send(log)).status).toBe(401);
     const a = await request(app).post('/internal/chat-logs').set(KEY).send(log);

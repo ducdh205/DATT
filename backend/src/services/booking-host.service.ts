@@ -13,6 +13,8 @@ import { closeWaitingRequests } from './booking-request.service';
  *
  *   pending ──xác nhận──► confirmed ──nhận phòng──► checked_in ──trả phòng──► completed
  *      └────từ chối─────► rejected       └──khách không đến, chủ nhà hủy──► cancelled
+ *
+ * Bấm nhầm nhận phòng, trả phòng, không đến: xem booking-undo.service.
  */
 
 export const NO_SHOW_REASON = 'Khách không đến';
@@ -24,7 +26,7 @@ const CLOSED_BY_HOST_REASON = 'Chủ nhà đã xử lý đơn theo cách khác (
 const tooEarly = () => new HttpError(409, 'TOO_EARLY', 'Chưa đến ngày nhận phòng');
 
 /** Đơn thuộc homestay mà người dùng quản lý, nếu không thì 404. */
-async function findManagedBooking(user: AuthUser, id: number) {
+export async function findManagedBooking(user: AuthUser, id: number) {
   const booking = await prisma.booking.findUnique({ where: { id }, include: bookingInclude });
   if (!booking || !canManage(user, booking.room.homestay)) throw bookingNotFound();
   return booking;

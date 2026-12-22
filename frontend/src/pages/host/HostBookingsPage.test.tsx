@@ -20,7 +20,9 @@ function setup(bookings: object[], extra: Record<string, unknown> = {}) {
   localStorage.setItem('token', 'tok')
   return mockApi({
     'GET /api/auth/me': { id: 2, name: 'Sơn', email: 'h@x.vn', role: 'host' },
+    'GET /api/host/homestays': [{ id: 3, name: 'Mây Lang Thang' }, { id: 4, name: 'Nhà Bên Suối' }],
     'GET /api/host/bookings': () => json(200, { data: bookings, meta: { page: 1, limit: 50, total: bookings.length } }),
+    'GET /api/host/bookings?status=pending': () => json(200, { data: [], meta: { page: 1, limit: 1, total: bookings.filter((b) => (b as { status: string }).status === 'pending').length } }),
     ...extra,
   })
 }
@@ -109,7 +111,7 @@ describe('HostBookingsPage stay actions', () => {
     renderWithProviders(<HostBookingsPage />, '/host/bookings?status=')
     const ask = vi.spyOn(window, 'confirm').mockReturnValue(true)
     await userEvent.click(await screen.findByRole('button', { name: 'Nhận phòng' }))
-    expect(ask).toHaveBeenCalledWith('Khách Hà đã nhận phòng?')
+    expect(ask.mock.calls[0][0]).toMatch(/^Khách Hà đã nhận phòng\?[^]*hoàn tác được trong 24 giờ/)
     expect(spy.mock.calls.some(([u, i]) => String(u).endsWith('/bookings/31/check-in') && i?.method === 'POST')).toBe(true)
     expect(await screen.findByRole('button', { name: 'Trả phòng' })).toBeInTheDocument()
     expect(screen.getByText('Khách Hà đã nhận phòng.')).toBeInTheDocument()
@@ -130,6 +132,42 @@ describe('HostBookingsPage stay actions', () => {
   })
 })
 
+describe('undoing a step', () => {
+  const NOW = '2026-12-05T02:30:00.000Z'
+
+  it('a check-out pressed by mistake can be taken back from the notice', async () => {
+    let current: object = { ...base, status: 'checked_in', checkIn: '2026-12-04', checkOut: '2026-12-06', checkedInAt: '2026-12-03T02:30:00.000Z' }
+    setup([], {
+      'GET /api/host/bookings': () => json(200, { data: [current], meta: { page: 1, limit: 50, total: 1 } }),
+      'POST /api/bookings/31/check-out': () => {
+        current = { ...current, status: 'completed', checkedOutAt: NOW }
+        return json(200, { data: current })
+      },
+      'POST /api/bookings/31/undo': () => {
+        current = { ...current, status: 'checked_in', checkedOutAt: null }
+        return json(200, { data: current })
+      },
+    })
+    renderWithProviders(<HostBookingsPage />, '/host/bookings?status=checked_in')
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    await userEvent.click(await screen.findByRole('button', { name: 'Trả phòng' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Hoàn tác trả phòng' }))
+    expect(await screen.findByText('Đã hoàn tác. Đơn HS7K2P9Q trở lại “Đang ở”.')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Trả phòng' })).toBeInTheDocument()
+  })
+
+  it('is offered on the booking for a day, not later and not for other cancellations', async () => {
+    setup([
+      { ...base, id: 1, code: 'HSNOSHOW', status: 'cancelled', statusReason: 'Khách không đến', updatedAt: NOW, checkIn: '2026-12-05', checkOut: '2026-12-06' },
+      { ...base, id: 2, code: 'HSCHANGE', status: 'cancelled', statusReason: 'đổi lịch', updatedAt: NOW, checkIn: '2026-12-05', checkOut: '2026-12-06' },
+      { ...base, id: 3, code: 'HSOLD001', status: 'completed', checkedOutAt: '2026-12-03T02:30:00.000Z', checkIn: '2026-12-01', checkOut: '2026-12-03' },
+    ])
+    renderWithProviders(<HostBookingsPage />, '/host/bookings?status=')
+    expect(await screen.findByRole('button', { name: 'Hoàn tác không đến' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /Hoàn tác/ })).toHaveLength(1)
+  })
+})
+
 describe('HostBookingsPage tabs and search', () => {
   const many = [
     { ...base, id: 1, code: 'HSFAR001', status: 'confirmed', checkIn: '2026-12-20', checkOut: '2026-12-21' },
@@ -144,6 +182,30 @@ describe('HostBookingsPage tabs and search', () => {
     expect(screen.getByRole('button', { name: 'Đã xác nhận 2' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getAllByText(/^HS(FAR|NEAR)/).map((e) => e.textContent)).toEqual(['HSNEAR01', 'HSFAR001'])
     expect(screen.queryByText('HSDONE01')).not.toBeInTheDocument()
+  })
+
+  it('filters by homestay and by check-in dates, and keeps them when the tab changes', async () => {
+    const other = { ...base.room, homestay: { id: 4, name: 'Nhà Bên Suối', province: 'Sa Pa' } }
+    setup([...many, { ...base, id: 4, code: 'HSOTHER1', room: other, status: 'confirmed', checkIn: '2026-12-08', checkOut: '2026-12-09' }])
+    renderWithProviders(<HostBookingsPage />, '/host/bookings?status=confirmed&homestayId=3&to=2026-12-10')
+    expect(await screen.findByText('HSNEAR01')).toBeInTheDocument()
+    expect(screen.queryByText('HSOTHER1')).not.toBeInTheDocument()
+    expect(screen.queryByText('HSFAR001')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Tất cả 2' }))
+    expect(await screen.findByText('HSDONE01')).toBeInTheDocument()
+    expect(screen.queryByText('HSOTHER1')).not.toBeInTheDocument()
+    await userEvent.selectOptions(screen.getByLabelText('Homestay'), 'Nhà Bên Suối')
+    expect(await screen.findByText('HSOTHER1')).toBeInTheDocument()
+  })
+
+  it('typing in the middle of the search text keeps the cursor there', async () => {
+    setup(many)
+    renderWithProviders(<HostBookingsPage />, '/host/bookings')
+    await screen.findByText('HSNEAR01')
+    const box = screen.getByRole('searchbox', { name: 'Tìm đơn' })
+    await userEvent.type(box, 'binh')
+    await userEvent.type(box, 'thanh ', { initialSelectionStart: 0, initialSelectionEnd: 0 })
+    expect(box).toHaveValue('thanh binh')
   })
 
   it('finds a guest in any status, without accents', async () => {

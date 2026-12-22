@@ -26,10 +26,15 @@ export default function CancelForm({ booking, onDone, onClose }: { booking: MyBo
       <p className="font-semibold text-navy-900">{late ? 'Gửi yêu cầu hủy cho chủ nhà?' : 'Hủy đơn này miễn phí?'}</p>
       {late && (
         <>
-          <p className="text-sm text-muted">Đã quá hạn hủy miễn phí. Đơn vẫn giữ cho đến khi chủ nhà đồng ý.</p>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
+            <li>Đã quá hạn hủy miễn phí nên cần chủ nhà đồng ý.</li>
+            <li>Chủ nhà từ chối hoặc chưa trả lời thì đơn vẫn còn, bạn vẫn nhận phòng như thường.</li>
+            <li>Bạn rút lại yêu cầu được bất cứ lúc nào khi chủ nhà chưa trả lời.</li>
+          </ul>
           <Input aria-label="Lý do hủy" placeholder="Lý do (không bắt buộc)" maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} />
         </>
       )}
+      <p className="text-sm text-muted">HST chưa thu tiền của đơn này nên không trừ khoản nào.</p>
       {cancel.isError && <Alert>{errorMessage(cancel.error)}</Alert>}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onClose}>

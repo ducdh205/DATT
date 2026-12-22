@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { errorMessage } from '../../lib/api'
 import type { Availability } from '../../lib/types'
 
@@ -12,6 +13,16 @@ export default function AvailabilityNote({ problem, checking, error, result }: P
   if (checking) return <span className="text-muted">Đang kiểm tra phòng trống...</span>
   if (error) return <span className="text-rose-700">{errorMessage(error)}</span>
   if (!result) return null
+  if (result.yourBookingCode) {
+    return (
+      <span className="text-ink">
+        Bạn đã đặt phòng này những ngày này, mã đơn <b>{result.yourBookingCode}</b>.{' '}
+        <Link to="/bookings" className="font-semibold text-ocean-500 hover:underline">
+          Xem đơn
+        </Link>
+      </span>
+    )
+  }
   if (!result.available) return <span className="text-rose-700">{OVERLAP_MESSAGE}. Thử ngày hoặc phòng khác nhé.</span>
   return (
     <span className="flex items-center gap-1 font-medium text-navy-700">

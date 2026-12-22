@@ -141,9 +141,12 @@ export default function RoomCalendar({ data }: { data: HostCalendar }) {
               </div>
               {isOpen(g) &&
                 g.rooms.map((r) => (
-                  <div key={r.id} className={cx('grid items-center border-t border-mist-100', r.status === 'inactive' && 'opacity-50')} style={grid}>
+                  <div key={r.id} className="grid items-center border-t border-mist-100" style={grid}>
                     <div
-                      className="sticky left-0 z-10 flex h-9 items-center bg-white pl-3 pr-2 text-xs leading-tight sm:pl-7 sm:text-[13px]"
+                      className={cx(
+                        'sticky left-0 z-10 flex h-9 items-center bg-white pl-3 pr-2 text-xs leading-tight sm:pl-7 sm:text-[13px]',
+                        r.status === 'inactive' && 'text-faint', // chỉ mờ tên phòng: đơn đã nhận vẫn phải đón khách
+                      )}
                       title={r.name}
                       style={{ gridRow: 1, gridColumn: 1 }}
                     >

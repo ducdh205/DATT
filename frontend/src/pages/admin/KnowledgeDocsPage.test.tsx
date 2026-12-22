@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { json, mockApi, renderWithProviders } from '../../test/render'
 import KnowledgeDocsPage from './KnowledgeDocsPage'
 
@@ -16,6 +16,21 @@ const doc = {
 }
 
 describe('KnowledgeDocsPage', () => {
+  it('asks before throwing away an edited document', async () => {
+    mockApi({ 'GET /api/knowledge-docs': () => json(200, { data: [doc], meta: { page: 1, limit: 20, total: 1 } }) })
+    renderWithProviders(<KnowledgeDocsPage />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Sửa' }))
+    expect(screen.getByRole('button', { name: '+ Thêm tài liệu' })).toBeDisabled()
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    await userEvent.type(screen.getByLabelText('Tiêu đề'), ' mới')
+    await userEvent.click(screen.getByRole('button', { name: 'Hủy' }))
+    expect(screen.getByLabelText('Tiêu đề')).toHaveValue('Chính sách hủy mới')
+    ask.mockReturnValue(true)
+    await userEvent.click(screen.getByRole('button', { name: 'Hủy' }))
+    expect(screen.queryByLabelText('Tiêu đề')).not.toBeInTheDocument()
+    ask.mockRestore()
+  })
+
   it('pages through docs, searches by text and shows a plain-text preview', async () => {
     const paths: string[] = []
     mockApi({

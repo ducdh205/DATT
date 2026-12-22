@@ -1,4 +1,5 @@
-import { MessageSquareText } from 'lucide-react'
+import { MessageSquareText, Phone } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { STATUS_LABELS, formatDate, formatTime, formatVnd } from '../../lib/format'
 import type { ApprovalRequest } from '../../lib/types'
 import { Badge, Button, Card } from '../ui'
@@ -15,10 +16,10 @@ type Stay = { checkIn: string; checkOut: string; numGuests: number; totalPrice: 
 const stayText = (stay: Stay) =>
   `${formatDate(stay.checkIn)} → ${formatDate(stay.checkOut)} · ${stay.numGuests} khách · ${formatVnd(stay.totalPrice)}`
 
-type Props = { request: ApprovalRequest; canDecide: boolean; busy: boolean; onApprove: () => void; onReject: () => void }
+type Props = { request: ApprovalRequest; bookingPath: string; canDecide: boolean; busy: boolean; onApprove: () => void; onReject: () => void }
 
-/** Một yêu cầu: ai gửi, xin gì, đủ thông tin để quyết định, và hai nút trả lời. */
-export default function ApprovalRow({ request, canDecide, busy, onApprove, onReject }: Props) {
+/** Một yêu cầu: ai gửi, xin gì, đủ thông tin để quyết định, và hai nút trả lời. `bookingPath`: địa chỉ mở đơn, thêm mã đơn vào cuối. */
+export default function ApprovalRow({ request, bookingPath, canDecide, busy, onApprove, onReject }: Props) {
   const type = TYPES[request.type]
   const { booking, homestay, payload } = request
   return (
@@ -28,10 +29,16 @@ export default function ApprovalRow({ request, canDecide, busy, onApprove, onRej
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-base font-semibold text-navy-900">{request.requester?.name ?? `#${request.requestedBy}`}</span>
             <Badge tone={type.tone}>{type.label}</Badge>
+            {request.requester?.phone && (
+              <a href={`tel:${request.requester.phone}`} className="inline-flex items-center gap-1 font-medium text-ocean-500">
+                <Phone aria-hidden className="size-3.5" />
+                {request.requester.phone}
+              </a>
+            )}
           </div>
           {booking && request.type === 'late_cancellation' && (
             <p className="font-medium text-ink">
-              {formatDate(booking.checkIn)} → {formatDate(booking.checkOut)}
+              {stayText(booking)}
               <span className="font-normal text-muted"> · đơn {STATUS_LABELS[booking.status].toLowerCase()}</span>
             </p>
           )}
@@ -45,12 +52,16 @@ export default function ApprovalRow({ request, canDecide, busy, onApprove, onRej
           {payload.reason && (
             <p className="flex items-start gap-1.5 text-ink">
               <MessageSquareText aria-hidden className="mt-0.5 size-4 shrink-0 text-ocean-500" />
-              {payload.reason}
+              <span className="min-w-0 [overflow-wrap:anywhere]">{payload.reason}</span>
             </p>
           )}
           {request.decisionReason && <p className="text-muted">Lý do quyết định: {request.decisionReason}</p>}
           <p className="text-xs text-faint">
-            {booking && <span className="font-mono">{booking.code}</span>}
+            {booking && (
+              <Link to={bookingPath + booking.code} className="font-mono font-semibold text-ocean-500 hover:underline">
+                {booking.code}
+              </Link>
+            )}
             {booking && ' · '}gửi {formatTime(request.createdAt)}
           </p>
         </div>

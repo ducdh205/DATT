@@ -1,16 +1,14 @@
-import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, CalendarCog, Clock, MapPin, Moon, Phone, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
+import { ArrowRight, CalendarCog, Clock, MapPin, Moon, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { apiFetch } from '../../lib/api'
 import { cx } from '../../lib/cx'
 import { STATUS_LABELS, STATUS_TONES, formatDayMonth, formatVnd, nightsBetween, todayVn } from '../../lib/format'
-import { queryKeys } from '../../lib/queryKeys'
-import type { Homestay } from '../../lib/types'
 import SafeImage from '../SafeImage'
 import { Badge, Button } from '../ui'
+import BookingContact from './BookingContact'
 import CancelForm from './CancelForm'
 import EditStayForm from './EditStayForm'
+import RequestStatus from './RequestStatus'
 import { countdown, isLateCancel, lastFreeCancelDay, weekday, type MyBooking } from './myBooking'
 
 function DateBlock({ label, date, time }: { label: string; date: string; time: string }) {
@@ -28,6 +26,7 @@ function DateBlock({ label, date, time }: { label: string; date: string; time: s
 /** One line on what happens next: waiting for the host, or until when cancelling is free. */
 function nextStep(b: MyBooking): { icon: LucideIcon; text: string } | null {
   if (b.status === 'checked_in' || b.cancelRequested) return null
+  if (b.homestayPaused) return { icon: ShieldCheck, text: 'Hủy miễn phí bất cứ lúc nào' }
   if (b.status === 'pending') return { icon: Clock, text: 'Chờ chủ nhà trả lời · hủy miễn phí' }
   if (isLateCancel(b)) return { icon: ShieldCheck, text: 'Hủy cần chủ nhà đồng ý' }
   const last = lastFreeCancelDay(b)
@@ -42,17 +41,11 @@ export default function TripCard({ booking: b, onEdited, onCancelled }: {
 }) {
   const [open, setOpen] = useState<'edit' | 'cancel' | null>(null)
   const place = b.room?.homestay
-  // Address and check-in times are on the homestay, not on the booking.
-  const homestay = useQuery({
-    queryKey: queryKeys.homestay(String(place?.id)),
-    queryFn: () => apiFetch<Homestay>(`/homestays/${place?.id}`),
-    enabled: !!place,
-  }).data?.data
-  const address = [homestay?.address, homestay?.district, place?.province].filter(Boolean).join(', ')
+  const address = [place?.address, place?.district, place?.province].filter(Boolean).join(', ')
   const canCancel = b.status !== 'checked_in' && !b.cancelRequested
   // Past the free days, moving the dates would be a way around the host's approval.
   const change = b.dateChangeRequest
-  const canEdit = canCancel && !change && !isLateCancel(b) && b.checkIn >= todayVn()
+  const canEdit = canCancel && !change && !b.homestayPaused && !isLateCancel(b) && b.checkIn >= todayVn()
   const next = nextStep(b)
   const close = () => setOpen(null)
 
@@ -71,11 +64,12 @@ export default function TripCard({ booking: b, onEdited, onCancelled }: {
               {change && <Badge tone="amber">Chờ chủ nhà duyệt đổi ngày</Badge>}
               <span className="ml-auto font-mono text-xs text-muted">{b.code}</span>
             </div>
-            {place && (
+            {place && !b.homestayPaused && (
               <Link to={`/homestays/${place.id}`} className="block text-lg font-bold text-navy-900 hover:text-ocean-500 hover:underline">
                 {place.name}
               </Link>
             )}
+            {place && b.homestayPaused && <p className="text-lg font-bold text-navy-900">{place.name}</p>}
             <p className="text-sm text-muted">{b.room?.name}</p>
             {address && (
               <a
@@ -88,19 +82,14 @@ export default function TripCard({ booking: b, onEdited, onCancelled }: {
                 {address}
               </a>
             )}
-            {b.host?.phone && (
-              <a href={`tel:${b.host.phone}`} className="flex w-fit items-center gap-1 text-sm font-medium text-ocean-500 hover:underline">
-                <Phone aria-hidden className="size-4 shrink-0" strokeWidth={1.8} />
-                {b.host.name} · {b.host.phone}
-              </a>
-            )}
+            <BookingContact booking={b} />
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <div className="flex items-center gap-4">
-              <DateBlock label="Nhận phòng" date={b.checkIn} time={`từ ${homestay?.checkInTime ?? '14:00'}`} />
+              <DateBlock label="Nhận phòng" date={b.checkIn} time={`từ ${place?.checkInTime ?? '14:00'}`} />
               <ArrowRight aria-hidden className="size-5 text-faint" strokeWidth={1.8} />
-              <DateBlock label="Trả phòng" date={b.checkOut} time={`trước ${homestay?.checkOutTime ?? '12:00'}`} />
+              <DateBlock label="Trả phòng" date={b.checkOut} time={`trước ${place?.checkOutTime ?? '12:00'}`} />
             </div>
             <div className="flex flex-1 items-center justify-between gap-3">
               <p className="flex gap-3 text-sm text-ink">
@@ -117,12 +106,12 @@ export default function TripCard({ booking: b, onEdited, onCancelled }: {
             </div>
           </div>
 
-          {change && (
+          {b.homestayPaused && (
             <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-ink">
-              Xin đổi sang {formatDayMonth(change.checkIn)} → {formatDayMonth(change.checkOut)}, {change.numGuests} khách, {formatVnd(change.totalPrice)}. Trong lúc
-              chờ, đơn vẫn giữ ngày ở trên.
+              Homestay này đang tạm ngừng trên HST. Đơn của bạn chưa bị hủy, nhưng {b.host?.phone ? 'hãy gọi chủ nhà hỏi lại trước khi đi' : 'có thể sẽ không có người đón'}. Bạn hủy được ngay nếu muốn tìm chỗ khác.
             </p>
           )}
+          <RequestStatus booking={b} onWithdrawn={() => onEdited('Đã rút lại yêu cầu, đơn giữ như cũ')} />
 
           {(next || canCancel) && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">

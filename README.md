@@ -47,7 +47,7 @@ Grafana ở `http://localhost/grafana` (admin / `admin`). Bản production trên
 
 Người chưa đăng nhập vẫn chat hỏi đáp và tìm phòng được; đặt/sửa/hủy đơn cần đăng nhập.
 
-Admin đăng nhập vào khu `/admin`: tổng quan số liệu, khóa/mở khóa tài khoản, ẩn homestay hoặc đánh giá vi phạm, tra cứu và hủy đơn (kèm lý do), duyệt homestay mới, log chat AI và tài liệu AI.
+Admin đăng nhập vào khu `/admin`: tổng quan số liệu, khóa/mở khóa tài khoản, ẩn homestay hoặc đánh giá vi phạm, tra cứu và hủy đơn (kèm lý do), duyệt homestay mới, cấp mật khẩu tạm cho người bấm "Quên mật khẩu" (dự án chưa gửi email), log chat AI và tài liệu AI.
 
 ### Biến môi trường chính (`.env`)
 
@@ -142,12 +142,15 @@ npm run dev                   # http://localhost:5173, proxy /api → backend, /
 
 Chủ nhà đăng nhập là vào thẳng **Tổng quan** (`/host`):
 
-- **Hôm nay**: khách sắp đến, đang ở, trả phòng hôm nay, số đơn chờ duyệt, số phòng trống tối nay. Nút **Đã nhận phòng** (đơn đã xác nhận, từ ngày nhận phòng), **Đã trả phòng** (đơn đang ở, hoặc đơn đã xác nhận mà quên bấm nhận phòng) và **Khách không đến** (hủy đơn với lý do "Khách không đến"). Cờ "Chưa đến" (quá giờ nhận phòng 4 tiếng) và "Quá giờ trả" chỉ để nhắc, không tính phí.
+- **Hôm nay**: khách sắp đến, đang ở, trả phòng hôm nay, số đơn chờ duyệt, số phòng trống tối nay. Nút **Đã nhận phòng** (đơn đã xác nhận, từ ngày nhận phòng), **Đã trả phòng** (đơn đang ở, hoặc đơn đã xác nhận mà quên bấm nhận phòng) và **Khách không đến** (hủy đơn với lý do "Khách không đến"). Cờ "Chưa đến" (quá giờ nhận phòng 4 tiếng) và "Quá giờ trả" chỉ để nhắc, không tính phí. Bấm nhầm thì **Hoàn tác** được trong 24 giờ.
 - **Lịch phòng**: lưới phòng × 14 ngày (‹ / › để lùi, tiến), bấm vào một đơn để mở nó ở trang Đơn đặt.
+- **Đánh giá** (`/host/reviews`): xem và trả lời đánh giá của khách; câu trả lời hiện ở trang homestay.
 
 Trạng thái đơn: `pending` → `confirmed` → `checked_in` (Đang ở) → `completed`. Đơn đang ở vẫn giữ phòng và khách không tự hủy được; khách đánh giá được sau khi trả phòng.
 
 Khách đổi ngày một đơn đã xác nhận, hoặc xin hủy khi đã quá hạn miễn phí, thì chủ nhà nhận một yêu cầu để đồng ý hoặc từ chối; đơn giữ nguyên cho tới khi được đồng ý. Chủ nhà hủy được đơn đã xác nhận, kèm lý do cho khách.
+
+Admin ẩn homestay hoặc khóa chủ nhà thì đơn đã đặt vẫn còn: khách thấy báo ở trang Đơn của tôi và luôn được hủy ngay, không phải chờ duyệt.
 
 **Homestay**: đăng mới ở `/host/homestays/new`, sửa ở `/host/homestays/:id`. Homestay mới phải chờ admin duyệt; bị từ chối thì chủ nhà xem lý do, sửa rồi gửi duyệt lại.
 

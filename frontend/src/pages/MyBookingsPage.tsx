@@ -7,7 +7,7 @@ import PastRow from '../components/bookings/PastRow'
 import TripCard from '../components/bookings/TripCard'
 import { tabOf, type BookingTab, type MyBooking } from '../components/bookings/myBooking'
 import { Alert, Button, PageTitle, QueryStatus } from '../components/ui'
-import { apiFetch } from '../lib/api'
+import { fetchAllPages } from '../lib/api'
 import { cx } from '../lib/cx'
 import { queryKeys } from '../lib/queryKeys'
 import { SEARCH_PATH } from '../lib/routes'
@@ -48,7 +48,7 @@ function NoTrips() {
 
 export default function MyBookingsPage() {
   const qc = useQueryClient()
-  const bookings = useQuery({ queryKey: queryKeys.myBookings, queryFn: () => apiFetch<MyBooking[]>('/bookings/mine?limit=50') })
+  const bookings = useQuery({ queryKey: queryKeys.myBookings, queryFn: () => fetchAllPages<MyBooking>('/bookings/mine') })
   const [tab, setTab] = useState<BookingTab>('upcoming')
   const [onlyUnreviewed, setOnlyUnreviewed] = useState(false)
   const [limit, setLimit] = useState(PAGE_SIZE)

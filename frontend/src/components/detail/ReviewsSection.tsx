@@ -30,6 +30,12 @@ function ReviewCard({ r }: { r: HomestayReview }) {
       </div>
       <Stars n={r.rating} />
       <ClampText text={r.comment} max={320} clamp="line-clamp-5" className="text-sm" />
+      {r.hostReply && (
+        <div className="rounded-xl bg-canvas p-3 text-sm">
+          <p className="font-semibold text-navy-900">Chủ nhà trả lời</p>
+          <ClampText text={r.hostReply} max={320} clamp="line-clamp-5" />
+        </div>
+      )}
     </article>
   )
 }

@@ -1,12 +1,13 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
-import { ACTIVE_STATUSES, bookingInclude, serializeBooking } from '../models/booking.model';
+import { ACTIVE_STATUSES, STAYED_STATUSES, bookingInclude, serializeBooking } from '../models/booking.model';
 import type { AuthUser } from '../models/user.model';
 import { bookingNotFound, invalidStatus } from '../utils/booking-errors';
-import { dateOnly, todayVN } from '../utils/dates';
+import { addDays, dateOnly, startOfDayVN, toDateString, todayVN } from '../utils/dates';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import type { ListAdminBookingsQuery } from '../validators/admin.validator';
 import { closeWaitingRequests } from './booking-request.service';
+import { idsContaining } from './text-search.service';
 
 const homestaySelect = {
   ...bookingInclude.room.select.homestay.select,
@@ -22,45 +23,69 @@ const include = {
 export const ADMIN_CANCEL_PREFIX = 'Admin hủy: ';
 export const ADMIN_CANCELLED_DECISION = 'Đơn đã được admin hủy';
 
-function buildWhere(query: ListAdminBookingsQuery): Prisma.BookingWhereInput {
-  const conditions: Prisma.BookingWhereInput[] = [];
+/** Gõ ngắn hơn thế này thì chỉ tìm theo khách: "Hồ" mà tìm cả homestay sẽ ra mọi nơi có chữ "Homestay" trong tên. */
+const MIN_HOMESTAY_SEARCH = 3;
 
-  if (query.q) {
-    // Email chỉ so từ đầu: nếu so ở giữa thì gõ "Hồ" sẽ ra mọi email có đuôi "@homestay...".
-    conditions.push({
-      OR: [
-        { code: query.q },
-        { guest: { name: { contains: query.q } } },
-        { guest: { phone: { contains: query.q } } },
-        { guest: { email: { startsWith: query.q } } },
-      ],
-    });
+/** Đơn có mã, khách, homestay hoặc chủ nhà khớp với chữ admin gõ. */
+async function searchWhere(text: string): Promise<Prisma.BookingWhereInput> {
+  const userIds = await idsContaining('users', text);
+  const matches: Prisma.BookingWhereInput[] = [
+    { code: text },
+    { guestId: { in: userIds } },
+    { guest: { phone: { contains: text } } },
+    { guest: { email: { startsWith: text } } }, // chỉ so từ đầu: so ở giữa thì "Hồ" ra mọi email "@homestay..."
+  ];
+  if (text.length >= MIN_HOMESTAY_SEARCH) {
+    matches.push(
+      { room: { homestayId: { in: await idsContaining('homestays', text) } } },
+      { room: { homestay: { hostId: { in: userIds } } } },
+      { room: { homestay: { host: { email: { startsWith: text } } } } },
+    );
   }
+  return { OR: matches };
+}
+
+/** Khoảng ngày [from, to], tính cả hai đầu, theo ngày nhận phòng hoặc theo ngày đặt. */
+function dateRangeWhere({ dateBy, from, to }: ListAdminBookingsQuery): Prisma.BookingWhereInput {
+  if (dateBy === 'checkIn') {
+    return { checkIn: { gte: from && dateOnly(from), lte: to && dateOnly(to) } };
+  }
+  const dayAfter = to && toDateString(addDays(dateOnly(to), 1));
+  return { createdAt: { gte: from && startOfDayVN(from), lt: dayAfter && startOfDayVN(dayAfter) } };
+}
+
+const upcomingWhere = () => ({ status: { in: ACTIVE_STATUSES }, checkIn: { gte: dateOnly(todayVN()) } });
+
+async function buildWhere(query: ListAdminBookingsQuery): Promise<Prisma.BookingWhereInput> {
+  const conditions: Prisma.BookingWhereInput[] = [dateRangeWhere(query)];
+  if (query.q) conditions.push(await searchWhere(query.q));
   if (query.status) conditions.push({ status: query.status });
-  if (query.from) conditions.push({ checkIn: { gte: dateOnly(query.from) } });
-  if (query.to) conditions.push({ checkIn: { lte: dateOnly(query.to) } });
+  if (query.stage === 'upcoming') conditions.push(upcomingWhere());
+  if (query.stage === 'stayed') conditions.push({ status: { in: STAYED_STATUSES } });
+  if (query.homestayId) conditions.push({ room: { homestayId: query.homestayId } });
   if (query.lockedHost === 'true') {
     // Đơn sắp tới của chủ nhà bị khóa: admin cần liên hệ khách.
-    conditions.push({
-      status: { in: ACTIVE_STATUSES },
-      checkIn: { gte: dateOnly(todayVN()) },
-      room: { homestay: { host: { status: 'locked' } } },
-    });
+    conditions.push({ ...upcomingWhere(), room: { homestay: { host: { status: 'locked' } } } });
   }
   return { AND: conditions };
 }
 
-export async function listBookings(query: ListAdminBookingsQuery) {
-  const where = buildWhere(query);
-  // Việc sắp tới: ngày gần nhất đứng trước. Các trường hợp khác: mới nhất đứng trước.
-  const isUpcoming = query.status === 'pending' || query.from || query.lockedHost === 'true';
-  const direction = isUpcoming ? 'asc' : 'desc';
+/** Việc sắp tới: ngày gần nhất đứng trước. Các trường hợp khác: mới nhất đứng trước. */
+function orderOf(query: ListAdminBookingsQuery): Prisma.BookingOrderByWithRelationInput[] {
+  if (query.dateBy === 'createdAt') return [{ createdAt: 'desc' }, { id: 'desc' }];
+  const isPast = query.stage === 'stayed';
+  const isUpcoming = query.status === 'pending' || query.stage === 'upcoming' || query.lockedHost === 'true' || query.from;
+  const direction = isUpcoming && !isPast ? 'asc' : 'desc';
+  return [{ checkIn: direction }, { id: direction }];
+}
 
+export async function listBookings(query: ListAdminBookingsQuery) {
+  const where = await buildWhere(query);
   const [bookings, total] = await Promise.all([
     prisma.booking.findMany({
       where,
       include,
-      orderBy: [{ checkIn: direction }, { id: direction }],
+      orderBy: orderOf(query),
       ...pageArgs(query),
     }),
     prisma.booking.count({ where }),

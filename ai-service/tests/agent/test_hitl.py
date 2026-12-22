@@ -3,6 +3,7 @@ import respx
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from app.agent.hitl import ConfirmRequest, get_pending_confirm, resume_input
+from app.agent.replies import CANCELLED_REPLY
 from app.agent.router import RouteDecision
 from tests.agent.graph_helpers import API, cfg, make
 
@@ -40,15 +41,15 @@ async def test_write_tool_pauses_with_one_pending_action_and_no_write():
 
 
 @respx.mock
-async def test_reject_never_calls_backend_and_agent_sees_cancel():
+async def test_declining_changes_nothing_and_answers_without_the_llm():
     delete = _mock_room()
-    h = _delete_harness("Mình đã hủy thao tác xóa phòng.")
-    config = cfg("t-rej", **HOST)
+    h = _delete_harness()
+    config = cfg("t-rej", token="host-jwt", role="host", user_id=3)
     await h.graph.ainvoke({"messages": [HumanMessage("xóa phòng 12")]}, config)
     out = await h.graph.ainvoke(resume_input(False), config)
     assert not delete.called
-    assert "HỦY" in h.main.calls[1][-1].content and isinstance(h.main.calls[1][-1], ToolMessage)
-    assert out["messages"][-1].content == "Mình đã hủy thao tác xóa phòng."
+    assert out["messages"][-1].content == CANCELLED_REPLY
+    assert len(h.main.calls) == 1 and len(h.fast.calls) == 1  # chỉ có lần gọi trước khi hiện thẻ
     assert await get_pending_confirm(h.graph, config) is None
 
 
@@ -94,7 +95,7 @@ async def test_new_message_after_reject_is_handled_normally():
     delete = _mock_room()
     h = make(
         fast=[RouteDecision(intent="action"), RouteDecision(intent="chitchat")],
-        main=[_two_calls(("delete_room", {"room_id": 12}, "d1")), AIMessage("Đã hủy thao tác."), AIMessage("Chào bạn!")],
+        main=[_two_calls(("delete_room", {"room_id": 12}, "d1")), AIMessage("Chào bạn!")],
     )
     config = cfg("t-new", **HOST)
     await h.graph.ainvoke({"messages": [HumanMessage("xóa phòng 12")]}, config)

@@ -1,9 +1,11 @@
 import { House, Luggage } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth, type RegisterInput } from '../auth/AuthContext'
 import AuthShell, { AuthField, focusFirstError } from '../components/AuthShell'
 import { Alert, Button } from '../components/ui'
 import { ApiError, errorMessage } from '../lib/api'
+import { isPhone } from '../lib/phone'
 
 const ROLES = [
   { value: 'guest', label: 'Khách thuê phòng', icon: Luggage },
@@ -18,13 +20,14 @@ function check(form: RegisterInput): Errors {
   if (!form.name.trim()) errors.name = 'Nhập họ tên của bạn'
   if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) errors.email = 'Email chưa đúng, ví dụ ban@email.com'
   if (form.password.length < 8) errors.password = 'Mật khẩu cần ít nhất 8 ký tự'
-  if (form.phone && !/^\+?[\d\s.-]{9,16}$/.test(form.phone.trim())) errors.phone = 'Số điện thoại chưa đúng'
+  if (!isPhone(form.phone)) errors.phone = 'Nhập số điện thoại để chủ nhà và khách gọi được cho nhau'
   return errors
 }
 
 export default function RegisterPage() {
   const { register } = useAuth()
-  const [form, setForm] = useState<RegisterInput>({ name: '', email: '', password: '', phone: '', role: 'guest' })
+  const invitedRole = useSearchParams()[0].get('role') === 'host' ? 'host' : 'guest' // lời mời chủ nhà ở trang chủ gửi ?role=host
+  const [form, setForm] = useState<RegisterInput>({ name: '', email: '', password: '', phone: '', role: invitedRole })
   const [checked, setChecked] = useState(false) // show field problems only after the first try
   const [takenEmail, setTakenEmail] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -42,7 +45,7 @@ export default function RegisterPage() {
     if (Object.keys(check(form)).length > 0) return focusFirstError(formElement)
     setBusy(true)
     try {
-      await register({ ...form, email: form.email.trim(), phone: form.phone?.trim() || undefined }) // AuthShell then leaves this page
+      await register({ ...form, email: form.email.trim(), phone: form.phone.trim() }) // AuthShell then leaves this page
     } catch (err) {
       if (err instanceof ApiError && err.code === 'EMAIL_TAKEN') setTakenEmail(form.email)
       else setError(errorMessage(err))
@@ -82,7 +85,7 @@ export default function RegisterPage() {
           onChange={set('password')}
           error={errors.password}
         />
-        <AuthField label="Số điện thoại (không bắt buộc)" type="tel" autoComplete="tel" maxLength={20} value={form.phone} onChange={set('phone')} error={errors.phone} />
+        <AuthField label="Số điện thoại" type="tel" autoComplete="tel" maxLength={20} value={form.phone} onChange={set('phone')} error={errors.phone} />
         {error && <Alert>{error}</Alert>}
         <Button type="submit" disabled={busy} className="h-11 w-full">
           {busy ? 'Đang tạo...' : 'Đăng ký'}

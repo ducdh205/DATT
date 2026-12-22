@@ -69,6 +69,8 @@ model User {
   // Why and when an admin locked the account (null while active).
   lockedReason String?    @map("locked_reason") @db.Text
   lockedAt     DateTime?  @map("locked_at")
+  // Bấm "Quên mật khẩu" lúc nào; admin cấp mật khẩu tạm xong thì về null.
+  resetRequestedAt DateTime? @map("reset_requested_at")
   createdAt    DateTime   @default(now()) @map("created_at")
 
   homestays          Homestay[]
@@ -199,6 +201,9 @@ model Review {
   // Hidden by an admin: not shown publicly, not counted in ratings.
   hiddenAt     DateTime? @map("hidden_at")
   hiddenReason String?   @map("hidden_reason") @db.Text
+  // Chủ nhà trả lời, hiện dưới đánh giá ở trang homestay.
+  hostReply     String?   @map("host_reply") @db.Text
+  hostRepliedAt DateTime? @map("host_replied_at")
   createdAt    DateTime  @default(now()) @map("created_at")
 
   booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)

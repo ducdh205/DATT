@@ -22,6 +22,7 @@ beforeEach(() => {
   paths = []
   posts = []
   mockApi({
+    'GET /api/admin/bookings': (path: string) => json(200, { data: [], meta: { page: 1, limit: 1, total: path.includes('stage=upcoming&homestayId=1') ? 4 : 0 } }),
     'GET /api/admin/homestays': (path: string) => {
       paths.push(path)
       return json(200, { data: rows, meta: { page: 1, limit: 20, total: 4 } })
@@ -52,6 +53,8 @@ describe('AdminHomestaysPage', () => {
     renderWithProviders(<AdminHomestaysPage />)
     await screen.findByRole('link', { name: 'Mây' })
     await userEvent.click(within(row('Mây')).getByRole('button', { name: 'Ẩn' }))
+    expect(await screen.findByText('Còn 4 đơn sắp tới.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Xem các đơn' })).toHaveAttribute('href', '/admin/bookings?stage=upcoming&homestayId=1')
     await userEvent.click(screen.getByRole('button', { name: 'Ảnh sai sự thật' }))
     await userEvent.click(screen.getByRole('button', { name: 'Ẩn homestay' }))
     await waitFor(() => expect(posts[0]).toEqual({ path: '/api/admin/homestays/1/hide', body: { reason: 'Ảnh sai sự thật' } }))

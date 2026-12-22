@@ -3,7 +3,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { SESSION_ENDED_EVENT, apiFetch, getToken, setToken } from '../lib/api'
 import type { Role, User } from '../lib/types'
 
-export type RegisterInput = { name: string; email: string; password: string; phone?: string; role: Extract<Role, 'guest' | 'host'> }
+export type RegisterInput = { name: string; email: string; password: string; phone: string; role: Extract<Role, 'guest' | 'host'> }
+
+/** Máy chủ lỗi lúc mở trang thì hỏi lại sau chừng này, để người dùng không phải tự tải lại trang. */
+const RETRY_MS = 5000
 
 type AuthState = {
   user: User | null
@@ -11,6 +14,8 @@ type AuthState = {
   login(email: string, password: string): Promise<User>
   register(input: RegisterInput): Promise<User>
   logout(): void
+  /** Người dùng vừa sửa tên hoặc số điện thoại của mình. */
+  updateUser(user: User): void
 }
 
 const AuthContext = createContext<AuthState | null>(null)
@@ -19,6 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [token, setTokenState] = useState<string | null>(() => getToken())
   const [user, setUser] = useState<User | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const [ready, setReady] = useState(() => getToken() === null)
 
   const apply = useCallback(
@@ -34,14 +40,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!token || user) return
     let cancelled = false
+    let retry: ReturnType<typeof setTimeout> | undefined
     apiFetch<User>('/auth/me')
       .then(({ data }) => !cancelled && setUser(data))
-      .catch(() => {}) // token bị từ chối: SESSION_ENDED_EVENT lo. Máy chủ lỗi thì giữ token, tải lại trang là vào được.
+      .catch(() => {
+        // Token bị từ chối thì SESSION_ENDED_EVENT đã xóa nó. Còn token nghĩa là mạng hoặc máy chủ lỗi: thử lại sau.
+        if (!cancelled && getToken()) retry = setTimeout(() => setAttempt((count) => count + 1), RETRY_MS)
+      })
       .finally(() => !cancelled && setReady(true))
     return () => {
       cancelled = true
+      clearTimeout(retry)
     }
-  }, [token, user, apply])
+  }, [token, user, attempt])
 
   // A locked account or an expired token is logged out on its first rejected request.
   useEffect(() => {
@@ -80,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = useCallback((input: RegisterInput) => authenticate('/auth/register', input), [authenticate])
   const logout = useCallback(() => apply(null), [apply])
 
-  const value = useMemo(() => ({ user, ready, login, register, logout }), [user, ready, login, register, logout])
+  const value = useMemo(() => ({ user, ready, login, register, logout, updateUser: setUser }), [user, ready, login, register, logout])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

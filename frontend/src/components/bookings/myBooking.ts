@@ -7,9 +7,17 @@ export type MyBooking = Omit<Booking, 'room'> & {
   reviewRating?: number | null
   /** Người để liên hệ, chỉ có sau khi chủ nhà xác nhận đơn. */
   host?: { name: string; phone: string | null } | null
+  /** Homestay bị ẩn hoặc chủ nhà bị khóa: đơn vẫn còn, nhưng khách nên hỏi lại và được hủy ngay. */
+  homestayPaused?: boolean
   room?: NonNullable<Booking['room']> & {
     capacity?: number
-    homestay?: NonNullable<Booking['room']>['homestay'] & { cancellationPolicy?: string }
+    homestay?: NonNullable<Booking['room']>['homestay'] & {
+      cancellationPolicy?: string
+      address?: string
+      district?: string | null
+      checkInTime?: string
+      checkOutTime?: string
+    }
   }
 }
 
@@ -41,8 +49,22 @@ export function lastFreeCancelDay(booking: MyBooking): string | null {
 
 /** Hủy lúc này có phải chờ chủ nhà duyệt không: đơn đã xác nhận và đã qua hạn hủy miễn phí. */
 export function isLateCancel(booking: MyBooking, today = todayVn()): boolean {
+  if (booking.homestayPaused) return false
   const lastDay = lastFreeCancelDay(booking)
   return booking.status === 'confirmed' && lastDay !== null && today > lastDay
+}
+
+const OTHER_CANCELLERS = ['Chủ nhà hủy', 'Admin hủy', 'Quá hạn', 'Hủy muộn đã được duyệt'] // đầu câu lý do do backend ghi
+const NO_SHOW_REASON = 'Khách không đến'
+
+/** Ai đã hủy đơn và vì sao, viết cho khách đọc. null nếu đơn không bị hủy. */
+export function cancelNote({ status, statusReason }: MyBooking): string | null {
+  const withReason = (who: string) => (statusReason ? `${who}: ${statusReason}` : who)
+  if (status === 'rejected') return withReason('Chủ nhà từ chối')
+  if (status !== 'cancelled') return null
+  if (statusReason === NO_SHOW_REASON) return 'Chủ nhà báo bạn không đến'
+  if (statusReason && OTHER_CANCELLERS.some((start) => statusReason.startsWith(start))) return statusReason
+  return withReason('Bạn đã hủy')
 }
 
 const WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']

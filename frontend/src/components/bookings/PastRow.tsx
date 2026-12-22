@@ -5,14 +5,16 @@ import { cx } from '../../lib/cx'
 import { STATUS_LABELS, STATUS_TONES, formatDayMonth, formatVnd, nightsBetween } from '../../lib/format'
 import SafeImage from '../SafeImage'
 import { Badge, Button } from '../ui'
+import BookingContact from './BookingContact'
 import ReviewForm from './ReviewForm'
-import { tabOf, type MyBooking } from './myBooking'
+import { cancelNote, tabOf, type MyBooking } from './myBooking'
 
 /** A finished or cancelled booking on a slim row: review it, or book the same room again. */
 export default function PastRow({ booking: b, onReviewed }: { booking: MyBooking; onReviewed: () => void }) {
   const [reviewing, setReviewing] = useState(false)
   const place = b.room?.homestay
   const cancelled = tabOf(b) === 'cancelled'
+  const cancelText = cancelNote(b)
   // The tab already says "Đã ở" / "Đã hủy"; only an unusual status needs its own badge.
   const plain = b.status === 'completed' || b.status === 'cancelled'
 
@@ -35,7 +37,9 @@ export default function PastRow({ booking: b, onReviewed }: { booking: MyBooking
               </b>
               {` · ${nightsBetween(b.checkIn, b.checkOut)} đêm · ${b.numGuests} khách`}
             </p>
-            {b.statusReason && <p className="text-sm text-muted">{b.statusReason}</p>}
+            {cancelText && <p className="break-words text-sm text-muted">{cancelText}</p>}
+            <BookingContact booking={b} />
+            <p className="font-mono text-xs text-muted">{b.code}</p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:flex-col sm:items-end">
             <span className={cx('font-bold', cancelled ? 'text-faint' : 'text-navy-900')}>{formatVnd(b.totalPrice)}</span>
@@ -47,7 +51,7 @@ export default function PastRow({ booking: b, onReviewed }: { booking: MyBooking
                   {b.reviewRating}
                 </span>
               )}
-              {place && (
+              {place && !b.homestayPaused && (
                 <Link to={`/homestays/${place.id}#room-${b.roomId}`} className="whitespace-nowrap py-1 text-sm font-semibold text-ocean-500 hover:underline">
                   Đặt lại
                 </Link>

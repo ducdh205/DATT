@@ -23,7 +23,10 @@ export const ACTIVE_STATUSES: BookingStatus[] = ['pending', 'confirmed'];
 /** Đơn đang giữ phòng: không ai đặt trùng ngày được. */
 export const BLOCKING_STATUSES: BookingStatus[] = ['pending', 'confirmed', 'checked_in'];
 
-/** Đơn được tính vào doanh thu. */
+/** Khách đã đến ở. */
+export const STAYED_STATUSES: BookingStatus[] = ['checked_in', 'completed'];
+
+/** Đơn chủ nhà đã nhận, tính vào doanh thu của chủ nhà. */
 export const EARNING_STATUSES: BookingStatus[] = ['confirmed', 'checked_in', 'completed'];
 
 /** Đổi đơn đọc từ MySQL sang dạng trả cho client: ngày là chuỗi, phòng chỉ kèm một ảnh bìa. */

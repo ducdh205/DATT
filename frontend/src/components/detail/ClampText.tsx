@@ -7,7 +7,7 @@ export default function ClampText({ text, max, clamp, className }: { text: strin
   const long = text.length > max
   return (
     <div>
-      <p className={cx('whitespace-pre-line leading-relaxed text-ink', className, long && !open && clamp)}>{text}</p>
+      <p className={cx('whitespace-pre-line leading-relaxed text-ink [overflow-wrap:anywhere]', className, long && !open && clamp)}>{text}</p>
       {long && (
         <button type="button" onClick={() => setOpen((v) => !v)} className="mt-1 text-sm font-semibold text-ocean-500 hover:underline">
           {open ? 'Thu gọn' : 'Xem thêm'}

@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { json, mockApi, renderWithProviders } from '../../test/render'
@@ -56,12 +56,33 @@ describe('RoomPhotos', () => {
     expect(body.getAll('files')).toHaveLength(2)
   })
 
+  it('leaves out a photo that is too big or not a photo, and uploads the others', async () => {
+    const spy = setup()
+    renderWithProviders(<RoomPhotos roomId={5} images={images} />)
+    const big = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'big.png', { type: 'image/png' })
+    const files = [big, new File(['a'], 'a.png', { type: 'image/png' }), new File(['p'], 'gia.pdf', { type: 'application/pdf' })]
+    fireEvent.change(screen.getByLabelText('Tải ảnh lên'), { target: { files } })
+    expect(await screen.findByText('Không tải lên: big.png (lớn hơn 5 MB), gia.pdf (không phải JPG, PNG hay WebP).')).toBeInTheDocument()
+    const body = call(spy, 'POST', '/rooms/5/images')?.[1]?.body as FormData
+    expect((body.getAll('files') as File[]).map((file) => file.name)).toEqual(['a.png'])
+  })
+
+  it('sends many photos 10 at a time, and only as many as the room still has space for', async () => {
+    const spy = setup()
+    renderWithProviders(<RoomPhotos roomId={5} images={images} />)
+    const files = Array.from({ length: 18 }, (_, i) => new File(['x'], `${i}.png`, { type: 'image/png' }))
+    fireEvent.change(screen.getByLabelText('Tải ảnh lên'), { target: { files } })
+    expect(await screen.findByText('Không tải lên: 17.png (phòng đã đủ 20 ảnh).')).toBeInTheDocument()
+    const sizes = () => spy.mock.calls.filter(([, i]) => i?.method === 'POST').map(([, i]) => (i!.body as FormData).getAll('files').length)
+    await waitFor(() => expect(sizes()).toEqual([10, 7]))
+  })
+
   it('refuses a file over 5 MB without uploading', async () => {
     const spy = setup()
     renderWithProviders(<RoomPhotos roomId={5} images={images} />)
     const big = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'big.png', { type: 'image/png' })
     fireEvent.change(screen.getByLabelText('Tải ảnh lên'), { target: { files: [big] } })
-    expect(await screen.findByText('Ảnh big.png lớn hơn 5 MB')).toBeInTheDocument()
+    expect(await screen.findByText('Không tải lên: big.png (lớn hơn 5 MB).')).toBeInTheDocument()
     expect(call(spy, 'POST', '/rooms/5/images')).toBeUndefined()
   })
 

@@ -16,6 +16,7 @@ beforeEach(() => {
   paths = []
   posts = []
   mockApi({
+    'GET /api/admin/bookings': (path: string) => json(200, { data: [], meta: { page: 1, limit: 1, total: path.includes('stage=upcoming&q=an%40x.vn') ? 2 : 0 } }),
     'GET /api/auth/me': me,
     'GET /api/admin/users': (path: string) => {
       paths.push(path)
@@ -65,6 +66,7 @@ describe('AdminUsersPage', () => {
     expect(posts).toEqual([])
     const before = paths.length
     await userEvent.click(within(row('Nguyễn An')).getByRole('button', { name: 'Khóa' }))
+    expect(await screen.findByText('Còn 2 đơn sắp tới.')).toBeInTheDocument()
     await userEvent.type(screen.getByLabelText('Lý do'), ' Spam ')
     await userEvent.click(screen.getByRole('button', { name: 'Khóa tài khoản' }))
     await waitFor(() => expect(posts).toEqual([{ path: '/api/admin/users/2/lock', body: { reason: 'Spam' } }]))
@@ -80,5 +82,21 @@ describe('AdminUsersPage', () => {
     await userEvent.click(within(row('Trần Bình')).getByRole('button', { name: 'Mở khóa' }))
     await waitFor(() => expect(posts[0].path).toBe('/api/admin/users/3/unlock'))
     expect(within(row('Quản trị')).queryByRole('button', { name: 'Khóa' })).toBeNull()
+  })
+
+  it('someone who forgot the password: the admin gives a temporary one, shown once', async () => {
+    const hoa = { ...an, id: 4, name: 'Lê Hoa', phone: '0900000004', resetRequestedAt: '2026-12-21T00:00:00.000Z' }
+    mockApi({
+      'GET /api/auth/me': me,
+      'GET /api/admin/users': () => json(200, { data: [an, hoa], meta: { page: 1, limit: 20, total: 2 } }),
+      'POST /api/admin/users/4/reset-password': { temporaryPassword: 'Ab3dE5gH7k' },
+    })
+    renderWithProviders(<AdminUsersPage />)
+    await screen.findByText('Lê Hoa')
+    expect(within(row('Nguyễn An')).queryByRole('button', { name: 'Cấp mật khẩu' })).toBeNull()
+    await userEvent.click(within(row('Lê Hoa')).getByRole('button', { name: 'Cấp mật khẩu' }))
+    expect(within(screen.getByRole('dialog')).getByText('0900000004')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Cấp mật khẩu tạm' }))
+    expect(await screen.findByText('Ab3dE5gH7k')).toBeInTheDocument()
   })
 })

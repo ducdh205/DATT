@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { json, mockApi, renderWithProviders } from '../../test/render'
 import HostRoomEditPage from './HostRoomEditPage'
 
@@ -26,16 +26,79 @@ function renderAt(path: string) {
     <Routes>
       <Route path="/host/rooms/new" element={<HostRoomEditPage />} />
       <Route path="/host/rooms/:id" element={<HostRoomEditPage />} />
+      <Route path="/host/rooms" element={<p>trang danh sách</p>} />
     </Routes>,
     path,
   )
 }
 
+afterEach(() => vi.restoreAllMocks())
+
 describe('HostRoomEditPage', () => {
+  it('does not open the form for a room of another host', async () => {
+    localStorage.setItem('token', 'tok')
+    mockApi({
+      'GET /api/auth/me': { id: 2, name: 'Sơn', email: 'h@x.vn', role: 'host' },
+      'GET /api/host/homestays': [{ id: 8, name: 'Nhà Khác' }],
+      'GET /api/rooms/5': room,
+    })
+    renderAt('/host/rooms/5')
+    expect(await screen.findByText('Không tìm thấy phòng này trong các homestay của bạn.')).toBeInTheDocument()
+    expect(screen.queryByDisplayValue('Phòng Đôi Lao Chải')).not.toBeInTheDocument()
+  })
+
+  it('asks before leaving a form with unsaved changes', async () => {
+    localStorage.setItem('token', 'tok')
+    mockApi({
+      'GET /api/auth/me': { id: 2, name: 'Sơn', email: 'h@x.vn', role: 'host' },
+      'GET /api/host/homestays': [{ id: 3, name: 'Mây Núi' }],
+      'GET /api/rooms/5': room,
+    })
+    renderAt('/host/rooms/5')
+    const name = await screen.findByLabelText('Tên phòng')
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    await userEvent.type(name, ' mới')
+    await userEvent.click(screen.getByRole('link', { name: /Danh sách phòng/ }))
+    expect(ask).toHaveBeenCalledTimes(1)
+    expect(name).toHaveValue('Phòng Đôi Lao Chải mới')
+    ask.mockReturnValue(true)
+    await userEvent.click(screen.getByRole('button', { name: 'Hủy' }))
+    expect(await screen.findByText('trang danh sách')).toBeInTheDocument()
+  })
+
+  it('leaves without asking when nothing changed', async () => {
+    localStorage.setItem('token', 'tok')
+    mockApi({
+      'GET /api/auth/me': { id: 2, name: 'Sơn', email: 'h@x.vn', role: 'host' },
+      'GET /api/host/homestays': [{ id: 3, name: 'Mây Núi' }],
+      'GET /api/rooms/5': room,
+    })
+    renderAt('/host/rooms/5')
+    await screen.findByLabelText('Tên phòng')
+    const ask = vi.spyOn(window, 'confirm')
+    await userEvent.click(screen.getByRole('button', { name: 'Hủy' }))
+    expect(await screen.findByText('trang danh sách')).toBeInTheDocument()
+    expect(ask).not.toHaveBeenCalled()
+  })
+
+  it('a new room needs a homestay: the field itself is required', async () => {
+    localStorage.setItem('token', 'tok')
+    mockApi({
+      'GET /api/auth/me': { id: 2, name: 'Sơn', email: 'h@x.vn', role: 'host' },
+      'GET /api/host/homestays': [{ id: 3, name: 'Mây Núi' }, { id: 4, name: 'Nhà Suối' }],
+    })
+    renderAt('/host/rooms/new')
+    await screen.findByRole('option', { name: 'Nhà Suối' })
+    expect(screen.getByLabelText('Homestay')).toBeInvalid()
+    await userEvent.selectOptions(screen.getByLabelText('Homestay'), 'Nhà Suối')
+    expect(screen.getByLabelText('Homestay')).toBeValid()
+  })
+
   it('loads the room into the form with its photos', async () => {
     localStorage.setItem('token', 'tok')
     mockApi({
       'GET /api/auth/me': { id: 2, name: 'Sơn', email: 'h@x.vn', role: 'host' },
+      'GET /api/host/homestays': [{ id: 3, name: 'Mây Núi' }],
       'GET /api/rooms/5': room,
     })
     renderAt('/host/rooms/5')

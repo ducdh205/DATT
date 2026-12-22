@@ -93,6 +93,12 @@ describe('HomePage (landing)', () => {
     expect(screen.getByText('Sẵn sàng?')).toBeInTheDocument()
   })
 
+  it('invites people who have a house to rent out, with the host role already picked', async () => {
+    renderHome()
+    await userEvent.click(screen.getByRole('link', { name: 'Đăng homestay' }))
+    expect(await screen.findByRole('radio', { name: 'Chủ homestay' })).toBeChecked()
+  })
+
   it('featured hides when there are no rooms', async () => {
     renderHome([])
     await screen.findByRole('heading', { name: 'Hành trình tiếp theo của bạn' })

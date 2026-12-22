@@ -23,7 +23,10 @@ export type SimilarHomestay = {
 }
 
 /** GET /homestays/:id/reviews: one card. */
-export type HomestayReview = { id: number; rating: number; comment: string; createdAt: string; roomName: string; guestName: string }
+export type HomestayReview = { id: number; rating: number; comment: string; createdAt: string; roomName: string; guestName: string; hostReply?: string | null }
+
+/** GET /host/reviews: đánh giá như chủ nhà thấy, có tên đầy đủ và mã đơn. */
+export type HostReview = Omit<HomestayReview, 'hostReply'> & { hostReply: string | null; bookingCode: string; homestay: { id: number; name: string } }
 export type StarDistribution = Record<'1' | '2' | '3' | '4' | '5', number>
 /** GET /homestays/:id/reviews: the page meta also counts every review by star. */
 export type ReviewsMeta = Meta & { distribution: StarDistribution }
@@ -93,6 +96,8 @@ export type Homestay = {
   adminHiddenReason?: string | null
   /** Vì sao admin từ chối đăng (chỉ có khi status là 'rejected', ở GET /host/homestays). */
   rejectReason?: string | null
+  /** Lúc admin duyệt đăng (chỉ có ở GET /host/homestays). */
+  approvedAt?: string | null
   rooms?: Room[]
   rating?: number | null
   reviewCount?: number
@@ -119,11 +124,14 @@ export type Booking = {
   checkedInAt?: string | null
   checkedOutAt?: string | null
   createdAt: string
+  updatedAt?: string
   room?: { id: number; name: string; homestay?: HomestaySummary; coverImage?: string | null }
   guest?: { id: number; name: string; email?: string; phone?: string | null }
   /** Khách đã xin hủy muộn, đang chờ chủ nhà trả lời. */
   cancelRequested?: boolean
   dateChangeRequest?: DateChange | null
+  /** Chủ nhà vừa từ chối yêu cầu hủy hoặc đổi ngày của khách (chỉ có ở GET /bookings/mine). */
+  refusedRequest?: { type: ApprovalType; reason: string | null } | null
   /** Host desk warnings (overview only). */
   flags?: StayFlags
 }
@@ -158,7 +166,13 @@ export type HostCalendar = {
 export type HostRoom = Room & { homestay: { id: number; name: string }; coverImage: string | null }
 export type RoomSummary = { total: number; active: number; inactive: number }
 
-export type Availability = { available: boolean; nights: number; totalPrice: number }
+export type Availability = {
+  available: boolean
+  nights: number
+  totalPrice: number
+  /** Mã đơn của chính người đang xem, nếu đơn đó giữ những ngày này. */
+  yourBookingCode?: string | null
+}
 
 export type ApprovalType = 'late_cancellation' | 'date_change' | 'homestay_publish'
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected'
@@ -182,7 +196,7 @@ export type ApprovalRequest = {
   threadId?: string | null
   createdAt: string
   decidedAt?: string | null
-  requester?: { id: number; name: string }
+  requester?: { id: number; name: string; phone?: string | null }
   homestay?: { id: number; name: string } | HomestayToReview | null
   booking?: (DateChange & { id: number; code: string; status: BookingStatus; room?: { id: number; name: string } }) | null
 }
@@ -223,9 +237,9 @@ export type KnowledgeDoc = {
 
 export type UserStatus = 'active' | 'locked'
 
-export type AdminUser = User & { status: UserStatus; lockedReason: string | null; lockedAt: string | null; createdAt: string }
+export type AdminUser = User & { status: UserStatus; lockedReason: string | null; lockedAt: string | null; resetRequestedAt?: string | null; createdAt: string }
 
-export type AdminHomestayState = 'published' | 'pending_review' | 'rejected' | 'admin_hidden' | 'deleted'
+export type AdminHomestayState = 'published' | 'pending_review' | 'rejected' | 'admin_hidden' | 'host_locked' | 'deleted'
 
 export type AdminHomestay = {
   id: number
@@ -260,10 +274,11 @@ export type AdminReview = {
 }
 
 export type AdminStats = {
-  users: { guests: number; hosts: number; locked: number }
+  users: { guests: number; hosts: number; admins: number; locked: number }
   publishedHomestays: number
   bookingsThisMonth: number
-  revenueThisMonth: number
+  /** Đơn nhận phòng trong tháng: khách đã đến ở; đã xác nhận chưa tới ngày; quá ngày mà chủ nhà chưa chốt. */
+  revenueThisMonth: { stayed: number; upcoming: number; unclosed: number }
   bookingsByDay: { date: string; count: number }[]
   pendingApprovals: number
 }

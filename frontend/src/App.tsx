@@ -1,13 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { createBrowserRouter, Navigate, Outlet, Route, RouterProvider, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import { RequireRole } from './auth/RequireRole'
 import ChatWidget from './chat/ChatWidget'
 import Layout from './components/Layout'
 import AdminLayout from './components/admin/AdminLayout'
+import AccountPage from './pages/AccountPage'
 import ApprovalsPage from './pages/ApprovalsPage'
 import ComingSoon from './pages/ComingSoon'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import HomePage from './pages/HomePage'
 import HomestayDetailPage from './pages/HomestayDetailPage'
 import LoginPage from './pages/LoginPage'
@@ -24,6 +26,7 @@ import KnowledgeDocsPage from './pages/admin/KnowledgeDocsPage'
 import HostBookingsPage from './pages/host/HostBookingsPage'
 import HostHomestayEditPage from './pages/host/HostHomestayEditPage'
 import HostOverviewPage from './pages/host/HostOverviewPage'
+import HostReviewsPage from './pages/host/HostReviewsPage'
 import HostRoomEditPage from './pages/host/HostRoomEditPage'
 import HostRoomsPage from './pages/host/HostRoomsPage'
 import { SEARCH_PATH } from './lib/routes'
@@ -56,8 +59,12 @@ export function AppRoutes() {
         <Route path="/homestays/:id" element={<HomestayDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
         {/* Each group below is only shown to logged-in users with that role. */}
+        <Route element={<RequireRole roles={['guest', 'host', 'admin']}><Outlet /></RequireRole>}>
+          <Route path="/account" element={<AccountPage />} />
+        </Route>
         <Route element={<RequireRole roles={['guest']}><Outlet /></RequireRole>}>
           <Route path="/bookings" element={<MyBookingsPage />} />
         </Route>
@@ -69,6 +76,7 @@ export function AppRoutes() {
           <Route path="/host/homestays/new" element={<HostHomestayEditPage />} />
           <Route path="/host/homestays/:id" element={<HostHomestayEditPage />} />
           <Route path="/host/bookings" element={<HostBookingsPage />} />
+          <Route path="/host/reviews" element={<HostReviewsPage />} />
           <Route path="/host/approvals" element={<ApprovalsPage />} />
         </Route>
         <Route element={<RequireRole roles={['admin']}><AdminLayout /></RequireRole>}>
@@ -88,13 +96,14 @@ export function AppRoutes() {
   )
 }
 
+// createBrowserRouter chứ không phải <BrowserRouter>: useUnsavedWarning cần nó để chặn việc rời trang.
+const router = createBrowserRouter([{ path: '*', element: <AppRoutes /> }])
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
+        <RouterProvider router={router} />
       </AuthProvider>
     </QueryClientProvider>
   )

@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, todayVn } from '../../lib/format'
 import { readStay, stayQuery, withCheckIn } from './stayUrl'
 
 const read = (q: string) => readStay(new URLSearchParams(q))
 
 describe('stay', () => {
-  it('reads the stay from the address; broken or missing values fall back instead of crashing', () => {
+  it('reads the stay from the address; broken or missing dates count as not chosen', () => {
     expect(read('checkIn=2099-03-10&checkOut=2099-03-12&guests=3')).toEqual({ checkIn: '2099-03-10', checkOut: '2099-03-12', guests: 3 })
-    const fallback = { checkIn: addDays(todayVn(), 7), checkOut: addDays(todayVn(), 8), guests: undefined }
-    expect(read('')).toEqual(fallback)
-    expect(read('checkIn=abc&checkOut=2099-13-45&guests=-2')).toEqual(fallback)
+    const notChosen = { checkIn: '', checkOut: '', guests: undefined }
+    expect(read('')).toEqual(notChosen)
+    expect(read('checkIn=abc&checkOut=2099-13-45&guests=-2')).toEqual(notChosen)
+  })
+
+  it('the first check-in picks one night', () => {
+    expect(withCheckIn(read(''), '2099-03-10')).toMatchObject({ checkIn: '2099-03-10', checkOut: '2099-03-11' })
   })
 
   it('writes the same address it reads', () => {

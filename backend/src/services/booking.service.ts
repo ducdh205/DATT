@@ -16,11 +16,15 @@ import { isUniqueViolation } from '../utils/prisma-error';
 import { HOST_STATUS_SELECT, isPublicHomestay } from '../utils/visibility';
 import type { CreateBookingInput, UpdateBookingInput } from '../validators/booking.validator';
 import { assertNoWaitingRequest } from './booking-request.service';
+import { canCancelFreely } from './free-cancellation.service';
 
 /** Khách xem, đặt và sửa đơn. Danh sách: booking-list. Chủ nhà xử lý: booking-host. Hủy: booking-cancel. */
 
 const CODE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const MAX_CODE_TRIES = 5;
+
+/** Mỗi đơn chờ đều giữ phòng, nên một khách không được giữ quá nhiều phòng cùng lúc. */
+export const MAX_PENDING_BOOKINGS = 5;
 
 /** Mã đơn: "HS" + 6 ký tự ngẫu nhiên, ví dụ HS7K2P9Q. */
 function newCode(): string {
@@ -71,6 +75,12 @@ async function saveNewBooking(data: NewBooking) {
   }
 }
 
+async function assertFewPendingBookings(guestId: number) {
+  const pending = await prisma.booking.count({ where: { guestId, status: 'pending' } });
+  if (pending < MAX_PENDING_BOOKINGS) return;
+  throw new HttpError(409, 'TOO_MANY_PENDING', `Bạn đang có ${pending} đơn chờ chủ nhà xác nhận. Chờ trả lời hoặc hủy bớt rồi đặt tiếp nhé.`);
+}
+
 export async function createBooking(user: AuthUser, input: CreateBookingInput) {
   assertValidStay(input.checkIn, input.checkOut, todayVN());
 
@@ -81,6 +91,7 @@ export async function createBooking(user: AuthUser, input: CreateBookingInput) {
   if (!room || !isPublicHomestay(room.homestay)) throw notFound('Không tìm thấy phòng');
   if (room.status !== 'active') throw new HttpError(409, 'ROOM_UNAVAILABLE', 'Phòng tạm ngưng nhận khách');
   assertCapacity(input.numGuests, room.capacity);
+  await assertFewPendingBookings(user.id);
 
   const booking = await saveNewBooking({
     roomId: room.id,
@@ -105,7 +116,10 @@ export async function getBooking(user: AuthUser, idOrCode: string) {
 
   const canSee = booking.guestId === user.id || canManage(user, booking.room.homestay);
   if (!canSee) throw bookingNotFound(); // trả 404 chứ không phải 403, để người lạ không dò được mã đơn nào có thật
-  return serializeBooking(booking);
+  const serialized = serializeBooking(booking);
+  // Khách hủy lúc này thì được hủy ngay, hay phải chờ chủ nhà đồng ý? Trợ lý AI cần biết để ghi lên thẻ xác nhận.
+  const freeCancellation = await canCancelFreely(booking.status, booking.room.homestay, serialized.checkIn, new Date());
+  return { ...serialized, freeCancellation };
 }
 
 /**

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useDuc } from '../chat/DucContext'
 import BookingPanel from '../components/BookingPanel'
@@ -55,7 +55,6 @@ function findSelectedRoom(rooms: Room[], hash: string, guests = 1): Room | undef
   return rooms.find((room) => room.id === roomId) ?? rooms.find((room) => room.capacity >= guests) ?? rooms[0]
 }
 
-const isRoomLink = () => window.location.hash.startsWith('#room-')
 const isDesktop = () => window.matchMedia?.('(min-width: 1024px)').matches
 
 function scrollToBooking(behavior?: ScrollBehavior) {
@@ -69,13 +68,15 @@ export default function HomestayDetailPage() {
     queryFn: () => apiFetch<Homestay>(`/homestays/${id}`),
   })
 
-  // Mở homestay khác thì về đầu trang. Link có sẵn phòng (vừa đăng nhập xong) thì cuộn tới khung đặt phòng khi tải xong.
+  // Mở homestay thì xem từ đầu trang (ảnh, tên), kể cả khi link có sẵn phòng. Riêng khách vừa đăng nhập xong đang
+  // đặt dở thì đưa thẳng tới khung đặt phòng.
+  const [fromLogin] = useState(useLocation().state?.fromLogin === true)
   useEffect(() => {
-    if (!isRoomLink()) window.scrollTo(0, 0)
-  }, [id])
+    if (!fromLogin) window.scrollTo(0, 0)
+  }, [id, fromLogin])
   useEffect(() => {
-    if (homestay.isSuccess && isRoomLink()) scrollToBooking()
-  }, [homestay.isSuccess])
+    if (homestay.isSuccess && fromLogin) scrollToBooking()
+  }, [homestay.isSuccess, fromLogin])
 
   if (homestay.isLoading) return <LoadingPage />
   if (homestay.isError) return <LoadProblem error={homestay.error} onRetry={() => homestay.refetch()} />

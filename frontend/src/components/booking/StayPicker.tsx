@@ -34,7 +34,7 @@ type Props = { stay: Stay; guests: number; capacity: number; onChange: (stay: St
 
 /** Ô chọn ngày nhận, ngày trả và số khách. */
 export default function StayPicker({ stay, guests, capacity, onChange }: Props) {
-  // Người dùng xóa ngày thì bỏ qua, để lúc nào cũng có một kỳ ở để tính giá.
+  // Người dùng xóa ngày thì bỏ qua, giữ kỳ ở đã chọn để còn tính giá.
   function changeCheckIn(day: string) {
     if (day) onChange(withCheckIn(stay, day))
   }
@@ -49,7 +49,7 @@ export default function StayPicker({ stay, guests, capacity, onChange }: Props) 
           <DateInput bare required aria-label="Nhận phòng" min={todayVn()} value={stay.checkIn} onChange={(e) => changeCheckIn(e.target.value)} className={field} />
         </DateSlot>
         <DateSlot label="Trả phòng">
-          <DateInput bare required aria-label="Trả phòng" min={addDays(stay.checkIn, 1)} value={stay.checkOut} onChange={(e) => changeCheckOut(e.target.value)} className={field} />
+          <DateInput bare required aria-label="Trả phòng" min={addDays(stay.checkIn || todayVn(), 1)} value={stay.checkOut} onChange={(e) => changeCheckOut(e.target.value)} className={field} />
         </DateSlot>
       </div>
       <div role="group" aria-label="Số khách" className="flex items-center justify-between border-t border-silver-200 px-3 py-2">

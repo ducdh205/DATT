@@ -1,10 +1,19 @@
 import * as reviewService from '../services/review.service';
 import * as statsService from '../services/stats.service';
-import { asyncHandler, getQuery } from '../utils/request';
-import type { HostStatsQuery } from '../validators/review.validator';
+import { asyncHandler, getId, getQuery } from '../utils/request';
+import type { HostReviewsQuery, HostStatsQuery } from '../validators/review.validator';
 
 export const create = asyncHandler(async (req, res) => {
   res.status(201).json({ data: await reviewService.createReview(req.user!, req.body) });
+});
+
+/** GET /host/reviews */
+export const listForHost = asyncHandler(async (req, res) => {
+  res.json(await reviewService.listForHost(req.user!, getQuery<HostReviewsQuery>(req)));
+});
+
+export const reply = asyncHandler(async (req, res) => {
+  res.json({ data: await reviewService.replyToReview(req.user!, getId(req), req.body.reply) });
 });
 
 /** GET /stats/host */

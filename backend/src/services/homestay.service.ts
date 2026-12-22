@@ -7,6 +7,7 @@ import { HttpError, notFound } from '../utils/http-error';
 import { assertNoFutureBookings } from '../utils/overlap';
 import { assertCanManage, canManage, managedHomestaysWhere } from '../utils/ownership';
 import { pageArgs, pageMeta } from '../utils/pagination';
+import { assertSensibleStayTimes } from '../utils/stay-times';
 import { HOST_STATUS_SELECT, isPublicHomestay, PUBLIC_HOMESTAY_WHERE } from '../utils/visibility';
 import type { CreateHomestayInput, ListHomestaysQuery, UpdateHomestayInput } from '../validators/homestay.validator';
 import { syncHomestay } from './notifier.service';
@@ -16,12 +17,12 @@ const homestayNotFound = () => notFound('Không tìm thấy homestay');
 
 // ----- Xem -----
 
-/** Lần admin từ chối đăng gần nhất. */
-const lastRejection = {
-  where: { type: 'homestay_publish', status: 'rejected' },
+/** Lần admin trả lời yêu cầu đăng gần nhất. */
+const lastDecision = {
+  where: { type: 'homestay_publish', status: { not: 'pending' } },
   orderBy: { decidedAt: 'desc' },
   take: 1,
-  select: { decisionReason: true },
+  select: { status: true, decisionReason: true, decidedAt: true },
 } satisfies Prisma.Homestay$approvalsArgs;
 
 export async function listHomestays(query: ListHomestaysQuery) {
@@ -35,16 +36,17 @@ export async function listHomestays(query: ListHomestaysQuery) {
   return { data: homestays, meta: pageMeta(query, total) };
 }
 
-/** Trang quản lý của chủ nhà: homestay của họ ở mọi trạng thái, kèm phòng và lý do bị từ chối (admin thấy tất cả). */
+/** Trang quản lý của chủ nhà: homestay của họ ở mọi trạng thái, kèm phòng và câu trả lời của admin (admin thấy tất cả). */
 export async function listForHost(user: AuthUser) {
   const homestays = await prisma.homestay.findMany({
     where: managedHomestaysWhere(user),
-    include: { ...homestayDetailInclude, approvals: lastRejection },
+    include: { ...homestayDetailInclude, approvals: lastDecision },
     orderBy: { id: 'asc' },
   });
-  return homestays.map(({ approvals, ...homestay }) => ({
+  return homestays.map(({ approvals: [decision], ...homestay }) => ({
     ...serializeHomestayDetail(homestay),
-    rejectReason: homestay.status === 'rejected' ? (approvals[0]?.decisionReason ?? null) : null,
+    rejectReason: homestay.status === 'rejected' ? (decision?.decisionReason ?? null) : null,
+    approvedAt: homestay.status === 'published' && decision?.status === 'approved' ? decision.decidedAt : null,
   }));
 }
 
@@ -139,8 +141,12 @@ export async function findHomestay(id: number) {
 
 // ----- Tạo, sửa, xóa -----
 
+const DEFAULT_CHECK_IN = '14:00';
+const DEFAULT_CHECK_OUT = '12:00';
+
 /** Homestay mới ở trạng thái chờ duyệt, kèm một yêu cầu cho admin. Admin duyệt xong mới hiện ra (approval.service). */
 export async function createHomestay(user: AuthUser, input: CreateHomestayInput) {
+  assertSensibleStayTimes(input.checkInTime ?? DEFAULT_CHECK_IN, input.checkOutTime ?? DEFAULT_CHECK_OUT);
   return prisma.$transaction(async (tx) => {
     const homestay = await tx.homestay.create({ data: { ...input, hostId: user.id, status: 'pending_review' } });
     await askToPublish(tx, user, homestay);
@@ -173,7 +179,12 @@ export async function resubmitHomestay(user: AuthUser, id: number) {
 }
 
 export async function updateHomestay(user: AuthUser, id: number, input: UpdateHomestayInput) {
-  assertCanManage(user, await findHomestay(id));
+  const current = await findHomestay(id);
+  assertCanManage(user, current);
+  // Chỉ kiểm tra khi có sửa giờ: homestay cũ đang có giờ lạ vẫn sửa được những thông tin khác.
+  if (input.checkInTime || input.checkOutTime) {
+    assertSensibleStayTimes(input.checkInTime ?? current.checkInTime, input.checkOutTime ?? current.checkOutTime);
+  }
   const homestay = await prisma.homestay.update({ where: { id }, data: input });
   syncHomestay(id);
   return homestay;

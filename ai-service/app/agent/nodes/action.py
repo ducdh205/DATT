@@ -1,10 +1,8 @@
 """Nhánh hành động: LLM chọn công cụ → người dùng xác nhận → chạy công cụ → quay lại LLM, lặp tới khi xong việc."""
 
 import asyncio
-from datetime import datetime
-from zoneinfo import ZoneInfo
 
-from langchain_core.messages import AIMessage, SystemMessage, ToolCall, ToolMessage
+from langchain_core.messages import AIMessage, BaseMessage, SystemMessage, ToolCall, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import BaseTool
 from langgraph.store.base import BaseStore
@@ -14,23 +12,28 @@ from app.agent.backend_client import BackendClient
 from app.agent.context import GraphDeps, backend_client, tools_for, user_info
 from app.agent.hitl import ConfirmRequest, PendingAction, is_approved
 from app.agent.memory import describe_profile, load_profile
-from app.agent.messages import clean_tool_calls, history_for_llm
+from app.agent.messages import clean_tool_calls, history_for_llm, last_human_index, message_text
 from app.agent.nodes.booking_check import booking_problem
-from app.agent.replies import CANCELLED_TOOL_RESULT, LIMIT_REPLY
+from app.agent.replies import CANCELLED_REPLY, CANCELLED_TOOL_RESULT, LIMIT_REPLY
 from app.agent.state import AgentState
+from app.agent.tools.common import continue_numbering
 from app.agent.tools.registry import WRITE_TOOLS
 from app.agent.tools.summaries import summarize_action
+from app.agent.weekdays import calendar_text, today_text
 from app.prompts import AGENT_SYSTEM, SYS_CANARY
 
 MAX_TOOL_ROUNDS = 6
-VIETNAM = ZoneInfo("Asia/Ho_Chi_Minh")
-WEEKDAYS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"]
 ROLE_LABELS = {None: "khách chưa đăng nhập", "guest": "khách (đã đăng nhập)", "host": "chủ nhà", "admin": "quản trị viên"}
 
 
-def today_vn() -> str:
-    now = datetime.now(VIETNAM)
-    return f"{WEEKDAYS[now.weekday()]}, {now:%Y-%m-%d}"
+def user_declined(messages: list[BaseMessage]) -> bool:
+    """Người dùng vừa bấm "Để sau", và ngoài thao tác đó không còn kết quả nào khác cần trả lời."""
+    results = []
+    for message in reversed(messages):
+        if not isinstance(message, ToolMessage):
+            break
+        results.append(message_text(message))
+    return bool(results) and all(result == CANCELLED_TOOL_RESULT for result in results)
 
 
 async def run_tool(call: ToolCall, available: dict[str, BaseTool], approved: bool) -> str:
@@ -52,6 +55,9 @@ class ActionNodes:
 
     async def agent(self, state: AgentState, config: RunnableConfig, *, store: BaseStore) -> dict:
         """Hỏi LLM bước tiếp theo: gọi công cụ nào, hoặc trả lời luôn."""
+        if user_declined(state["messages"]):
+            return {"messages": [AIMessage(CANCELLED_REPLY)]}  # viết sẵn: không bắt khách chờ LLM chỉ để nghe "ok"
+
         user = user_info(config)
         rounds = state.get("tool_rounds", 0)
         profile = state.get("profile") or {}
@@ -60,7 +66,8 @@ class ActionNodes:
 
         system = AGENT_SYSTEM.format(
             canary=SYS_CANARY,
-            today=today_vn(),
+            today=today_text(),
+            calendar=calendar_text(),
             role=ROLE_LABELS.get(user.get("role"), "khách"),
             profile=describe_profile(profile),
         )
@@ -109,8 +116,11 @@ class ActionNodes:
         available = {tool.name: tool for tool in tools_for(self.deps, config)}
         approvals = state.get("approvals") or {}
         problems = state.get("problems") or {}
-        results = []
-        for call in state["messages"][-1].tool_calls:
+        messages = state["messages"]
+        results: list[ToolMessage] = []
+        for call in messages[-1].tool_calls:
             content = problems.get(call["id"]) or await run_tool(call, available, approved=approvals.get(call["id"], False))
+            if call["name"] == "search_knowledge":
+                content = continue_numbering(content, [*messages[last_human_index(messages) :], *results])
             results.append(ToolMessage(content=content, tool_call_id=call["id"], name=call["name"]))
         return {"messages": results, "tool_rounds": state.get("tool_rounds", 0) + 1}

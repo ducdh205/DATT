@@ -1,4 +1,5 @@
-"""API chat: /chat gửi tin nhắn, /chat/resume trả lời thẻ xác nhận, /threads/{id} mở lại cuộc trò chuyện.
+"""API chat: /chat gửi tin nhắn, /chat/resume trả lời thẻ xác nhận, /threads/{id} mở lại cuộc trò chuyện,
+/threads/{id}/claim giữ cuộc trò chuyện khi khách vừa đăng nhập.
 
 Hai API đầu trả kết quả dạng SSE: server gửi dần từng sự kiện trên cùng một kết nối.
 """
@@ -9,19 +10,19 @@ import uuid
 from collections.abc import AsyncIterator
 from typing import Any
 
-from fastapi import APIRouter, Depends
-from langchain_core.messages import HumanMessage
+from fastapi import APIRouter, Depends, HTTPException, status
+from langchain_core.messages import BaseMessage, HumanMessage
 from pydantic import Field
 from sse_starlette.sse import EventSourceResponse
 
 from app.agent.context import chat_config
 from app.agent.hitl import get_pending_confirm, resume_input
-from app.agent.messages import dialogue
-from app.api.auth import Principal, current_principal, thread_key
+from app.api.auth import ANONYMOUS, Principal, current_principal, thread_key
 from app.api.deps import CamelModel, get_graph, get_http
 from app.api.events import Event, confirm_payload, make_event
+from app.api.history import thread_messages
 from app.api.stream import stream_run
-from app.chatlog import RunStats, post_chat_log
+from app.chatlog import RunStats, list_thread_logs, post_chat_log
 
 router = APIRouter(tags=["chat"])
 
@@ -108,17 +109,41 @@ async def chat_resume(
     return _sse(events())
 
 
+async def _saved_messages(graph: Any, config: dict) -> list[BaseMessage]:
+    snapshot = await graph.aget_state(config)
+    return (snapshot.values or {}).get("messages", []) if snapshot else []
+
+
 @router.get("/threads/{thread_id}")
-async def get_thread(thread_id: str, user: Principal = Depends(current_principal), graph: Any = Depends(get_graph)) -> dict:
+async def get_thread(
+    thread_id: str, user: Principal = Depends(current_principal), graph: Any = Depends(get_graph), http: Any = Depends(get_http)
+) -> dict:
     """Chỉ đọc được cuộc trò chuyện của chính mình, vì thread_key có gắn id người dùng."""
     if not re.match(THREAD_ID, thread_id):
         return {"messages": [], "pendingConfirm": None}
     config = _config(user, thread_id)
-    snapshot = await graph.aget_state(config)
-    saved_messages = (snapshot.values or {}).get("messages", []) if snapshot else []
-    messages = [
-        {"role": "user" if isinstance(message, HumanMessage) else "assistant", "content": message.content}
-        for message in dialogue(saved_messages)
-    ]
+    saved = await _saved_messages(graph, config)
+    logs = await list_thread_logs(http, thread_key(user, thread_id)) if saved else []
     pending = await get_pending_confirm(graph, config)
-    return {"messages": messages, "pendingConfirm": confirm_payload(pending.model_dump()) if pending else None}
+    return {"messages": thread_messages(saved, logs), "pendingConfirm": confirm_payload(pending.model_dump()) if pending else None}
+
+
+@router.post("/threads/{thread_id}/claim")
+async def claim_thread(thread_id: str, user: Principal = Depends(current_principal), graph: Any = Depends(get_graph)) -> dict:
+    """Khách vừa đăng nhập: chép cuộc trò chuyện lúc chưa đăng nhập sang tài khoản, để nhắn tiếp được ngay.
+
+    Id cuộc trò chuyện là chuỗi ngẫu nhiên dài, chỉ trình duyệt đã chat mới biết.
+    """
+    if user.user_id is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="login_required")
+    if not re.match(THREAD_ID, thread_id):
+        return {"claimed": False}
+    own_config = _config(user, thread_id)
+    if await _saved_messages(graph, own_config):
+        return {"claimed": True}  # đã chép rồi, không ghi đè
+    messages = await _saved_messages(graph, _config(ANONYMOUS, thread_id))
+    if not messages:
+        return {"claimed": False}
+    # as_node là node cuối của graph: cuộc trò chuyện được coi như đã xong lượt, chờ tin nhắn mới.
+    await graph.aupdate_state(own_config, {"messages": messages}, as_node="memory_update")
+    return {"claimed": True}

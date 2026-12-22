@@ -20,6 +20,18 @@ class RunStats:
     error: bool = False
 
 
+async def list_thread_logs(client: httpx.AsyncClient | None, thread_id: str) -> list[dict]:
+    """Nhật ký của một cuộc trò chuyện: [{id, answer, feedback}], cũ trước. Không đọc được thì trả về danh sách rỗng."""
+    if client is None:
+        return []
+    try:
+        response = await client.get("/internal/chat-logs", params={"threadId": thread_id[:191]})
+        return response.json()["data"] if response.status_code == 200 else []
+    except (httpx.HTTPError, ValueError, KeyError, TypeError) as error:
+        log.warning("reading chat logs failed: %s", error)
+        return []
+
+
 async def post_chat_log(
     client: httpx.AsyncClient | None,
     thread_id: str,

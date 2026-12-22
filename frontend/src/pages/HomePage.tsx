@@ -1,6 +1,7 @@
 import Destinations from '../components/landing/Destinations'
 import Featured from '../components/landing/Featured'
 import FinalCta from '../components/landing/FinalCta'
+import HostInvite from '../components/landing/HostInvite'
 import HeroSearch from '../components/landing/HeroSearch'
 import IntroCurtain from '../components/landing/IntroCurtain'
 import MeetDuc from '../components/landing/MeetDuc'
@@ -22,6 +23,7 @@ export default function HomePage() {
       <MeetDuc />
       <QuoteBand />
       <Steps />
+      <HostInvite />
       <FinalCta />
     </>
   )

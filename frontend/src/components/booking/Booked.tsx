@@ -1,5 +1,5 @@
 import { Check, CircleCheck } from 'lucide-react'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { cx } from '../../lib/cx'
 import { formatDate, formatVnd, nightsBetween } from '../../lib/format'
@@ -18,12 +18,20 @@ function Step({ mark, markClass, current, children }: { mark: ReactNode; markCla
   )
 }
 
+/** Trong lúc này mọi cú bấm bị bỏ qua: bấm đúp "Đặt phòng" thì cú thứ hai rơi đúng vào link của khung này. */
+const IGNORE_CLICKS_MS = 700
+
 type Props = { booking: Booking; room: Room; homestay: Homestay; stay: Stay; guests: number }
 
 /** Hiện sau khi đặt xong: mã đơn, phòng đã đặt và các bước tiếp theo. */
 export default function Booked({ booking, room, homestay, stay, guests }: Props) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => box.current?.focus(), []) // để điện thoại tự cuộn tới khung này
+  const [clickable, setClickable] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setClickable(true), IGNORE_CLICKS_MS)
+    return () => clearTimeout(timer)
+  }, [])
   return (
     <div ref={box} tabIndex={-1} role="status" className="scroll-mt-40 space-y-4 focus:outline-none">
       <div className="text-center">
@@ -57,7 +65,7 @@ export default function Booked({ booking, room, homestay, stay, guests }: Props)
         </Step>
       </ol>
       <div className="space-y-1.5">
-        <Link to="/bookings" className={ctaLink}>
+        <Link to="/bookings" onClick={(e) => !clickable && e.preventDefault()} className={ctaLink}>
           Xem đơn của tôi
         </Link>
         <p className="text-center text-xs text-faint">Chưa trừ tiền · hủy miễn phí khi đơn còn chờ</p>

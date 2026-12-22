@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NO_FILTERS, quickFilters } from '../../components/admin/bookingFilters'
+import { NO_FILTERS, STAGES, quickFilters } from '../../components/admin/bookingFilters'
 import BookingRow from '../../components/admin/BookingRow'
 import { ReasonDialog, type ReasonRequest } from '../../components/admin/Dialog'
 import { AdminTable, SearchInput, Toast } from '../../components/admin/shared'
@@ -18,6 +18,12 @@ export default function AdminBookingsPage() {
   const [toggled, setToggled] = useState<{ id: number; open: boolean } | null>(null)
   const today = todayVn()
   const datesReversed = Boolean(filters.from && filters.to && filters.from > filters.to)
+
+  const homestayName = list.query.data?.data[0]?.room.homestay.name
+  const byBookedDay = filters.dateBy === 'createdAt'
+
+  // Một ô chọn cho cả trạng thái và giai đoạn: chọn cái này thì bỏ cái kia.
+  const chooseStatus = (choice: string) => setFilters(choice in STAGES ? { status: '', stage: choice } : { status: choice, stage: '' })
 
   const cancel = (booking: AdminBooking) =>
     setAsk({
@@ -42,9 +48,14 @@ export default function AdminBookingsPage() {
     <div>
       <PageTitle>Đơn đặt</PageTitle>
       <div className="mb-3 grid gap-3 sm:grid-cols-[1fr_11rem] xl:grid-cols-[1fr_11rem_auto]">
-        <SearchInput label="Tìm đơn" placeholder="Mã đơn, tên, SĐT hoặc email khách" value={filters.q} onSearch={(q) => setFilters({ q })} />
-        <Select aria-label="Trạng thái" value={filters.status} onChange={(e) => setFilters({ status: e.target.value })}>
+        <SearchInput label="Tìm đơn" placeholder="Mã đơn, khách, homestay hoặc chủ nhà" value={filters.q} onSearch={(q) => setFilters({ q })} />
+        <Select aria-label="Trạng thái" value={filters.stage || filters.status} onChange={(e) => chooseStatus(e.target.value)}>
           <option value="">Mọi trạng thái</option>
+          {Object.entries(STAGES).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
           {Object.entries(STATUS_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -52,8 +63,11 @@ export default function AdminBookingsPage() {
           ))}
         </Select>
         <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted sm:col-span-2 xl:col-span-1">
-          <span className="whitespace-nowrap max-sm:basis-full">Nhận phòng</span>
-          <DateInput className="min-w-36 flex-1" aria-label="Nhận phòng từ" value={filters.from} onChange={(e) => setFilters({ from: e.target.value })} />
+          <Select aria-label="Lọc theo ngày" className="max-sm:basis-full sm:w-36!" value={filters.dateBy} onChange={(e) => setFilters({ dateBy: e.target.value })}>
+            <option value="">Nhận phòng</option>
+            <option value="createdAt">Ngày đặt</option>
+          </Select>
+          <DateInput className="min-w-36 flex-1" aria-label={byBookedDay ? 'Đặt từ' : 'Nhận phòng từ'} value={filters.from} onChange={(e) => setFilters({ from: e.target.value })} />
           <span>→</span>
           <DateInput className="min-w-36 flex-1" aria-label="đến" min={filters.from} value={filters.to} onChange={(e) => setFilters({ to: e.target.value })} />
         </div>
@@ -77,6 +91,14 @@ export default function AdminBookingsPage() {
           )
         })}
       </div>
+      {filters.homestayId && (
+        <p className="mb-3 text-sm text-ink">
+          Chỉ hiện đơn của {homestayName ? `“${homestayName}”` : 'một homestay'}.{' '}
+          <button type="button" className="font-semibold text-ocean-500 hover:underline" onClick={() => setFilters({ homestayId: '' })}>
+            Hiện mọi homestay
+          </button>
+        </p>
+      )}
       {datesReversed && (
         <PageAlert>
           Ngày bắt đầu đang sau ngày kết thúc.{' '}

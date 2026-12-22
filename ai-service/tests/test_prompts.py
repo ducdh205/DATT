@@ -10,11 +10,11 @@ from app.prompts import (
     SYS_CANARY,
 )
 
-AGENT_FORMATTED = AGENT_SYSTEM.format(canary=SYS_CANARY, today="2026-12-04", role="guest", profile="")
+AGENT_FORMATTED = AGENT_SYSTEM.format(canary=SYS_CANARY, today="2026-12-04", calendar="T7 05/12", role="guest", profile="")
 
 
-def test_prompt_version_is_v6():
-    assert PROMPT_VERSION == "v6"
+def test_prompt_version_is_v7():
+    assert PROMPT_VERSION == "v7"
 
 
 def test_persona_names_the_assistant_duc():

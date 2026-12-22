@@ -1,5 +1,6 @@
 import { RotateCcw } from 'lucide-react'
 import { cx } from '../lib/cx'
+import BookingLink from './BookingLink'
 import ChatMarkdown from './ChatMarkdown'
 import ConfirmCard from './ConfirmCard'
 import DucAvatar from './DucAvatar'
@@ -8,6 +9,7 @@ import { ducMood } from './mood'
 import RoomCard from './RoomCard'
 import SourceList from './SourceList'
 import type { ChatMessage } from './types'
+import WaitingStatus from './WaitingStatus'
 
 type Props = {
   msg: ChatMessage
@@ -43,14 +45,7 @@ export default function MessageBubble({ msg, prev, live, busy, onConfirm, onRate
           <div className="chat-bubble w-fit max-w-full rounded-[20px] rounded-tl-md bg-white px-3.5 py-2.5 text-sm text-ink">
             {text && <ChatMarkdown sources={msg.sources?.length}>{text}</ChatMarkdown>}
             {(msg.status || (live && empty)) && (
-              <p className={cx('flex items-center gap-2 text-xs text-muted', text && 'mt-2')} role="status">
-                <span aria-hidden className="flex gap-1">
-                  {[0, 1, 2].map((i) => (
-                    <span key={i} className="chat-typing-dot size-1.5 rounded-full bg-ocean-500/60" style={{ animationDelay: `${i * 0.15}s` }} />
-                  ))}
-                </span>
-                {msg.status ?? 'Đức đang soạn trả lời…'}
-              </p>
+              <WaitingStatus text={msg.status ?? 'Đức đang soạn trả lời…'} className={text && 'mt-2'} />
             )}
             {msg.error && (
               <div className={cx('flex flex-wrap items-center gap-x-3 gap-y-1 text-xs', text && 'mt-2')}>
@@ -70,10 +65,11 @@ export default function MessageBubble({ msg, prev, live, busy, onConfirm, onRate
         {msg.rooms && msg.rooms.length > 0 && (
           <div className="mt-2 grid grid-cols-2 gap-2">
             {msg.rooms.slice(0, 6).map((r) => (
-              <RoomCard key={r.id} room={r} />
+              <RoomCard key={r.id} room={r} stay={msg.stay} />
             ))}
           </div>
         )}
+        {msg.booking && <BookingLink booking={msg.booking} />}
         {msg.confirm && <ConfirmCard confirm={msg.confirm} disabled={busy} onAnswer={onConfirm} />}
         {showSources && <SourceList sources={msg.sources ?? []} />}
         {msg.logId != null && !live && !(msg.error && !text) && <FeedbackButtons value={msg.feedback} onRate={onRate} />}

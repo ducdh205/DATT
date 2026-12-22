@@ -131,6 +131,8 @@ describe('HostRoomsPage admin-hidden homestay', () => {
   it("shows the admin's reason on a homestay the admin hid", async () => {
     setup({ 'GET /api/host/homestays': [{ ...homestay, adminHiddenAt: '2026-12-05T00:00:00.000Z', adminHiddenReason: 'Ảnh sai sự thật' }] })
     renderWithProviders(<HostRoomsPage />, '/host/rooms?view=homestays')
-    expect(await screen.findByText('Bị admin ẩn: Ảnh sai sự thật')).toBeInTheDocument()
+    expect(await screen.findByText(/Lý do: Ảnh sai sự thật/)).toBeInTheDocument()
+    expect(screen.getByText('Bị admin ẩn')).toBeInTheDocument()
+    expect(screen.queryByText('Đang hiển thị')).toBeNull()
   })
 })

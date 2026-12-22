@@ -20,14 +20,17 @@ export const createRoomSchema = z.object({
 export const stayQuery = z.object({ checkIn: dateString, checkOut: dateString });
 export type StayQuery = z.infer<typeof stayQuery>;
 
+export const availabilityQuery = stayQuery.extend({ movingBookingId: z.coerce.number().int().positive().optional() });
+export type AvailabilityQuery = z.infer<typeof availabilityQuery>;
+
 export const searchRoomsQuery = z.object({
   q: z.string().trim().min(1).max(100).optional(), // tên phòng hoặc tên homestay
   province: z.string().trim().min(1).optional(),
   checkIn: dateString.optional(),
   checkOut: dateString.optional(),
   guests: z.coerce.number().int().min(1).max(50).optional(),
-  minPrice: z.coerce.number().int().min(0).optional(),
-  maxPrice: z.coerce.number().int().min(0).optional(),
+  minPrice: money.optional(),
+  maxPrice: money.optional(),
   amenities: z
     .string()
     .optional()

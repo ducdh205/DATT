@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import AuthShell, { AuthField, focusFirstError } from '../components/AuthShell'
 import { Alert, Button } from '../components/ui'
@@ -51,6 +52,11 @@ export default function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
           error={checked ? passwordError : undefined}
         />
+        <p className="text-right text-sm">
+          <Link to="/forgot-password" className="font-semibold text-ocean-500 hover:underline">
+            Quên mật khẩu?
+          </Link>
+        </p>
         {error && <Alert>{error}</Alert>}
         <Button type="submit" disabled={busy} className="h-11 w-full">
           {busy ? 'Đang đăng nhập...' : 'Đăng nhập'}

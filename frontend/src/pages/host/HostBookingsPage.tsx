@@ -1,11 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import ActionNotice from '../../components/host/ActionNotice'
 import BookingCard from '../../components/host/BookingCard'
+import BookingFilters from '../../components/host/BookingFilters'
 import FilterTabs from '../../components/host/FilterTabs'
-import { fetchAllBookings, searchBookings } from '../../components/host/searchBookings'
+import { fetchAllBookings, filterBookings } from '../../components/host/searchBookings'
 import type { ActionResult } from '../../components/host/StayActions'
-import { Button, Card, Input, PageAlert, PageTitle, QueryStatus } from '../../components/ui'
+import { usePendingCount } from '../../components/host/usePendingCount'
+import { Button, Card, PageTitle, QueryStatus } from '../../components/ui'
 import { apiFetch, errorMessage } from '../../lib/api'
 import { askRejectReason } from '../../lib/ask'
 import { STATUS_LABELS, todayVn } from '../../lib/format'
@@ -25,8 +28,9 @@ function defaultTab(search: string, pendingCount: number): Tab {
   return pendingCount > 0 ? 'pending' : 'confirmed'
 }
 
-function emptyText(search: string, tab: Tab): string {
+function emptyText(search: string, isFiltered: boolean, tab: Tab): string {
   if (search) return `Không tìm thấy đơn nào khớp “${search}”.`
+  if (isFiltered) return 'Không có đơn nào khớp bộ lọc.'
   if (tab === 'pending') return 'Không có đơn nào chờ xác nhận.'
   return 'Không có đơn nào.'
 }
@@ -35,18 +39,32 @@ function emptyText(search: string, tab: Tab): string {
 export default function HostBookingsPage() {
   const queryClient = useQueryClient()
   const [params, setParams] = useSearchParams()
-  // ?code= đến từ lịch phòng ở trang tổng quan: tìm đúng một đơn đó
-  const search = params.get('q') ?? params.get('code') ?? ''
+  const filter = {
+    // ?code= đến từ lịch phòng ở trang tổng quan: tìm đúng một đơn đó
+    text: params.get('q') ?? params.get('code') ?? '',
+    homestayId: params.get('homestayId') ?? '',
+    from: params.get('from') ?? '',
+    to: params.get('to') ?? '',
+  }
+  const isFiltered = Object.values(filter).some(Boolean)
   const [result, setResult] = useState<ActionResult>({})
   const [limit, setLimit] = useState(SHOW_STEP)
   const list = useQuery({ queryKey: queryKeys.hostBookings, queryFn: fetchAllBookings })
   const today = todayVn()
 
-  const found = searchBookings(list.data ?? [], search)
+  const found = filterBookings(list.data ?? [], filter)
   const countOf = (wanted: BookingStatus) => found.filter((booking) => booking.status === wanted).length
-  const status = (params.get('status') ?? defaultTab(search, countOf('pending'))) as Tab
+  const status = (params.get('status') ?? defaultTab(filter.text, countOf('pending'))) as Tab
   const shown = status ? found.filter((booking) => booking.status === status) : found
   if (OPEN.includes(status)) shown.sort((a, b) => a.checkIn.localeCompare(b.checkIn))
+
+  // Có đơn mới trong lúc trang đang mở: con số trên menu đổi thì tải lại danh sách.
+  const waiting = usePendingCount(true)
+  const waitingInList = list.data?.filter((booking) => booking.status === 'pending').length
+  const { refetch } = list
+  useEffect(() => {
+    if (waiting !== undefined && waitingInList !== undefined && waiting !== waitingInList) refetch()
+  }, [waiting]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const answer = useMutation({
     mutationFn: ({ id, action, reason }: { id: number; action: 'confirm' | 'reject'; reason?: string }) => {
@@ -66,29 +84,32 @@ export default function HostBookingsPage() {
     answer.mutate({ id: booking.id, action, reason })
   }
 
-  /** Đổi tab hoặc nội dung tìm, và bắt đầu lại từ đầu danh sách. */
-  function show(next: { status?: string; q?: string }) {
+  /** Thay bộ lọc trên địa chỉ trang, và bắt đầu lại từ đầu danh sách. */
+  function show(next: URLSearchParams) {
     setResult({})
     setLimit(SHOW_STEP)
     setParams(next, { replace: true })
   }
 
+  function changeFilter(changes: Record<string, string>) {
+    const next = new URLSearchParams(params)
+    for (const [name, value] of Object.entries(changes)) {
+      if (value) next.set(name, value)
+      else next.delete(name)
+    }
+    show(next)
+  }
+
+  function chooseTab(tab: Tab) {
+    const next = new URLSearchParams(params)
+    next.set('status', tab) // giữ cả giá trị rỗng: "Tất cả" khác với chưa chọn tab nào
+    show(next)
+  }
+
   return (
     <div>
-      <PageTitle
-        actions={
-          <Input
-            type="search"
-            aria-label="Tìm đơn"
-            placeholder="Tên, số điện thoại, mã đơn, phòng"
-            value={search}
-            onChange={(e) => show(e.target.value ? { q: e.target.value } : {})}
-            className="sm:w-80"
-          />
-        }
-      >
-        Đơn đặt phòng
-      </PageTitle>
+      <PageTitle>Đơn đặt phòng</PageTitle>
+      <BookingFilters filter={filter} onSearch={(q) => changeFilter({ q, code: '', status: '' })} onChange={changeFilter} />
       <FilterTabs
         label="Trạng thái"
         options={[
@@ -96,16 +117,15 @@ export default function HostBookingsPage() {
           { value: '' as const, label: 'Tất cả', count: found.length },
         ]}
         value={status}
-        onChange={(next) => show(search ? { status: next, q: search } : { status: next })}
+        onChange={chooseTab}
       />
-      {result.done && <PageAlert tone="success">{result.done}</PageAlert>}
-      {result.error && <PageAlert>{result.error}</PageAlert>}
+      <ActionNotice result={result} onResult={setResult} />
       <QueryStatus query={list} />
       {list.data && shown.length === 0 && (
         <Card className="py-10 text-center text-muted">
-          {emptyText(search, status)}
-          {(search || status) && (
-            <button type="button" className="ml-2 font-semibold text-navy-900 underline" onClick={() => show({ status: '' })}>
+          {emptyText(filter.text, isFiltered, status)}
+          {(isFiltered || status) && (
+            <button type="button" className="ml-2 font-semibold text-navy-900 underline" onClick={() => show(new URLSearchParams({ status: '' }))}>
               Xem tất cả đơn
             </button>
           )}

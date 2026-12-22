@@ -1,5 +1,5 @@
 import { act, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { getToken } from '../lib/api'
 import { json, mockApi, renderWithProviders } from '../test/render'
 import { useAuth } from './AuthContext'
@@ -64,5 +64,20 @@ describe('AuthProvider with several tabs', () => {
     renderWithProviders(<WhoAmI />)
     expect(await screen.findByText('chưa đăng nhập')).toBeInTheDocument()
     expect(getToken()).toBeNull()
+  })
+
+  it('after a server error it asks again by itself, so the user is back without a reload', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    localStorage.setItem('token', 'token-a')
+    let broken = true
+    mockApi({
+      'GET /api/auth/me': () => (broken ? json(500, { error: { code: 'INTERNAL', message: 'x' } }) : json(200, { data: USERS['token-a'] })),
+    })
+    renderWithProviders(<WhoAmI />)
+    expect(await screen.findByText('chưa đăng nhập')).toBeInTheDocument()
+    broken = false
+    await act(() => vi.advanceTimersByTimeAsync(5000))
+    expect(await screen.findByText('Khách An')).toBeInTheDocument()
+    vi.useRealTimers()
   })
 })

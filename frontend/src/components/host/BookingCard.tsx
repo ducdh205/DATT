@@ -6,6 +6,7 @@ import GuestRequests from './GuestRequests'
 import HostCancel from './HostCancel'
 import StayActions, { type ActionResult } from './StayActions'
 import { stayTiming } from './stayTiming'
+import UndoStep from './UndoStep'
 
 type Props = {
   booking: Booking
@@ -55,7 +56,7 @@ export default function BookingCard({ booking, today, showStatus, busy, onDecide
         {booking.note && (
           <p className="flex items-start gap-1.5 text-ink">
             <MessageSquareText aria-hidden className="mt-0.5 size-4 shrink-0 text-ocean-500" />
-            {booking.note}
+            <span className="min-w-0 [overflow-wrap:anywhere]">{booking.note}</span>
           </p>
         )}
         {(booking.checkedInAt || booking.checkedOutAt) && (
@@ -65,7 +66,7 @@ export default function BookingCard({ booking, today, showStatus, busy, onDecide
             {booking.checkedOutAt && `Trả lúc ${formatTime(booking.checkedOutAt)}`}
           </p>
         )}
-        {booking.statusReason && <p className="text-muted">Lý do: {booking.statusReason}</p>}
+        {booking.statusReason && <p className="text-muted [overflow-wrap:anywhere]">Lý do: {booking.statusReason}</p>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 lg:flex-col lg:items-end lg:justify-start">
         <p className="flex items-baseline gap-2 lg:flex-row-reverse">
@@ -85,6 +86,9 @@ export default function BookingCard({ booking, today, showStatus, busy, onDecide
         <div className="flex flex-wrap gap-2 lg:justify-end">
           <StayActions booking={booking} today={today} onResult={onResult} />
           <HostCancel booking={booking} today={today} onResult={onResult} />
+        </div>
+        <div className="text-muted">
+          <UndoStep booking={booking} onResult={onResult} />
         </div>
       </div>
     </Card>

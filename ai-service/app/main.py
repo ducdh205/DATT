@@ -59,7 +59,7 @@ async def lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Homestay AI service", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="HST AI service", version="0.1.0", lifespan=lifespan)
 
     @app.get("/health")
     def health() -> dict[str, str]:

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { DOC_TYPE_LABELS, PROVINCES } from '../lib/format'
 import type { KnowledgeDoc, KnowledgeDocType } from '../lib/types'
+import { confirmLeave, isChanged, useUnsavedWarning } from '../lib/useUnsavedWarning'
 import { Button, Field, Input, Select, Textarea } from './ui'
 
 export type DocInput = { title: string; docType: KnowledgeDocType; source: string; content: string; province: string | null }
@@ -19,13 +20,16 @@ export function DocTypeOptions() {
 }
 
 export default function DocForm({ doc, busy, onSubmit, onCancel }: { doc?: KnowledgeDoc; busy: boolean; onSubmit: (d: DocInput) => void; onCancel: () => void }) {
-  const [f, setF] = useState({
+  const [saved] = useState({
     title: doc?.title ?? '',
     docType: doc?.docType ?? 'faq',
     source: doc?.source ?? 'admin',
     content: doc?.content ?? '',
     province: doc?.province ?? '',
   })
+  const [f, setF] = useState(saved)
+  const unsaved = isChanged(saved, f)
+  useUnsavedWarning(unsaved)
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }))
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -63,7 +67,7 @@ export default function DocForm({ doc, busy, onSubmit, onCancel }: { doc?: Knowl
         <Button type="submit" disabled={busy}>
           Lưu
         </Button>
-        <Button type="button" variant="secondary" onClick={onCancel}>
+        <Button type="button" variant="secondary" onClick={() => (!unsaved || confirmLeave()) && onCancel()}>
           Hủy
         </Button>
       </div>

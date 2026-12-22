@@ -54,6 +54,13 @@ describe('admin homestays', () => {
     expect((await list('?state=published')).body.meta.total).toBe(0);
   });
 
+  it('a published homestay of a locked host is not public, so it has its own state', async () => {
+    await prisma.user.update({ where: { id: host.user.id }, data: { status: 'locked' } });
+    expect(stateOf((await list()).body, pubId)).toBe('host_locked');
+    expect((await list('?state=published')).body.meta.total).toBe(0);
+    expect((await list('?state=host_locked')).body.data.map((h: { id: number }) => h.id)).toEqual([pubId]);
+  });
+
   it('hide → admin_hidden with the reason, status column unchanged, re-synced', async () => {
     const r = await hide(pubId);
     expect(r.status).toBe(200);

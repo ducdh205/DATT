@@ -12,6 +12,16 @@ export const createReviewSchema = z.object({
 /** Trang chi tiết hiện 6 đánh giá mỗi trang. */
 export const listReviewsQuery = z.object({ ...paginationShape, limit: paginationShape.limit.removeDefault().default(6) });
 
+/** Chủ nhà xem đánh giá của mình. unanswered=true: chỉ những đánh giá chưa trả lời. */
+export const hostReviewsQuery = z.object({
+  rating: z.coerce.number().int().min(1).max(5).optional(),
+  homestayId: z.coerce.number().int().positive().optional(),
+  unanswered: z.enum(['true', 'false']).optional(),
+  ...paginationShape,
+});
+
+export const replySchema = z.object({ reply: z.string().trim().min(1).max(1000) });
+
 const MAX_STATS_DAYS = 366;
 
 /** Phần khung, dùng cho tài liệu OpenAPI. hostStatsQuery bên dưới thêm bước kiểm tra khoảng ngày. */
@@ -26,4 +36,5 @@ export const hostStatsQuery = hostStatsRange
 
 export type CreateReviewInput = z.infer<typeof createReviewSchema>;
 export type HostStatsQuery = z.infer<typeof hostStatsQuery>;
+export type HostReviewsQuery = z.infer<typeof hostReviewsQuery>;
 export type ListReviewsQuery = z.infer<typeof listReviewsQuery>;

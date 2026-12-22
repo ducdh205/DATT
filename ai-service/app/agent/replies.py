@@ -11,5 +11,7 @@ REFUSE_REPLIES = {
     "too_long": "Tin nhắn dài quá (tối đa 2.000 ký tự), bạn rút gọn giúp mình nhé.",
 }
 
-# Kết quả gửi lại cho LLM khi người dùng bấm "Hủy" trên thẻ xác nhận.
+CANCELLED_REPLY = "Ok, mình chưa thực hiện nhé. Khi nào cần bạn cứ nhắn mình."
+
+# Kết quả ghi vào cuộc trò chuyện khi người dùng bấm "Để sau" trên thẻ xác nhận.
 CANCELLED_TOOL_RESULT = "Người dùng đã HỦY thao tác này, KHÔNG thực hiện."

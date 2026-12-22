@@ -1,14 +1,17 @@
 """Công cụ ai cũng dùng được, kể cả khi chưa đăng nhập: chỉ tra cứu, không thay đổi dữ liệu."""
 
+import json
 from datetime import date
 from typing import Literal
 
+from langchain_core.messages import BaseMessage
 from langchain_core.tools import BaseTool
 from pydantic import Field
 
 from app.agent.tools.deps import API, ToolArgs, ToolDeps, dumps, format_error, iso, make_tool, render
 from app.inference import run_model
 from app.ingest.textnorm import canonical_province
+from app.rag.answer import document_numbers
 from app.rag.models import SearchFilters
 
 AmenityCode = Literal[
@@ -61,6 +64,23 @@ class AvailabilityArgs(ToolArgs):
     check_out: date = Field(description="Ngày trả phòng YYYY-MM-DD")
 
 
+def parse_passages(content: str) -> list[dict]:
+    """Các đoạn tài liệu trong kết quả search_knowledge. Kết quả là câu báo lỗi thì trả về danh sách rỗng."""
+    try:
+        return json.loads(content)
+    except ValueError:
+        return []
+
+
+def continue_numbering(content: str, turn: list[BaseMessage]) -> str:
+    """Tra tài liệu lần thứ hai trong cùng một lượt thì đánh số nối tiếp, để mỗi số [n] chỉ ứng với một nguồn."""
+    earlier = [passage["n"] for message in turn if message.name == "search_knowledge" for passage in parse_passages(str(message.content))]
+    passages = parse_passages(content)
+    if not earlier or not passages:
+        return content
+    return dumps([{**passage, "n": passage["n"] + max(earlier)} for passage in passages])
+
+
 def common_tools(deps: ToolDeps) -> list[BaseTool]:
     client = deps.client
 
@@ -68,8 +88,16 @@ def common_tools(deps: ToolDeps) -> list[BaseTool]:
         filters = SearchFilters(province=canonical_province(province) if province else None)
         found = await run_model(deps.retriever.search, query, filters)
         best = await run_model(deps.reranker.rerank, query, found, KNOWLEDGE_TOP_N)
+        numbers = document_numbers(best)
         passages = [
-            {"n": number, "title": chunk.metadata.get("title") or chunk.doc_id, "text": chunk.text} for number, chunk in enumerate(best, 1)
+            {
+                "n": numbers[chunk.doc_id],
+                "docId": chunk.doc_id,
+                "homestayId": chunk.metadata.get("homestay_id"),
+                "title": chunk.metadata.get("title") or chunk.doc_id,
+                "text": chunk.text,
+            }
+            for chunk in best
         ]
         return dumps(passages)
 
@@ -100,7 +128,9 @@ def common_tools(deps: ToolDeps) -> list[BaseTool]:
         if not result.ok:
             return format_error(result)
         rooms = result.data or []
-        return dumps({"total": (result.meta or {}).get("total", len(rooms)), "rooms": rooms})
+        # stay: kỳ ở khách đang hỏi, để bấm vào thẻ phòng thì trang phòng mở đúng ngày và đúng giá này.
+        stay = {"checkIn": iso(check_in), "checkOut": iso(check_out), "guests": guests}
+        return dumps({"total": (result.meta or {}).get("total", len(rooms)), "stay": stay, "rooms": rooms})
 
     async def get_homestay_detail(homestay_id: int) -> str:
         return render(await client.get(f"{API}/homestays/{homestay_id}"))

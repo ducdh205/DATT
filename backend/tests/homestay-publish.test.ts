@@ -71,6 +71,7 @@ describe('homestay publish approval', () => {
 
     const after = await request(app).get('/api/v1/homestays').query({ province: 'Mộc Châu' });
     expect(after.body.data.map((x: { id: number }) => x.id)).toContain(h.id);
+    expect((await hostView(h.id)).approvedAt).toEqual(expect.any(String)); // để báo chủ nhà biết đã được duyệt
     expect(notifier.calls).toEqual([{ method: 'syncHomestay', homestayId: h.id }]);
   });
 
@@ -81,7 +82,7 @@ describe('homestay publish approval', () => {
     expect(r.status).toBe(200);
     expect((await prisma.homestay.findUniqueOrThrow({ where: { id: h.id } })).status).toBe('rejected');
     expect(notifier.calls).toEqual([]);
-    expect(await hostView(h.id)).toMatchObject({ status: 'rejected', rejectReason: 'Thiếu ảnh' });
+    expect(await hostView(h.id)).toMatchObject({ status: 'rejected', rejectReason: 'Thiếu ảnh', approvedAt: null });
     expect((await request(app).get(`/api/v1/homestays/${h.id}`)).status).toBe(404);
     const admins = await request(app).get('/api/v1/admin/homestays?state=rejected').set(auth(admin.token));
     expect(admins.body.data).toEqual([expect.objectContaining({ id: h.id, state: 'rejected' })]);

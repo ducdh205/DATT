@@ -1,10 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Link, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from '../App'
 import Layout from '../components/Layout'
-import { mockApi, renderWithProviders } from '../test/render'
+import { json, mockApi, renderWithProviders } from '../test/render'
 import ChatWidget from './ChatWidget'
 import { useDuc } from './DucContext'
 
@@ -103,7 +103,7 @@ describe('ChatWidget (Đức)', () => {
     expect(await within(w).findByText('Xin chào')).toBeInTheDocument()
     expect(within(w).getByText(confirmAction.summary)).toBeInTheDocument()
     expect(within(w).getByRole('button', { name: 'Để sau' })).toBeInTheDocument()
-    expect(calls[0].body).toEqual({ message: 'đặt phòng giúp mình' })
+    expect(calls[0].body).toEqual({ threadId: expect.stringMatching(/^[0-9a-f]{32}$/), message: 'đặt phòng giúp mình' })
     expect(localStorage.getItem('chat:anon')).toBe('t1')
 
     await userEvent.click(within(w).getByRole('button', { name: 'Đặt ngay' }))
@@ -190,7 +190,7 @@ describe('ChatWidget (Đức)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'probe-2' }))
     const w = screen.getByRole('dialog', { name: 'Trợ lý Đức' })
     expect(await within(w).findByText('Có 2 phòng nè')).toBeInTheDocument()
-    expect(JSON.parse(String(chatCalls(spy)[0][1]?.body))).toEqual({ message: 'Đà Lạt 2 người' })
+    expect(JSON.parse(String(chatCalls(spy)[0][1]?.body))).toMatchObject({ message: 'Đà Lạt 2 người' })
   })
 
   it('ask() while Đức is still answering puts the question in the message box instead of losing it', async () => {
@@ -243,5 +243,101 @@ describe('ChatWidget (Đức)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }))
     expect(await within(w).findByText('Tin ẩn danh')).toBeInTheDocument()
     await waitFor(() => expect(within(w).queryByText('Tin của Hà')).not.toBeInTheDocument())
+  })
+
+  it('a chat started before logging in moves to the account', async () => {
+    localStorage.setItem('chat:anon', 'tA')
+    const claimed: string[] = []
+    mockApi({
+      'GET /api/rooms/search': [],
+      'POST /api/auth/login': { user: guest, token: 'tok' },
+      'POST /ai/threads/': (path: string) => {
+        claimed.push(path)
+        return json(200, { claimed: true })
+      },
+      'GET /ai/threads/': () => json(200, { messages: [{ role: 'user', content: 'Đặt phòng Mây giúp mình' }, { role: 'assistant', content: 'Bạn đăng nhập nhé' }], pendingConfirm: null }),
+    })
+    renderWithProviders(<AppRoutes />, '/login')
+    await userEvent.type(await screen.findByLabelText('Tên đăng nhập'), 'khach@gmail.com')
+    await userEvent.type(screen.getByLabelText('Mật khẩu'), 'MatKhau123')
+    await userEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Đăng nhập' }))
+    await screen.findByTestId('current-user')
+    const w = await openWidget()
+    expect(await within(w).findByText('Đặt phòng Mây giúp mình')).toBeInTheDocument()
+    expect(claimed).toEqual(['/ai/threads/tA/claim'])
+    expect([localStorage.getItem('chat:11'), localStorage.getItem('chat:anon')]).toEqual(['tA', null])
+  })
+
+  it('the question is remembered as soon as it is sent, and the answer can be stopped', async () => {
+    let signal: AbortSignal | null | undefined
+    mockApi({
+      'GET /api/rooms/search': [],
+      'POST /ai/chat': (_path: string, init?: RequestInit) => {
+        signal = init?.signal
+        return new Promise<Response>(() => {})
+      },
+    })
+    renderWithProviders(<AppRoutes />, '/')
+    const w = await openWidget()
+    await userEvent.type(within(w).getByLabelText('Tin nhắn'), 'Đà Lạt có gì{Enter}')
+    expect(localStorage.getItem('chat:anon')).toMatch(/^[0-9a-f]{32}$/)
+    await userEvent.click(await within(w).findByRole('button', { name: 'Dừng' }))
+    expect(signal?.aborted).toBe(true)
+    expect(within(w).getByRole('alert')).toHaveTextContent('Đã dừng câu trả lời này.')
+    expect(within(w).getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
+    expect(within(w).getByRole('button', { name: 'Gửi' })).toBeInTheDocument()
+  })
+
+  it('explains a long wait', async () => {
+    mockApi({ 'GET /api/rooms/search': [], 'POST /ai/chat': () => new Promise<Response>(() => {}) })
+    renderWithProviders(<AppRoutes />, '/')
+    const w = await openWidget()
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    fireEvent.change(within(w).getByLabelText('Tin nhắn'), { target: { value: 'Đà Lạt' } })
+    fireEvent.click(within(w).getByRole('button', { name: 'Gửi' }))
+    expect(within(w).getByRole('status')).not.toHaveTextContent('một phút')
+    await act(() => vi.advanceTimersByTimeAsync(8000))
+    expect(within(w).getByRole('status')).toHaveTextContent('có thể mất tới một phút')
+    vi.useRealTimers()
+  })
+
+  it('a room card opens the room with the dates that were asked for', async () => {
+    const room = { id: 12, name: 'Gác mái', capacity: 2, pricePerNight: 550000, nights: 1, totalPrice: 700000, amenities: [], homestay: { id: 3, name: 'Rừng Thông', province: 'Đà Lạt' } }
+    const stay = { checkIn: '2026-12-26', checkOut: '2026-12-27', guests: 2 }
+    mockApi({ 'GET /api/rooms/search': [], 'POST /ai/chat': () => sse(['rooms', { items: [room], stay }], ['token', { text: 'Có 1 phòng' }], ['done', { threadId: 't' }]) })
+    renderWithProviders(<AppRoutes />, '/')
+    const w = await openWidget()
+    await userEvent.type(within(w).getByLabelText('Tin nhắn'), 'tìm phòng{Enter}')
+    expect(await within(w).findByRole('link', { name: /Gác mái/ })).toHaveAttribute('href', '/homestays/3?checkIn=2026-12-26&checkOut=2026-12-27&guests=2#room-12')
+  })
+
+  it('after booking through Đức: the code, a link, and "Đơn của tôi" reloads by itself', async () => {
+    localStorage.setItem('token', 'tok')
+    let listed = 0
+    mockApi({
+      'GET /api/auth/me': guest,
+      'GET /api/bookings/mine': () => {
+        listed++
+        return json(200, { data: [], meta: { page: 1, limit: 50, total: 0 } })
+      },
+      'POST /ai/chat/resume': () => sse(['booking', { id: 9, code: 'HS7K2P9Q', status: 'pending' }], ['token', { text: 'Đã đặt xong.' }], ['done', { threadId: 't1' }]),
+      'POST /ai/chat': () => sse(['confirm_required', { actions: [confirmAction] }], ['done', { threadId: 't1' }]),
+    })
+    renderWithProviders(<AppRoutes />, '/bookings')
+    const w = await openWidget()
+    await userEvent.type(within(w).getByLabelText('Tin nhắn'), 'đặt đi{Enter}')
+    const before = listed
+    await userEvent.click(await within(w).findByRole('button', { name: 'Đặt ngay' }))
+    const link = await within(w).findByRole('link', { name: /HS7K2P9Q/ })
+    expect(link).toHaveAttribute('href', '/bookings')
+    expect(link).toHaveTextContent('Đang chờ chủ nhà xác nhận')
+    await waitFor(() => expect(listed).toBeGreaterThan(before))
+  })
+
+  it('the login button of the header remembers the page being read', async () => {
+    mockApi({ 'GET /api/rooms/search': [] })
+    renderWithProviders(<AppRoutes />, '/tim-phong?province=Sa%20Pa')
+    await userEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Đăng nhập' }))
+    expect(await screen.findByText('Xong bạn sẽ quay lại đúng trang vừa xem.')).toBeInTheDocument()
   })
 })

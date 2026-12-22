@@ -6,7 +6,7 @@ and passed *into* the prompt, so the text stays consistent with the structured r
 
 from pydantic import BaseModel, Field
 
-PLATFORM = "Homestay AI"
+PLATFORM = "HST"
 
 SYSTEM_RULES = f"""Bạn viết dữ liệu mẫu tiếng Việt cho sàn đặt phòng homestay "{PLATFORM}".
 Viết tự nhiên như người Việt thật, có dấu đầy đủ, không dùng tiếng Anh trừ tên riêng.
@@ -82,7 +82,7 @@ FAQ_TOPICS = [
     "tài khoản và đăng nhập",
     "đánh giá sau khi ở",
     "an toàn và bảo mật thông tin",
-    "khiếu nại và hỗ trợ",
+    "liên hệ chủ nhà và nhờ trợ giúp",
     "trợ lý AI của sàn làm được gì",
     "chủ nhà đăng homestay",
     "giá cuối tuần và lễ Tết",
@@ -127,7 +127,7 @@ POLICY_TOPICS = [
     "Chính sách cho đoàn đông người",
     "Quy định về hút thuốc và chất cấm",
     "Quy định khi có thiên tai, dịch bệnh",
-    "Hỗ trợ khách hàng và kênh liên hệ trong ứng dụng",
+    "Liên hệ với chủ nhà và nhờ trợ giúp",
     "Sử dụng trợ lý AI và giới hạn trách nhiệm",
     "Quyền và nghĩa vụ của sàn",
     "Thay đổi điều khoản",
@@ -145,7 +145,10 @@ BUSINESS_FACTS = """Quy định thật của sàn (bắt buộc viết đúng, k
 - Giờ nhận phòng mặc định 14:00, trả phòng 12:00 (từng homestay có thể khác).
 - Thanh toán trên sàn hiện là trạng thái mô phỏng; không có cổng thanh toán thật.
 - Homestay mới đăng phải được quản trị viên duyệt trước khi hiển thị.
-- Chỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá."""
+- Chỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá.
+- Sàn KHÔNG có: nhắn tin với chủ nhà, thông báo qua ứng dụng hay thư điện tử, mục gửi yêu cầu hỗ trợ hoặc khiếu nại. Khách viết ghi chú khi đặt phòng; đơn được xác nhận thì hai bên thấy số điện thoại của nhau trong đơn. Khách theo dõi đơn ở trang Đơn của tôi.
+- Quên mật khẩu: bấm Quên mật khẩu ở trang đăng nhập, quản trị viên gọi xác minh rồi cấp mật khẩu tạm.
+- Trợ lý AI đặt, sửa, hủy đơn được, nhưng chỉ sau khi người dùng bấm đồng ý trên thẻ xác nhận."""
 
 POLICY_LABEL = {"flexible": "linh hoạt (hủy miễn phí trước 1 ngày)", "moderate": "vừa phải (hủy miễn phí trước 5 ngày)", "strict": "nghiêm ngặt (hủy miễn phí trước 14 ngày)"}
 

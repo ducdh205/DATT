@@ -12,7 +12,7 @@ export const queryKeys = {
   roomSearch: (query: string) => ['rooms', 'search', query],
   featuredRooms: (province: string) => ['rooms', 'featured', province],
   allAvailability: (roomId: number) => ['availability', roomId],
-  availability: (roomId: number, checkIn: string, checkOut: string) => ['availability', roomId, checkIn, checkOut],
+  availability: (roomId: number, checkIn: string, checkOut: string, movingBookingId?: number) => ['availability', roomId, checkIn, checkOut, movingBookingId],
 
   // Khách
   myBookings: ['bookings', 'mine'],
@@ -25,6 +25,7 @@ export const queryKeys = {
   hostRooms: (query: string) => ['host', 'rooms', query],
   hostRoom: (roomId: number | null) => ['host', 'room', roomId],
   hostBookings: ['host', 'bookings'],
+  hostPendingCount: ['host', 'pending-count'],
 
   // Yêu cầu chờ duyệt (chủ nhà và admin)
   allApprovals: ['approvals'],

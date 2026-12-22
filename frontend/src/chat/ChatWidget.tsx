@@ -1,4 +1,4 @@
-import { FileText, Mountain, PanelRightClose, RotateCcw, SendHorizontal, Wallet, Waves, X, type LucideIcon } from 'lucide-react'
+import { FileText, Mountain, PanelRightClose, RotateCcw, SendHorizontal, Square, Wallet, Waves, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 import DucAvatar from './DucAvatar'
@@ -15,11 +15,14 @@ const SUGGESTIONS: { icon: LucideIcon; label: string; text: string }[] = [
   { icon: FileText, label: 'Chính sách hủy', text: 'Chính sách hủy của homestay ở Đà Lạt thế nào?' },
 ]
 
+const ROUND_BUTTON =
+  'grid size-9 shrink-0 place-items-center rounded-full bg-navy-900 text-white transition hover:bg-navy-700 active:scale-95 disabled:bg-silver-200'
+
 const SMALL_SCREEN = '(max-width: 639px)'
 
 /** Đức: the "Hỏi Đức" launcher and the right-side chat drawer. */
 export default function ChatWidget() {
-  const { messages, streaming, loading, send, confirm, rate, retry, newThread } = useChat()
+  const { messages, streaming, loading, canStop, stop, send, confirm, rate, retry, newThread } = useChat()
   const { open, setOpen, pending, takePending } = useDuc()
   const [draft, setDraft] = useState('')
   const listRef = useRef<HTMLDivElement>(null)
@@ -177,9 +180,15 @@ export default function ChatWidget() {
             placeholder="Nhắn cho Đức…"
             className="field-sizing-content max-h-32 flex-1 resize-none bg-transparent py-1.5 text-sm leading-relaxed text-ink placeholder:text-faint focus:outline-none"
           />
-          <button type="submit" aria-label="Gửi" disabled={streaming || !draft.trim()} className="grid size-9 shrink-0 place-items-center rounded-full bg-navy-900 text-white transition hover:bg-navy-700 active:scale-95 disabled:bg-silver-200">
-            <SendHorizontal aria-hidden className="size-4" strokeWidth={1.8} />
-          </button>
+          {canStop ? (
+            <button type="button" aria-label="Dừng" title="Dừng" onClick={stop} className={ROUND_BUTTON}>
+              <Square aria-hidden className="size-3.5 fill-current" />
+            </button>
+          ) : (
+            <button type="submit" aria-label="Gửi" disabled={streaming || !draft.trim()} className={ROUND_BUTTON}>
+              <SendHorizontal aria-hidden className="size-4" strokeWidth={1.8} />
+            </button>
+          )}
         </div>
         <p className="mt-2 text-center text-[11px] text-faint">Đức có thể nhầm, hãy kiểm tra lại trước khi đặt.</p>
       </form>

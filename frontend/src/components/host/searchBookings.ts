@@ -24,11 +24,21 @@ const withoutAccents = (text: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/g, 'd')
 
-/** Các đơn có mã, tên khách, số điện thoại, tên phòng hoặc tên homestay chứa `text`. */
-export function searchBookings(bookings: Booking[], text: string): Booking[] {
+/** Bộ lọc của trang Đơn đặt. Để trống là không lọc theo mục đó; from, to là khoảng ngày nhận phòng. */
+export type BookingFilter = { text: string; homestayId: string; from: string; to: string }
+
+/** Mã đơn, tên khách, số điện thoại, tên phòng hoặc tên homestay có chứa `wanted`. */
+function matchesText(booking: Booking, wanted: string): boolean {
+  const fields = [booking.code, booking.guest?.name, booking.guest?.phone, booking.room?.name, booking.room?.homestay?.name]
+  return fields.some((field) => field && withoutAccents(field).includes(wanted))
+}
+
+export function filterBookings(bookings: Booking[], { text, homestayId, from, to }: BookingFilter): Booking[] {
   const wanted = withoutAccents(text.trim())
   return bookings.filter((booking) => {
-    const fields = [booking.code, booking.guest?.name, booking.guest?.phone, booking.room?.name, booking.room?.homestay?.name]
-    return fields.some((field) => field && withoutAccents(field).includes(wanted))
+    if (homestayId && String(booking.room?.homestay?.id) !== homestayId) return false
+    if (from && booking.checkIn < from) return false
+    if (to && booking.checkIn > to) return false
+    return matchesText(booking, wanted)
   })
 }

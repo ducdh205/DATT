@@ -50,6 +50,16 @@ export async function fetchThread(threadId: string, signal?: AbortSignal): Promi
   return res.json()
 }
 
+/** Vừa đăng nhập: chuyển cuộc trò chuyện lúc chưa đăng nhập sang tài khoản. Trả về false nếu không chuyển được. */
+export async function claimThread(threadId: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${AI_URL}/threads/${encodeURIComponent(threadId)}/claim`, { method: 'POST', headers: headers(false) })
+    return res.ok && (await res.json()).claimed === true
+  } catch {
+    return false
+  }
+}
+
 export async function sendFeedback(logId: number, rating: 1 | -1): Promise<boolean> {
   try {
     const res = await fetch(`${AI_URL}/feedback`, { method: 'POST', headers: headers(), body: JSON.stringify({ logId, rating }) })

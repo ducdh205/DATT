@@ -11,6 +11,11 @@ export async function createChatLog(input: CreateChatLogInput) {
   });
 }
 
+/** Các lượt chat của một cuộc trò chuyện, cũ trước: trợ lý cần để hiện lại nút đánh giá sau khi tải lại trang. */
+export async function listThreadLogs(threadId: string) {
+  return prisma.chatLog.findMany({ where: { threadId }, orderBy: { id: 'asc' }, select: { id: true, answer: true, feedback: true } });
+}
+
 export async function setFeedback(id: number, feedback: 1 | -1) {
   const { count } = await prisma.chatLog.updateMany({ where: { id }, data: { feedback } });
   if (count === 0) throw notFound('Không tìm thấy log hội thoại');
