@@ -32,6 +32,10 @@ export const cancel = asyncHandler(async (req, res) => {
   res.status(httpStatus).json({ data: result });
 });
 
+export const withdraw = asyncHandler(async (req, res) => {
+  res.json({ data: await bookingCancelService.withdrawRequest(req.user!, getId(req)) });
+});
+
 // ----- Chủ nhà -----
 
 export const listForHost = asyncHandler(async (req, res) => {

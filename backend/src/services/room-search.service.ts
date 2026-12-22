@@ -9,7 +9,7 @@ import { canManage } from '../utils/ownership';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import { assertValidStay, calcTotalPrice, hasWeekendNight } from '../utils/pricing';
 import { HOST_STATUS_SELECT, isPublicHomestay, PUBLIC_HOMESTAY_WHERE } from '../utils/visibility';
-import type { SearchRoomsQuery, StayQuery } from '../validators/room.validator';
+import type { AvailabilityQuery, SearchRoomsQuery, StayQuery } from '../validators/room.validator';
 import { NO_RATING, roomRatings } from './rating.service';
 
 /** Ngày ở khách đã chọn; null nếu khách chưa chọn ngày. */
@@ -45,9 +45,13 @@ function buildWhere(query: SearchRoomsQuery, stay: StayQuery | null): Prisma.Roo
   if (stay) {
     conditions.push({ bookings: { none: overlapWhere(dateOnly(stay.checkIn), dateOnly(stay.checkOut)) } });
   }
-  // Giá tối đa tính theo đêm: ở qua tối thứ Sáu, thứ Bảy thì giá cuối tuần cũng phải nằm trong mức đó.
-  if (stay && query.maxPrice !== undefined && hasWeekendNight(stay.checkIn, stay.checkOut)) {
-    conditions.push({ OR: [{ weekendPrice: null }, { weekendPrice: { lte: query.maxPrice } }] });
+  // Lọc theo giá đêm cao nhất của kỳ ở: có tối thứ Sáu, thứ Bảy thì dùng giá cuối tuần. Giá tối thiểu và tối đa
+  // phải so với cùng một giá, nếu không phòng 450.000đ (cuối tuần 600.000đ) sẽ không thuộc khoảng giá nào.
+  const price = { gte: query.minPrice, lte: query.maxPrice };
+  if (stay && hasWeekendNight(stay.checkIn, stay.checkOut)) {
+    conditions.push({ OR: [{ weekendPrice: null, pricePerNight: price }, { weekendPrice: { not: null, ...price } }] });
+  } else {
+    conditions.push({ pricePerNight: price });
   }
 
   // Giá trị undefined (khách không lọc) được Prisma bỏ qua.
@@ -56,7 +60,6 @@ function buildWhere(query: SearchRoomsQuery, stay: StayQuery | null): Prisma.Roo
     status: 'active',
     homestay: { ...PUBLIC_HOMESTAY_WHERE, province: query.province },
     capacity: { gte: query.guests },
-    pricePerNight: { gte: query.minPrice, lte: query.maxPrice },
     AND: conditions,
   };
 }
@@ -143,11 +146,27 @@ export async function getRoom(id: number, user?: AuthUser) {
   };
 }
 
-export async function availability(id: number, checkIn: string, checkOut: string, user?: AuthUser) {
+/**
+ * Phòng còn trống không, giá bao nhiêu.
+ * - `movingBookingId`: khách đang đổi ngày đơn này của mình, nên không tính nó là trùng ngày.
+ * - `yourBookingCode`: mã đơn của chính người hỏi đang giữ những ngày này, để không báo là "có người đặt".
+ */
+export async function availability(id: number, query: AvailabilityQuery, user?: AuthUser) {
+  const { checkIn, checkOut, movingBookingId } = query;
   assertValidStay(checkIn, checkOut, todayVN());
   const [room, overlapping] = await Promise.all([
     visibleRoom(id, user),
-    prisma.booking.count({ where: { roomId: id, ...overlapWhere(dateOnly(checkIn), dateOnly(checkOut)) } }),
+    prisma.booking.findMany({
+      where: { roomId: id, ...overlapWhere(dateOnly(checkIn), dateOnly(checkOut)) },
+      select: { id: true, code: true, guestId: true },
+    }),
   ]);
-  return { available: overlapping === 0 && room.status === 'active', ...priceFor(room, { checkIn, checkOut }) };
+  const ownBookings = overlapping.filter((booking) => booking.guestId === user?.id);
+  const isMoving = ownBookings.some((booking) => booking.id === movingBookingId);
+  const takenCount = overlapping.length - (isMoving ? 1 : 0);
+  return {
+    available: takenCount === 0 && room.status === 'active',
+    yourBookingCode: ownBookings[0]?.code ?? null,
+    ...priceFor(room, { checkIn, checkOut }),
+  };
 }

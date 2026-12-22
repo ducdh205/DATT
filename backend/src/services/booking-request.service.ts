@@ -25,6 +25,10 @@ export async function assertNoWaitingRequest(
   if (waiting > 0) throw new HttpError(409, 'APPROVAL_PENDING', message);
 }
 
+export async function hasWaitingRequest(tx: Prisma.TransactionClient, bookingId: number): Promise<boolean> {
+  return (await tx.approvalRequest.count({ where: waitingWhere(bookingId) })) > 0;
+}
+
 /** Đóng mọi yêu cầu đang chờ của đơn. Gọi khi đơn không còn "đã xác nhận", nếu không yêu cầu sẽ chờ mãi. */
 export async function closeWaitingRequests(
   tx: Prisma.TransactionClient,
@@ -39,6 +43,27 @@ export async function closeWaitingRequests(
     where: { id: { in: requests.map((request) => request.id) }, status: 'pending' },
     data: { status: 'rejected', decidedBy, decisionReason, decidedAt: new Date() },
   });
+}
+
+export type RefusedRequest = { type: ApprovalType; reason: string | null };
+
+/**
+ * Trả về hàm tra cứu: id đơn → lần chủ nhà từ chối yêu cầu gần nhất của khách. Chỉ xét yêu cầu mới nhất của mỗi đơn:
+ * khách đã gửi yêu cầu khác thì câu trả lời cũ không còn ý nghĩa.
+ */
+export async function loadRefusedRequests(guestId: number) {
+  const requests = await prisma.approvalRequest.findMany({
+    where: { requestedBy: guestId, type: { in: BOOKING_REQUEST_TYPES } },
+    orderBy: { id: 'asc' },
+  });
+  const latest = new Map(requests.map((request) => [(request.payload as { bookingId: number }).bookingId, request]));
+
+  return (bookingId: number): RefusedRequest | null => {
+    const request = latest.get(bookingId);
+    // decidedBy là chính khách: khách tự rút lại, không phải bị từ chối.
+    if (request?.status !== 'rejected' || request.decidedBy === guestId) return null;
+    return { type: request.type, reason: request.decisionReason };
+  };
 }
 
 export type WaitingRequests = {

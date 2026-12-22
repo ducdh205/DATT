@@ -6,7 +6,8 @@ import { bookingNotFound, invalidStatus } from '../utils/booking-errors';
 import { isFreeCancellation } from '../utils/cancellation';
 import { toDateString } from '../utils/dates';
 import { withBookingLock } from '../utils/db-lock';
-import { assertNoWaitingRequest, closeWaitingRequests } from './booking-request.service';
+import { HttpError } from '../utils/http-error';
+import { assertNoWaitingRequest, closeWaitingRequests, hasWaitingRequest } from './booking-request.service';
 
 export type CancelResult =
   | { status: 'cancelled'; booking: ReturnType<typeof serializeBooking> }
@@ -58,5 +59,19 @@ export async function cancelBooking(
       },
     });
     return { status: 'pending_approval', approvalRequest };
+  });
+}
+
+/** Khách rút lại yêu cầu hủy muộn hoặc đổi ngày đang chờ: đơn giữ nguyên như trước khi gửi. */
+export async function withdrawRequest(user: AuthUser, id: number) {
+  const booking = await prisma.booking.findUnique({ where: { id }, include: bookingInclude });
+  if (!booking || booking.guestId !== user.id) throw bookingNotFound();
+
+  return withBookingLock(id, async (tx) => {
+    if (!(await hasWaitingRequest(tx, id))) {
+      throw new HttpError(409, 'NO_WAITING_REQUEST', 'Đơn này không còn yêu cầu nào đang chờ');
+    }
+    await closeWaitingRequests(tx, id, user.id, 'Khách rút lại yêu cầu');
+    return serializeBooking(await tx.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude }));
   });
 }

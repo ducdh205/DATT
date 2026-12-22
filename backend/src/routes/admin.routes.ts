@@ -19,6 +19,7 @@ export function adminRoutes(): Router {
   router.get('/users', validate({ query: listUsersQuery }), admin.listUsers);
   router.post('/users/:id/lock', validate({ params: idParams, body: requiredReasonSchema }), admin.lockUser);
   router.post('/users/:id/unlock', validate({ params: idParams }), admin.unlockUser);
+  router.post('/users/:id/reset-password', validate({ params: idParams }), admin.resetPassword);
 
   router.get('/homestays', validate({ query: listAdminHomestaysQuery }), admin.listHomestays);
   router.post('/homestays/:id/hide', validate({ params: idParams, body: requiredReasonSchema }), admin.hideHomestay);

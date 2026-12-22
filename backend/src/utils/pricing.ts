@@ -2,6 +2,7 @@ import { addDays, DAY_MS, dateOnly } from './dates';
 import { HttpError } from './http-error';
 
 export const MAX_NIGHTS = 30;
+export const MAX_DAYS_AHEAD = 365;
 
 /** Số đêm giữa hai ngày: '2026-12-22' → '2026-12-24' là 2 đêm. */
 export function nightsBetween(checkIn: string, checkOut: string): number {
@@ -45,5 +46,6 @@ export function assertValidStay(checkIn: string, checkOut: string, today: string
   const invalid = (message: string) => new HttpError(400, 'INVALID_DATES', message);
   if (checkOut <= checkIn) throw invalid('Ngày trả phòng phải sau ngày nhận phòng');
   if (checkIn < today) throw invalid('Ngày nhận phòng không được ở quá khứ');
+  if (nightsBetween(today, checkIn) > MAX_DAYS_AHEAD) throw invalid('Chỉ đặt trước tối đa 1 năm');
   if (nightsBetween(checkIn, checkOut) > MAX_NIGHTS) throw invalid(`Tối đa ${MAX_NIGHTS} đêm mỗi lần đặt`);
 }

@@ -9,7 +9,7 @@ import {
   reorderImagesSchema,
   roomImageParams,
   searchRoomsQuery,
-  stayQuery,
+  availabilityQuery,
   updateRoomSchema,
 } from '../validators/room.validator';
 
@@ -18,7 +18,7 @@ export function roomRoutes(): Router {
   const router = Router();
   router.get('/search', validate({ query: searchRoomsQuery }), room.search); // must precede /:id
   router.get('/:id', optionalAuth, validate({ params: idParams }), room.get);
-  router.get('/:id/availability', optionalAuth, validate({ params: idParams, query: stayQuery }), room.availability);
+  router.get('/:id/availability', optionalAuth, validate({ params: idParams, query: availabilityQuery }), room.availability);
   router.patch('/:id', ...hostOrAdmin, validate({ params: idParams, body: updateRoomSchema }), room.update);
   router.delete('/:id', ...hostOrAdmin, validate({ params: idParams }), room.remove);
   router.post('/:id/images', ...hostOrAdmin, validate({ params: idParams }), imageUpload, roomImages.upload);

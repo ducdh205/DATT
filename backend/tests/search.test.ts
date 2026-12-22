@@ -170,6 +170,16 @@ describe('GET /rooms/search price rules', () => {
     expect(ids(await search({ maxPrice: 800_000 }))).toEqual([pricey.id, flat.id, cheap.id]);
   });
 
+  it('on a weekend, every room falls in exactly one price band (min and max use the same price)', async () => {
+    const hs = await makeHomestay(hostId);
+    const crossing = await makeRoom(hs.id, { pricePerNight: 450_000, weekendPrice: 600_000 });
+    const flat = await makeRoom(hs.id, { pricePerNight: 450_000, weekendPrice: null });
+    const fri = nextWeekday(5);
+    const stay = { checkIn: fri, checkOut: plusDays(fri, 2) };
+    expect(ids(await search({ ...stay, maxPrice: 500_000 }))).toEqual([flat.id]);
+    expect(ids(await search({ ...stay, minPrice: 500_000, maxPrice: 1_000_000 }))).toEqual([crossing.id]);
+  });
+
   it('with dates, sorts by the total of the stay (weekend nights included), across pages', async () => {
     const hs = await makeHomestay(hostId);
     const pricey = await makeRoom(hs.id, { pricePerNight: 400_000, weekendPrice: 900_000 });
@@ -217,9 +227,9 @@ describe('GET /rooms/:id and /rooms/:id/availability', () => {
     await makeBooking(room.id, guestId, D(10), D(12));
     const busy = await request(app).get(`/api/v1/rooms/${room.id}/availability`).query({ checkIn: D(11), checkOut: D(13) });
     expect(busy.status).toBe(200);
-    expect(busy.body.data).toEqual({ available: false, nights: 2, totalPrice: 1_000_000 });
+    expect(busy.body.data).toEqual({ available: false, yourBookingCode: null, nights: 2, totalPrice: 1_000_000 });
     const free = await request(app).get(`/api/v1/rooms/${room.id}/availability`).query({ checkIn: D(12), checkOut: D(13) });
-    expect(free.body.data).toEqual({ available: true, nights: 1, totalPrice: 500_000 });
+    expect(free.body.data).toEqual({ available: true, yourBookingCode: null, nights: 1, totalPrice: 500_000 });
     const bad = await request(app).get(`/api/v1/rooms/${room.id}/availability`).query({ checkIn: D(13), checkOut: D(12) });
     expect(bad.status).toBe(400);
     expect(bad.body.error.code).toBe('INVALID_DATES');

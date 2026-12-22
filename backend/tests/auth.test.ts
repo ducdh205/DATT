@@ -7,7 +7,7 @@ import { requireAuth, requireRole, requireServiceKey, optionalAuth } from '../sr
 import { makeUser, resetDb, tokenFor } from './helpers';
 
 const app = createApp();
-const reg = (body: Record<string, unknown>) => request(app).post('/api/v1/auth/register').send(body);
+const reg = (body: Record<string, unknown>) => request(app).post('/api/v1/auth/register').send({ phone: '0912345678', ...body });
 
 beforeEach(resetDb);
 afterAll(() => prisma.$disconnect());
@@ -35,6 +35,11 @@ describe('auth', () => {
     const r = await reg({ name: 'Chủ', email: 'host@x.vn', password: 'matkhau123', role: 'host' });
     expect(r.status).toBe(201);
     expect(r.body.data.user.role).toBe('host');
+  });
+
+  it('phone is required, so guest and host can always call each other', async () => {
+    const r = await request(app).post('/api/v1/auth/register').send({ name: 'An', email: 'kophone@x.vn', password: 'matkhau123', role: 'guest' });
+    expect(r.status).toBe(400);
   });
 
   it('register as admin → 400', async () => {

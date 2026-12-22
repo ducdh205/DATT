@@ -9,6 +9,7 @@ export const listUsersQuery = z.object({
   q: z.string().trim().max(100).optional(),
   role: z.enum(['guest', 'host', 'admin']).optional(),
   status: z.enum(['active', 'locked']).optional(),
+  resetRequested: z.enum(['true', 'false']).optional(), // người đã bấm "Quên mật khẩu"
   ...paginationShape,
 });
 

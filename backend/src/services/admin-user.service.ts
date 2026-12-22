@@ -4,11 +4,13 @@ import { toPublicUser, type AuthUser } from '../models/user.model';
 import { forbidden, notFound } from '../utils/http-error';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import type { ListUsersQuery } from '../validators/admin.validator';
+import { hashPassword, newTemporaryPassword } from '../utils/password';
 import { syncHomestay } from './notifier.service';
 
 export async function listUsers(query: ListUsersQuery) {
   // Điều kiện nào là undefined thì Prisma bỏ qua, tức là không lọc theo điều kiện đó.
   const where: Prisma.UserWhereInput = { role: query.role, status: query.status };
+  if (query.resetRequested === 'true') where.resetRequestedAt = { not: null };
   if (query.q) {
     where.OR = [{ name: { contains: query.q } }, { email: { contains: query.q } }, { phone: { contains: query.q } }];
   }
@@ -53,4 +55,17 @@ export async function unlockUser(id: number) {
   });
   if (user.role === 'host') await syncHostHomestays(id);
   return toPublicUser(user);
+}
+
+/** Cấp mật khẩu tạm cho người quên mật khẩu. Mật khẩu chỉ hiện một lần cho admin, database chỉ lưu bản mã hóa. */
+export async function resetPassword(id: number) {
+  const target = await findUser(id);
+  if (target.role === 'admin') throw forbidden('Không thể đặt lại mật khẩu của admin');
+
+  const temporaryPassword = newTemporaryPassword();
+  const user = await prisma.user.update({
+    where: { id },
+    data: { passwordHash: await hashPassword(temporaryPassword), resetRequestedAt: null },
+  });
+  return { user: toPublicUser(user), temporaryPassword };
 }

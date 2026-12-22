@@ -1,11 +1,11 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
-import { bookingInclude, serializeBooking } from '../models/booking.model';
+import { bookingInclude, EARNING_STATUSES, serializeBooking } from '../models/booking.model';
 import type { AuthUser } from '../models/user.model';
 import { managedHomestaysWhere } from '../utils/ownership';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import type { ListBookingsQuery } from '../validators/booking.validator';
-import { loadWaitingRequests } from './booking-request.service';
+import { loadRefusedRequests, loadWaitingRequests } from './booking-request.service';
 
 /** Đơn nhận phòng muộn nhất đứng trước. */
 const orderBy: Prisma.BookingOrderByWithRelationInput[] = [{ checkIn: 'desc' }, { id: 'desc' }];
@@ -28,7 +28,7 @@ async function loadHosts(hostIds: number[]) {
   return new Map(hosts.map((host) => [host.id, { name: host.name, phone: host.phone }]));
 }
 
-/** Đơn của khách, kèm: số sao đã chấm, yêu cầu hủy/đổi ngày đang chờ, và liên hệ chủ nhà khi đơn đã được xác nhận. */
+/** Đơn của khách, kèm: số sao đã chấm, yêu cầu hủy/đổi ngày đang chờ hoặc vừa bị từ chối, và liên hệ chủ nhà khi đơn đã được xác nhận. */
 export async function listMine(user: AuthUser, query: ListBookingsQuery) {
   const where: Prisma.BookingWhereInput = { guestId: user.id, status: query.status };
   const [bookings, total] = await Promise.all([
@@ -36,18 +36,20 @@ export async function listMine(user: AuthUser, query: ListBookingsQuery) {
     prisma.booking.count({ where }),
   ]);
 
-  const [ratings, waitingRequestsOf, hosts] = await Promise.all([
+  const [ratings, waitingRequestsOf, refusedRequestOf, hosts] = await Promise.all([
     loadRatings(bookings.map((booking) => booking.id)),
     loadWaitingRequests({ requestedBy: user.id }),
+    loadRefusedRequests(user.id),
     loadHosts(bookings.map((booking) => booking.room.homestay.hostId)),
   ]);
 
   const data = bookings.map((booking) => {
-    const isAccepted = booking.status === 'confirmed' || booking.status === 'checked_in';
+    const isAccepted = EARNING_STATUSES.includes(booking.status); // chủ nhà đã nhận đơn; ở xong vẫn cần gọi khi quên đồ
     return {
       ...serializeBooking(booking),
       reviewRating: ratings.get(booking.id) ?? null,
       ...waitingRequestsOf(booking.id),
+      refusedRequest: booking.status === 'confirmed' ? refusedRequestOf(booking.id) : null,
       host: isAccepted ? (hosts.get(booking.room.homestay.hostId) ?? null) : null,
     };
   });

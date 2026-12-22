@@ -29,6 +29,7 @@ export function bookingRoutes(): Router {
   router.post('/:id/no-show', ...hostOrAdmin, validate({ params: idParams }), booking.noShow);
   router.post('/:id/host-cancel', ...hostOrAdmin, validate({ params: idParams, body: requiredReasonSchema }), booking.hostCancel);
   router.post('/:id/cancel', ...guestOnly, validate({ params: idParams, body: reasonSchema }), booking.cancel);
+  router.post('/:id/withdraw', ...guestOnly, validate({ params: idParams }), booking.withdraw);
   return router;
 }
 

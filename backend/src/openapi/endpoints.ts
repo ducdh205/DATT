@@ -1,8 +1,8 @@
 import type { z, ZodTypeAny } from 'zod';
 import { idParams } from '../utils/pagination';
-import { loginSchema, registerSchema } from '../validators/auth.validator';
+import { changePasswordSchema, forgotPasswordSchema, loginSchema, registerSchema, updateMeSchema } from '../validators/auth.validator';
 import { createHomestaySchema, listHomestaysQuery, updateHomestaySchema } from '../validators/homestay.validator';
-import { createRoomSchema, reorderImagesSchema, roomImageParams, searchRoomsQuery, stayQuery, updateRoomSchema } from '../validators/room.validator';
+import { createRoomSchema, reorderImagesSchema, roomImageParams, searchRoomsQuery, availabilityQuery, updateRoomSchema } from '../validators/room.validator';
 import {
   createBookingSchema,
   idOrCodeParams,
@@ -43,6 +43,9 @@ export const endpoints: Endpoint[] = [
   { method: 'post', path: '/api/v1/auth/register', tag: 'auth', summary: 'Đăng ký (guest hoặc host)', auth: 'public', body: registerSchema, status: 201, errors: ['409 EMAIL_TAKEN'] },
   { method: 'post', path: '/api/v1/auth/login', tag: 'auth', summary: 'Đăng nhập, trả JWT', auth: 'public', body: loginSchema, errors: ['401 INVALID_CREDENTIALS'] },
   { method: 'get', path: '/api/v1/auth/me', tag: 'auth', summary: 'Người dùng hiện tại', auth: 'any' },
+  { method: 'patch', path: '/api/v1/auth/me', tag: 'auth', summary: 'Đổi họ tên, số điện thoại của mình', auth: 'any', body: updateMeSchema },
+  { method: 'post', path: '/api/v1/auth/change-password', tag: 'auth', summary: 'Đổi mật khẩu của mình', auth: 'any', body: changePasswordSchema, errors: ['400 WRONG_PASSWORD'] },
+  { method: 'post', path: '/api/v1/auth/forgot-password', tag: 'auth', summary: 'Quên mật khẩu: ghi lại yêu cầu để admin cấp mật khẩu tạm (luôn trả 200)', auth: 'public', body: forgotPasswordSchema },
 
   { method: 'get', path: '/api/v1/homestays', tag: 'homestays', summary: 'Danh sách homestay đã công khai', auth: 'public', query: listHomestaysQuery },
   { method: 'get', path: '/api/v1/homestays/{id}', tag: 'homestays', summary: 'Chi tiết homestay kèm phòng (ảnh từng phòng), điểm đánh giá trung bình rating và reviewCount', auth: 'optional', params: idParams },
@@ -56,14 +59,14 @@ export const endpoints: Endpoint[] = [
 
   { method: 'get', path: '/api/v1/rooms/search', tag: 'rooms', summary: 'Tìm phòng trống theo tỉnh, ngày, số khách, giá, tiện ích; mỗi phòng kèm coverImage, rating, reviewCount', auth: 'public', query: searchRoomsQuery, errors: ['400 INVALID_DATES'] },
   { method: 'get', path: '/api/v1/rooms/{id}', tag: 'rooms', summary: 'Chi tiết phòng', auth: 'optional', params: idParams },
-  { method: 'get', path: '/api/v1/rooms/{id}/availability', tag: 'rooms', summary: 'Kiểm tra phòng trống và giá', auth: 'optional', params: idParams, query: stayQuery, errors: ['400 INVALID_DATES'] },
+  { method: 'get', path: '/api/v1/rooms/{id}/availability', tag: 'rooms', summary: 'Kiểm tra phòng trống và giá', auth: 'optional', params: idParams, query: availabilityQuery, errors: ['400 INVALID_DATES'] },
   { method: 'patch', path: '/api/v1/rooms/{id}', tag: 'rooms', summary: 'Sửa phòng (không đổi homestay)', auth: 'host|admin', params: idParams, body: updateRoomSchema },
   { method: 'delete', path: '/api/v1/rooms/{id}', tag: 'rooms', summary: 'Xóa mềm phòng', auth: 'host|admin', params: idParams, errors: ['409 ROOM_HAS_FUTURE_BOOKINGS'] },
   { method: 'post', path: '/api/v1/rooms/{id}/images', tag: 'rooms', summary: 'Tải ảnh phòng (multipart, trường files, tối đa 10 ảnh JPG/PNG/WebP ≤ 5 MB; mỗi phòng ≤ 20 ảnh)', auth: 'host|admin', params: idParams, status: 201, errors: ['400 INVALID_IMAGE', '400 IMAGE_TOO_LARGE', '400 TOO_MANY_IMAGES', '400 TOO_MANY_FILES'] },
   { method: 'put', path: '/api/v1/rooms/{id}/images/order', tag: 'rooms', summary: 'Sắp xếp lại toàn bộ ảnh phòng (ảnh đầu là ảnh bìa)', auth: 'host|admin', params: idParams, body: reorderImagesSchema, errors: ['400 INVALID_ORDER'] },
   { method: 'delete', path: '/api/v1/rooms/{id}/images/{imageId}', tag: 'rooms', summary: 'Xóa một ảnh phòng (xóa cả file đã tải lên)', auth: 'host|admin', params: roomImageParams },
 
-  { method: 'post', path: '/api/v1/bookings', tag: 'bookings', summary: 'Khách đặt phòng', auth: 'guest', body: createBookingSchema, status: 201, errors: ['409 BOOKING_OVERLAP', '400 OVER_CAPACITY', '400 INVALID_DATES'] },
+  { method: 'post', path: '/api/v1/bookings', tag: 'bookings', summary: 'Khách đặt phòng', auth: 'guest', body: createBookingSchema, status: 201, errors: ['409 BOOKING_OVERLAP', '409 TOO_MANY_PENDING', '400 OVER_CAPACITY', '400 INVALID_DATES'] },
   { method: 'get', path: '/api/v1/bookings/mine', tag: 'bookings', summary: 'Đơn của tôi (room.coverImage là ảnh bìa phòng)', auth: 'guest', query: listBookingsQuery },
   { method: 'get', path: '/api/v1/bookings/{idOrCode}', tag: 'bookings', summary: 'Xem đơn theo id hoặc mã HSxxxxxx (404 nếu không có quyền)', auth: 'any', params: idOrCodeParams },
   { method: 'patch', path: '/api/v1/bookings/{id}', tag: 'bookings', summary: 'Khách sửa đơn; đổi ngày đơn đã xác nhận → 202, tạo yêu cầu date_change chờ chủ nhà duyệt, đơn giữ ngày cũ', auth: 'guest', params: idParams, body: updateBookingSchema, errors: ['409 BOOKING_OVERLAP', '409 INVALID_STATUS', '409 LATE_CHANGE', '409 APPROVAL_PENDING'] },
@@ -74,6 +77,7 @@ export const endpoints: Endpoint[] = [
   { method: 'post', path: '/api/v1/bookings/{id}/no-show', tag: 'bookings', summary: 'Chủ nhà đánh dấu khách không đến (confirmed → cancelled, lý do "Khách không đến")', auth: 'host|admin', params: idParams, errors: ['409 INVALID_STATUS', '409 TOO_EARLY'] },
   { method: 'post', path: '/api/v1/bookings/{id}/host-cancel', tag: 'bookings', summary: 'Chủ nhà hủy đơn đã xác nhận (bắt buộc lý do, khách sẽ thấy)', auth: 'host|admin', params: idParams, body: requiredReasonSchema, errors: ['409 INVALID_STATUS'] },
   { method: 'post', path: '/api/v1/bookings/{id}/cancel', tag: 'bookings', summary: 'Khách hủy đơn: 200 nếu miễn phí, 202 pending_approval nếu hủy muộn (header X-Thread-Id tùy chọn)', auth: 'guest', params: idParams, body: reasonSchema, errors: ['409 APPROVAL_PENDING', '409 INVALID_STATUS'] },
+  { method: 'post', path: '/api/v1/bookings/{id}/withdraw', tag: 'bookings', summary: 'Khách rút lại yêu cầu hủy muộn hoặc đổi ngày đang chờ', auth: 'guest', params: idParams, errors: ['409 NO_WAITING_REQUEST'] },
   { method: 'get', path: '/api/v1/host/bookings', tag: 'bookings', summary: 'Đơn thuộc các homestay của chủ nhà', auth: 'host|admin', query: listBookingsQuery },
   { method: 'get', path: '/api/v1/host/homestays', tag: 'homestays', summary: 'Homestay của chủ nhà (mọi trạng thái, kèm phòng; rejectReason là lý do bị từ chối)', auth: 'host|admin' },
   { method: 'get', path: '/api/v1/host/overview', tag: 'host', summary: 'Bảng hôm nay: khách sắp đến / đang ở / trả phòng, số đơn chờ duyệt, phòng trống tối nay', auth: 'host|admin', query: overviewQuery },
@@ -98,6 +102,7 @@ export const endpoints: Endpoint[] = [
   { method: 'get', path: '/api/v1/admin/users', tag: 'admin', summary: 'Danh sách người dùng (tìm tên/email, lọc vai trò, trạng thái)', auth: 'admin', query: listUsersQuery },
   { method: 'post', path: '/api/v1/admin/users/{id}/lock', tag: 'admin', summary: 'Khóa tài khoản (bắt buộc lý do); không khóa được admin', auth: 'admin', params: idParams, body: requiredReasonSchema, errors: ['403 FORBIDDEN', '404 NOT_FOUND'] },
   { method: 'post', path: '/api/v1/admin/users/{id}/unlock', tag: 'admin', summary: 'Mở khóa tài khoản', auth: 'admin', params: idParams, errors: ['404 NOT_FOUND'] },
+  { method: 'post', path: '/api/v1/admin/users/{id}/reset-password', tag: 'admin', summary: 'Cấp mật khẩu tạm (chỉ trả về một lần)', auth: 'admin', params: idParams, errors: ['403 FORBIDDEN', '404 NOT_FOUND'] },
   { method: 'get', path: '/api/v1/admin/homestays', tag: 'admin', summary: 'Danh sách homestay toàn hệ thống (state: published | pending_review | rejected | admin_hidden | deleted)', auth: 'admin', query: listAdminHomestaysQuery },
   { method: 'post', path: '/api/v1/admin/homestays/{id}/hide', tag: 'admin', summary: 'Admin ẩn homestay (bắt buộc lý do); 409 nếu chủ nhà đã xóa', auth: 'admin', params: idParams, body: requiredReasonSchema, errors: ['404 NOT_FOUND', '409 INVALID_STATUS'] },
   { method: 'post', path: '/api/v1/admin/homestays/{id}/unhide', tag: 'admin', summary: 'Bỏ ẩn homestay; 409 nếu không bị admin ẩn', auth: 'admin', params: idParams, errors: ['404 NOT_FOUND', '409 INVALID_STATUS'] },

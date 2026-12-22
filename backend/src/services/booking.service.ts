@@ -22,6 +22,9 @@ import { assertNoWaitingRequest } from './booking-request.service';
 const CODE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const MAX_CODE_TRIES = 5;
 
+/** Mỗi đơn chờ đều giữ phòng, nên một khách không được giữ quá nhiều phòng cùng lúc. */
+export const MAX_PENDING_BOOKINGS = 5;
+
 /** Mã đơn: "HS" + 6 ký tự ngẫu nhiên, ví dụ HS7K2P9Q. */
 function newCode(): string {
   let code = 'HS';
@@ -71,6 +74,12 @@ async function saveNewBooking(data: NewBooking) {
   }
 }
 
+async function assertFewPendingBookings(guestId: number) {
+  const pending = await prisma.booking.count({ where: { guestId, status: 'pending' } });
+  if (pending < MAX_PENDING_BOOKINGS) return;
+  throw new HttpError(409, 'TOO_MANY_PENDING', `Bạn đang có ${pending} đơn chờ chủ nhà xác nhận. Chờ trả lời hoặc hủy bớt rồi đặt tiếp nhé.`);
+}
+
 export async function createBooking(user: AuthUser, input: CreateBookingInput) {
   assertValidStay(input.checkIn, input.checkOut, todayVN());
 
@@ -81,6 +90,7 @@ export async function createBooking(user: AuthUser, input: CreateBookingInput) {
   if (!room || !isPublicHomestay(room.homestay)) throw notFound('Không tìm thấy phòng');
   if (room.status !== 'active') throw new HttpError(409, 'ROOM_UNAVAILABLE', 'Phòng tạm ngưng nhận khách');
   assertCapacity(input.numGuests, room.capacity);
+  await assertFewPendingBookings(user.id);
 
   const booking = await saveNewBooking({
     roomId: room.id,
