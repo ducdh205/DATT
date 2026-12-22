@@ -9,6 +9,21 @@ import { Alert, Badge } from '../ui'
 
 const MAX_PHOTOS = 20
 const MAX_BYTES = 5 * 1024 * 1024
+const MAX_PER_UPLOAD = 10 // máy chủ nhận tối đa 10 ảnh mỗi lần gửi
+const TYPES = ['image/jpeg', 'image/png', 'image/webp']
+
+/** Chia ảnh vừa chọn thành ảnh tải được và ảnh bị bỏ qua kèm lý do. `room`: phòng còn chỗ cho mấy ảnh nữa. */
+function sortFiles(files: File[], room: number): { usable: File[]; skipped: string[] } {
+  const usable: File[] = []
+  const skipped: string[] = []
+  for (const file of files) {
+    if (!TYPES.includes(file.type)) skipped.push(`${file.name} (không phải JPG, PNG hay WebP)`)
+    else if (file.size > MAX_BYTES) skipped.push(`${file.name} (lớn hơn 5 MB)`)
+    else if (usable.length === room) skipped.push(`${file.name} (phòng đã đủ ${MAX_PHOTOS} ảnh)`)
+    else usable.push(file)
+  }
+  return { usable, skipped }
+}
 
 /** Move the item at `from` to position `to`, keeping the others in order. */
 function moved<T>(list: T[], from: number, to: number): T[] {
@@ -24,6 +39,7 @@ const iconBtn = 'rounded-lg bg-white/90 p-1.5 text-navy-900 shadow-sm hover:bg-w
 export default function RoomPhotos({ roomId, images }: { roomId: number; images: RoomImage[] }) {
   const qc = useQueryClient()
   const [error, setError] = useState<string | null>(null)
+  const [skipped, setSkipped] = useState<string[]>([])
   const [dragFrom, setDragFrom] = useState<number | null>(null)
   const done = {
     onSuccess: () => {
@@ -34,12 +50,17 @@ export default function RoomPhotos({ roomId, images }: { roomId: number; images:
   }
 
   const upload = useMutation({
-    mutationFn: (files: File[]) => {
-      const form = new FormData()
-      for (const f of files) form.append('files', f)
-      return apiFetch<RoomImage[]>(`/rooms/${roomId}/images`, { method: 'POST', body: form })
+    mutationFn: async (files: File[]) => {
+      // Gửi lần lượt từng lượt: máy chủ xếp ảnh mới vào cuối, gửi cùng lúc thì thứ tự bị lẫn.
+      for (let start = 0; start < files.length; start += MAX_PER_UPLOAD) {
+        const form = new FormData()
+        for (const file of files.slice(start, start + MAX_PER_UPLOAD)) form.append('files', file)
+        await apiFetch<RoomImage[]>(`/rooms/${roomId}/images`, { method: 'POST', body: form })
+      }
     },
-    ...done,
+    onSuccess: () => setError(null),
+    onError: done.onError,
+    onSettled: () => qc.invalidateQueries({ queryKey: queryKeys.allHost }), // lượt sau lỗi thì ảnh của lượt trước vẫn đã lên
   })
   const reorder = useMutation({
     mutationFn: (ids: number[]) => apiFetch<RoomImage[]>(`/rooms/${roomId}/images/order`, { method: 'PUT', json: { imageIds: ids } }),
@@ -56,10 +77,9 @@ export default function RoomPhotos({ roomId, images }: { roomId: number; images:
     const files = [...(e.target.files ?? [])]
     e.target.value = ''
     if (files.length === 0) return
-    const big = files.find((f) => f.size > MAX_BYTES)
-    if (big) return setError(`Ảnh ${big.name} lớn hơn 5 MB`)
-    if (images.length + files.length > MAX_PHOTOS) return setError(`Mỗi phòng tối đa ${MAX_PHOTOS} ảnh`)
-    upload.mutate(files)
+    const sorted = sortFiles(files, MAX_PHOTOS - images.length)
+    setSkipped(sorted.skipped)
+    if (sorted.usable.length > 0) upload.mutate(sorted.usable)
   }
 
   const full = images.length >= MAX_PHOTOS
@@ -82,6 +102,7 @@ export default function RoomPhotos({ roomId, images }: { roomId: number; images:
       </div>
       <p className="text-xs text-muted">JPG, PNG hoặc WebP, tối đa 5 MB mỗi ảnh. Kéo thả hoặc dùng mũi tên để đổi thứ tự; ảnh đầu tiên là ảnh bìa.</p>
       {error && <Alert>{error}</Alert>}
+      {skipped.length > 0 && <Alert>Không tải lên: {skipped.join(', ')}.</Alert>}
       {images.length === 0 ? (
         <p className="text-sm text-muted">Phòng chưa có ảnh.</p>
       ) : (

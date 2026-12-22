@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { AMENITY_LABELS, ROOM_TYPE_LABELS, formatVnd, roomAmenityCodes, roomTypeLabel } from '../lib/format'
 import { cx } from '../lib/cx'
 import type { AmenityCode, Room } from '../lib/types'
+import { isChanged, useUnsavedWarning } from '../lib/useUnsavedWarning'
 import { Button, Field, Input, Select, Textarea } from './ui'
 
 export type RoomInput = {
@@ -20,8 +21,9 @@ export type RoomInput = {
 /** "600.000đ" under a price box, so a big number is easy to check before saving. */
 const priceHint = (v: string) => (v && Number(v) > 0 ? `= ${formatVnd(Number(v))}` : undefined)
 
-export default function RoomForm({ room, busy, onSubmit, onCancel }: { room?: Room; busy?: boolean; onSubmit: (input: RoomInput) => void; onCancel: () => void }) {
-  const [f, setF] = useState({
+/** Phòng đã lưu, ở dạng các ô nhập; chưa có phòng thì là form trống. */
+function toForm(room?: Room) {
+  return {
     name: room?.name ?? '',
     roomType: room?.roomType ?? 'double',
     capacity: String(room?.capacity ?? 2),
@@ -30,30 +32,50 @@ export default function RoomForm({ room, busy, onSubmit, onCancel }: { room?: Ro
     areaM2: room?.areaM2 != null ? String(Number(room.areaM2)) : '',
     description: room?.description ?? '',
     status: room?.status ?? 'active',
-  })
+  }
+}
+
+/** Những gì sẽ gửi lên máy chủ. */
+function toInput(form: ReturnType<typeof toForm>, amenities: AmenityCode[]): RoomInput {
+  return {
+    name: form.name.trim(),
+    roomType: form.roomType,
+    capacity: Number(form.capacity),
+    pricePerNight: Number(form.pricePerNight),
+    weekendPrice: form.weekendPrice ? Number(form.weekendPrice) : null,
+    areaM2: form.areaM2 ? Number(form.areaM2) : null,
+    description: form.description.trim(),
+    status: form.status,
+    amenityCodes: [...amenities].sort(),
+  }
+}
+
+type Props = {
+  room?: Room
+  busy: boolean
+  onSubmit: (input: RoomInput) => void
+  onCancel: () => void
+  /** Ô nhập thêm ở đầu form, ví dụ chọn homestay cho phòng mới. */
+  children?: ReactNode
+}
+
+export default function RoomForm({ room, busy, onSubmit, onCancel, children }: Props) {
+  const [f, setF] = useState(() => toForm(room))
   const [amenities, setAmenities] = useState<AmenityCode[]>(roomAmenityCodes(room))
+  useUnsavedWarning(isChanged(toInput(toForm(room), roomAmenityCodes(room)), toInput(f, amenities)))
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }))
   const toggle = (c: AmenityCode) => setAmenities((cur) => (cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c]))
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    onSubmit({
-      name: f.name.trim(),
-      roomType: f.roomType,
-      capacity: Number(f.capacity),
-      pricePerNight: Number(f.pricePerNight),
-      weekendPrice: f.weekendPrice ? Number(f.weekendPrice) : null,
-      areaM2: f.areaM2 ? Number(f.areaM2) : null,
-      description: f.description.trim(),
-      status: f.status as 'active' | 'inactive',
-      amenityCodes: amenities,
-    })
+    onSubmit(toInput(f, amenities))
   }
 
   const saveLabel = room ? 'Lưu thay đổi' : 'Thêm phòng'
 
   return (
     <form onSubmit={submit} aria-label={room ? `Sửa ${room.name}` : 'Thêm phòng'} className="space-y-3">
+      {children}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className="col-span-2 sm:col-span-1">
           <Field label="Tên phòng">

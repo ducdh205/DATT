@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { POLICY_LABELS, PROVINCES } from '../../lib/format'
 import type { Homestay } from '../../lib/types'
+import { isChanged, useUnsavedWarning } from '../../lib/useUnsavedWarning'
 import { Button, Field, Input, Select, Textarea } from '../ui'
 import TimeSelect from './TimeSelect'
 
@@ -24,9 +25,9 @@ type Props = {
   onCancel: () => void
 }
 
-/** Thông tin chung của homestay. Phòng, giá và ảnh nằm ở trang phòng. */
-export default function HomestayForm({ homestay, saveLabel, busy, onSubmit, onCancel }: Props) {
-  const [form, setForm] = useState({
+/** Homestay đã lưu, ở dạng các ô nhập; chưa có homestay thì là form trống. */
+function toForm(homestay?: Homestay) {
+  return {
     name: homestay?.name ?? '',
     province: homestay?.province ?? '',
     district: homestay?.district ?? '',
@@ -36,21 +37,32 @@ export default function HomestayForm({ homestay, saveLabel, busy, onSubmit, onCa
     cancellationPolicy: homestay?.cancellationPolicy ?? 'moderate',
     checkInTime: homestay?.checkInTime ?? '14:00',
     checkOutTime: homestay?.checkOutTime ?? '12:00',
-  })
+  }
+}
+
+/** Những gì sẽ gửi lên máy chủ. */
+function toInput(form: ReturnType<typeof toForm>): HomestayInput {
+  return {
+    ...form,
+    name: form.name.trim(),
+    district: form.district.trim() || null,
+    address: form.address.trim(),
+    description: form.description.trim(),
+    houseRules: form.houseRules.trim(),
+  }
+}
+
+/** Thông tin chung của homestay. Phòng, giá và ảnh nằm ở trang phòng. */
+export default function HomestayForm({ homestay, saveLabel, busy, onSubmit, onCancel }: Props) {
+  const [form, setForm] = useState(() => toForm(homestay))
+  useUnsavedWarning(isChanged(toInput(toForm(homestay)), toInput(form)))
   const set = (name: keyof typeof form) => (value: string) => setForm((old) => ({ ...old, [name]: value }))
   // Homestay cũ có thể ở tỉnh ngoài danh sách: vẫn phải hiện đúng tỉnh đó.
   const provinces = [...new Set([...PROVINCES, form.province])].filter(Boolean)
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    onSubmit({
-      ...form,
-      name: form.name.trim(),
-      district: form.district.trim() || null,
-      address: form.address.trim(),
-      description: form.description.trim(),
-      houseRules: form.houseRules.trim(),
-    })
+    onSubmit(toInput(form))
   }
 
   return (
@@ -91,10 +103,10 @@ export default function HomestayForm({ homestay, saveLabel, busy, onSubmit, onCa
           </Select>
         </Field>
         <Field label="Nhận phòng từ">
-          <TimeSelect value={form.checkInTime} onChange={set('checkInTime')} />
+          <TimeSelect kind="checkIn" value={form.checkInTime} onChange={set('checkInTime')} />
         </Field>
         <Field label="Trả phòng trước">
-          <TimeSelect value={form.checkOutTime} onChange={set('checkOutTime')} />
+          <TimeSelect kind="checkOut" value={form.checkOutTime} onChange={set('checkOutTime')} />
         </Field>
       </div>
       <div className="flex gap-2">

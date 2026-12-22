@@ -1,5 +1,5 @@
 import { LogOut } from 'lucide-react'
-import { startTransition, type ComponentProps } from 'react'
+import { useEffect, type ComponentProps } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { cx } from '../../lib/cx'
@@ -25,13 +25,17 @@ function HeaderButton({ overlay, overlayClass, variant, ...rest }: HeaderButtonP
 export default function AccountArea({ overlay }: { overlay: boolean }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
-  const { pathname, search } = useLocation()
+  const { pathname, search, state } = useLocation()
+  const isSigningOut = Boolean(state?.signOut)
 
-  function signOut() {
-    navigate('/')
-    // Đăng xuất cùng lượt vẽ với chuyển trang. Nếu không, trang cần đăng nhập sẽ thấy "chưa có user" trước và đẩy về /login.
-    startTransition(logout)
-  }
+  // Về trang chủ xong mới đăng xuất. Đăng xuất trước thì trang cần đăng nhập sẽ đẩy về /login;
+  // còn nếu người dùng chọn ở lại một form chưa lưu thì không tới được trang chủ, nên vẫn đăng nhập.
+  const signOut = () => navigate('/', { state: { signOut: true } })
+  useEffect(() => {
+    if (!isSigningOut) return
+    logout()
+    navigate('/', { replace: true, state: null })
+  }, [isSigningOut, logout, navigate])
 
   if (!user) {
     // Đăng nhập xong thì quay lại trang đang xem. Trang chủ và chính các trang đăng nhập thì không cần nhớ.

@@ -6,11 +6,13 @@ import type { Homestay } from '../../lib/types'
 import { Button } from '../ui'
 import TimeSelect from './TimeSelect'
 
-function TimeField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+type TimeFieldProps = { label: string; kind: 'checkIn' | 'checkOut'; value: string; onChange: (v: string) => void }
+
+function TimeField({ label, ...select }: TimeFieldProps) {
   return (
     <label className="flex items-center gap-2">
       <span className="text-muted">{label}</span>
-      <TimeSelect value={value} onChange={onChange} className="w-24" />
+      <TimeSelect {...select} className="w-24" />
     </label>
   )
 }
@@ -37,8 +39,8 @@ export default function HomestayTimes({ homestay }: { homestay: Homestay }) {
       )}
       {!changed && save.isSuccess && <span className="order-last font-medium text-emerald-700 sm:order-first">Đã lưu</span>}
       {save.isError && <span className="text-rose-700">{errorMessage(save.error)}</span>}
-      <TimeField label="Nhận" value={checkInTime} onChange={setIn} />
-      <TimeField label="Trả" value={checkOutTime} onChange={setOut} />
+      <TimeField label="Nhận" kind="checkIn" value={checkInTime} onChange={setIn} />
+      <TimeField label="Trả" kind="checkOut" value={checkOutTime} onChange={setOut} />
     </div>
   )
 }

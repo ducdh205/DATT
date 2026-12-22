@@ -20,7 +20,7 @@ export default function HostRoomEditPage() {
   const location = useLocation()
   const qc = useQueryClient()
   const roomId = id ? Number(id) : null
-  const [homestayId, setHomestayId] = useState(params.get('homestayId') ?? '')
+  const [chosenHomestay, setChosenHomestay] = useState(params.get('homestayId') ?? '')
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
 
@@ -29,11 +29,9 @@ export default function HostRoomEditPage() {
     queryFn: () => apiFetch<Room>(`/rooms/${roomId}`),
     enabled: roomId !== null,
   })
-  const homestays = useQuery({
-    queryKey: queryKeys.hostHomestays,
-    queryFn: () => apiFetch<Homestay[]>('/host/homestays'),
-    enabled: roomId === null,
-  })
+  const homestays = useQuery({ queryKey: queryKeys.hostHomestays, queryFn: () => apiFetch<Homestay[]>('/host/homestays') })
+  const mine = homestays.data?.data
+  const homestayId = chosenHomestay || (mine?.length === 1 ? String(mine[0].id) : '') // chỉ có một homestay thì khỏi phải chọn
 
   const save = useMutation({
     mutationFn: (input: RoomInput) =>
@@ -46,7 +44,7 @@ export default function HostRoomEditPage() {
       if (roomId) {
         setSaved(true)
         window.scrollTo({ top: 0, behavior: 'smooth' })
-      } else navigate(`/host/rooms/${data.id}`, { replace: true, state: CREATED })
+      } else navigate(`/host/rooms/${data.id}`, { replace: true, state: { saved: CREATED } })
     },
     onError: (e) => {
       setSaved(false)
@@ -56,45 +54,47 @@ export default function HostRoomEditPage() {
   })
 
   const r = room.data?.data
-  const hasNoHomestay = homestays.data?.data.length === 0
+  const hasNoHomestay = mine?.length === 0
+  // Ai cũng xem được thông tin phòng, nên phải tự kiểm tra phòng này có thuộc homestay của mình không.
+  const isMine = Boolean(r && mine?.some((homestay) => homestay.id === r.homestayId))
+  const isOthers = Boolean(r && mine && !isMine)
   return (
     <div className={roomId ? undefined : 'max-w-4xl'}>
       <Link to="/host/rooms" className="mb-3 inline-block text-sm text-muted hover:text-navy-900">
         ← Danh sách phòng
       </Link>
-      <PageTitle>{roomId ? (r?.name ?? 'Sửa phòng') : 'Thêm phòng'}</PageTitle>
-      {location.state === CREATED && !saved && !error && <PageAlert tone="success">Đã tạo phòng — giờ bạn có thể thêm ảnh.</PageAlert>}
-      {location.state === HOMESTAY_CREATED && !error && (
+      <PageTitle>{roomId ? (isMine && r?.name) || 'Sửa phòng' : 'Thêm phòng'}</PageTitle>
+      {location.state?.saved === CREATED && !saved && !error && <PageAlert tone="success">Đã tạo phòng — giờ bạn có thể thêm ảnh.</PageAlert>}
+      {location.state?.saved === HOMESTAY_CREATED && !error && (
         <PageAlert tone="success">Đã gửi homestay cho quản trị viên duyệt. Bạn thêm phòng và ảnh luôn nhé, thiếu phòng hoặc ảnh dễ bị từ chối.</PageAlert>
       )}
       {saved && !error && <PageAlert tone="success">Đã lưu thay đổi.</PageAlert>}
       {error && <PageAlert>{error}</PageAlert>}
 
-      {hasNoHomestay && <NoHomestay />}
+      {roomId === null && hasNoHomestay && <NoHomestay />}
       {roomId === null && !hasNoHomestay && (
-        <Card className="space-y-4">
-          <Field label="Homestay">
-            <Select value={homestayId} onChange={(e) => setHomestayId(e.target.value)}>
-              <option value="">Chọn homestay</option>
-              {homestays.data?.data.map((h) => (
-                <option key={h.id} value={h.id}>
-                  {h.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <RoomForm
-            busy={save.isPending}
-            onCancel={() => navigate('/host/rooms')}
-            onSubmit={(input) => (homestayId ? save.mutate(input) : setError('Hãy chọn homestay cho phòng mới'))}
-          />
+        <Card>
+          <RoomForm busy={save.isPending} onCancel={() => navigate('/host/rooms')} onSubmit={(input) => save.mutate(input)}>
+            {/* required: quên chọn thì trình duyệt cuộn tới và báo ngay tại ô này. */}
+            <Field label="Homestay">
+              <Select required value={homestayId} onChange={(e) => setChosenHomestay(e.target.value)}>
+                <option value="">Chọn homestay</option>
+                {mine?.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    {h.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </RoomForm>
         </Card>
       )}
 
       {roomId !== null && (
         <>
           <QueryStatus query={room} />
-          {r && (
+          {isOthers && <PageAlert>Không tìm thấy phòng này trong các homestay của bạn.</PageAlert>}
+          {r && isMine && (
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
               <Card>
                 <RoomForm key={r.id} room={r} busy={save.isPending} onCancel={() => navigate('/host/rooms')} onSubmit={(input) => save.mutate(input)} />

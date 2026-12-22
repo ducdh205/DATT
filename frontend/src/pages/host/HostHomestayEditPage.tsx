@@ -32,7 +32,7 @@ function NewHomestay() {
     mutationFn: (input: HomestayInput) => apiFetch<Homestay>('/homestays', { method: 'POST', json: input }),
     onSuccess: ({ data }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.allHost })
-      navigate(`/host/rooms/new?homestayId=${data.id}`, { replace: true, state: HOMESTAY_CREATED })
+      navigate(`/host/rooms/new?homestayId=${data.id}`, { replace: true, state: { saved: HOMESTAY_CREATED } })
     },
     onError: scrollToTop,
   })

@@ -16,7 +16,7 @@ function preview(doc: KnowledgeDoc) {
   return text.startsWith(doc.title) ? text.slice(doc.title.length).trim() : text
 }
 
-function DocRow({ doc, deleting, onEdit, onDelete }: { doc: KnowledgeDoc; deleting: boolean; onEdit: () => void; onDelete: () => void }) {
+function DocRow({ doc, locked, deleting, onEdit, onDelete }: { doc: KnowledgeDoc; locked: boolean; deleting: boolean; onEdit: () => void; onDelete: () => void }) {
   return (
     <Card className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0 flex-1 space-y-1 text-sm">
@@ -32,7 +32,9 @@ function DocRow({ doc, deleting, onEdit, onDelete }: { doc: KnowledgeDoc; deleti
         </p>
       </div>
       <div className="flex gap-2">
-        <RowAction onClick={onEdit}>Sửa</RowAction>
+        <RowAction disabled={locked} title={locked ? 'Lưu hoặc hủy tài liệu đang sửa trước' : undefined} onClick={onEdit}>
+          Sửa
+        </RowAction>
         <RowAction danger disabled={deleting} onClick={onDelete}>
           Xóa
         </RowAction>
@@ -77,7 +79,7 @@ export default function KnowledgeDocsPage() {
       <PageTitle
         actions={
           <div className="flex flex-wrap gap-2 [&>button]:whitespace-nowrap">
-            <Button onClick={() => setEditing('new')}>+ Thêm tài liệu</Button>
+            <Button disabled={editing !== null} onClick={() => setEditing('new')}>+ Thêm tài liệu</Button>
             <Button variant="secondary" disabled={reindex.isPending} onClick={() => window.confirm('Cho trợ lý học lại toàn bộ dữ liệu? Việc này mất vài phút.') && reindex.mutate()}>
               {reindex.isPending ? 'Đang gửi…' : 'Học lại toàn bộ'}
             </Button>
@@ -110,6 +112,7 @@ export default function KnowledgeDocsPage() {
                 <DocRow
                   key={d.id}
                   doc={d}
+                  locked={editing !== null}
                   deleting={remove.isPending}
                   onEdit={() => setEditing(d.id)}
                   onDelete={() => window.confirm(`Xóa "${d.title}"? Trợ lý sẽ không dùng tài liệu này nữa.`) && remove.mutate(d.id)}
