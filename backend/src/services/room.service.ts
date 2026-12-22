@@ -7,7 +7,7 @@ import { HttpError, notFound } from '../utils/http-error';
 import { assertNoFutureBookings } from '../utils/overlap';
 import { assertCanManage, managedHomestaysWhere } from '../utils/ownership';
 import { findHomestay } from './homestay.service';
-import type { Notifier } from './notifier.service';
+import { syncHomestay } from './notifier.service';
 import type { CreateRoomInput, UpdateRoomInput } from '../validators/room.validator';
 import type { HostRoomsQuery } from '../validators/host.validator';
 
@@ -30,7 +30,7 @@ export async function findManagedRoom(user: AuthUser, id: number) {
   return room;
 }
 
-export async function createRoom(user: AuthUser, homestayId: number, input: CreateRoomInput, notifier: Notifier) {
+export async function createRoom(user: AuthUser, homestayId: number, input: CreateRoomInput) {
   assertCanManage(user, await findHomestay(homestayId));
   const { amenityCodes, ...data } = input;
   const room = await prisma.$transaction(async (tx) => {
@@ -40,11 +40,11 @@ export async function createRoom(user: AuthUser, homestayId: number, input: Crea
       include: roomInclude,
     });
   });
-  notifier.syncHomestay(homestayId);
+  syncHomestay(homestayId);
   return serializeRoom(room);
 }
 
-export async function updateRoom(user: AuthUser, id: number, input: UpdateRoomInput, notifier: Notifier) {
+export async function updateRoom(user: AuthUser, id: number, input: UpdateRoomInput) {
   const existing = await findManagedRoom(user, id);
   const { amenityCodes, ...data } = input;
   const room = await prisma.$transaction(async (tx) => {
@@ -55,15 +55,15 @@ export async function updateRoom(user: AuthUser, id: number, input: UpdateRoomIn
     }
     return tx.room.update({ where: { id }, data, include: roomInclude });
   });
-  notifier.syncHomestay(existing.homestayId);
+  syncHomestay(existing.homestayId);
   return serializeRoom(room);
 }
 
-export async function deleteRoom(user: AuthUser, id: number, notifier: Notifier) {
+export async function deleteRoom(user: AuthUser, id: number) {
   const existing = await findManagedRoom(user, id);
   await assertNoFutureBookings({ roomId: id }, 'ROOM_HAS_FUTURE_BOOKINGS', 'Phòng');
   await prisma.room.update({ where: { id }, data: { deletedAt: new Date() } });
-  notifier.syncHomestay(existing.homestayId);
+  syncHomestay(existing.homestayId);
   return { id, deleted: true };
 }
 

@@ -40,3 +40,4 @@ export const listChatLogsQuery = z.object({
 
 export type CreateChatLogInput = z.infer<typeof createChatLogSchema>;
 export type ListChatLogsQuery = z.infer<typeof listChatLogsQuery>;
+export type InternalDocsQuery = z.infer<typeof internalDocsQuery>;

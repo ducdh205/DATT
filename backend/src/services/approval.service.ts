@@ -5,7 +5,7 @@ import type { LateCancellationPayload } from '../models/approval.model';
 import type { AuthUser } from '../models/user.model';
 import { forbidden, HttpError, notFound } from '../utils/http-error';
 import { pageArgs, pageMeta } from '../utils/pagination';
-import type { Notifier } from './notifier.service';
+import { syncHomestay } from './notifier.service';
 import type { ListApprovalsQuery } from '../validators/approval.validator';
 
 export async function listApprovals(user: AuthUser, q: ListApprovalsQuery) {
@@ -54,7 +54,7 @@ async function loadForDecision(user: AuthUser, id: number) {
   return ar;
 }
 
-async function decide(user: AuthUser, id: number, to: 'approved' | 'rejected', reason: string | undefined, notifier: Notifier) {
+async function decide(user: AuthUser, id: number, to: 'approved' | 'rejected', reason: string | undefined) {
   const ar = await loadForDecision(user, id);
   const publishedHomestayId = to === 'approved' && ar.type === 'homestay_publish' ? ar.homestayId : null;
   const decided = await prisma.$transaction(async (tx) => {
@@ -82,10 +82,10 @@ async function decide(user: AuthUser, id: number, to: 'approved' | 'rejected', r
     }
     return tx.approvalRequest.findUniqueOrThrow({ where: { id } });
   });
-  if (publishedHomestayId) notifier.syncHomestay(publishedHomestayId);
+  if (publishedHomestayId) syncHomestay(publishedHomestayId);
   return decided;
 }
 
-export const approve = (user: AuthUser, id: number, notifier: Notifier) => decide(user, id, 'approved', undefined, notifier);
-export const reject = (user: AuthUser, id: number, reason: string | undefined, notifier: Notifier) =>
-  decide(user, id, 'rejected', reason, notifier);
+export const approve = (user: AuthUser, id: number) => decide(user, id, 'approved', undefined);
+export const reject = (user: AuthUser, id: number, reason: string | undefined) =>
+  decide(user, id, 'rejected', reason);

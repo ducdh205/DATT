@@ -1,15 +1,15 @@
-import { ah } from '../utils/async-handler';
 import * as roomImages from '../services/room-image.service';
+import { asyncHandler, getId } from '../utils/request';
 
-export const upload = ah(async (req, res) => {
+export const upload = asyncHandler(async (req, res) => {
   const files = (req.files as Express.Multer.File[] | undefined) ?? [];
-  res.status(201).json({ data: await roomImages.addRoomImages(req.user!, Number(req.params.id), files) });
+  res.status(201).json({ data: await roomImages.addRoomImages(req.user!, getId(req), files) });
 });
 
-export const remove = ah(async (req, res) => {
-  res.json({ data: await roomImages.deleteRoomImage(req.user!, Number(req.params.id), Number(req.params.imageId)) });
+export const remove = asyncHandler(async (req, res) => {
+  res.json({ data: await roomImages.deleteRoomImage(req.user!, getId(req), Number(req.params.imageId)) });
 });
 
-export const reorder = ah(async (req, res) => {
-  res.json({ data: await roomImages.reorderRoomImages(req.user!, Number(req.params.id), req.body.imageIds) });
+export const reorder = asyncHandler(async (req, res) => {
+  res.json({ data: await roomImages.reorderRoomImages(req.user!, getId(req), req.body.imageIds) });
 });

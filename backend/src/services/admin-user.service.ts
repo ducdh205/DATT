@@ -4,7 +4,7 @@ import { toPublicUser, type AuthUser } from '../models/user.model';
 import { forbidden, notFound } from '../utils/http-error';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import type { ListUsersQuery } from '../validators/admin.validator';
-import type { Notifier } from './notifier.service';
+import { syncHomestay } from './notifier.service';
 
 export async function listUsers(q: ListUsersQuery) {
   const where: Prisma.UserWhereInput = {
@@ -20,9 +20,9 @@ export async function listUsers(q: ListUsersQuery) {
 }
 
 /** Re-index a host's homestays so the assistant drops (or restores) them. */
-async function syncHostHomestays(userId: number, notifier: Notifier) {
+async function syncHostHomestays(userId: number) {
   const hs = await prisma.homestay.findMany({ where: { hostId: userId }, select: { id: true }, orderBy: { id: 'asc' } });
-  for (const h of hs) notifier.syncHomestay(h.id);
+  for (const h of hs) syncHomestay(h.id);
 }
 
 async function findTarget(id: number) {
@@ -32,17 +32,17 @@ async function findTarget(id: number) {
 }
 
 /** Locking again just replaces the reason. Admins (including oneself) cannot be locked. */
-export async function lockUser(admin: AuthUser, id: number, reason: string, notifier: Notifier) {
+export async function lockUser(admin: AuthUser, id: number, reason: string) {
   const target = await findTarget(id);
   if (target.role === 'admin' || target.id === admin.id) throw forbidden('Không thể khóa tài khoản admin');
   const user = await prisma.user.update({ where: { id }, data: { status: 'locked', lockedReason: reason, lockedAt: new Date() } });
-  if (user.role === 'host') await syncHostHomestays(id, notifier);
+  if (user.role === 'host') await syncHostHomestays(id);
   return toPublicUser(user);
 }
 
-export async function unlockUser(id: number, notifier: Notifier) {
+export async function unlockUser(id: number) {
   await findTarget(id);
   const user = await prisma.user.update({ where: { id }, data: { status: 'active', lockedReason: null, lockedAt: null } });
-  if (user.role === 'host') await syncHostHomestays(id, notifier);
+  if (user.role === 'host') await syncHostHomestays(id);
   return toPublicUser(user);
 }

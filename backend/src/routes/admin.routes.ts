@@ -1,37 +1,35 @@
 import { Router } from 'express';
-import { adminController } from '../controllers/admin.controller';
+import * as admin from '../controllers/admin.controller';
 import * as internal from '../controllers/internal.controller';
 import { reindexAll } from '../controllers/knowledge-doc.controller';
 import { requireAuth, requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
-import type { Notifier } from '../services/notifier.service';
 import { idParams } from '../utils/pagination';
 import { listAdminBookingsQuery, listAdminHomestaysQuery, listAdminReviewsQuery, listUsersQuery, requiredReasonSchema } from '../validators/admin.validator';
 import { listChatLogsQuery } from '../validators/internal.validator';
 
 /** /api/v1/admin */
-export function adminRoutes(notifier: Notifier): Router {
-  const r = Router();
-  const c = adminController(notifier);
-  r.use(requireAuth, requireRole('admin'));
-  r.get('/chat-logs', validate({ query: listChatLogsQuery }), internal.listChatLogs);
-  r.post('/reindex', reindexAll);
+export function adminRoutes(): Router {
+  const router = Router();
+  router.use(requireAuth, requireRole('admin'));
+  router.get('/chat-logs', validate({ query: listChatLogsQuery }), internal.listChatLogs);
+  router.post('/reindex', reindexAll);
 
-  r.get('/stats', c.stats);
-  r.get('/users', validate({ query: listUsersQuery }), c.listUsers);
-  r.post('/users/:id/lock', validate({ params: idParams, body: requiredReasonSchema }), c.lockUser);
-  r.post('/users/:id/unlock', validate({ params: idParams }), c.unlockUser);
+  router.get('/stats', admin.stats);
+  router.get('/users', validate({ query: listUsersQuery }), admin.listUsers);
+  router.post('/users/:id/lock', validate({ params: idParams, body: requiredReasonSchema }), admin.lockUser);
+  router.post('/users/:id/unlock', validate({ params: idParams }), admin.unlockUser);
 
-  r.get('/homestays', validate({ query: listAdminHomestaysQuery }), c.listHomestays);
-  r.post('/homestays/:id/hide', validate({ params: idParams, body: requiredReasonSchema }), c.hideHomestay);
-  r.post('/homestays/:id/unhide', validate({ params: idParams }), c.unhideHomestay);
+  router.get('/homestays', validate({ query: listAdminHomestaysQuery }), admin.listHomestays);
+  router.post('/homestays/:id/hide', validate({ params: idParams, body: requiredReasonSchema }), admin.hideHomestay);
+  router.post('/homestays/:id/unhide', validate({ params: idParams }), admin.unhideHomestay);
 
-  r.get('/bookings', validate({ query: listAdminBookingsQuery }), c.listBookings);
-  r.get('/bookings/:id', validate({ params: idParams }), c.getBooking);
-  r.post('/bookings/:id/cancel', validate({ params: idParams, body: requiredReasonSchema }), c.cancelBooking);
+  router.get('/bookings', validate({ query: listAdminBookingsQuery }), admin.listBookings);
+  router.get('/bookings/:id', validate({ params: idParams }), admin.getBooking);
+  router.post('/bookings/:id/cancel', validate({ params: idParams, body: requiredReasonSchema }), admin.cancelBooking);
 
-  r.get('/reviews', validate({ query: listAdminReviewsQuery }), c.listReviews);
-  r.post('/reviews/:id/hide', validate({ params: idParams, body: requiredReasonSchema }), c.hideReview);
-  r.post('/reviews/:id/unhide', validate({ params: idParams }), c.unhideReview);
-  return r;
+  router.get('/reviews', validate({ query: listAdminReviewsQuery }), admin.listReviews);
+  router.post('/reviews/:id/hide', validate({ params: idParams, body: requiredReasonSchema }), admin.hideReview);
+  router.post('/reviews/:id/unhide', validate({ params: idParams }), admin.unhideReview);
+  return router;
 }

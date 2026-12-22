@@ -4,14 +4,14 @@ import swaggerUi from 'swagger-ui-express';
 import { config } from './config';
 import { buildOpenApiDocument } from './openapi';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
-import { NoopNotifier, type Notifier } from './services/notifier.service';
+import { NoopNotifier, type Notifier, setNotifier } from './services/notifier.service';
 import { apiRoutes } from './routes';
 import { internalRoutes } from './routes/internal.routes';
 
 export type AppDeps = { notifier?: Notifier };
 
 export function createApp(deps: AppDeps = {}): Express {
-  const notifier = deps.notifier ?? new NoopNotifier();
+  setNotifier(deps.notifier ?? new NoopNotifier());
   const app = express();
   app.disable('x-powered-by');
   app.use(cors());
@@ -28,7 +28,7 @@ export function createApp(deps: AppDeps = {}): Express {
 
   // uploaded room photos (read-only; never dotfiles or directory listings)
   app.use('/uploads', express.static(config.uploadDir, { dotfiles: 'deny', index: false, maxAge: '7d' }));
-  app.use('/api/v1', apiRoutes({ notifier }));
+  app.use('/api/v1', apiRoutes());
   app.use('/internal', internalRoutes());
 
   app.use(notFoundHandler);

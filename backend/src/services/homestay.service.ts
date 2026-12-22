@@ -8,7 +8,7 @@ import { assertNoFutureBookings } from '../utils/overlap';
 import { assertCanManage, canManage, managedHomestaysWhere } from '../utils/ownership';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import { HOST_STATUS_SELECT, isPublicHomestay, PUBLIC_HOMESTAY_WHERE } from '../utils/visibility';
-import type { Notifier } from './notifier.service';
+import { syncHomestay } from './notifier.service';
 import type { CreateHomestayInput, ListHomestaysQuery, UpdateHomestayInput } from '../validators/homestay.validator';
 import { NO_RATING, homestayRating, homestayRatings } from './rating.service';
 
@@ -122,10 +122,10 @@ export async function createHomestay(user: AuthUser, input: CreateHomestayInput)
   });
 }
 
-export async function updateHomestay(user: AuthUser, id: number, input: UpdateHomestayInput, notifier: Notifier) {
+export async function updateHomestay(user: AuthUser, id: number, input: UpdateHomestayInput) {
   assertCanManage(user, await findHomestay(id));
   const h = await prisma.homestay.update({ where: { id }, data: input });
-  notifier.syncHomestay(id);
+  syncHomestay(id);
   return h;
 }
 
@@ -133,13 +133,13 @@ export async function updateHomestay(user: AuthUser, id: number, input: UpdateHo
  * Soft delete: hide the homestay and soft-delete its rooms. Booking history is kept
  * (rooms/bookings use onDelete: Restrict). Refused while guests still have upcoming stays.
  */
-export async function deleteHomestay(user: AuthUser, id: number, notifier: Notifier) {
+export async function deleteHomestay(user: AuthUser, id: number) {
   assertCanManage(user, await findHomestay(id));
   await assertNoFutureBookings({ room: { homestayId: id } }, 'HOMESTAY_HAS_FUTURE_BOOKINGS', 'Homestay');
   await prisma.$transaction([
     prisma.room.updateMany({ where: { homestayId: id, deletedAt: null }, data: { deletedAt: new Date() } }),
     prisma.homestay.update({ where: { id }, data: { status: 'hidden' } }),
   ]);
-  notifier.syncHomestay(id);
+  syncHomestay(id);
   return { id, deleted: true };
 }

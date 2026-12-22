@@ -17,6 +17,7 @@ export const createRoomSchema = z.object({
 });
 
 export const stayQuery = z.object({ checkIn: dateString, checkOut: dateString });
+export type StayQuery = z.infer<typeof stayQuery>;
 
 export const searchRoomsQuery = z.object({
   province: z.string().trim().min(1).optional(),

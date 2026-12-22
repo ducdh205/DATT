@@ -3,7 +3,7 @@ import { prisma } from '../config/prisma';
 import { HttpError, notFound } from '../utils/http-error';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import type { ListAdminReviewsQuery } from '../validators/admin.validator';
-import type { Notifier } from './notifier.service';
+import { syncHomestay } from './notifier.service';
 
 const include = {
   booking: {
@@ -33,7 +33,7 @@ export async function listReviews(q: ListAdminReviewsQuery) {
   return { data: rows.map(serialize), meta: pageMeta(q, total) };
 }
 
-async function setHidden(id: number, reason: string | null, notifier: Notifier) {
+async function setHidden(id: number, reason: string | null) {
   const r = await prisma.review.findUnique({ where: { id } });
   if (!r) throw notFound('Không tìm thấy đánh giá');
   if (reason !== null && r.hiddenAt) throw new HttpError(409, 'INVALID_STATUS', 'Đánh giá đã bị ẩn');
@@ -43,9 +43,9 @@ async function setHidden(id: number, reason: string | null, notifier: Notifier) 
     data: reason === null ? { hiddenAt: null, hiddenReason: null } : { hiddenAt: new Date(), hiddenReason: reason },
     include,
   });
-  notifier.syncHomestay(updated.booking.room.homestay.id);
+  syncHomestay(updated.booking.room.homestay.id);
   return serialize(updated);
 }
 
-export const hideReview = (id: number, reason: string, notifier: Notifier) => setHidden(id, reason, notifier);
-export const unhideReview = (id: number, notifier: Notifier) => setHidden(id, null, notifier);
+export const hideReview = (id: number, reason: string) => setHidden(id, reason);
+export const unhideReview = (id: number) => setHidden(id, null);

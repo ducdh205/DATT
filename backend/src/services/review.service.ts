@@ -6,7 +6,7 @@ import { pageArgs, pageMeta } from '../utils/pagination';
 import { isUniqueViolation } from '../utils/prisma-error';
 import { shortName } from '../utils/short-name';
 import { VISIBLE_REVIEW_WHERE } from '../utils/visibility';
-import type { Notifier } from './notifier.service';
+import { syncHomestay } from './notifier.service';
 import type { CreateReviewInput } from '../validators/review.validator';
 
 const STARS = ['5', '4', '3', '2', '1'] as const;
@@ -47,7 +47,7 @@ export async function listHomestayReviews(homestayId: number, q: { page: number;
 }
 
 /** One review per completed booking, by the guest who made it. The homestay's reviews doc is re-indexed. */
-export async function createReview(user: AuthUser, input: CreateReviewInput, notifier: Notifier) {
+export async function createReview(user: AuthUser, input: CreateReviewInput) {
   const booking = await prisma.booking.findUnique({ where: { id: input.bookingId }, include: { room: true } });
   if (!booking || booking.guestId !== user.id) throw notFound('Không tìm thấy đơn đặt phòng');
   if (booking.status !== 'completed') {
@@ -55,7 +55,7 @@ export async function createReview(user: AuthUser, input: CreateReviewInput, not
   }
   try {
     const review = await prisma.review.create({ data: { bookingId: booking.id, rating: input.rating, comment: input.comment } });
-    notifier.syncHomestay(booking.room.homestayId);
+    syncHomestay(booking.room.homestayId);
     return review;
   } catch (e) {
     if (isUniqueViolation(e)) {

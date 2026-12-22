@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import * as booking from '../controllers/booking.controller';
-import { listHostHomestays } from '../controllers/homestay.controller';
+import * as homestay from '../controllers/homestay.controller';
 import * as host from '../controllers/host.controller';
 import { guestOnly, hostOrAdmin, requireAuth } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
@@ -16,27 +16,27 @@ import { calendarQuery, hostRoomsQuery, overviewQuery } from '../validators/host
 
 /** /api/v1/bookings */
 export function bookingRoutes(): Router {
-  const r = Router();
-  r.post('/', ...guestOnly, validate({ body: createBookingSchema }), booking.create);
-  r.get('/mine', ...guestOnly, validate({ query: listBookingsQuery }), booking.listMine);
-  r.get('/:idOrCode', requireAuth, validate({ params: idOrCodeParams }), booking.get);
-  r.patch('/:id', ...guestOnly, validate({ params: idParams, body: updateBookingSchema }), booking.update);
-  r.post('/:id/confirm', ...hostOrAdmin, validate({ params: idParams }), booking.confirm);
-  r.post('/:id/reject', ...hostOrAdmin, validate({ params: idParams, body: reasonSchema }), booking.reject);
-  r.post('/:id/check-in', ...hostOrAdmin, validate({ params: idParams }), booking.checkIn);
-  r.post('/:id/check-out', ...hostOrAdmin, validate({ params: idParams }), booking.checkOut);
-  r.post('/:id/no-show', ...hostOrAdmin, validate({ params: idParams }), booking.noShow);
-  r.post('/:id/cancel', ...guestOnly, validate({ params: idParams, body: reasonSchema }), booking.cancel);
-  return r;
+  const router = Router();
+  router.post('/', ...guestOnly, validate({ body: createBookingSchema }), booking.create);
+  router.get('/mine', ...guestOnly, validate({ query: listBookingsQuery }), booking.listMine);
+  router.get('/:idOrCode', requireAuth, validate({ params: idOrCodeParams }), booking.get);
+  router.patch('/:id', ...guestOnly, validate({ params: idParams, body: updateBookingSchema }), booking.update);
+  router.post('/:id/confirm', ...hostOrAdmin, validate({ params: idParams }), booking.confirm);
+  router.post('/:id/reject', ...hostOrAdmin, validate({ params: idParams, body: reasonSchema }), booking.reject);
+  router.post('/:id/check-in', ...hostOrAdmin, validate({ params: idParams }), booking.checkIn);
+  router.post('/:id/check-out', ...hostOrAdmin, validate({ params: idParams }), booking.checkOut);
+  router.post('/:id/no-show', ...hostOrAdmin, validate({ params: idParams }), booking.noShow);
+  router.post('/:id/cancel', ...guestOnly, validate({ params: idParams, body: reasonSchema }), booking.cancel);
+  return router;
 }
 
 /** /api/v1/host */
 export function hostRoutes(): Router {
-  const r = Router();
-  r.get('/bookings', ...hostOrAdmin, validate({ query: listBookingsQuery }), booking.listForHost);
-  r.get('/homestays', ...hostOrAdmin, listHostHomestays);
-  r.get('/overview', ...hostOrAdmin, validate({ query: overviewQuery }), host.overview);
-  r.get('/calendar', ...hostOrAdmin, validate({ query: calendarQuery }), host.calendar);
-  r.get('/rooms', ...hostOrAdmin, validate({ query: hostRoomsQuery }), host.rooms);
-  return r;
+  const router = Router();
+  router.get('/bookings', ...hostOrAdmin, validate({ query: listBookingsQuery }), booking.listForHost);
+  router.get('/homestays', ...hostOrAdmin, homestay.listForHost);
+  router.get('/overview', ...hostOrAdmin, validate({ query: overviewQuery }), host.overview);
+  router.get('/calendar', ...hostOrAdmin, validate({ query: calendarQuery }), host.calendar);
+  router.get('/rooms', ...hostOrAdmin, validate({ query: hostRoomsQuery }), host.rooms);
+  return router;
 }

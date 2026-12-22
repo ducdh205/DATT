@@ -26,3 +26,4 @@ export const hostStatsQuery = hostStatsRange
 
 export type CreateReviewInput = z.infer<typeof createReviewSchema>;
 export type HostStatsQuery = z.infer<typeof hostStatsQuery>;
+export type ListReviewsQuery = z.infer<typeof listReviewsQuery>;

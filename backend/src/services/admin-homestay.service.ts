@@ -3,7 +3,7 @@ import { prisma } from '../config/prisma';
 import { HttpError, notFound } from '../utils/http-error';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import type { AdminHomestayState, ListAdminHomestaysQuery } from '../validators/admin.validator';
-import type { Notifier } from './notifier.service';
+import { syncHomestay } from './notifier.service';
 import { NO_RATING, homestayRatings } from './rating.service';
 
 // status `hidden` is only ever set by the host deleting the homestay; admin hiding is adminHiddenAt.
@@ -58,7 +58,7 @@ export async function listHomestays(q: ListAdminHomestaysQuery) {
 
 const wrongState = (message: string) => new HttpError(409, 'INVALID_STATUS', message);
 
-async function setHidden(id: number, reason: string | null, notifier: Notifier) {
+async function setHidden(id: number, reason: string | null) {
   const h = await prisma.homestay.findUnique({ where: { id } });
   if (!h) throw notFound('Không tìm thấy homestay');
   const state = stateOf(h);
@@ -69,10 +69,10 @@ async function setHidden(id: number, reason: string | null, notifier: Notifier) 
     data: reason === null ? { adminHiddenAt: null, adminHiddenReason: null } : { adminHiddenAt: new Date(), adminHiddenReason: reason },
     include,
   });
-  notifier.syncHomestay(id);
+  syncHomestay(id);
   const ratings = await homestayRatings([id]);
   return serialize(updated, ratings.get(id));
 }
 
-export const hideHomestay = (id: number, reason: string, notifier: Notifier) => setHidden(id, reason, notifier);
-export const unhideHomestay = (id: number, notifier: Notifier) => setHidden(id, null, notifier);
+export const hideHomestay = (id: number, reason: string) => setHidden(id, reason);
+export const unhideHomestay = (id: number) => setHidden(id, null);

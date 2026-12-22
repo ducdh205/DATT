@@ -3,7 +3,7 @@ import { prisma } from '../config/prisma';
 import { config } from '../config';
 import { HttpError, notFound } from '../utils/http-error';
 import { pageArgs, pageMeta } from '../utils/pagination';
-import type { Notifier } from './notifier.service';
+import { syncDocs } from './notifier.service';
 import type {
   CreateKnowledgeDocInput,
   ListKnowledgeDocsQuery,
@@ -31,23 +31,23 @@ export async function getKnowledgeDoc(id: number) {
   return doc;
 }
 
-export async function createKnowledgeDoc(input: CreateKnowledgeDocInput, notifier: Notifier) {
+export async function createKnowledgeDoc(input: CreateKnowledgeDocInput) {
   const doc = await prisma.knowledgeDoc.create({ data: input });
-  notifier.syncDocs([docId(doc.id)]);
+  syncDocs([docId(doc.id)]);
   return doc;
 }
 
-export async function updateKnowledgeDoc(id: number, input: UpdateKnowledgeDocInput, notifier: Notifier) {
+export async function updateKnowledgeDoc(id: number, input: UpdateKnowledgeDocInput) {
   await getKnowledgeDoc(id);
   const doc = await prisma.knowledgeDoc.update({ where: { id }, data: { ...input, indexedAt: null } }); // until ai-service re-indexes it
-  notifier.syncDocs([docId(id)]);
+  syncDocs([docId(id)]);
   return doc;
 }
 
-export async function deleteKnowledgeDoc(id: number, notifier: Notifier) {
+export async function deleteKnowledgeDoc(id: number) {
   await getKnowledgeDoc(id);
   await prisma.knowledgeDoc.delete({ where: { id } });
-  notifier.syncDocs([docId(id)], true);
+  syncDocs([docId(id)], true);
   return { id, deleted: true };
 }
 
