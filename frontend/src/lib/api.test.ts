@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ACCOUNT_LOCKED_EVENT, ApiError, apiFetch } from './api'
+import { SESSION_ENDED_EVENT, ApiError, apiFetch } from './api'
 
 function mockFetch(status: number, body: unknown) {
   return vi.spyOn(globalThis, 'fetch').mockResolvedValue(
@@ -60,9 +60,9 @@ describe('apiFetch on a locked account', () => {
     localStorage.setItem('token', 't')
     mockFetch(403, { error: { code: 'ACCOUNT_LOCKED', message: 'Tài khoản đã bị khóa: Spam' } })
     const heard = vi.fn()
-    window.addEventListener(ACCOUNT_LOCKED_EVENT, heard)
+    window.addEventListener(SESSION_ENDED_EVENT, heard)
     const err = await apiFetch('/bookings/mine').catch((e) => e)
-    window.removeEventListener(ACCOUNT_LOCKED_EVENT, heard)
+    window.removeEventListener(SESSION_ENDED_EVENT, heard)
     expect(err.code).toBe('ACCOUNT_LOCKED')
     expect(localStorage.getItem('token')).toBeNull()
     expect(heard).toHaveBeenCalledTimes(1)

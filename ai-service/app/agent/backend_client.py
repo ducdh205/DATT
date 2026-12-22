@@ -30,6 +30,7 @@ def _pool(base_url: str, timeout: float) -> httpx.AsyncClient:
 class ApiResult(BaseModel):
     status: int
     data: Any = None
+    meta: dict | None = None  # phân trang: total, page, limit
     error: dict | None = None
 
     @property
@@ -59,9 +60,11 @@ class BackendClient:
         except ValueError:
             body = None
 
-        # Backend trả { "data": ... } khi thành công và { "error": { "code", "message" } } khi lỗi.
+        # Backend trả { "data": ..., "meta": ... } khi thành công và { "error": { "code", "message" } } khi lỗi.
         if response.is_success:
-            return ApiResult(status=response.status_code, data=body.get("data") if isinstance(body, dict) else body)
+            if not isinstance(body, dict):
+                return ApiResult(status=response.status_code, data=body)
+            return ApiResult(status=response.status_code, data=body.get("data"), meta=body.get("meta"))
         error = body.get("error") if isinstance(body, dict) else None
         if not isinstance(error, dict) or "code" not in error:
             error = {"code": f"HTTP_{response.status_code}", "message": response.text[:200]}

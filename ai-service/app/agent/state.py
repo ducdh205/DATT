@@ -25,6 +25,7 @@ class AgentState(TypedDict, total=False):
     sources: list[Source]  # nguồn hiện dưới câu trả lời
     tool_rounds: int  # số vòng gọi công cụ trong lượt này
     approvals: dict[str, bool]  # id lệnh gọi công cụ → người dùng có đồng ý không
+    problems: dict[str, str]  # id lệnh gọi công cụ → lý do không chạy được, tìm ra trước khi hỏi người dùng
     profile: dict  # sở thích của khách
     flags: list[str]  # ghi chú, ví dụ "cached", "unverified_price"
 

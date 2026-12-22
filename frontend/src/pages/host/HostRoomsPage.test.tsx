@@ -51,6 +51,16 @@ describe('HostRoomsPage', () => {
     expect(screen.getAllByRole('link', { name: 'Sửa' })[0]).toHaveAttribute('href', '/host/rooms/1')
   })
 
+  it('the homestay tab offers create, edit, and shows why one was rejected', async () => {
+    setup({ 'GET /api/host/homestays': [homestay, { ...homestay, id: 4, name: 'Nhà Mới', status: 'rejected', rejectReason: 'Thiếu ảnh' }] })
+    renderWithProviders(<HostRoomsPage />, '/host/rooms?view=homestays')
+    expect(await screen.findByRole('link', { name: 'Thêm homestay' })).toHaveAttribute('href', '/host/homestays/new')
+    expect(await screen.findByText('Bị từ chối')).toBeInTheDocument()
+    expect(screen.getByText(/Thiếu ảnh/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Sửa Mây Núi' })).toHaveAttribute('href', '/host/homestays/3')
+    expect(screen.getByRole('link', { name: 'Sửa và gửi duyệt lại Nhà Mới' })).toHaveAttribute('href', '/host/homestays/4')
+  })
+
   it('pauses an open room and reopens a paused one with the switch', async () => {
     const sent: unknown[] = []
     const patch = (_: string, init: RequestInit | undefined) => {

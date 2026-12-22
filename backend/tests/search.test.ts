@@ -86,6 +86,17 @@ describe('GET /rooms/search', () => {
     expect(ids(await search({ amenities: 'pool' }))).toEqual([big.id, sea.id]);
   });
 
+  it('finds rooms by room name or homestay name (q)', async () => {
+    const pine = await makeHomestay(hostId, { name: 'Rừng Thông' });
+    const lake = await makeHomestay(hostId, { name: 'Ven Hồ' });
+    const attic = await makeRoom(pine.id, { name: 'Gác mái' });
+    const twin = await makeRoom(pine.id, { name: 'Phòng đôi' });
+    const lakeAttic = await makeRoom(lake.id, { name: 'Gác mái ven hồ' });
+    expect(ids(await search({ q: 'gác mái' }))).toEqual([attic.id, lakeAttic.id]);
+    expect(ids(await search({ q: 'Rừng Thông' }))).toEqual([attic.id, twin.id]);
+    expect(ids(await search({ q: 'không có' }))).toEqual([]);
+  });
+
   it('hides soft-deleted rooms, inactive rooms and rooms of unpublished homestays', async () => {
     const hs = await makeHomestay(hostId);
     const hidden = await makeHomestay(hostId, { status: 'hidden' });

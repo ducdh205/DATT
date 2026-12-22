@@ -2,6 +2,8 @@ import { ArrowRight, MessageSquareText, Phone } from 'lucide-react'
 import { STATUS_LABELS, STATUS_TONES, formatDayMonth, formatTime, formatVnd, nightsBetween } from '../../lib/format'
 import type { Booking } from '../../lib/types'
 import { Badge, Button, Card } from '../ui'
+import GuestRequests from './GuestRequests'
+import HostCancel from './HostCancel'
 import StayActions, { type ActionResult } from './StayActions'
 import { stayTiming } from './stayTiming'
 
@@ -23,6 +25,7 @@ export default function BookingCard({ booking, today, showStatus, busy, onDecide
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-base font-semibold text-navy-900">{booking.guest?.name ?? booking.code}</span>
           {showStatus && <Badge tone={STATUS_TONES[booking.status]}>{STATUS_LABELS[booking.status]}</Badge>}
+          <GuestRequests booking={booking} />
         </div>
         {booking.guest?.phone && (
           <a href={`tel:${booking.guest.phone}`} className="inline-flex items-center gap-1 font-medium text-ocean-500">
@@ -79,7 +82,10 @@ export default function BookingCard({ booking, today, showStatus, busy, onDecide
             </Button>
           </div>
         )}
-        <StayActions booking={booking} today={today} onResult={onResult} />
+        <div className="flex flex-wrap gap-2 lg:justify-end">
+          <StayActions booking={booking} today={today} onResult={onResult} />
+          <HostCancel booking={booking} today={today} onResult={onResult} />
+        </div>
       </div>
     </Card>
   )

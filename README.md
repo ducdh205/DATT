@@ -147,6 +147,10 @@ Chủ nhà đăng nhập là vào thẳng **Tổng quan** (`/host`):
 
 Trạng thái đơn: `pending` → `confirmed` → `checked_in` (Đang ở) → `completed`. Đơn đang ở vẫn giữ phòng và khách không tự hủy được; khách đánh giá được sau khi trả phòng.
 
+Khách đổi ngày một đơn đã xác nhận, hoặc xin hủy khi đã quá hạn miễn phí, thì chủ nhà nhận một yêu cầu để đồng ý hoặc từ chối; đơn giữ nguyên cho tới khi được đồng ý. Chủ nhà hủy được đơn đã xác nhận, kèm lý do cho khách.
+
+**Homestay**: đăng mới ở `/host/homestays/new`, sửa ở `/host/homestays/:id`. Homestay mới phải chờ admin duyệt; bị từ chối thì chủ nhà xem lý do, sửa rồi gửi duyệt lại.
+
 Trang **Phòng** (`/host/rooms`): số phòng tổng / đang mở / tạm ngưng, tìm theo tên (không cần dấu), lọc homestay, trạng thái, loại phòng, sắp xếp theo tên, giá, sức chứa; sửa giờ nhận/trả phòng của từng homestay. Sửa phòng ở `/host/rooms/:id`, kèm quản lý ảnh: tải lên (JPG/PNG/WebP, ≤ 5 MB, tối đa 20 ảnh mỗi phòng), kéo thả hoặc mũi tên để đổi thứ tự, ảnh đầu tiên là ảnh bìa, xóa ảnh.
 
 Ảnh tải lên được lưu ở thư mục `UPLOAD_DIR` của backend (mặc định `backend/uploads/`, đã git-ignore) và phục vụ tại `/uploads/...` (Vite proxy khi dev, nginx khi chạy Docker). Trong Docker, `UPLOAD_DIR=/app/uploads` nằm trên volume `uploads` nên ảnh còn nguyên khi deploy lại. `bash infra/smoke.sh` có thêm bước tải thử một ảnh bằng tài khoản `chunha@gmail.com` rồi xóa đi.

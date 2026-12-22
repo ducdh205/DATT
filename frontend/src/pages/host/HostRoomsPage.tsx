@@ -2,8 +2,10 @@ import { useQuery } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import AddHomestayLink from '../../components/host/AddHomestayLink'
 import FilterTabs from '../../components/host/FilterTabs'
 import HomestayList from '../../components/host/HomestayList'
+import NoHomestay from '../../components/host/NoHomestay'
 import RoomFilters from '../../components/host/RoomFilters'
 import RoomRow from '../../components/host/RoomRow'
 import { useHostRooms } from '../../components/host/useHostRooms'
@@ -30,6 +32,18 @@ function toApiQuery(params: URLSearchParams, search: string): string {
   return query.toString()
 }
 
+function AddRoomLink({ homestayId }: { homestayId: string }) {
+  return (
+    <Link
+      to={`/host/rooms/new${homestayId ? `?homestayId=${homestayId}` : ''}`}
+      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-navy-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-navy-700"
+    >
+      <Plus aria-hidden className="size-4" />
+      Thêm phòng
+    </Link>
+  )
+}
+
 /** /host/rooms: danh sách phòng, và tab cuối là các homestay với giờ nhận, trả phòng. */
 export default function HostRoomsPage() {
   const { params, setParam } = useUrlParams()
@@ -41,6 +55,7 @@ export default function HostRoomsPage() {
   const { list, summary, error, toggle, remove, busy } = useHostRooms(toApiQuery(params, debouncedSearch))
   const homestays = useQuery({ queryKey: queryKeys.hostHomestays, queryFn: () => apiFetch<Homestay[]>('/host/homestays') })
   const rooms = list.data?.data
+  const hasNoHomestay = homestays.data?.data.length === 0
 
   function confirmRemove(room: HostRoom) {
     if (window.confirm(`Xóa phòng "${room.name}"?`)) remove.mutate(room)
@@ -50,13 +65,10 @@ export default function HostRoomsPage() {
     <div>
       <PageTitle
         actions={
-          <Link
-            to={`/host/rooms/new${homestayId ? `?homestayId=${homestayId}` : ''}`}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-navy-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-navy-700"
-          >
-            <Plus aria-hidden className="size-4" />
-            Thêm phòng
-          </Link>
+          <>
+            {view === 'homestays' && !hasNoHomestay && <AddHomestayLink />}
+            {view !== 'homestays' && !hasNoHomestay && <AddRoomLink homestayId={homestayId} />}
+          </>
         }
       >
         Phòng
@@ -75,7 +87,8 @@ export default function HostRoomsPage() {
       {error && <PageAlert>{error}</PageAlert>}
 
       {view === 'homestays' && <HomestayList query={homestays} />}
-      {view !== 'homestays' && (
+      {view !== 'homestays' && hasNoHomestay && <NoHomestay />}
+      {view !== 'homestays' && !hasNoHomestay && (
         <>
           <RoomFilters search={search} onSearch={setSearch} homestays={homestays.data?.data ?? []} params={params} setParam={setParam} />
           <QueryStatus query={list} />

@@ -1,8 +1,9 @@
 """Các hàm nhỏ xử lý danh sách tin nhắn."""
 
+import json
 from typing import Any
 
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 
 HISTORY_TURNS = 6
 SHORT_HISTORY_TURNS = 3  # cho các prompt không dùng công cụ
@@ -37,6 +38,74 @@ def recent_turns(messages: list[BaseMessage], turns: int = HISTORY_TURNS) -> lis
     if len(turn_starts) <= turns:
         return list(messages)
     return list(messages[turn_starts[-turns] :])
+
+
+# ----- Rút gọn lịch sử trước khi gửi cho LLM -----
+# Groq miễn phí chỉ nhận khoảng 7.000 token mỗi yêu cầu. Lời dặn và mô tả công cụ đã chiếm 3.000-4.000 token,
+# phần còn lại dành cho lịch sử: 7.000 ký tự tiếng Việt là khoảng 2.800 token.
+HISTORY_CHARS = 7000
+FULL_TEXT = 1500  # đủ cho một đoạn tài liệu
+SHORT_TEXT = 80  # đủ để nhận ra đó là gì
+
+# Những trường LLM không cần để trả lời.
+_UNUSED_FIELDS = {"coverImage", "images", "createdAt", "updatedAt", "lat", "lng", "hostId", "guestId", "sortOrder"}
+
+
+def _shrink(data: Any, max_text: int) -> Any:
+    """Bỏ trường thừa và trường rỗng, cắt ngắn các đoạn chữ dài."""
+    if isinstance(data, str) and len(data) > max_text:
+        return data[:max_text] + "…"
+    if isinstance(data, list):
+        return [_shrink(item, max_text) for item in data]
+    if isinstance(data, dict):
+        return {key: _shrink(value, max_text) for key, value in data.items() if key not in _UNUSED_FIELDS and value is not None}
+    return data
+
+
+def _shrink_message(message: BaseMessage, max_text: int) -> BaseMessage:
+    """Chỉ rút gọn kết quả công cụ. Trả về bản sao: tin gốc trong state còn cần để hiện thẻ phòng và kiểm tra giá."""
+    if not isinstance(message, ToolMessage):
+        return message
+    try:
+        data = json.loads(message_text(message))
+    except ValueError:
+        return message  # kết quả dạng chữ vốn đã ngắn
+    content = json.dumps(_shrink(data, max_text), ensure_ascii=False, separators=(",", ":"))
+    return message.model_copy(update={"content": content})
+
+
+def message_size(message: BaseMessage) -> int:
+    calls = getattr(message, "tool_calls", None) or []
+    return len(message_text(message)) + sum(len(json.dumps(call["args"], ensure_ascii=False)) for call in calls)
+
+
+def _size(messages: list[BaseMessage]) -> int:
+    return sum(message_size(message) for message in messages)
+
+
+def _shrink_current_turn(turn: list[BaseMessage]) -> list[BaseMessage]:
+    """Lượt đang trả lời: giữ đầy đủ. Nếu đã tra cứu quá nhiều thì chỉ giữ đầy đủ kết quả của lần tra mới nhất."""
+    full = [_shrink_message(message, FULL_TEXT) for message in turn]
+    if _size(full) <= HISTORY_CHARS:
+        return full
+    last_reply = max((index for index, message in enumerate(turn) if isinstance(message, AIMessage)), default=0)
+    return [_shrink_message(message, SHORT_TEXT) for message in turn[:last_reply]] + full[last_reply:]
+
+
+def history_for_llm(messages: list[BaseMessage]) -> list[BaseMessage]:
+    """Lượt đang trả lời, cộng các lượt trước đó chừng nào còn đủ chỗ (lượt mới được ưu tiên)."""
+    recent = recent_turns(messages)
+    current_start = last_human_index(recent)
+    result = _shrink_current_turn(recent[current_start:])
+    older = [_shrink_message(message, SHORT_TEXT) for message in recent[:current_start]]
+    while older:
+        start = last_human_index(older)
+        turn = older[start:]
+        if _size(turn) + _size(result) > HISTORY_CHARS:
+            break  # bỏ cả lượt, để lệnh gọi công cụ không bị tách khỏi kết quả của nó
+        result = turn + result
+        older = older[:start]
+    return result
 
 
 def dialogue(messages: list[BaseMessage]) -> list[BaseMessage]:

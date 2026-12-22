@@ -5,8 +5,6 @@ import type { Booking } from '../../lib/types'
 /** Một đơn ở trang "Đơn của tôi". GET /bookings/mine trả thêm vài trường so với Booking thường. */
 export type MyBooking = Omit<Booking, 'room'> & {
   reviewRating?: number | null
-  /** Đã xin hủy muộn, đang chờ chủ nhà trả lời. */
-  cancelRequested?: boolean
   /** Người để liên hệ, chỉ có sau khi chủ nhà xác nhận đơn. */
   host?: { name: string; phone: string | null } | null
   room?: NonNullable<Booking['room']> & {

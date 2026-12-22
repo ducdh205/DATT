@@ -6,7 +6,7 @@ import { bookingNotFound, invalidStatus } from '../utils/booking-errors';
 import { isFreeCancellation } from '../utils/cancellation';
 import { toDateString } from '../utils/dates';
 import { withBookingLock } from '../utils/db-lock';
-import { HttpError } from '../utils/http-error';
+import { assertNoWaitingRequest, closeWaitingRequests } from './booking-request.service';
 
 export type CancelResult =
   | { status: 'cancelled'; booking: ReturnType<typeof serializeBooking> }
@@ -41,13 +41,12 @@ export async function cancelBooking(
         data: { status: 'cancelled', statusReason: reason ?? null },
         include: bookingInclude,
       });
+      await closeWaitingRequests(tx, id, user.id, 'Khách đã hủy đơn');
       return { status: 'cancelled', booking: serializeBooking(cancelled) };
     }
 
-    const waitingRequest = await tx.approvalRequest.findFirst({
-      where: { type: 'late_cancellation', status: 'pending', payload: { path: '$.bookingId', equals: id } },
-    });
-    if (waitingRequest) throw new HttpError(409, 'APPROVAL_PENDING', 'Yêu cầu hủy đơn này đang chờ chủ nhà duyệt');
+    await assertNoWaitingRequest(tx, id, 'late_cancellation', 'Yêu cầu hủy đơn này đang chờ chủ nhà duyệt');
+    await closeWaitingRequests(tx, id, user.id, 'Khách chuyển sang xin hủy đơn'); // yêu cầu đổi ngày trước đó
 
     const approvalRequest = await tx.approvalRequest.create({
       data: {

@@ -3,21 +3,14 @@ import { useState } from 'react'
 import { apiFetch, errorMessage } from '../../lib/api'
 import { queryKeys } from '../../lib/queryKeys'
 import type { Homestay } from '../../lib/types'
-import { Button, Select } from '../ui'
+import { Button } from '../ui'
+import TimeSelect from './TimeSelect'
 
-/** Every half hour, "00:00" to "23:30" (a native time box would show AM/PM in some browsers). */
-const HALF_HOURS = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`)
-
-function TimeSelect({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  const options = HALF_HOURS.includes(value) ? HALF_HOURS : [value, ...HALF_HOURS]
+function TimeField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <label className="flex items-center gap-2">
       <span className="text-muted">{label}</span>
-      <Select value={value} onChange={(e) => onChange(e.target.value)} className="w-24">
-        {options.map((t) => (
-          <option key={t}>{t}</option>
-        ))}
-      </Select>
+      <TimeSelect value={value} onChange={onChange} className="w-24" />
     </label>
   )
 }
@@ -44,8 +37,8 @@ export default function HomestayTimes({ homestay }: { homestay: Homestay }) {
       )}
       {!changed && save.isSuccess && <span className="order-last font-medium text-emerald-700 sm:order-first">Đã lưu</span>}
       {save.isError && <span className="text-rose-700">{errorMessage(save.error)}</span>}
-      <TimeSelect label="Nhận" value={checkInTime} onChange={setIn} />
-      <TimeSelect label="Trả" value={checkOutTime} onChange={setOut} />
+      <TimeField label="Nhận" value={checkInTime} onChange={setIn} />
+      <TimeField label="Trả" value={checkOutTime} onChange={setOut} />
     </div>
   )
 }

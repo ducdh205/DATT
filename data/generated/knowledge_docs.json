@@ -45,7 +45,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Đơn của tôi đã được xác nhận rồi, giờ muốn đổi sang ngày khác thì sao?\n\nĐáp: Bạn có thể gửi yêu cầu đổi ngày cho đơn đã xác nhận. Tuy nhiên, khi đổi ngày, đơn sẽ quay về trạng thái chờ xác nhận để chủ nhà kiểm tra lại lịch trống, và giá sẽ được tính lại theo ngày mới, bao gồm giá cuối tuần nếu có đêm thứ Sáu hoặc thứ Bảy. Vì vậy, tổng tiền có thể tăng hoặc giảm. Bạn nên nhắn tin cho chủ nhà trước để chắc chắn ngày mới còn phòng."
+  "content": "Hỏi: Đơn của tôi đã được xác nhận rồi, giờ muốn đổi sang ngày khác thì sao?\n\nĐáp: Bạn có thể gửi yêu cầu đổi ngày cho đơn đã xác nhận. Đơn vẫn giữ ngày cũ cho tới khi chủ nhà đồng ý; chủ nhà từ chối thì ngày cũ vẫn còn nguyên. Việc này chỉ làm được khi còn trong hạn hủy miễn phí. Giá sẽ được tính lại theo ngày mới, bao gồm giá cuối tuần nếu có đêm thứ Sáu hoặc thứ Bảy. Vì vậy, tổng tiền có thể tăng hoặc giảm. Bạn nên nhắn tin cho chủ nhà trước để chắc chắn ngày mới còn phòng."
  },
  {
   "id": 7,
@@ -93,7 +93,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi đổi ngày nhận phòng thì giá có thay đổi không, có phải trả thêm không?\n\nĐáp: Khi bạn đổi ngày của một đơn đã được xác nhận, đơn sẽ quay về trạng thái chờ xác nhận và giá được hệ thống tính lại theo các ngày mới. Nếu ngày mới rơi vào đêm thứ Sáu, thứ Bảy hoặc chủ nhà đặt giá khác cho giai đoạn đó, tổng tiền có thể tăng hoặc giảm. Bạn hãy kiểm tra lại tổng tiền mới trước khi gửi yêu cầu đổi ngày và chờ chủ nhà xác nhận lại đơn."
+  "content": "Hỏi: Tôi đổi ngày nhận phòng thì giá có thay đổi không, có phải trả thêm không?\n\nĐáp: Khi bạn đổi ngày của một đơn đã được xác nhận, yêu cầu được gửi cho chủ nhà duyệt và giá được hệ thống tính lại theo các ngày mới. Đơn giữ nguyên ngày và giá cũ cho tới khi chủ nhà đồng ý. Nếu ngày mới rơi vào đêm thứ Sáu, thứ Bảy hoặc chủ nhà đặt giá khác cho giai đoạn đó, tổng tiền có thể tăng hoặc giảm. Bạn hãy kiểm tra lại tổng tiền mới trước khi gửi yêu cầu đổi ngày và chờ chủ nhà duyệt."
  },
  {
   "id": 13,
@@ -165,7 +165,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi muốn đổi sang ngày khác thay vì hủy, đơn đã xác nhận có đổi được không?\n\nĐáp: Bạn có thể đổi ngày cho đơn đã xác nhận. Tuy nhiên sau khi đổi, đơn sẽ quay về trạng thái chờ xác nhận để chủ nhà kiểm tra lại lịch trống, đồng thời giá được tính lại theo những đêm mới. Lưu ý giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường, nên tổng tiền có thể thay đổi. Hãy kiểm tra lại giá trước khi gửi yêu cầu đổi ngày."
+  "content": "Hỏi: Tôi muốn đổi sang ngày khác thay vì hủy, đơn đã xác nhận có đổi được không?\n\nĐáp: Bạn có thể đổi ngày cho đơn đã xác nhận. Yêu cầu sẽ được gửi cho chủ nhà duyệt, đơn vẫn giữ ngày cũ cho tới khi chủ nhà đồng ý, và giá được tính lại theo những đêm mới. Nếu đã quá hạn hủy miễn phí thì không đổi ngày được nữa. Lưu ý giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường, nên tổng tiền có thể thay đổi. Hãy kiểm tra lại giá trước khi gửi yêu cầu đổi ngày."
  },
  {
   "id": 22,
@@ -197,7 +197,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Đơn của tôi đã được xác nhận, giờ tôi muốn lùi chuyến đi sang tuần sau thì đơn có bị hủy không?\n\nĐáp: Đơn không bị hủy. Khi bạn đổi ngày của một đơn đã xác nhận, đơn sẽ quay về trạng thái chờ xác nhận để chủ nhà kiểm tra lại lịch phòng cho ngày mới. Đồng thời giá sẽ được tính lại theo các đêm mới mà bạn chọn, có thể cao hơn hoặc thấp hơn so với ban đầu. Bạn nên theo dõi thông báo để biết khi nào chủ nhà xác nhận lại đơn."
+  "content": "Hỏi: Đơn của tôi đã được xác nhận, giờ tôi muốn lùi chuyến đi sang tuần sau thì đơn có bị hủy không?\n\nĐáp: Đơn không bị hủy. Khi bạn đổi ngày của một đơn đã xác nhận, yêu cầu được gửi cho chủ nhà duyệt; trong lúc chờ, và cả khi chủ nhà từ chối, bạn vẫn giữ đơn với ngày cũ. Khi chủ nhà đồng ý, giá sẽ được tính lại theo các đêm mới mà bạn chọn, có thể cao hơn hoặc thấp hơn so với ban đầu. Bạn xem kết quả ở trang Đơn của tôi."
  },
  {
   "id": 26,
@@ -205,7 +205,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi đổi từ ở thứ Ba, thứ Tư sang thứ Sáu, thứ Bảy thì giá có thay đổi không?\n\nĐáp: Có thể thay đổi. Khi đổi ngày, hệ thống tính lại giá theo các đêm mới. Đêm thứ Sáu và thứ Bảy có thể áp dụng giá cuối tuần cao hơn ngày thường, nên tổng tiền của bạn có thể tăng lên. Bạn sẽ thấy giá mới trước khi gửi yêu cầu đổi ngày. Sau khi đổi, đơn quay về trạng thái chờ xác nhận và chủ nhà sẽ xác nhận lại."
+  "content": "Hỏi: Tôi đổi từ ở thứ Ba, thứ Tư sang thứ Sáu, thứ Bảy thì giá có thay đổi không?\n\nĐáp: Có thể thay đổi. Khi đổi ngày, hệ thống tính lại giá theo các đêm mới. Đêm thứ Sáu và thứ Bảy có thể áp dụng giá cuối tuần cao hơn ngày thường, nên tổng tiền của bạn có thể tăng lên. Bạn sẽ thấy giá mới trước khi gửi yêu cầu đổi ngày. Với đơn đã xác nhận, ngày và giá mới chỉ áp dụng khi chủ nhà đồng ý; trước đó đơn giữ nguyên ngày và giá cũ."
  },
  {
   "id": 27,
@@ -221,7 +221,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi muốn kéo dài kỳ nghỉ ở Đà Lạt từ hai tuần thành năm tuần, có đặt được trong một đơn không?\n\nĐáp: Không được. Mỗi đơn đặt phòng trên sàn chỉ tối đa 30 đêm. Với kỳ nghỉ năm tuần, bạn có thể đổi ngày của đơn hiện tại cho đủ 30 đêm, sau đó tạo thêm một đơn mới cho những đêm còn lại. Lưu ý mỗi lần đổi ngày một đơn đã xác nhận, đơn sẽ quay về chờ xác nhận và giá được tính lại, nên bạn nên trao đổi trước với chủ nhà."
+  "content": "Hỏi: Tôi muốn kéo dài kỳ nghỉ ở Đà Lạt từ hai tuần thành năm tuần, có đặt được trong một đơn không?\n\nĐáp: Không được. Mỗi đơn đặt phòng trên sàn chỉ tối đa 30 đêm. Với kỳ nghỉ năm tuần, bạn có thể đổi ngày của đơn hiện tại cho đủ 30 đêm, sau đó tạo thêm một đơn mới cho những đêm còn lại. Lưu ý mỗi lần đổi ngày một đơn đã xác nhận đều cần chủ nhà duyệt và giá được tính lại, nên bạn nên trao đổi trước với chủ nhà."
  },
  {
   "id": 29,
@@ -237,7 +237,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi là chủ nhà, khách vừa đổi ngày của đơn đã xác nhận, tôi cần xử lý gì?\n\nĐáp: Khi khách đổi ngày của một đơn đã xác nhận, đơn sẽ tự động quay về trạng thái chờ xác nhận và giá được tính lại theo ngày mới. Bạn cần kiểm tra lịch trống của phòng trong khoảng thời gian mới rồi chọn xác nhận hoặc từ chối đơn. Nên phản hồi sớm để khách chủ động lên kế hoạch. Nếu ngày mới không còn phòng, hãy nhắn cho khách gợi ý ngày khác trước khi từ chối."
+  "content": "Hỏi: Tôi là chủ nhà, khách vừa đổi ngày của đơn đã xác nhận, tôi cần xử lý gì?\n\nĐáp: Khi khách đổi ngày của một đơn đã xác nhận, bạn nhận được một yêu cầu đổi ngày, ghi rõ ngày cũ, ngày mới và giá mới. Bạn chọn đồng ý hoặc từ chối. Đồng ý thì đơn chuyển sang ngày mới; từ chối thì đơn vẫn giữ nguyên ngày cũ. Nên phản hồi sớm để khách chủ động lên kế hoạch. Nếu ngày mới không tiện, hãy liên hệ gợi ý ngày khác cho khách trước khi từ chối."
  },
  {
   "id": 31,
@@ -253,7 +253,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi đã thanh toán cho đơn cũ, đổi ngày xong giá tăng thì phần chênh lệch xử lý thế nào?\n\nĐáp: Hiện tại thanh toán trên sàn Homestay AI chỉ là trạng thái mô phỏng, chưa có cổng thanh toán thật, nên không có giao dịch tiền nào được thực hiện qua sàn. Khi đổi ngày, giá của đơn sẽ được tính lại và hiển thị rõ cho bạn và chủ nhà. Đơn quay về chờ xác nhận, bạn nên trao đổi trực tiếp với chủ nhà về phần chênh lệch trước khi chủ nhà xác nhận lại."
+  "content": "Hỏi: Tôi đã thanh toán cho đơn cũ, đổi ngày xong giá tăng thì phần chênh lệch xử lý thế nào?\n\nĐáp: Hiện tại thanh toán trên sàn Homestay AI chỉ là trạng thái mô phỏng, chưa có cổng thanh toán thật, nên không có giao dịch tiền nào được thực hiện qua sàn. Khi đổi ngày, giá của đơn sẽ được tính lại và hiển thị rõ cho bạn và chủ nhà. Với đơn đã xác nhận, giá mới chỉ áp dụng khi chủ nhà đồng ý đổi ngày, nên bạn hãy trao đổi trực tiếp với chủ nhà về phần chênh lệch trước đó."
  },
  {
   "id": 33,
@@ -269,7 +269,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi muốn ở thêm buổi chiều ngày cuối, trả phòng lúc 15 giờ thì có được không?\n\nĐáp: Giờ trả phòng mặc định là 12:00, trừ khi homestay ghi một giờ khác trong phần thông tin. Việc trả phòng muộn hơn tùy thuộc vào chủ nhà, vì có thể đã có khách khác nhận phòng ngay trong ngày. Bạn nên trao đổi trước với chủ nhà để được sắp xếp. Nếu cần ở trọn thêm một ngày, cách chắc chắn nhất là đổi ngày trả phòng của đơn; khi đó đơn sẽ quay về trạng thái chờ xác nhận và giá được tính lại."
+  "content": "Hỏi: Tôi muốn ở thêm buổi chiều ngày cuối, trả phòng lúc 15 giờ thì có được không?\n\nĐáp: Giờ trả phòng mặc định là 12:00, trừ khi homestay ghi một giờ khác trong phần thông tin. Việc trả phòng muộn hơn tùy thuộc vào chủ nhà, vì có thể đã có khách khác nhận phòng ngay trong ngày. Bạn nên trao đổi trước với chủ nhà để được sắp xếp. Nếu cần ở trọn thêm một ngày, cách chắc chắn nhất là đổi ngày trả phòng của đơn; với đơn đã xác nhận, việc này cần chủ nhà duyệt và giá được tính lại."
  },
  {
   "id": 35,
@@ -349,7 +349,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi muốn dời ngày nghỉ sang tuần sau cho trùng lịch nghỉ hè của con, đơn đã xác nhận rồi thì có phải chờ duyệt lại không?\n\nĐáp: Có. Khi bạn đổi ngày của một đơn đã xác nhận, đơn sẽ quay về trạng thái chờ xác nhận để chủ nhà kiểm tra lịch trống và duyệt lại. Giá cũng được tính lại theo ngày mới, lưu ý giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường. Nếu ngày mới rơi vào cuối tuần dịp nghỉ hè, tổng tiền có thể thay đổi. Bạn nên đổi ngày sớm để chủ nhà có thời gian xác nhận."
+  "content": "Hỏi: Tôi muốn dời ngày nghỉ sang tuần sau cho trùng lịch nghỉ hè của con, đơn đã xác nhận rồi thì có phải chờ duyệt lại không?\n\nĐáp: Có. Khi bạn đổi ngày của một đơn đã xác nhận, yêu cầu được gửi cho chủ nhà duyệt; đơn vẫn giữ ngày cũ cho tới khi chủ nhà đồng ý. Giá cũng được tính lại theo ngày mới, lưu ý giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường. Nếu ngày mới rơi vào cuối tuần dịp nghỉ hè, tổng tiền có thể thay đổi. Bạn nên đổi ngày sớm khi còn trong hạn hủy miễn phí, vì quá hạn này thì không đổi ngày được nữa."
  },
  {
   "id": 45,
@@ -421,7 +421,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Mình đổi ngày đi chơi vì bé mèo bị ốm, đơn đã được xác nhận thì sau khi đổi có còn giữ nguyên không?\n\nĐáp: Khi bạn đổi ngày của một đơn đã xác nhận, đơn sẽ quay về trạng thái chờ xác nhận để chủ nhà xem lại lịch, và giá sẽ được tính lại theo ngày mới. Nếu ngày mới rơi vào đêm thứ Sáu hoặc thứ Bảy, tổng tiền có thể cao hơn vì giá cuối tuần. Bạn nên ghi chú lại việc mang mèo theo để chủ nhà nắm thông tin khi xác nhận lại đơn."
+  "content": "Hỏi: Mình đổi ngày đi chơi vì bé mèo bị ốm, đơn đã được xác nhận thì sau khi đổi có còn giữ nguyên không?\n\nĐáp: Khi bạn đổi ngày của một đơn đã xác nhận, đơn vẫn được giữ nguyên với ngày cũ cho tới khi chủ nhà đồng ý. Khi chủ nhà đồng ý, đơn chuyển sang ngày mới và giá được tính lại; chủ nhà từ chối thì ngày cũ vẫn còn. Nếu ngày mới rơi vào đêm thứ Sáu hoặc thứ Bảy, tổng tiền có thể cao hơn vì giá cuối tuần. Bạn nên ghi chú lại việc mang mèo theo để chủ nhà nắm thông tin khi duyệt yêu cầu."
  },
  {
   "id": 54,
@@ -829,7 +829,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Sau khi homestay được duyệt, tôi muốn sửa giá và đổi ảnh thì đơn khách đã xác nhận có bị ảnh hưởng không?\n\nĐáp: Những đơn khách đã đặt và được bạn xác nhận vẫn giữ nguyên theo thông tin lúc đặt, nên bạn yên tâm cập nhật giá hay hình ảnh cho các đơn mới sau này. Riêng trường hợp khách đổi ngày của đơn đã xác nhận, đơn sẽ quay về trạng thái chờ xác nhận và giá được tính lại theo mức giá hiện hành của các đêm mới. Khi đó bạn cần xem lại và xác nhận hoặc từ chối đơn. Hãy cập nhật ảnh trung thực để khách không bị bất ngờ khi đến nơi."
+  "content": "Hỏi: Sau khi homestay được duyệt, tôi muốn sửa giá và đổi ảnh thì đơn khách đã xác nhận có bị ảnh hưởng không?\n\nĐáp: Những đơn khách đã đặt và được bạn xác nhận vẫn giữ nguyên theo thông tin lúc đặt, nên bạn yên tâm cập nhật giá hay hình ảnh cho các đơn mới sau này. Riêng trường hợp khách đổi ngày của đơn đã xác nhận, bạn sẽ nhận một yêu cầu để đồng ý hoặc từ chối, với giá được tính lại theo mức giá hiện hành của các đêm mới. Từ chối thì đơn giữ nguyên ngày và giá cũ. Hãy cập nhật ảnh trung thực để khách không bị bất ngờ khi đến nơi."
  },
  {
   "id": 105,
@@ -885,7 +885,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Đơn đã xác nhận ở cuối tuần, giờ tôi muốn dời sang giữa tuần cho đỡ tốn thì làm sao?\n\nĐáp: Bạn có thể yêu cầu đổi ngày cho đơn đã xác nhận. Khi đổi ngày, đơn sẽ quay về trạng thái chờ xác nhận để chủ nhà duyệt lại, và giá được tính lại theo các đêm mới. Vì giá cuối tuần chỉ áp dụng cho đêm thứ Sáu và thứ Bảy, nếu các đêm mới rơi vào ngày thường thì tổng tiền có thể thấp hơn. Trong thời gian chờ chủ nhà xác nhận lại, bạn nên theo dõi trạng thái đơn để chủ động kế hoạch."
+  "content": "Hỏi: Đơn đã xác nhận ở cuối tuần, giờ tôi muốn dời sang giữa tuần cho đỡ tốn thì làm sao?\n\nĐáp: Bạn có thể yêu cầu đổi ngày cho đơn đã xác nhận. Khi đổi ngày, yêu cầu được gửi cho chủ nhà duyệt và giá được tính lại theo các đêm mới. Vì giá cuối tuần chỉ áp dụng cho đêm thứ Sáu và thứ Bảy, nếu các đêm mới rơi vào ngày thường thì tổng tiền có thể thấp hơn. Trong thời gian chờ, và cả khi chủ nhà từ chối, bạn vẫn giữ đơn với ngày cũ."
  },
  {
   "id": 112,
@@ -1005,7 +1005,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Giá tôi thấy lúc đặt có bị thay đổi sau khi chủ nhà xác nhận không?\n\nĐáp: Giá của đơn được tính tại thời điểm bạn đặt, dựa trên số đêm và giá từng đêm, trong đó đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường. Chủ nhà xác nhận đơn không làm thay đổi giá này. Giá chỉ được tính lại khi bạn đổi ngày của đơn đã xác nhận; lúc đó đơn quay về trạng thái chờ xác nhận và tổng tiền được cập nhật theo ngày mới. Hãy kiểm tra kỹ tổng tiền trước khi gửi đơn."
+  "content": "Hỏi: Giá tôi thấy lúc đặt có bị thay đổi sau khi chủ nhà xác nhận không?\n\nĐáp: Giá của đơn được tính tại thời điểm bạn đặt, dựa trên số đêm và giá từng đêm, trong đó đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường. Chủ nhà xác nhận đơn không làm thay đổi giá này. Giá chỉ được tính lại khi bạn đổi ngày của đơn đã xác nhận; khi chủ nhà đồng ý ngày mới thì tổng tiền được cập nhật theo ngày đó. Hãy kiểm tra kỹ tổng tiền trước khi gửi đơn."
  },
  {
   "id": 127,
@@ -1037,7 +1037,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi muốn đối chiếu tiền phòng của từng đêm trong đơn thì xem ở đâu?\n\nĐáp: Tổng tiền của đơn được tính bằng cách cộng giá của từng đêm bạn ở. Đêm thứ Sáu và đêm thứ Bảy có thể tính theo giá cuối tuần nên cao hơn ngày thường, vì vậy các đêm trong cùng một đơn có thể có giá khác nhau. Bạn hãy xem phần chi tiết giá trong đơn đặt phòng để đối chiếu. Nếu bạn đổi ngày của đơn đã xác nhận, giá sẽ được tính lại theo các đêm mới và đơn quay về trạng thái chờ xác nhận."
+  "content": "Hỏi: Tôi muốn đối chiếu tiền phòng của từng đêm trong đơn thì xem ở đâu?\n\nĐáp: Tổng tiền của đơn được tính bằng cách cộng giá của từng đêm bạn ở. Đêm thứ Sáu và đêm thứ Bảy có thể tính theo giá cuối tuần nên cao hơn ngày thường, vì vậy các đêm trong cùng một đơn có thể có giá khác nhau. Bạn hãy xem phần chi tiết giá trong đơn đặt phòng để đối chiếu. Nếu bạn đổi ngày của đơn đã xác nhận, giá sẽ được tính lại theo các đêm mới và chỉ áp dụng khi chủ nhà đồng ý."
  },
  {
   "id": 131,
@@ -1109,15 +1109,15 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Chủ nhà đã từ chối yêu cầu hủy muộn của tôi, vậy đơn của tôi giờ ra sao?\n\nĐáp: Khi chủ nhà không đồng ý yêu cầu hủy gửi sau thời hạn miễn phí, đơn của bạn vẫn giữ nguyên trạng thái đã xác nhận. Điều đó có nghĩa là phòng vẫn được giữ cho bạn và bạn vẫn có thể tới nhận phòng như bình thường. Nếu kế hoạch thay đổi, bạn có thể thử trao đổi với chủ nhà về phương án đổi ngày. Lưu ý đổi ngày sẽ đưa đơn về trạng thái chờ xác nhận và giá được tính lại."
+  "content": "Hỏi: Chủ nhà đã từ chối yêu cầu hủy muộn của tôi, vậy đơn của tôi giờ ra sao?\n\nĐáp: Khi chủ nhà không đồng ý yêu cầu hủy gửi sau thời hạn miễn phí, đơn của bạn vẫn giữ nguyên trạng thái đã xác nhận. Điều đó có nghĩa là phòng vẫn được giữ cho bạn và bạn vẫn có thể tới nhận phòng như bình thường. Nếu kế hoạch thay đổi, bạn có thể thử trao đổi với chủ nhà về phương án đổi ngày. Tuy nhiên khi đã quá hạn hủy miễn phí, trang web không cho gửi yêu cầu đổi ngày nữa."
  },
  {
   "id": 140,
-  "title": "Tôi vừa đổi ngày nên đơn quay lại chờ xác nhận, nếu bây giờ tôi hủy luôn thì có mất phí không?",
+  "title": "Tôi vừa gửi yêu cầu đổi ngày cho đơn đã xác nhận, nếu bây giờ tôi hủy luôn thì có mất phí không?",
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi vừa đổi ngày nên đơn quay lại chờ xác nhận, nếu bây giờ tôi hủy luôn thì có mất phí không?\n\nĐáp: Theo quy định của sàn, đơn đang ở trạng thái chờ xác nhận có thể hủy ngay bất cứ lúc nào. Vì vậy, khi đơn của bạn đã quay về chờ xác nhận sau khi đổi ngày, bạn có thể hủy mà không cần chờ chủ nhà duyệt. Tuy nhiên, nếu chủ nhà đã xác nhận lại ngày mới trước khi bạn hủy, việc hủy sẽ áp dụng theo chính sách hủy của homestay đó. Hãy kiểm tra trạng thái đơn trước khi thao tác."
+  "content": "Hỏi: Tôi vừa gửi yêu cầu đổi ngày cho đơn đã xác nhận, nếu bây giờ tôi hủy luôn thì có mất phí không?\n\nĐáp: Trong lúc chờ chủ nhà duyệt đổi ngày, đơn của bạn vẫn là đơn đã xác nhận với ngày cũ, nên việc hủy áp dụng theo chính sách hủy của homestay tính từ ngày nhận phòng cũ. Còn trong hạn miễn phí thì đơn được hủy ngay; quá hạn thì yêu cầu hủy được gửi cho chủ nhà duyệt. Nếu chủ nhà đã đồng ý ngày mới trước khi bạn hủy, hạn hủy miễn phí tính theo ngày nhận phòng mới. Hãy kiểm tra trạng thái đơn trước khi thao tác."
  },
  {
   "id": 141,
@@ -1125,7 +1125,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi muốn bớt một đêm cuối chứ không hủy cả đơn thì có làm được không?\n\nĐáp: Việc rút ngắn kỳ lưu trú được xử lý như đổi ngày của đơn. Nếu đơn đã được xác nhận, sau khi bạn đổi ngày, đơn sẽ quay về trạng thái chờ xác nhận để chủ nhà xem lại và giá được tính lại theo số đêm mới. Lưu ý giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường, nên tổng tiền mới sẽ phụ thuộc vào đêm bạn bớt. Bạn nên nhắn cho chủ nhà biết lý do để họ xác nhận nhanh hơn."
+  "content": "Hỏi: Tôi muốn bớt một đêm cuối chứ không hủy cả đơn thì có làm được không?\n\nĐáp: Việc rút ngắn kỳ lưu trú được xử lý như đổi ngày của đơn. Nếu đơn đã được xác nhận, sau khi bạn đổi ngày, yêu cầu được gửi cho chủ nhà duyệt và giá được tính lại theo số đêm mới; đơn giữ nguyên cho tới khi chủ nhà đồng ý. Lưu ý giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường, nên tổng tiền mới sẽ phụ thuộc vào đêm bạn bớt. Bạn nên nhắn cho chủ nhà biết lý do để họ duyệt nhanh hơn."
  },
  {
   "id": 142,
@@ -1157,7 +1157,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Đơn đã xác nhận bốn đêm, giờ tôi chỉ muốn ở hai đêm thôi thì có phải chờ chủ nhà duyệt lại không?\n\nĐáp: Có. Rút ngắn kỳ ở cũng là thay đổi ngày của đơn. Với đơn đã xác nhận, khi bạn đổi ngày thì đơn sẽ quay về trạng thái chờ xác nhận để chủ nhà xác nhận hoặc từ chối, đồng thời giá được tính lại theo số đêm mới. Vì giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường, tổng tiền mới phụ thuộc vào việc hai đêm còn lại rơi vào ngày nào. Bạn nên theo dõi trạng thái đơn cho đến khi chủ nhà phản hồi."
+  "content": "Hỏi: Đơn đã xác nhận bốn đêm, giờ tôi chỉ muốn ở hai đêm thôi thì có phải chờ chủ nhà duyệt lại không?\n\nĐáp: Có. Rút ngắn kỳ ở cũng là thay đổi ngày của đơn. Với đơn đã xác nhận, khi bạn đổi ngày thì yêu cầu được gửi cho chủ nhà đồng ý hoặc từ chối, giá được tính lại theo số đêm mới. Chủ nhà từ chối thì đơn vẫn giữ nguyên bốn đêm. Vì giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường, tổng tiền mới phụ thuộc vào việc hai đêm còn lại rơi vào ngày nào. Bạn nên theo dõi trạng thái đơn cho đến khi chủ nhà phản hồi."
  },
  {
   "id": 146,
@@ -1165,7 +1165,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Nhóm mình đặt cho bốn người nhưng có một bạn bận không đi được, giảm số khách có ảnh hưởng gì không?\n\nĐáp: Quy định của sàn chỉ yêu cầu số khách không vượt quá sức chứa của phòng, vì vậy giảm số khách không làm đơn vi phạm điều kiện nào. Bạn nên cập nhật đúng số người thực tế và báo cho chủ nhà biết để họ chuẩn bị chăn gối, bữa sáng hay đồ dùng phù hợp. Nếu đồng thời bạn muốn đổi ngày của đơn đã xác nhận thì đơn sẽ quay về chờ xác nhận và giá được tính lại theo ngày mới."
+  "content": "Hỏi: Nhóm mình đặt cho bốn người nhưng có một bạn bận không đi được, giảm số khách có ảnh hưởng gì không?\n\nĐáp: Quy định của sàn chỉ yêu cầu số khách không vượt quá sức chứa của phòng, vì vậy giảm số khách không làm đơn vi phạm điều kiện nào. Bạn nên cập nhật đúng số người thực tế và báo cho chủ nhà biết để họ chuẩn bị chăn gối, bữa sáng hay đồ dùng phù hợp. Nếu đồng thời bạn muốn đổi ngày của đơn đã xác nhận thì yêu cầu cần chủ nhà duyệt và giá được tính lại theo ngày mới."
  },
  {
   "id": 147,
@@ -1189,15 +1189,15 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi dời ngày nhận phòng sang tuần khác thì giờ nhận phòng và trả phòng có thay đổi không?\n\nĐáp: Đổi ngày không làm thay đổi giờ nhận và trả phòng. Giờ nhận phòng mặc định trên sàn là 14:00 và trả phòng là 12:00, tuy nhiên từng homestay có thể quy định giờ khác, bạn xem trên trang của homestay để biết chính xác. Điều cần lưu ý là khi đổi ngày của đơn đã xác nhận, đơn sẽ quay về trạng thái chờ xác nhận và giá được tính lại theo các đêm mới."
+  "content": "Hỏi: Tôi dời ngày nhận phòng sang tuần khác thì giờ nhận phòng và trả phòng có thay đổi không?\n\nĐáp: Đổi ngày không làm thay đổi giờ nhận và trả phòng. Giờ nhận phòng mặc định trên sàn là 14:00 và trả phòng là 12:00, tuy nhiên từng homestay có thể quy định giờ khác, bạn xem trên trang của homestay để biết chính xác. Điều cần lưu ý là khi đổi ngày của đơn đã xác nhận, yêu cầu cần chủ nhà duyệt và giá được tính lại theo các đêm mới."
  },
  {
   "id": 150,
-  "title": "Mình vừa gửi yêu cầu đổi ngày và đơn đang chờ xác nhận lại, giờ mình muốn hủy luôn thì có được không?",
+  "title": "Mình vừa gửi yêu cầu đổi ngày và đang chờ chủ nhà duyệt, giờ mình muốn hủy luôn thì có được không?",
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Mình vừa gửi yêu cầu đổi ngày và đơn đang chờ xác nhận lại, giờ mình muốn hủy luôn thì có được không?\n\nĐáp: Được bạn nhé. Sau khi đổi ngày, đơn đã xác nhận sẽ quay về trạng thái chờ xác nhận. Theo quy định của sàn, đơn đang chờ xác nhận có thể hủy ngay bất cứ lúc nào. Nếu sau này đơn đã được chủ nhà xác nhận lại rồi bạn mới hủy, việc hủy sẽ áp dụng theo chính sách hủy của homestay: linh hoạt 1 ngày, vừa phải 5 ngày, nghiêm ngặt 14 ngày trước ngày nhận phòng, tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam."
+  "content": "Hỏi: Mình vừa gửi yêu cầu đổi ngày và đang chờ chủ nhà duyệt, giờ mình muốn hủy luôn thì có được không?\n\nĐáp: Được bạn nhé. Trong lúc chờ duyệt đổi ngày, đơn vẫn là đơn đã xác nhận với ngày cũ, nên việc hủy áp dụng theo chính sách hủy của homestay: linh hoạt 1 ngày, vừa phải 5 ngày, nghiêm ngặt 14 ngày trước ngày nhận phòng, tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam. Còn trong hạn thì đơn được hủy ngay và yêu cầu đổi ngày cũng được đóng lại; quá hạn thì yêu cầu hủy được gửi cho chủ nhà duyệt."
  },
  {
   "id": 151,
@@ -3765,7 +3765,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Điều khoản sử dụng chung\n\n## Phạm vi\nĐiều khoản này điều chỉnh việc sử dụng sàn đặt phòng Homestay AI của khách lưu trú và chủ nhà. Khi tạo tài khoản và sử dụng dịch vụ, người dùng được xem là đã đọc và đồng ý với các điều khoản dưới đây.\n\n## Đăng tải homestay\nChủ nhà có trách nhiệm cung cấp thông tin chính xác về homestay, phòng, sức chứa, giá và nội quy. Homestay mới đăng phải được quản trị viên duyệt trước khi hiển thị công khai trên sàn.\n\n## Đặt phòng\nĐơn đặt phòng mới ở trạng thái chờ xác nhận; chủ nhà có quyền xác nhận hoặc từ chối. Mỗi đơn có tối đa 30 đêm và số khách không được vượt quá sức chứa của phòng. Giờ nhận phòng mặc định là 14:00 và trả phòng là 12:00, từng homestay có thể quy định khác. Giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường.\n\n## Thanh toán\nThanh toán trên sàn hiện chỉ là trạng thái mô phỏng, sàn chưa có cổng thanh toán thật.\n\n## Hủy và đổi ngày\nViệc hủy phòng tuân theo chính sách hủy mà homestay áp dụng: linh hoạt, vừa phải hoặc nghiêm ngặt. Đổi ngày của đơn đã xác nhận sẽ đưa đơn về trạng thái chờ xác nhận và giá được tính lại.\n\n## Đánh giá\nChỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Nội dung đánh giá cần trung thực, tôn trọng và không chứa thông tin cá nhân của người khác."
+  "content": "# Điều khoản sử dụng chung\n\n## Phạm vi\nĐiều khoản này điều chỉnh việc sử dụng sàn đặt phòng Homestay AI của khách lưu trú và chủ nhà. Khi tạo tài khoản và sử dụng dịch vụ, người dùng được xem là đã đọc và đồng ý với các điều khoản dưới đây.\n\n## Đăng tải homestay\nChủ nhà có trách nhiệm cung cấp thông tin chính xác về homestay, phòng, sức chứa, giá và nội quy. Homestay mới đăng phải được quản trị viên duyệt trước khi hiển thị công khai trên sàn.\n\n## Đặt phòng\nĐơn đặt phòng mới ở trạng thái chờ xác nhận; chủ nhà có quyền xác nhận hoặc từ chối. Mỗi đơn có tối đa 30 đêm và số khách không được vượt quá sức chứa của phòng. Giờ nhận phòng mặc định là 14:00 và trả phòng là 12:00, từng homestay có thể quy định khác. Giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường.\n\n## Thanh toán\nThanh toán trên sàn hiện chỉ là trạng thái mô phỏng, sàn chưa có cổng thanh toán thật.\n\n## Hủy và đổi ngày\nViệc hủy phòng tuân theo chính sách hủy mà homestay áp dụng: linh hoạt, vừa phải hoặc nghiêm ngặt. Đổi ngày của đơn đã xác nhận cần chủ nhà duyệt và giá được tính lại; đơn giữ nguyên ngày cũ cho tới khi chủ nhà đồng ý.\n\n## Đánh giá\nChỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Nội dung đánh giá cần trung thực, tôn trọng và không chứa thông tin cá nhân của người khác."
  },
  {
   "id": 472,
@@ -3781,7 +3781,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Chính sách hủy phòng vừa phải (moderate)\n\n## Thời hạn hủy miễn phí\nVới các homestay áp dụng chính sách vừa phải, khách được hủy miễn phí nếu hủy trước ngày nhận phòng ít nhất 5 ngày. Thời hạn được tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam.\n\n## Đơn đang chờ xác nhận\nĐơn còn ở trạng thái chờ xác nhận có thể hủy ngay bất cứ lúc nào, kể cả khi đã sát ngày nhận phòng.\n\n## Hủy sau thời hạn miễn phí\nKhi đơn đã được xác nhận và thời hạn hủy miễn phí đã qua, yêu cầu hủy của khách sẽ được chuyển cho chủ nhà duyệt. Trong thời gian chờ, đơn giữ nguyên trạng thái cho tới khi chủ nhà quyết định.\n\n## Khi đổi ngày lưu trú\nNếu khách đổi ngày của đơn đã xác nhận, đơn sẽ quay về trạng thái chờ xác nhận và giá được tính lại. Thời hạn hủy miễn phí khi đó được xác định theo ngày nhận phòng mới.\n\n## Phù hợp với ai\nChính sách vừa phải cân bằng giữa quyền lợi của khách và chủ nhà, phù hợp với khách đã có kế hoạch tương đối rõ ràng nhưng vẫn muốn có một khoảng thời gian dự phòng để điều chỉnh."
+  "content": "# Chính sách hủy phòng vừa phải (moderate)\n\n## Thời hạn hủy miễn phí\nVới các homestay áp dụng chính sách vừa phải, khách được hủy miễn phí nếu hủy trước ngày nhận phòng ít nhất 5 ngày. Thời hạn được tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam.\n\n## Đơn đang chờ xác nhận\nĐơn còn ở trạng thái chờ xác nhận có thể hủy ngay bất cứ lúc nào, kể cả khi đã sát ngày nhận phòng.\n\n## Hủy sau thời hạn miễn phí\nKhi đơn đã được xác nhận và thời hạn hủy miễn phí đã qua, yêu cầu hủy của khách sẽ được chuyển cho chủ nhà duyệt. Trong thời gian chờ, đơn giữ nguyên trạng thái cho tới khi chủ nhà quyết định.\n\n## Khi đổi ngày lưu trú\nNếu khách đổi ngày của đơn đã xác nhận, yêu cầu được gửi cho chủ nhà duyệt; đơn giữ nguyên ngày cũ cho tới khi chủ nhà đồng ý. Khi đơn chuyển sang ngày mới, giá được tính lại và thời hạn hủy miễn phí được xác định theo ngày nhận phòng mới.\n\n## Phù hợp với ai\nChính sách vừa phải cân bằng giữa quyền lợi của khách và chủ nhà, phù hợp với khách đã có kế hoạch tương đối rõ ràng nhưng vẫn muốn có một khoảng thời gian dự phòng để điều chỉnh."
  },
  {
   "id": 474,
@@ -3829,7 +3829,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Quy định đổi ngày lưu trú\n\n## Đối tượng áp dụng\nQuy định này áp dụng khi khách muốn thay đổi ngày nhận phòng hoặc ngày trả phòng của một đơn đặt phòng trên sàn Homestay AI.\n\n## Đổi ngày với đơn đã xác nhận\nKhi khách đổi ngày của đơn đã được chủ nhà xác nhận, đơn sẽ quay về trạng thái chờ xác nhận. Chủ nhà cần xem xét lại và quyết định xác nhận hoặc từ chối theo lịch trống của homestay. Khách vui lòng theo dõi thông báo trên ứng dụng để biết kết quả.\n\n## Giá được tính lại\nSau khi đổi ngày, giá của đơn sẽ được tính lại theo các đêm mới. Các đêm thứ Sáu và thứ Bảy có thể áp dụng giá cuối tuần, do đó tổng tiền có thể tăng hoặc giảm so với đơn ban đầu.\n\n## Giới hạn khi đổi ngày\nKỳ lưu trú mới vẫn phải tuân thủ quy định chung: mỗi đơn tối đa 30 đêm và số khách không được vượt quá sức chứa của phòng. Giờ nhận phòng mặc định là 14:00 và giờ trả phòng là 12:00, trừ khi homestay có quy định khác.\n\n## Lưu ý về chính sách hủy\nThời hạn hủy miễn phí của đơn sau khi đổi ngày được xác định dựa trên ngày nhận phòng mới và chính sách hủy của homestay. Khách nên cân nhắc kỹ trước khi đổi ngày sát thời điểm lưu trú."
+  "content": "# Quy định đổi ngày lưu trú\n\n## Đối tượng áp dụng\nQuy định này áp dụng khi khách muốn thay đổi ngày nhận phòng hoặc ngày trả phòng của một đơn đặt phòng trên sàn Homestay AI.\n\n## Đổi ngày với đơn đã xác nhận\nKhi khách đổi ngày của đơn đã được chủ nhà xác nhận, yêu cầu được gửi cho chủ nhà đồng ý hoặc từ chối. Trong lúc chờ, và cả khi chủ nhà từ chối, khách vẫn giữ đơn với ngày cũ. Chỉ gửi được yêu cầu khi đơn còn trong hạn hủy miễn phí. Khách xem kết quả ở trang Đơn của tôi.\n\n## Giá được tính lại\nKhi chủ nhà đồng ý đổi ngày, giá của đơn sẽ được tính lại theo các đêm mới. Các đêm thứ Sáu và thứ Bảy có thể áp dụng giá cuối tuần, do đó tổng tiền có thể tăng hoặc giảm so với đơn ban đầu.\n\n## Giới hạn khi đổi ngày\nKỳ lưu trú mới vẫn phải tuân thủ quy định chung: mỗi đơn tối đa 30 đêm và số khách không được vượt quá sức chứa của phòng. Giờ nhận phòng mặc định là 14:00 và giờ trả phòng là 12:00, trừ khi homestay có quy định khác.\n\n## Lưu ý về chính sách hủy\nThời hạn hủy miễn phí của đơn sau khi đổi ngày được xác định dựa trên ngày nhận phòng mới và chính sách hủy của homestay. Khách nên cân nhắc kỹ trước khi đổi ngày sát thời điểm lưu trú."
  },
  {
   "id": 480,
@@ -3861,7 +3861,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Quy định giờ nhận và trả phòng\n\n## Giờ mặc định\nTrên sàn Homestay AI, giờ nhận phòng mặc định là 14:00 và giờ trả phòng mặc định là 12:00. Mỗi homestay có thể áp dụng khung giờ khác; khi đó giờ riêng của homestay được hiển thị trên trang thông tin và trong chi tiết đơn đặt phòng, và giờ đó được ưu tiên áp dụng.\n\n## Nhận phòng sớm, trả phòng muộn\nKhách muốn nhận phòng sớm hoặc trả phòng muộn cần nhắn tin cho chủ nhà qua ứng dụng trước ngày đến. Yêu cầu này phụ thuộc vào tình trạng phòng và quyết định của chủ nhà, không được bảo đảm. Mọi khoản phụ phí phát sinh do chủ nhà thông báo và thỏa thuận trực tiếp với khách.\n\n## Đến muộn\nNếu dự kiến đến muộn hơn nhiều so với giờ nhận phòng, khách nên báo trước để chủ nhà sắp xếp người đón hoặc hướng dẫn tự nhận phòng.\n\n## Thời gian lưu trú\nMỗi đơn đặt phòng tối đa 30 đêm. Khách muốn ở lâu hơn cần tạo đơn mới. Nếu muốn thay đổi ngày của đơn đã xác nhận, đơn sẽ quay về trạng thái chờ xác nhận và giá được tính lại theo ngày mới, bao gồm giá cuối tuần cho các đêm thứ Sáu và thứ Bảy nếu có.\n\n## Trả phòng\nKhi trả phòng, khách vui lòng kiểm tra đồ dùng cá nhân, tắt thiết bị điện và bàn giao chìa khóa theo hướng dẫn của chủ nhà."
+  "content": "# Quy định giờ nhận và trả phòng\n\n## Giờ mặc định\nTrên sàn Homestay AI, giờ nhận phòng mặc định là 14:00 và giờ trả phòng mặc định là 12:00. Mỗi homestay có thể áp dụng khung giờ khác; khi đó giờ riêng của homestay được hiển thị trên trang thông tin và trong chi tiết đơn đặt phòng, và giờ đó được ưu tiên áp dụng.\n\n## Nhận phòng sớm, trả phòng muộn\nKhách muốn nhận phòng sớm hoặc trả phòng muộn cần nhắn tin cho chủ nhà qua ứng dụng trước ngày đến. Yêu cầu này phụ thuộc vào tình trạng phòng và quyết định của chủ nhà, không được bảo đảm. Mọi khoản phụ phí phát sinh do chủ nhà thông báo và thỏa thuận trực tiếp với khách.\n\n## Đến muộn\nNếu dự kiến đến muộn hơn nhiều so với giờ nhận phòng, khách nên báo trước để chủ nhà sắp xếp người đón hoặc hướng dẫn tự nhận phòng.\n\n## Thời gian lưu trú\nMỗi đơn đặt phòng tối đa 30 đêm. Khách muốn ở lâu hơn cần tạo đơn mới. Muốn thay đổi ngày của đơn đã xác nhận thì cần chủ nhà duyệt và giá được tính lại theo ngày mới, bao gồm giá cuối tuần cho các đêm thứ Sáu và thứ Bảy nếu có.\n\n## Trả phòng\nKhi trả phòng, khách vui lòng kiểm tra đồ dùng cá nhân, tắt thiết bị điện và bàn giao chìa khóa theo hướng dẫn của chủ nhà."
  },
  {
   "id": 484,
@@ -3941,7 +3941,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Quy định về khách đặt hộ người khác\n\n## Phạm vi áp dụng\nHomestay AI cho phép người dùng đặt phòng cho người thân, bạn bè hoặc đồng nghiệp. Tuy nhiên, người đặt đơn là chủ tài khoản và chịu trách nhiệm chính đối với đơn đặt phòng đó.\n\n## Nghĩa vụ của người đặt hộ\nNgười đặt cần ghi đúng số khách thực tế lưu trú; số khách không được vượt sức chứa của phòng. Người đặt có trách nhiệm chuyển đầy đủ thông tin về giờ nhận phòng mặc định 14:00, giờ trả phòng 12:00 (hoặc giờ riêng của homestay), nội quy và chính sách hủy cho người sẽ ở. Mọi hư hỏng hay vi phạm nội quy do người lưu trú gây ra đều gắn với đơn của người đặt.\n\n## Thay đổi và hủy đơn\nĐơn mới ở trạng thái chờ xác nhận và có thể hủy ngay bất cứ lúc nào. Khi đơn đã xác nhận, việc đổi ngày sẽ đưa đơn về trạng thái chờ xác nhận và giá được tính lại. Thời hạn hủy miễn phí phụ thuộc chính sách của homestay: linh hoạt 1 ngày, vừa phải 5 ngày, nghiêm ngặt 14 ngày trước ngày nhận phòng.\n\n## Đánh giá sau lưu trú\nChỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Đánh giá được thực hiện từ tài khoản đã đặt đơn, vì vậy người đặt hộ nên tham khảo ý kiến người ở thực tế để nhận xét trung thực."
+  "content": "# Quy định về khách đặt hộ người khác\n\n## Phạm vi áp dụng\nHomestay AI cho phép người dùng đặt phòng cho người thân, bạn bè hoặc đồng nghiệp. Tuy nhiên, người đặt đơn là chủ tài khoản và chịu trách nhiệm chính đối với đơn đặt phòng đó.\n\n## Nghĩa vụ của người đặt hộ\nNgười đặt cần ghi đúng số khách thực tế lưu trú; số khách không được vượt sức chứa của phòng. Người đặt có trách nhiệm chuyển đầy đủ thông tin về giờ nhận phòng mặc định 14:00, giờ trả phòng 12:00 (hoặc giờ riêng của homestay), nội quy và chính sách hủy cho người sẽ ở. Mọi hư hỏng hay vi phạm nội quy do người lưu trú gây ra đều gắn với đơn của người đặt.\n\n## Thay đổi và hủy đơn\nĐơn mới ở trạng thái chờ xác nhận và có thể hủy ngay bất cứ lúc nào. Khi đơn đã xác nhận, việc đổi ngày cần chủ nhà duyệt và giá được tính lại. Thời hạn hủy miễn phí phụ thuộc chính sách của homestay: linh hoạt 1 ngày, vừa phải 5 ngày, nghiêm ngặt 14 ngày trước ngày nhận phòng.\n\n## Đánh giá sau lưu trú\nChỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Đánh giá được thực hiện từ tài khoản đã đặt đơn, vì vậy người đặt hộ nên tham khảo ý kiến người ở thực tế để nhận xét trung thực."
  },
  {
   "id": 494,
@@ -3949,7 +3949,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Chính sách cho đoàn đông người\n\n## Đặt phòng cho đoàn\nKhách đi theo đoàn có thể đặt nhiều phòng tại cùng một homestay. Với mỗi phòng, số khách không được vượt sức chứa đã công bố. Mỗi đơn có thời gian lưu trú tối đa 30 đêm.\n\n## Xác nhận từ chủ nhà\nMọi đơn mới đều ở trạng thái chờ xác nhận. Chủ nhà xem xét khả năng phục vụ đoàn và chủ động xác nhận hoặc từ chối. Trong thời gian chờ, trưởng đoàn có thể hủy đơn ngay bất cứ lúc nào. Chủ nhà nên trao đổi trước với khách về khu vực sinh hoạt chung, giờ yên lặng và các dịch vụ như ăn uống, đốt lửa trại.\n\n## Giá và thay đổi lịch trình\nGiá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường. Nếu đoàn muốn đổi ngày của đơn đã xác nhận, đơn sẽ quay về chờ xác nhận và giá được tính lại theo ngày mới.\n\n## Hủy đơn\nHủy miễn phí khi hủy trước ngày nhận phòng theo chính sách của homestay: linh hoạt 1 ngày, vừa phải 5 ngày, nghiêm ngặt 14 ngày, tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam. Sau thời hạn này, yêu cầu hủy được gửi cho chủ nhà duyệt và đơn giữ nguyên cho tới khi chủ nhà quyết định.\n\n## Trách nhiệm chung\nTrưởng đoàn chịu trách nhiệm nhắc nhở các thành viên tuân thủ nội quy, giữ trật tự và bảo quản tài sản của homestay."
+  "content": "# Chính sách cho đoàn đông người\n\n## Đặt phòng cho đoàn\nKhách đi theo đoàn có thể đặt nhiều phòng tại cùng một homestay. Với mỗi phòng, số khách không được vượt sức chứa đã công bố. Mỗi đơn có thời gian lưu trú tối đa 30 đêm.\n\n## Xác nhận từ chủ nhà\nMọi đơn mới đều ở trạng thái chờ xác nhận. Chủ nhà xem xét khả năng phục vụ đoàn và chủ động xác nhận hoặc từ chối. Trong thời gian chờ, trưởng đoàn có thể hủy đơn ngay bất cứ lúc nào. Chủ nhà nên trao đổi trước với khách về khu vực sinh hoạt chung, giờ yên lặng và các dịch vụ như ăn uống, đốt lửa trại.\n\n## Giá và thay đổi lịch trình\nGiá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường. Nếu đoàn muốn đổi ngày của đơn đã xác nhận, yêu cầu cần chủ nhà duyệt và giá được tính lại theo ngày mới.\n\n## Hủy đơn\nHủy miễn phí khi hủy trước ngày nhận phòng theo chính sách của homestay: linh hoạt 1 ngày, vừa phải 5 ngày, nghiêm ngặt 14 ngày, tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam. Sau thời hạn này, yêu cầu hủy được gửi cho chủ nhà duyệt và đơn giữ nguyên cho tới khi chủ nhà quyết định.\n\n## Trách nhiệm chung\nTrưởng đoàn chịu trách nhiệm nhắc nhở các thành viên tuân thủ nội quy, giữ trật tự và bảo quản tài sản của homestay."
  },
  {
   "id": 495,
@@ -3965,7 +3965,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Quy định khi có thiên tai, dịch bệnh\n\n## Phạm vi áp dụng\nQuy định này áp dụng khi xảy ra bão, lũ, sạt lở đất, dịch bệnh hoặc các sự kiện bất khả kháng khác khiến khách không thể đến homestay hoặc chủ nhà không thể đón khách an toàn, đặc biệt khi cơ quan chức năng có thông báo hạn chế đi lại.\n\n## Đối với khách\n- Đơn đang chờ xác nhận có thể hủy ngay bất cứ lúc nào.\n- Đơn đã xác nhận nếu hủy trong thời hạn miễn phí theo chính sách của homestay (linh hoạt 1 ngày, vừa phải 5 ngày, nghiêm ngặt 14 ngày trước ngày nhận phòng, tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam) sẽ được hủy miễn phí.\n- Nếu đã quá thời hạn miễn phí, khách gửi yêu cầu hủy kèm lý do; yêu cầu được chuyển cho chủ nhà duyệt và đơn giữ nguyên tới khi chủ nhà quyết định.\n- Khách cũng có thể đề nghị đổi ngày; khi đó đơn quay về trạng thái chờ xác nhận và giá được tính lại.\n\n## Đối với chủ nhà\nChủ nhà được khuyến khích xem xét thiện chí các yêu cầu hủy hoặc đổi ngày do thiên tai, dịch bệnh. Nếu homestay bị ảnh hưởng và không thể đón khách, chủ nhà cần chủ động thông báo cho khách qua ứng dụng càng sớm càng tốt.\n\n## Vai trò của sàn\nSàn Homestay AI hỗ trợ kết nối hai bên, cung cấp thông tin trong ứng dụng và ghi nhận phản ánh. Thanh toán trên sàn hiện là trạng thái mô phỏng nên không phát sinh giao dịch hoàn tiền thật qua sàn."
+  "content": "# Quy định khi có thiên tai, dịch bệnh\n\n## Phạm vi áp dụng\nQuy định này áp dụng khi xảy ra bão, lũ, sạt lở đất, dịch bệnh hoặc các sự kiện bất khả kháng khác khiến khách không thể đến homestay hoặc chủ nhà không thể đón khách an toàn, đặc biệt khi cơ quan chức năng có thông báo hạn chế đi lại.\n\n## Đối với khách\n- Đơn đang chờ xác nhận có thể hủy ngay bất cứ lúc nào.\n- Đơn đã xác nhận nếu hủy trong thời hạn miễn phí theo chính sách của homestay (linh hoạt 1 ngày, vừa phải 5 ngày, nghiêm ngặt 14 ngày trước ngày nhận phòng, tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam) sẽ được hủy miễn phí.\n- Nếu đã quá thời hạn miễn phí, khách gửi yêu cầu hủy kèm lý do; yêu cầu được chuyển cho chủ nhà duyệt và đơn giữ nguyên tới khi chủ nhà quyết định.\n- Khách cũng có thể đề nghị đổi ngày; với đơn đã xác nhận, yêu cầu cần chủ nhà duyệt và giá được tính lại.\n\n## Đối với chủ nhà\nChủ nhà được khuyến khích xem xét thiện chí các yêu cầu hủy hoặc đổi ngày do thiên tai, dịch bệnh. Nếu homestay bị ảnh hưởng và không thể đón khách, chủ nhà cần chủ động thông báo cho khách qua ứng dụng càng sớm càng tốt.\n\n## Vai trò của sàn\nSàn Homestay AI hỗ trợ kết nối hai bên, cung cấp thông tin trong ứng dụng và ghi nhận phản ánh. Thanh toán trên sàn hiện là trạng thái mô phỏng nên không phát sinh giao dịch hoàn tiền thật qua sàn."
  },
  {
   "id": 497,
@@ -3997,6 +3997,6 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Thay đổi điều khoản\n\n## Quyền cập nhật điều khoản\nSàn Homestay AI có thể sửa đổi, bổ sung điều khoản dịch vụ và các chính sách liên quan để phù hợp với quy định pháp luật, thay đổi tính năng hoặc cải thiện trải nghiệm người dùng.\n\n## Thông báo thay đổi\n- Phiên bản điều khoản mới được đăng tải trong ứng dụng kèm ngày có hiệu lực.\n- Với thay đổi quan trọng ảnh hưởng tới quyền lợi của khách hoặc chủ nhà, sàn sẽ gửi thông báo trong ứng dụng trước khi áp dụng.\n- Người dùng nên thường xuyên xem lại mục chính sách để nắm thông tin mới nhất.\n\n## Áp dụng đối với đơn đặt phòng\nĐơn đặt phòng được tạo trước ngày điều khoản mới có hiệu lực tiếp tục áp dụng chính sách hủy đã hiển thị tại thời điểm đặt, trừ khi pháp luật có quy định khác. Nếu khách đổi ngày của đơn đã xác nhận, đơn quay về trạng thái chờ xác nhận và giá được tính lại theo thông tin hiện hành.\n\n## Chấp nhận điều khoản\nViệc người dùng tiếp tục sử dụng sàn sau khi điều khoản mới có hiệu lực được hiểu là đồng ý với các thay đổi đó. Nếu không đồng ý, người dùng có thể ngừng sử dụng dịch vụ và yêu cầu xóa tài khoản.\n\n## Thắc mắc\nMọi câu hỏi về nội dung thay đổi, người dùng gửi yêu cầu qua kênh hỗ trợ trong ứng dụng."
+  "content": "# Thay đổi điều khoản\n\n## Quyền cập nhật điều khoản\nSàn Homestay AI có thể sửa đổi, bổ sung điều khoản dịch vụ và các chính sách liên quan để phù hợp với quy định pháp luật, thay đổi tính năng hoặc cải thiện trải nghiệm người dùng.\n\n## Thông báo thay đổi\n- Phiên bản điều khoản mới được đăng tải trong ứng dụng kèm ngày có hiệu lực.\n- Với thay đổi quan trọng ảnh hưởng tới quyền lợi của khách hoặc chủ nhà, sàn sẽ gửi thông báo trong ứng dụng trước khi áp dụng.\n- Người dùng nên thường xuyên xem lại mục chính sách để nắm thông tin mới nhất.\n\n## Áp dụng đối với đơn đặt phòng\nĐơn đặt phòng được tạo trước ngày điều khoản mới có hiệu lực tiếp tục áp dụng chính sách hủy đã hiển thị tại thời điểm đặt, trừ khi pháp luật có quy định khác. Nếu khách đổi ngày của đơn đã xác nhận, yêu cầu cần chủ nhà duyệt và giá được tính lại theo thông tin hiện hành.\n\n## Chấp nhận điều khoản\nViệc người dùng tiếp tục sử dụng sàn sau khi điều khoản mới có hiệu lực được hiểu là đồng ý với các thay đổi đó. Nếu không đồng ý, người dùng có thể ngừng sử dụng dịch vụ và yêu cầu xóa tài khoản.\n\n## Thắc mắc\nMọi câu hỏi về nội dung thay đổi, người dùng gửi yêu cầu qua kênh hỗ trợ trong ứng dụng."
  }
 ]

@@ -27,17 +27,18 @@ const overview = (stale: number) => ({
     bk(3, 'HSOUT001', 'Khách Đi', { status: 'checked_in', checkIn: '2026-12-03', checkOut: '2026-12-05', flags: { lateArrival: false, overdueCheckout: true } }),
   ],
   pendingCount: 2,
+  waitingRequestCount: 0,
   staleConfirmedCount: stale,
   freeTonight: 4,
   totalActiveRooms: 7,
 })
 
-function setup(stale = 0) {
+function setup(stale = 0, more: object = {}, homestays: object[] = [{ id: 3, name: 'Mây Núi' }]) {
   localStorage.setItem('token', 'tok')
   return mockApi({
     'GET /api/auth/me': { id: 2, name: 'Sơn', email: 'h@x.vn', role: 'host' },
-    'GET /api/host/homestays': [{ id: 3, name: 'Mây Núi' }],
-    'GET /api/host/overview': overview(stale),
+    'GET /api/host/homestays': homestays,
+    'GET /api/host/overview': { ...overview(stale), ...more },
     'GET /api/host/calendar': (url: string) => {
       const from = new URL(url, 'http://x').searchParams.get('from')
       return json(200, { data: { days: [from], rooms: [] } })
@@ -75,6 +76,18 @@ describe('HostOverviewPage', () => {
     setup(3)
     renderWithProviders(<HostOverviewPage />, '/host')
     expect(await screen.findByText(/3 đơn đã qua ngày trả phòng/)).toBeInTheDocument()
+  })
+
+  it('points to the guest requests that wait for an answer', async () => {
+    setup(0, { waitingRequestCount: 2 })
+    renderWithProviders(<HostOverviewPage />, '/host')
+    expect(await screen.findByRole('link', { name: '2 yêu cầu của khách chờ trả lời' })).toHaveAttribute('href', '/host/approvals')
+  })
+
+  it('a new host without a homestay is led to create one', async () => {
+    setup(0, {}, [])
+    renderWithProviders(<HostOverviewPage />, '/host')
+    expect(await screen.findByRole('link', { name: 'Thêm homestay' })).toHaveAttribute('href', '/host/homestays/new')
   })
 
   it('moves the calendar 14 days forward with ›', async () => {

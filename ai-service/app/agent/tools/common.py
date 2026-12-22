@@ -6,7 +6,7 @@ from typing import Literal
 from langchain_core.tools import BaseTool
 from pydantic import Field
 
-from app.agent.tools.deps import API, ToolArgs, ToolDeps, dumps, iso, make_tool, render
+from app.agent.tools.deps import API, ToolArgs, ToolDeps, dumps, format_error, iso, make_tool, render
 from app.inference import run_model
 from app.ingest.textnorm import canonical_province
 from app.rag.models import SearchFilters
@@ -36,6 +36,7 @@ class SearchKnowledgeArgs(ToolArgs):
 
 
 class SearchRoomsArgs(ToolArgs):
+    name: str | None = Field(default=None, max_length=100, description="Tên phòng hoặc tên homestay (chỉ một trong hai)")
     province: str | None = Field(default=None, description="Tỉnh/thành, ví dụ 'Đà Lạt', 'Sa Pa'")
     check_in: date | None = Field(default=None, description="Ngày nhận phòng YYYY-MM-DD")
     check_out: date | None = Field(default=None, description="Ngày trả phòng YYYY-MM-DD")
@@ -43,6 +44,7 @@ class SearchRoomsArgs(ToolArgs):
     min_price: int | None = Field(default=None, ge=0, description="Giá tối thiểu mỗi đêm (VND)")
     max_price: int | None = Field(default=None, ge=0, description="Giá tối đa mỗi đêm (VND)")
     amenities: list[AmenityCode] | None = Field(default=None, description="Tiện ích bắt buộc phải có")
+    sort: Literal["price_asc", "price_desc"] | None = Field(default=None, description="price_asc: rẻ nhất trước, price_desc: đắt nhất trước")
 
 
 class HomestayIdArgs(ToolArgs):
@@ -72,6 +74,7 @@ def common_tools(deps: ToolDeps) -> list[BaseTool]:
         return dumps(passages)
 
     async def search_rooms(
+        name: str | None = None,
         province: str | None = None,
         check_in: date | None = None,
         check_out: date | None = None,
@@ -79,8 +82,10 @@ def common_tools(deps: ToolDeps) -> list[BaseTool]:
         min_price: int | None = None,
         max_price: int | None = None,
         amenities: list[str] | None = None,
+        sort: str | None = None,
     ) -> str:
         params = {
+            "q": name,
             "province": province,
             "checkIn": iso(check_in),
             "checkOut": iso(check_out),
@@ -88,9 +93,14 @@ def common_tools(deps: ToolDeps) -> list[BaseTool]:
             "minPrice": min_price,
             "maxPrice": max_price,
             "amenities": ",".join(amenities) if amenities else None,
+            "sort": sort,
             "limit": SEARCH_LIMIT,
         }
-        return render(await client.get(f"{API}/rooms/search", params=params))
+        result = await client.get(f"{API}/rooms/search", params=params)
+        if not result.ok:
+            return format_error(result)
+        rooms = result.data or []
+        return dumps({"total": (result.meta or {}).get("total", len(rooms)), "rooms": rooms})
 
     async def get_homestay_detail(homestay_id: int) -> str:
         return render(await client.get(f"{API}/homestays/{homestay_id}"))
@@ -111,8 +121,9 @@ def common_tools(deps: ToolDeps) -> list[BaseTool]:
         ),
         make_tool(
             "search_rooms",
-            "Tìm phòng đang mở theo tỉnh, ngày ở, số khách, khoảng giá và tiện ích. Có ngày ở thì chỉ trả phòng còn trống và kèm tổng tiền. "
-            "Trả về tối đa 5 phòng (id, tên, giá, homestay).",
+            "Tìm phòng đang mở theo tên, tỉnh, ngày ở, số khách, khoảng giá và tiện ích. Có ngày ở thì chỉ trả phòng còn trống và kèm tổng tiền. "
+            "Trả về total (tổng số phòng phù hợp) và rooms (tối đa 5 phòng đầu: id, tên, giá, homestay). "
+            "Hỏi rẻ nhất/đắt nhất thì phải truyền sort.",
             SearchRoomsArgs,
             search_rooms,
         ),

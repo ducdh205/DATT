@@ -7,22 +7,33 @@ import { useAvailability } from '../../lib/useAvailability'
 import { Alert, Button, DateInput, Field, Select } from '../ui'
 import type { MyBooking } from './myBooking'
 
+/** Câu báo kết quả: server có thể đã đổi đơn ngay, hoặc mới gửi yêu cầu cho chủ nhà. */
+function doneMessage(saved: MyBooking, datesChanged: boolean): string {
+  if (saved.dateChangeRequest) return 'Đã gửi yêu cầu đổi ngày. Đơn giữ ngày cũ cho tới khi chủ nhà đồng ý.'
+  if (datesChanged) return 'Đã đổi ngày, chờ chủ nhà xác nhận'
+  return 'Đã cập nhật số khách'
+}
+
 /** Sửa ngày và số khách của một đơn, xem trước giá mới. */
-export default function EditStayForm({ booking, onDone, onClose }: { booking: MyBooking; onDone: (needsConfirm: boolean) => void; onClose: () => void }) {
+export default function EditStayForm({ booking, onDone, onClose }: { booking: MyBooking; onDone: (message: string) => void; onClose: () => void }) {
   const [checkIn, setCheckIn] = useState(booking.checkIn)
   const [checkOut, setCheckOut] = useState(booking.checkOut)
   const [guests, setGuests] = useState(booking.numGuests)
   const capacity = booking.room?.capacity ?? booking.numGuests
   const datesChanged = checkIn !== booking.checkIn || checkOut !== booking.checkOut
+  // Chủ nhà đã nhận đơn với ngày cũ, nên ngày mới phải được chủ nhà đồng ý.
+  const isRequest = datesChanged && booking.status === 'confirmed'
   const nights = nightsBetween(checkIn, checkOut)
   const validDates = stayProblem(checkIn, checkOut) === null
 
   // Chỉ dùng giá. Không dùng `available` vì server tính cả đơn này là trùng ngày; khi lưu server sẽ kiểm tra lại.
   const quote = useAvailability(booking.roomId, checkIn, checkOut, datesChanged)
   const save = useMutation({
-    mutationFn: () => apiFetch(`/bookings/${booking.id}`, { method: 'PATCH', json: { checkIn, checkOut, numGuests: guests } }),
-    onSuccess: () => onDone(datesChanged),
+    mutationFn: () => apiFetch<MyBooking>(`/bookings/${booking.id}`, { method: 'PATCH', json: { checkIn, checkOut, numGuests: guests } }),
+    onSuccess: ({ data }) => onDone(doneMessage(data, datesChanged)),
   })
+
+  const saveLabel = isRequest ? 'Gửi yêu cầu đổi ngày' : 'Lưu thay đổi'
 
   /** Ngày nhận vượt qua ngày trả thì dời cả ngày trả, giữ nguyên số đêm. */
   function changeCheckIn(next: string) {
@@ -59,7 +70,7 @@ export default function EditStayForm({ booking, onDone, onClose }: { booking: My
         <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
           {`${nights} đêm`}
           <b className="text-lg text-navy-900">{formatVnd(quote.data.data.totalPrice)}</b>
-          {booking.status === 'confirmed' && <span>· chủ nhà sẽ xác nhận lại</span>}
+          {isRequest && <span>· đơn giữ ngày cũ cho tới khi chủ nhà đồng ý</span>}
         </p>
       )}
       {save.isError && <Alert>{errorMessage(save.error)}</Alert>}
@@ -68,7 +79,7 @@ export default function EditStayForm({ booking, onDone, onClose }: { booking: My
           Thôi
         </Button>
         <Button type="submit" disabled={save.isPending || !validDates || (!datesChanged && guests === booking.numGuests)}>
-          {save.isPending ? 'Đang lưu...' : 'Lưu thay đổi'}
+          {save.isPending ? 'Đang lưu...' : saveLabel}
         </Button>
       </div>
     </form>

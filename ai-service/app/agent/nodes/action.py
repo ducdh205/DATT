@@ -10,10 +10,12 @@ from langchain_core.tools import BaseTool
 from langgraph.store.base import BaseStore
 from langgraph.types import interrupt
 
+from app.agent.backend_client import BackendClient
 from app.agent.context import GraphDeps, backend_client, tools_for, user_info
 from app.agent.hitl import ConfirmRequest, PendingAction, is_approved
 from app.agent.memory import describe_profile, load_profile
-from app.agent.messages import clean_tool_calls, recent_turns
+from app.agent.messages import clean_tool_calls, history_for_llm
+from app.agent.nodes.booking_check import booking_problem
 from app.agent.replies import CANCELLED_TOOL_RESULT, LIMIT_REPLY
 from app.agent.state import AgentState
 from app.agent.tools.registry import WRITE_TOOLS
@@ -63,7 +65,7 @@ class ActionNodes:
             profile=describe_profile(profile),
         )
         llm = self.deps.main_llm.bind_tools(tools_for(self.deps, config))
-        reply = clean_tool_calls(await llm.ainvoke([SystemMessage(system), *recent_turns(state["messages"])]))
+        reply = clean_tool_calls(await llm.ainvoke([SystemMessage(system), *history_for_llm(state["messages"])]))
 
         if getattr(reply, "tool_calls", None) and rounds >= MAX_TOOL_ROUNDS:
             # Không lưu `reply`: tin có lệnh gọi công cụ mà không có kết quả sẽ làm lần gọi LLM sau bị lỗi.
@@ -83,6 +85,11 @@ class ActionNodes:
             return {}
 
         client = backend_client(self.deps, config)
+        problems = await self._find_problems(calls, state, client)
+        calls = [call for call in calls if call["id"] not in problems]
+        if not calls:
+            return {"problems": problems}
+
         summaries = await asyncio.gather(*(summarize_action(call["name"], call["args"], client) for call in calls))
         actions = [
             PendingAction(tool_call_id=call["id"], tool=call["name"], args=call["args"], summary=summary)
@@ -90,13 +97,20 @@ class ActionNodes:
         ]
         approved = is_approved(interrupt(ConfirmRequest(actions=actions).model_dump()))
         decisions = {action.tool_call_id: approved for action in actions}
-        return {"approvals": {**(state.get("approvals") or {}), **decisions}}
+        return {"approvals": {**(state.get("approvals") or {}), **decisions}, "problems": problems}
+
+    async def _find_problems(self, calls: list[ToolCall], state: AgentState, client: BackendClient) -> dict[str, str]:
+        """id lệnh gọi → lý do chắc chắn không đặt được phòng. Những lệnh này không hiện thẻ, LLM đọc lý do để làm lại."""
+        bookings = [call for call in calls if call["name"] == "create_booking"]
+        problems = await asyncio.gather(*(booking_problem(call["args"], state["messages"], client) for call in bookings))
+        return {call["id"]: problem for call, problem in zip(bookings, problems, strict=True) if problem}
 
     async def tools(self, state: AgentState, config: RunnableConfig) -> dict:
         available = {tool.name: tool for tool in tools_for(self.deps, config)}
         approvals = state.get("approvals") or {}
+        problems = state.get("problems") or {}
         results = []
         for call in state["messages"][-1].tool_calls:
-            content = await run_tool(call, available, approved=approvals.get(call["id"], False))
+            content = problems.get(call["id"]) or await run_tool(call, available, approved=approvals.get(call["id"], False))
             results.append(ToolMessage(content=content, tool_call_id=call["id"], name=call["name"]))
         return {"messages": results, "tool_rounds": state.get("tool_rounds", 0) + 1}

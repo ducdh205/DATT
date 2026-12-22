@@ -20,7 +20,9 @@ export const get = asyncHandler(async (req, res) => {
 });
 
 export const update = asyncHandler(async (req, res) => {
-  res.json({ data: await bookingService.updateBooking(req.user!, getId(req), req.body) });
+  const booking = await bookingService.updateBooking(req.user!, getId(req), req.body);
+  const httpStatus = booking.dateChangeRequest ? 202 : 200; // 202: đã nhận, còn chờ chủ nhà duyệt
+  res.status(httpStatus).json({ data: booking });
 });
 
 export const cancel = asyncHandler(async (req, res) => {
@@ -54,4 +56,8 @@ export const checkOut = asyncHandler(async (req, res) => {
 
 export const noShow = asyncHandler(async (req, res) => {
   res.json({ data: await bookingHostService.markNoShow(req.user!, getId(req)) });
+});
+
+export const hostCancel = asyncHandler(async (req, res) => {
+  res.json({ data: await bookingHostService.hostCancelBooking(req.user!, getId(req), req.body.reason) });
 });

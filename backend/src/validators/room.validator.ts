@@ -21,6 +21,7 @@ export const stayQuery = z.object({ checkIn: dateString, checkOut: dateString })
 export type StayQuery = z.infer<typeof stayQuery>;
 
 export const searchRoomsQuery = z.object({
+  q: z.string().trim().min(1).max(100).optional(), // tên phòng hoặc tên homestay
   province: z.string().trim().min(1).optional(),
   checkIn: dateString.optional(),
   checkOut: dateString.optional(),

@@ -39,14 +39,31 @@ async def test_search_rooms_builds_backend_query():
     route = respx.get(
         f"{API}/rooms/search",
         params={"province": "Đà Lạt", "checkIn": "2026-12-20", "checkOut": "2026-12-22", "amenities": "wifi,pool", "limit": "5"},
-    ).mock(return_value=httpx.Response(200, json={"data": [{"id": 12, "name": "Deluxe Đồi Thông"}], "meta": {"total": 1}}))
+    ).mock(return_value=httpx.Response(200, json={"data": [{"id": 12, "name": "Deluxe Đồi Thông"}], "meta": {"total": 16}}))
     out = await _tool(_deps(), "search_rooms").ainvoke(
         {"province": "Đà Lạt", "check_in": date(2026, 12, 20), "check_out": date(2026, 12, 22), "amenities": ["wifi", "pool"]}
     )
     assert route.called
     assert set(dict(route.calls.last.request.url.params)) == {"province", "checkIn", "checkOut", "amenities", "limit"}
-    assert json.loads(out) == [{"id": 12, "name": "Deluxe Đồi Thông"}]
+    # total: số phòng tìm được, nhiều hơn số phòng trả về
+    assert json.loads(out) == {"total": 16, "rooms": [{"id": 12, "name": "Deluxe Đồi Thông"}]}
     assert "Đồi Thông" in out  # ensure_ascii=False
+
+
+@respx.mock
+async def test_search_rooms_can_sort_by_price_and_find_by_name():
+    route = respx.get(f"{API}/rooms/search").mock(return_value=httpx.Response(200, json={"data": [], "meta": {"total": 0}}))
+    await _tool(_deps(), "search_rooms").ainvoke({"name": "Gác mái", "sort": "price_asc"})
+    params = route.calls.last.request.url.params
+    assert (params["q"], params["sort"]) == ("Gác mái", "price_asc")
+
+
+@respx.mock
+async def test_update_booking_202_reports_a_request_not_a_change():
+    change = {"checkIn": "2026-12-25", "checkOut": "2026-12-27", "numGuests": 2, "totalPrice": 1200000}
+    respx.patch(f"{API}/bookings/31").mock(return_value=httpx.Response(202, json={"data": {"id": 31, "dateChangeRequest": change}}))
+    out = await _tool(_deps(), "update_booking").ainvoke({"booking_id": 31, "check_in": "2026-12-25", "check_out": "2026-12-27"})
+    assert out.startswith("ĐÃ GỬI YÊU CẦU ĐỔI NGÀY đơn #31") and "1200000" in out
 
 
 def test_search_rooms_rejects_unknown_amenity():

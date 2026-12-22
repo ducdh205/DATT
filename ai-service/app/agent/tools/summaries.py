@@ -87,6 +87,15 @@ async def _room_label(client: BackendClient, room_id: Any) -> str:
     return f"phòng {name} (#{room_id})" if name else f"phòng #{room_id}"
 
 
+async def _room_and_homestay_label(client: BackendClient, room_id: Any) -> str:
+    """Kèm tên homestay và tỉnh: nhiều homestay có phòng trùng tên, khách cần thấy để nhận ra nếu trợ lý chọn nhầm."""
+    result = await client.get(f"{API}/rooms/{room_id}")
+    room = result.data if result.ok and isinstance(result.data, dict) else {}
+    label = f"phòng {room['name']} (#{room_id})" if room.get("name") else f"phòng #{room_id}"
+    homestay = room.get("homestay")
+    return f"{label} của {homestay['name']}, {homestay['province']}" if homestay else label
+
+
 async def _total_price(client: BackendClient, args: dict[str, Any]) -> Any:
     params = {"checkIn": str(args.get("check_in")), "checkOut": str(args.get("check_out"))}
     return await _get_field(client, f"{API}/rooms/{args.get('room_id')}/availability", "totalPrice", params)
@@ -94,7 +103,7 @@ async def _total_price(client: BackendClient, args: dict[str, Any]) -> Any:
 
 async def _summarize_create_booking(args: dict[str, Any], client: BackendClient) -> str:
     # Tên phòng và tổng tiền không phụ thuộc nhau nên lấy cùng lúc cho nhanh.
-    room, total = await asyncio.gather(_room_label(client, args.get("room_id")), _total_price(client, args))
+    room, total = await asyncio.gather(_room_and_homestay_label(client, args.get("room_id")), _total_price(client, args))
     text = f"Đặt {room} {_date_range(args.get('check_in'), args.get('check_out'))} cho {args.get('num_guests')} khách"
     if total is not None:
         text += f", tổng {vnd(total)}"

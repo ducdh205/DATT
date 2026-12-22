@@ -91,12 +91,17 @@ export type Homestay = {
   /** Set when an admin hid the homestay (shown to its host). */
   adminHiddenAt?: string | null
   adminHiddenReason?: string | null
+  /** Vì sao admin từ chối đăng (chỉ có khi status là 'rejected', ở GET /host/homestays). */
+  rejectReason?: string | null
   rooms?: Room[]
   rating?: number | null
   reviewCount?: number
 }
 
 export type BookingStatus = 'pending' | 'confirmed' | 'checked_in' | 'cancelled' | 'completed' | 'rejected'
+
+/** Ngày, số khách và giá mới khách xin đổi, đang chờ chủ nhà duyệt. */
+export type DateChange = { checkIn: string; checkOut: string; numGuests: number; totalPrice: number }
 
 export type Booking = {
   id: number
@@ -116,6 +121,9 @@ export type Booking = {
   createdAt: string
   room?: { id: number; name: string; homestay?: HomestaySummary; coverImage?: string | null }
   guest?: { id: number; name: string; email?: string; phone?: string | null }
+  /** Khách đã xin hủy muộn, đang chờ chủ nhà trả lời. */
+  cancelRequested?: boolean
+  dateChangeRequest?: DateChange | null
   /** Host desk warnings (overview only). */
   flags?: StayFlags
 }
@@ -132,6 +140,8 @@ export type HostOverview = {
   departures: Booking[]
   pendingCount: number
   staleConfirmedCount: number
+  /** Yêu cầu hủy, đổi ngày của khách chưa được trả lời. */
+  waitingRequestCount: number
   freeTonight: number
   totalActiveRooms: number
 }
@@ -150,14 +160,22 @@ export type RoomSummary = { total: number; active: number; inactive: number }
 
 export type Availability = { available: boolean; nights: number; totalPrice: number }
 
-export type ApprovalType = 'late_cancellation' | 'homestay_publish'
+export type ApprovalType = 'late_cancellation' | 'date_change' | 'homestay_publish'
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected'
+
+/** Homestay đang xin đăng: đủ thông tin để admin xem trước khi duyệt. */
+export type HomestayToReview = Pick<
+  Homestay,
+  'id' | 'name' | 'province' | 'district' | 'address' | 'description' | 'houseRules' | 'cancellationPolicy' | 'status'
+> & {
+  rooms: { id: number; name: string; capacity: number; pricePerNight: number; coverImage: string | null }[]
+}
 
 export type ApprovalRequest = {
   id: number
   type: ApprovalType
   status: ApprovalStatus
-  payload: { bookingId?: number; homestayId?: number; reason?: string }
+  payload: { bookingId?: number; homestayId?: number; reason?: string } & Partial<DateChange>
   requestedBy: number
   homestayId?: number | null
   decisionReason?: string | null
@@ -165,8 +183,8 @@ export type ApprovalRequest = {
   createdAt: string
   decidedAt?: string | null
   requester?: { id: number; name: string }
-  homestay?: { id: number; name: string } | null
-  booking?: { id: number; code: string; checkIn: string; checkOut: string; status: BookingStatus; room?: { id: number; name: string } } | null
+  homestay?: { id: number; name: string } | HomestayToReview | null
+  booking?: (DateChange & { id: number; code: string; status: BookingStatus; room?: { id: number; name: string } }) | null
 }
 
 export type ChatLog = {
@@ -207,7 +225,7 @@ export type UserStatus = 'active' | 'locked'
 
 export type AdminUser = User & { status: UserStatus; lockedReason: string | null; lockedAt: string | null; createdAt: string }
 
-export type AdminHomestayState = 'published' | 'pending_review' | 'admin_hidden' | 'deleted'
+export type AdminHomestayState = 'published' | 'pending_review' | 'rejected' | 'admin_hidden' | 'deleted'
 
 export type AdminHomestay = {
   id: number

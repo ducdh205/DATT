@@ -39,6 +39,9 @@ function buildWhere(query: SearchRoomsQuery, stay: StayQuery | null): Prisma.Roo
   const conditions: Prisma.RoomWhereInput[] = query.amenities.map((code) => ({
     amenities: { some: { amenity: { code } } },
   }));
+  if (query.q) {
+    conditions.push({ OR: [{ name: { contains: query.q } }, { homestay: { name: { contains: query.q } } }] });
+  }
   if (stay) {
     conditions.push({ bookings: { none: overlapWhere(dateOnly(stay.checkIn), dateOnly(stay.checkOut)) } });
   }

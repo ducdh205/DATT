@@ -36,6 +36,10 @@ export const update = asyncHandler(async (req, res) => {
   res.json({ data: await homestayService.updateHomestay(req.user!, getId(req), req.body) });
 });
 
+export const resubmit = asyncHandler(async (req, res) => {
+  res.json({ data: await homestayService.resubmitHomestay(req.user!, getId(req)) });
+});
+
 export const remove = asyncHandler(async (req, res) => {
   res.json({ data: await homestayService.deleteHomestay(req.user!, getId(req)) });
 });

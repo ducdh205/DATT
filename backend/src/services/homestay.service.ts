@@ -3,7 +3,7 @@ import { prisma } from '../config/prisma';
 import { BLOCKING_STATUSES } from '../models/booking.model';
 import { homestayDetailInclude, serializeHomestayDetail } from '../models/homestay.model';
 import type { AuthUser } from '../models/user.model';
-import { notFound } from '../utils/http-error';
+import { HttpError, notFound } from '../utils/http-error';
 import { assertNoFutureBookings } from '../utils/overlap';
 import { assertCanManage, canManage, managedHomestaysWhere } from '../utils/ownership';
 import { pageArgs, pageMeta } from '../utils/pagination';
@@ -16,6 +16,14 @@ const homestayNotFound = () => notFound('Không tìm thấy homestay');
 
 // ----- Xem -----
 
+/** Lần admin từ chối đăng gần nhất. */
+const lastRejection = {
+  where: { type: 'homestay_publish', status: 'rejected' },
+  orderBy: { decidedAt: 'desc' },
+  take: 1,
+  select: { decisionReason: true },
+} satisfies Prisma.Homestay$approvalsArgs;
+
 export async function listHomestays(query: ListHomestaysQuery) {
   const where: Prisma.HomestayWhereInput = { ...PUBLIC_HOMESTAY_WHERE, province: query.province };
   if (query.q) where.OR = [{ name: { contains: query.q } }, { description: { contains: query.q } }];
@@ -27,14 +35,17 @@ export async function listHomestays(query: ListHomestaysQuery) {
   return { data: homestays, meta: pageMeta(query, total) };
 }
 
-/** Trang quản lý của chủ nhà: homestay của họ ở mọi trạng thái, kèm phòng (admin thấy tất cả). */
+/** Trang quản lý của chủ nhà: homestay của họ ở mọi trạng thái, kèm phòng và lý do bị từ chối (admin thấy tất cả). */
 export async function listForHost(user: AuthUser) {
   const homestays = await prisma.homestay.findMany({
     where: managedHomestaysWhere(user),
-    include: homestayDetailInclude,
+    include: { ...homestayDetailInclude, approvals: lastRejection },
     orderBy: { id: 'asc' },
   });
-  return homestays.map(serializeHomestayDetail);
+  return homestays.map(({ approvals, ...homestay }) => ({
+    ...serializeHomestayDetail(homestay),
+    rejectReason: homestay.status === 'rejected' ? (approvals[0]?.decisionReason ?? null) : null,
+  }));
 }
 
 export async function getHomestay(id: number, user?: AuthUser) {
@@ -53,7 +64,7 @@ type HomestayToCheck = Parameters<typeof isPublicHomestay>[0] & { id: number; ho
 /**
  * Ai được xem một homestay:
  * - đang công khai: mọi người;
- * - đang bị ẩn hoặc chờ duyệt: chủ nhà, admin, và khách còn đơn ở đó (họ vẫn cần địa chỉ, giờ nhận phòng).
+ * - đang bị ẩn, chờ duyệt hoặc bị từ chối: chủ nhà, admin, và khách còn đơn ở đó (họ vẫn cần địa chỉ, giờ nhận phòng).
  */
 async function canSee(homestay: HomestayToCheck, user?: AuthUser): Promise<boolean> {
   if (isPublicHomestay(homestay) || canManage(user, homestay)) return true;
@@ -132,14 +143,31 @@ export async function findHomestay(id: number) {
 export async function createHomestay(user: AuthUser, input: CreateHomestayInput) {
   return prisma.$transaction(async (tx) => {
     const homestay = await tx.homestay.create({ data: { ...input, hostId: user.id, status: 'pending_review' } });
-    await tx.approvalRequest.create({
-      data: {
-        type: 'homestay_publish',
-        homestayId: homestay.id,
-        requestedBy: user.id,
-        payload: { homestayId: homestay.id, name: homestay.name },
-      },
-    });
+    await askToPublish(tx, user, homestay);
+    return homestay;
+  });
+}
+
+async function askToPublish(tx: Prisma.TransactionClient, user: AuthUser, homestay: { id: number; name: string }) {
+  await tx.approvalRequest.create({
+    data: {
+      type: 'homestay_publish',
+      homestayId: homestay.id,
+      requestedBy: user.id,
+      payload: { homestayId: homestay.id, name: homestay.name },
+    },
+  });
+}
+
+/** Chủ nhà đã sửa theo góp ý của admin và gửi duyệt lại homestay bị từ chối. */
+export async function resubmitHomestay(user: AuthUser, id: number) {
+  assertCanManage(user, await findHomestay(id));
+  return prisma.$transaction(async (tx) => {
+    // Điều kiện status nằm trong câu update: bấm hai lần cũng chỉ tạo một yêu cầu.
+    const { count } = await tx.homestay.updateMany({ where: { id, status: 'rejected' }, data: { status: 'pending_review' } });
+    if (count === 0) throw new HttpError(409, 'INVALID_STATUS', 'Chỉ gửi duyệt lại được homestay đã bị từ chối');
+    const homestay = await tx.homestay.findUniqueOrThrow({ where: { id } });
+    await askToPublish(tx, user, homestay);
     return homestay;
   });
 }

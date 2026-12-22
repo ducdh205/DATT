@@ -2,11 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import RoomForm, { type RoomInput } from '../../components/RoomForm'
+import NoHomestay from '../../components/host/NoHomestay'
 import RoomPhotos from '../../components/host/RoomPhotos'
 import { Card, Field, PageAlert, PageTitle, QueryStatus, Select } from '../../components/ui'
 import { apiFetch, errorMessage } from '../../lib/api'
 import { queryKeys } from '../../lib/queryKeys'
 import type { Homestay, Room } from '../../lib/types'
+import { HOMESTAY_CREATED } from './HostHomestayEditPage'
 
 const CREATED = 'created'
 
@@ -54,6 +56,7 @@ export default function HostRoomEditPage() {
   })
 
   const r = room.data?.data
+  const hasNoHomestay = homestays.data?.data.length === 0
   return (
     <div className={roomId ? undefined : 'max-w-4xl'}>
       <Link to="/host/rooms" className="mb-3 inline-block text-sm text-muted hover:text-navy-900">
@@ -61,10 +64,14 @@ export default function HostRoomEditPage() {
       </Link>
       <PageTitle>{roomId ? (r?.name ?? 'Sửa phòng') : 'Thêm phòng'}</PageTitle>
       {location.state === CREATED && !saved && !error && <PageAlert tone="success">Đã tạo phòng — giờ bạn có thể thêm ảnh.</PageAlert>}
+      {location.state === HOMESTAY_CREATED && !error && (
+        <PageAlert tone="success">Đã gửi homestay cho quản trị viên duyệt. Bạn thêm phòng và ảnh luôn nhé, thiếu phòng hoặc ảnh dễ bị từ chối.</PageAlert>
+      )}
       {saved && !error && <PageAlert tone="success">Đã lưu thay đổi.</PageAlert>}
       {error && <PageAlert>{error}</PageAlert>}
 
-      {roomId === null && (
+      {hasNoHomestay && <NoHomestay />}
+      {roomId === null && !hasNoHomestay && (
         <Card className="space-y-4">
           <Field label="Homestay">
             <Select value={homestayId} onChange={(e) => setHomestayId(e.target.value)}>

@@ -17,3 +17,6 @@ Tổng cộng v1 → v3: chọn đúng tool +30 điểm, đúng tham số +35 đ
 Ở v3 còn 5 ca chọn sai tool; 4 trong số đó là do Groq từ chối tool call sai định dạng (`tool call validation failed`: thiếu trường bắt buộc,
 sai kiểu, gọi tên tool không tồn tại). Lỗi này nằm ở khâu sinh tool call của model, sửa prompt khó xử lý hết.
 v1, v2 chạy ngày 2026-12-03; v3 chạy ngày 2026-12-04.
+
+Từ v4 trở đi không chạy lại 20 ca này: v4 thêm tên và giọng của trợ lý, v5 làm câu trả lời ngắn hơn, v6 (2026-12-22) thêm quy tắc dùng
+`total`, `sort`, `name` của `search_rooms` và cách báo "đã gửi yêu cầu đổi ngày".

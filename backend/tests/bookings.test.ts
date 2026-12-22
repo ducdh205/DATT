@@ -162,8 +162,8 @@ describe('reading bookings', () => {
 });
 
 describe('PATCH /bookings/:id', () => {
-  it('changing dates of a confirmed booking recalculates price and resets status to pending', async () => {
-    const b = await makeBooking(roomId, guestA.user.id, D(10), D(11), { status: 'confirmed', totalPrice: 500_000 });
+  it('changing dates of a pending booking recalculates price (a confirmed one: date-change.test.ts)', async () => {
+    const b = await makeBooking(roomId, guestA.user.id, D(10), D(11), { status: 'pending', totalPrice: 500_000 });
     const r = await request(app).patch(`/api/v1/bookings/${b.id}`).set(auth(guestA.token)).send({ checkIn: D(10), checkOut: D(13) });
     expect(r.status).toBe(200);
     expect(r.body.data).toMatchObject({ checkOut: D(13), totalPrice: 1_500_000, status: 'pending' });

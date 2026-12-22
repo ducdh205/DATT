@@ -7,6 +7,7 @@ import { overlapWhere } from '../utils/overlap';
 import { managedHomestaysWhere } from '../utils/ownership';
 import { stayFlags } from '../utils/stay-flags';
 import type { CalendarQuery, OverviewQuery } from '../validators/host.validator';
+import { loadWaitingRequests } from './booking-request.service';
 
 const homestaySelect = { ...bookingInclude.room.select.homestay.select, checkInTime: true, checkOutTime: true };
 
@@ -32,7 +33,8 @@ function homestayWhere(user: AuthUser, homestayId?: number): Prisma.HomestayWher
 export async function hostOverview(user: AuthUser, query: OverviewQuery, now: Date = new Date()) {
   const date = query.date ?? todayVN(now);
   const day = dateOnly(date);
-  const room: Prisma.RoomWhereInput = { deletedAt: null, homestay: homestayWhere(user, query.homestayId) };
+  const homestay = homestayWhere(user, query.homestayId);
+  const room: Prisma.RoomWhereInput = { deletedAt: null, homestay };
   const activeRoom: Prisma.RoomWhereInput = { ...room, status: 'active' };
   const occupiedTonight: Prisma.BookingWhereInput = {
     status: { in: BLOCKING_STATUSES },
@@ -40,6 +42,7 @@ export async function hostOverview(user: AuthUser, query: OverviewQuery, now: Da
     checkOut: { gt: day },
   };
 
+  const waitingRequestsOf = await loadWaitingRequests({ homestay });
   const loadBookings = async (where: Prisma.BookingWhereInput) => {
     const bookings = await prisma.booking.findMany({
       where: { ...where, room },
@@ -48,20 +51,35 @@ export async function hostOverview(user: AuthUser, query: OverviewQuery, now: Da
     });
     return bookings.map((booking) => {
       const data = serializeBooking(booking);
-      return { ...data, guest: booking.guest, flags: stayFlags(data, booking.room.homestay, now) };
+      return {
+        ...data,
+        guest: booking.guest,
+        flags: stayFlags(data, booking.room.homestay, now),
+        ...waitingRequestsOf(booking.id),
+      };
     });
   };
 
-  const [arrivals, inHouse, departures, pendingCount, staleConfirmedCount, totalActiveRooms, occupiedRooms] =
-    await Promise.all([
-      loadBookings({ status: 'confirmed', checkIn: { lte: day }, checkOut: { gt: day } }),
-      loadBookings({ status: 'checked_in', checkOut: { gt: day } }),
-      loadBookings({ status: 'checked_in', checkOut: { lte: day } }),
-      prisma.booking.count({ where: { status: 'pending', room } }),
-      prisma.booking.count({ where: { status: 'confirmed', checkOut: { lte: day }, room } }),
-      prisma.room.count({ where: activeRoom }),
-      prisma.room.count({ where: { ...activeRoom, bookings: { some: occupiedTonight } } }),
-    ]);
+  const [
+    arrivals,
+    inHouse,
+    departures,
+    pendingCount,
+    staleConfirmedCount,
+    waitingRequestCount,
+    totalActiveRooms,
+    occupiedRooms,
+  ] = await Promise.all([
+    loadBookings({ status: 'confirmed', checkIn: { lte: day }, checkOut: { gt: day } }),
+    loadBookings({ status: 'checked_in', checkOut: { gt: day } }),
+    loadBookings({ status: 'checked_in', checkOut: { lte: day } }),
+    prisma.booking.count({ where: { status: 'pending', room } }),
+    prisma.booking.count({ where: { status: 'confirmed', checkOut: { lte: day }, room } }),
+    // Đúng những yêu cầu chủ nhà tự duyệt được ở trang "Yêu cầu của khách".
+    prisma.approvalRequest.count({ where: { status: 'pending', type: { not: 'homestay_publish' }, homestay } }),
+    prisma.room.count({ where: activeRoom }),
+    prisma.room.count({ where: { ...activeRoom, bookings: { some: occupiedTonight } } }),
+  ]);
 
   return {
     date,
@@ -70,6 +88,7 @@ export async function hostOverview(user: AuthUser, query: OverviewQuery, now: Da
     departures,
     pendingCount,
     staleConfirmedCount,
+    waitingRequestCount,
     freeTonight: totalActiveRooms - occupiedRooms,
     totalActiveRooms,
   };

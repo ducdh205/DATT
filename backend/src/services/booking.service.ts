@@ -1,7 +1,8 @@
 import crypto from 'crypto';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
-import { ACTIVE_STATUSES, bookingInclude, serializeBooking } from '../models/booking.model';
+import { type DateChangePayload, toDateChange } from '../models/approval.model';
+import { ACTIVE_STATUSES, type BookingWithRoom, bookingInclude, serializeBooking } from '../models/booking.model';
 import type { AuthUser } from '../models/user.model';
 import { bookingNotFound, invalidStatus } from '../utils/booking-errors';
 import { isFreeCancellation } from '../utils/cancellation';
@@ -14,6 +15,7 @@ import { assertValidStay, calcTotalPrice } from '../utils/pricing';
 import { isUniqueViolation } from '../utils/prisma-error';
 import { HOST_STATUS_SELECT, isPublicHomestay } from '../utils/visibility';
 import type { CreateBookingInput, UpdateBookingInput } from '../validators/booking.validator';
+import { assertNoWaitingRequest } from './booking-request.service';
 
 /** Khách xem, đặt và sửa đơn. Danh sách: booking-list. Chủ nhà xử lý: booking-host. Hủy: booking-cancel. */
 
@@ -32,7 +34,7 @@ function assertCapacity(numGuests: number, capacity: number) {
 }
 
 /** Báo lỗi nếu phòng đã có đơn khác trùng ngày. Phải gọi bên trong withRoomLock. */
-async function assertRoomFree(
+export async function assertRoomFree(
   tx: Prisma.TransactionClient,
   roomId: number,
   checkIn: Date,
@@ -106,7 +108,11 @@ export async function getBooking(user: AuthUser, idOrCode: string) {
   return serializeBooking(booking);
 }
 
-/** Khách sửa đơn. Đổi ngày thì tính lại tiền, và đơn đã xác nhận quay về chờ chủ nhà xác nhận. */
+/**
+ * Khách sửa đơn. Đổi ngày thì tính lại tiền.
+ * Chủ nhà mới chỉ đồng ý với ngày cũ, nên đổi ngày một đơn đã xác nhận là gửi yêu cầu cho chủ nhà duyệt
+ * (`dateChangeRequest`). Trong lúc chờ, và cả khi bị từ chối, khách vẫn giữ nguyên đơn với ngày cũ.
+ */
 export async function updateBooking(user: AuthUser, id: number, input: UpdateBookingInput) {
   const booking = await prisma.booking.findUnique({ where: { id }, include: bookingInclude });
   if (!booking || booking.guestId !== user.id) throw bookingNotFound();
@@ -123,8 +129,8 @@ export async function updateBooking(user: AuthUser, id: number, input: UpdateBoo
   const data: Prisma.BookingUpdateInput = { numGuests, note: input.note }; // note undefined: giữ ghi chú cũ
 
   if (datesChanged) {
-    // Đơn "chờ xác nhận" được hủy miễn phí. Nếu cho đổi ngày khi đã quá hạn, khách có thể đổi ngày để đơn
-    // quay về "chờ xác nhận" rồi hủy, tránh được bước chủ nhà duyệt hủy muộn.
+    // Hạn hủy miễn phí tính theo ngày nhận phòng. Nếu cho đổi ngày khi đã quá hạn, khách có thể dời đơn
+    // sang ngày xa hơn rồi hủy miễn phí, tránh được bước chủ nhà duyệt hủy muộn.
     const policy = booking.room.homestay.cancellationPolicy;
     if (booking.status === 'confirmed' && !isFreeCancellation(policy, oldCheckIn, new Date())) {
       throw new HttpError(409, 'LATE_CHANGE', 'Đã quá hạn hủy miễn phí nên không thể đổi ngày. Bạn có thể gửi yêu cầu hủy để chủ nhà duyệt.');
@@ -134,16 +140,45 @@ export async function updateBooking(user: AuthUser, id: number, input: UpdateBoo
     const room = await prisma.room.findUniqueOrThrow({ where: { id: booking.roomId } });
     data.checkIn = dateOnly(checkIn);
     data.checkOut = dateOnly(checkOut);
-    data.totalPrice = calcTotalPrice(room, checkIn, checkOut).total;
-    if (booking.status === 'confirmed') data.status = 'pending'; // chủ nhà mới chỉ đồng ý với ngày cũ
+    const totalPrice = calcTotalPrice(room, checkIn, checkOut).total;
+    data.totalPrice = totalPrice;
+
+    if (booking.status === 'confirmed') {
+      return requestDateChange(booking, { bookingId: id, checkIn, checkOut, numGuests, totalPrice, note: input.note });
+    }
   }
 
   const updated = await withRoomLock(booking.roomId, async (tx) => {
-    // Đọc lại: trong lúc chờ khóa, đơn có thể đã bị hủy hoặc khách đã nhận phòng.
+    // Đọc lại: trong lúc chờ khóa, đơn có thể đã bị hủy, được xác nhận, hoặc khách đã nhận phòng.
     const current = await tx.booking.findUniqueOrThrow({ where: { id } });
-    if (!ACTIVE_STATUSES.includes(current.status)) throw invalidStatus(current.status);
+    const allowedStatuses = datesChanged ? [booking.status] : ACTIVE_STATUSES;
+    if (!allowedStatuses.includes(current.status)) throw invalidStatus(current.status);
+    await assertNoWaitingRequest(tx, id, 'date_change', DATE_CHANGE_WAITING);
     if (datesChanged) await assertRoomFree(tx, booking.roomId, dateOnly(checkIn), dateOnly(checkOut), id);
     return tx.booking.update({ where: { id }, data, include: bookingInclude });
   });
-  return serializeBooking(updated);
+  return { ...serializeBooking(updated), dateChangeRequest: null };
+}
+
+const DATE_CHANGE_WAITING = 'Yêu cầu đổi ngày của đơn này đang chờ chủ nhà duyệt';
+
+/** Gửi yêu cầu đổi ngày cho chủ nhà; đơn giữ nguyên. Chủ nhà duyệt thì approval.service mới đổi đơn. */
+async function requestDateChange(booking: BookingWithRoom, change: DateChangePayload) {
+  await withRoomLock(booking.roomId, async (tx) => {
+    // Khóa cả đơn để chủ nhà không bấm "Đã nhận phòng" xen vào giữa lúc kiểm tra và lúc tạo yêu cầu.
+    await tx.$queryRaw`SELECT id FROM bookings WHERE id = ${booking.id} FOR UPDATE`;
+    const current = await tx.booking.findUniqueOrThrow({ where: { id: booking.id } });
+    if (current.status !== 'confirmed') throw invalidStatus(current.status);
+    await assertNoWaitingRequest(tx, booking.id, 'date_change', DATE_CHANGE_WAITING);
+    await assertRoomFree(tx, booking.roomId, dateOnly(change.checkIn), dateOnly(change.checkOut), booking.id);
+    await tx.approvalRequest.create({
+      data: {
+        type: 'date_change',
+        payload: change,
+        requestedBy: booking.guestId,
+        homestayId: booking.room.homestayId,
+      },
+    });
+  });
+  return { ...serializeBooking(booking), dateChangeRequest: toDateChange(change) };
 }

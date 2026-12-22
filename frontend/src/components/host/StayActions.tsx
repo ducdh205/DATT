@@ -39,11 +39,13 @@ export default function StayActions({ booking, today, onResult }: { booking: Boo
     mutationFn: (a: Action) => apiFetch<Booking>(`/bookings/${booking.id}/${a}`, { method: 'POST' }),
     onSuccess: (_, a) => {
       onResult?.({ done: DONE[a](guest) })
+      qc.invalidateQueries({ queryKey: queryKeys.allApprovals }) // server đóng luôn yêu cầu khách đang chờ
       return qc.invalidateQueries({ queryKey: queryKeys.allHost })
     },
     onError: (e) => onResult?.({ error: errorMessage(e) }),
   })
   const actions = stayActionsFor(booking, today)
+  const question = (a: Action) => (booking.cancelRequested ? `Khách đang xin hủy đơn này. ${ASK[a](guest)}` : ASK[a](guest))
   if (actions.length === 0) return null
 
   return (
@@ -53,7 +55,7 @@ export default function StayActions({ booking, today, onResult }: { booking: Boo
           key={a}
           variant={a === 'no-show' ? 'secondary' : 'primary'}
           disabled={act.isPending}
-          onClick={() => window.confirm(ASK[a](guest)) && act.mutate(a)}
+          onClick={() => window.confirm(question(a)) && act.mutate(a)}
         >
           {LABELS[a]}
         </Button>

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import CalendarSection from '../../components/host/CalendarSection'
 import type { ActionResult } from '../../components/host/StayActions'
+import NoHomestay from '../../components/host/NoHomestay'
 import TodayBoard from '../../components/host/TodayBoard'
 import { PageAlert, PageTitle, QueryStatus, Select } from '../../components/ui'
 import { apiFetch } from '../../lib/api'
@@ -26,6 +27,7 @@ export default function HostOverviewPage() {
     queryFn: () => apiFetch<HostOverview>(`/host/overview${homestayId ? `?homestayId=${homestayId}` : ''}`),
   })
   const board = overview.data?.data
+  const hasNoHomestay = homestays.data?.data.length === 0
 
   return (
     <div>
@@ -54,9 +56,12 @@ export default function HostOverviewPage() {
           </Link>
         </PageAlert>
       )}
-      {board && <TodayBoard overview={board} today={today} onResult={setResult} />}
+      {hasNoHomestay && <NoHomestay />}
+      {board && !hasNoHomestay && <TodayBoard overview={board} today={today} onResult={setResult} />}
 
-      <CalendarSection from={from} today={today} homestayId={homestayId} showFrom={(day) => setParam('from', day === today ? '' : day)} />
+      {!hasNoHomestay && (
+        <CalendarSection from={from} today={today} homestayId={homestayId} showFrom={(day) => setParam('from', day === today ? '' : day)} />
+      )}
     </div>
   )
 }
