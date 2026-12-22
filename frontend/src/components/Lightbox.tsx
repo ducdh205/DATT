@@ -77,16 +77,17 @@ export default function Lightbox({
       }}
       onKeyDown={onKeyDown}
       onClick={onBackdrop}
-      className="m-auto w-[min(64rem,94vw)] max-w-none bg-transparent p-0 backdrop:bg-navy-950/80"
+      className="m-auto h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-navy-950/80 sm:h-auto sm:w-[min(64rem,94vw)]"
     >
-      {/* The white frame is its own element, so only the real backdrop (the dialog itself) closes on click. */}
+      {/* Phones: the photo takes the whole screen, on a dark ground. Wider: a white frame.
+          It is its own element, so only the real backdrop (the dialog itself) closes on click. */}
       {open && total > 0 && (
-        <div data-testid="lightbox-frame" className="space-y-4 rounded-3xl bg-white p-4 shadow-2xl sm:p-6">
-          <div className="relative" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        <div data-testid="lightbox-frame" className="flex h-full flex-col gap-4 bg-navy-950 pb-4 sm:h-auto sm:rounded-3xl sm:bg-white sm:p-6 sm:shadow-2xl">
+          <div className="relative min-h-0 flex-1" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
             <img
               src={images[current]}
               alt={`${name}, ảnh ${current + 1} / ${total}`}
-              className="aspect-[4/3] w-full sm:aspect-auto sm:h-[min(60vh,34rem)] rounded-2xl bg-mist-100 object-contain"
+              className="size-full object-contain sm:h-[min(60vh,34rem)] sm:rounded-2xl sm:bg-mist-100"
             />
             <button type="button" aria-label="Đóng" onClick={onClose} className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-white/90 text-navy-900 shadow hover:bg-white">
               <X aria-hidden className="size-5" strokeWidth={1.8} />
@@ -106,7 +107,7 @@ export default function Lightbox({
             </p>
           </div>
           {total > 1 && (
-            <div ref={strip} className="flex gap-2 overflow-x-auto pb-1">
+            <div ref={strip} className="flex shrink-0 gap-2 overflow-x-auto p-1 max-sm:px-3">
               {images.map((url, i) => (
                 <button
                   key={url}
