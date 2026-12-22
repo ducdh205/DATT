@@ -5,7 +5,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Mình vừa đặt phòng xong mà đơn cứ hiện \"chờ xác nhận\", vậy là đặt thành công chưa?\n\nĐáp: Trên Homestay AI, mọi đơn mới đều bắt đầu ở trạng thái chờ xác nhận. Lúc này yêu cầu của bạn đã được gửi tới chủ nhà, nhưng phòng chỉ thật sự được giữ khi chủ nhà bấm xác nhận. Chủ nhà có thể xác nhận hoặc từ chối đơn, và bạn sẽ thấy trạng thái cập nhật trong mục đơn đặt phòng của mình. Trong thời gian chờ, bạn có thể nhắn tin cho chủ nhà qua ứng dụng nếu cần hỏi thêm thông tin."
+  "content": "Hỏi: Mình vừa đặt phòng xong mà đơn cứ hiện \"chờ xác nhận\", vậy là đặt thành công chưa?\n\nĐáp: Trên HST, mọi đơn mới đều bắt đầu ở trạng thái chờ xác nhận. Lúc này yêu cầu của bạn đã được gửi tới chủ nhà, nhưng phòng chỉ thật sự được giữ khi chủ nhà bấm xác nhận. Chủ nhà có thể xác nhận hoặc từ chối đơn, và bạn sẽ thấy trạng thái cập nhật trong trang Đơn của tôi. Điều cần nói thêm với chủ nhà, bạn viết vào phần ghi chú khi đặt; khi đơn được xác nhận, số điện thoại của chủ nhà sẽ hiện trong đơn."
  },
  {
   "id": 2,
@@ -21,7 +21,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi là chủ nhà, khi có đơn mới thì tôi cần làm gì?\n\nĐáp: Khi khách đặt phòng, đơn mới sẽ xuất hiện ở trạng thái chờ xác nhận trong trang quản lý của bạn. Bạn kiểm tra ngày nhận và trả phòng, số khách, loại phòng rồi chọn xác nhận hoặc từ chối. Lưu ý số khách không được vượt sức chứa của phòng. Nếu có điểm chưa rõ, bạn nên nhắn tin cho khách qua ứng dụng trước khi quyết định. Khách sẽ nhận được thông báo ngay khi bạn xác nhận hoặc từ chối đơn."
+  "content": "Hỏi: Tôi là chủ nhà, khi có đơn mới thì tôi cần làm gì?\n\nĐáp: Khi khách đặt phòng, đơn mới sẽ xuất hiện ở trạng thái chờ xác nhận trong trang quản lý của bạn. Bạn kiểm tra ngày nhận và trả phòng, số khách, loại phòng rồi chọn xác nhận hoặc từ chối. Lưu ý số khách không được vượt sức chứa của phòng. Nếu có điểm chưa rõ, bạn nên gọi cho khách theo số điện thoại ghi trong đơn trước khi quyết định. Khách sẽ thấy kết quả trong trang Đơn của tôi ngay khi bạn xác nhận hoặc từ chối đơn."
  },
  {
   "id": 4,
@@ -29,7 +29,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi muốn ở homestay khoảng hơn một tháng thì đặt một đơn được không?\n\nĐáp: Mỗi đơn đặt phòng trên Homestay AI tối đa 30 đêm. Nếu muốn ở lâu hơn, bạn có thể tạo thêm một đơn mới nối tiếp cho các đêm còn lại, với điều kiện phòng vẫn còn trống. Mỗi đơn sẽ được chủ nhà xác nhận riêng. Để thuận tiện, bạn nên nhắn tin trao đổi với chủ nhà trước về kế hoạch lưu trú dài ngày để họ chủ động sắp xếp."
+  "content": "Hỏi: Tôi muốn ở homestay khoảng hơn một tháng thì đặt một đơn được không?\n\nĐáp: Mỗi đơn đặt phòng trên HST tối đa 30 đêm. Nếu muốn ở lâu hơn, bạn có thể tạo thêm một đơn mới nối tiếp cho các đêm còn lại, với điều kiện phòng vẫn còn trống. Mỗi đơn sẽ được chủ nhà xác nhận riêng. Để thuận tiện, bạn nên ghi rõ kế hoạch lưu trú dài ngày trong phần ghi chú khi đặt để chủ nhà chủ động sắp xếp."
  },
  {
   "id": 5,
@@ -45,7 +45,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Đơn của tôi đã được xác nhận rồi, giờ muốn đổi sang ngày khác thì sao?\n\nĐáp: Bạn có thể gửi yêu cầu đổi ngày cho đơn đã xác nhận. Đơn vẫn giữ ngày cũ cho tới khi chủ nhà đồng ý; chủ nhà từ chối thì ngày cũ vẫn còn nguyên. Việc này chỉ làm được khi còn trong hạn hủy miễn phí. Giá sẽ được tính lại theo ngày mới, bao gồm giá cuối tuần nếu có đêm thứ Sáu hoặc thứ Bảy. Vì vậy, tổng tiền có thể tăng hoặc giảm. Bạn nên nhắn tin cho chủ nhà trước để chắc chắn ngày mới còn phòng."
+  "content": "Hỏi: Đơn của tôi đã được xác nhận rồi, giờ muốn đổi sang ngày khác thì sao?\n\nĐáp: Bạn có thể gửi yêu cầu đổi ngày cho đơn đã xác nhận. Đơn vẫn giữ ngày cũ cho tới khi chủ nhà đồng ý; chủ nhà từ chối thì ngày cũ vẫn còn nguyên. Việc này chỉ làm được khi còn trong hạn hủy miễn phí. Giá sẽ được tính lại theo ngày mới, bao gồm giá cuối tuần nếu có đêm thứ Sáu hoặc thứ Bảy. Vì vậy, tổng tiền có thể tăng hoặc giảm. Khi chọn ngày mới, sàn sẽ cho biết ngày đó còn phòng hay không."
  },
  {
   "id": 7,
@@ -57,11 +57,11 @@
  },
  {
   "id": 8,
-  "title": "Thanh toán trên Homestay AI có trừ tiền thật trong tài khoản của tôi không?",
+  "title": "Thanh toán trên HST có trừ tiền thật trong tài khoản của tôi không?",
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Thanh toán trên Homestay AI có trừ tiền thật trong tài khoản của tôi không?\n\nĐáp: Hiện tại, thanh toán trên sàn Homestay AI chỉ là trạng thái mô phỏng, chưa có cổng thanh toán thật. Điều đó có nghĩa là sàn không trừ tiền từ thẻ hay tài khoản ngân hàng của bạn khi đặt phòng. Trạng thái thanh toán trong đơn chỉ thể hiện tiến trình đặt phòng trên hệ thống. Bạn không nên chuyển tiền cho bất kỳ ai tự xưng là nhân viên sàn yêu cầu thanh toán bên ngoài ứng dụng."
+  "content": "Hỏi: Thanh toán trên HST có trừ tiền thật trong tài khoản của tôi không?\n\nĐáp: Hiện tại, thanh toán trên sàn HST chỉ là trạng thái mô phỏng, chưa có cổng thanh toán thật. Điều đó có nghĩa là sàn không trừ tiền từ thẻ hay tài khoản ngân hàng của bạn khi đặt phòng. Trạng thái thanh toán trong đơn chỉ thể hiện tiến trình đặt phòng trên hệ thống. Bạn không nên chuyển tiền cho bất kỳ ai tự xưng là nhân viên sàn yêu cầu thanh toán."
  },
  {
   "id": 9,
@@ -69,7 +69,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Mình thấy đơn hiện trạng thái \"đã thanh toán\" nhưng tài khoản ngân hàng không bị trừ tiền, vậy có sao không?\n\nĐáp: Bạn yên tâm, điều này hoàn toàn bình thường. Thanh toán trên Homestay AI hiện chỉ là trạng thái mô phỏng, sàn chưa tích hợp cổng thanh toán thật nên không có khoản tiền nào bị trừ từ thẻ hay tài khoản ngân hàng của bạn. Trạng thái thanh toán trên đơn chỉ phản ánh tiến trình đặt phòng trong hệ thống. Nếu bạn thấy có giao dịch lạ trong tài khoản ngân hàng, đó không phải do sàn thực hiện, bạn nên liên hệ ngân hàng để kiểm tra."
+  "content": "Hỏi: Mình thấy đơn hiện trạng thái \"đã thanh toán\" nhưng tài khoản ngân hàng không bị trừ tiền, vậy có sao không?\n\nĐáp: Bạn yên tâm, điều này hoàn toàn bình thường. Thanh toán trên HST hiện chỉ là trạng thái mô phỏng, sàn chưa tích hợp cổng thanh toán thật nên không có khoản tiền nào bị trừ từ thẻ hay tài khoản ngân hàng của bạn. Trạng thái thanh toán trên đơn chỉ phản ánh tiến trình đặt phòng trong hệ thống. Nếu bạn thấy có giao dịch lạ trong tài khoản ngân hàng, đó không phải do sàn thực hiện, bạn nên liên hệ ngân hàng để kiểm tra."
  },
  {
   "id": 10,
@@ -77,7 +77,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Sàn có xuất hóa đơn giá trị gia tăng cho tiền phòng không?\n\nĐáp: Hiện tại thanh toán trên sàn là trạng thái mô phỏng, không có cổng thanh toán thật, nên sàn không thu tiền phòng và cũng không xuất hóa đơn cho khoản này. Nếu bạn cần hóa đơn cho chuyến công tác hoặc thanh toán của công ty, hãy nhắn tin cho chủ nhà qua sàn trước khi nhận phòng để hỏi xem homestay có hỗ trợ xuất hóa đơn khi bạn thanh toán trực tiếp hay không. Việc này do chủ nhà quyết định."
+  "content": "Hỏi: Sàn có xuất hóa đơn giá trị gia tăng cho tiền phòng không?\n\nĐáp: Hiện tại thanh toán trên sàn là trạng thái mô phỏng, không có cổng thanh toán thật, nên sàn không thu tiền phòng và cũng không xuất hóa đơn cho khoản này. Nếu bạn cần hóa đơn cho chuyến công tác hoặc thanh toán của công ty, hãy gọi cho chủ nhà theo số điện thoại trong đơn trước khi nhận phòng để hỏi xem homestay có hỗ trợ xuất hóa đơn khi bạn thanh toán trực tiếp hay không. Việc này do chủ nhà quyết định."
  },
  {
   "id": 11,
@@ -85,7 +85,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tại sao tổng tiền đơn của tôi cao hơn so với giá một đêm nhân với số đêm?\n\nĐáp: Nguyên nhân thường gặp là kỳ lưu trú của bạn có đêm thứ Sáu hoặc thứ Bảy. Trên Homestay AI, chủ nhà có thể đặt giá cuối tuần cho hai đêm này cao hơn ngày thường, vì vậy tổng tiền được cộng theo giá từng đêm chứ không lấy một mức giá chung. Bạn có thể xem chi tiết giá từng đêm trong phần tóm tắt đơn trước khi gửi yêu cầu đặt phòng để biết rõ khoản chênh lệch đến từ đâu."
+  "content": "Hỏi: Tại sao tổng tiền đơn của tôi cao hơn so với giá một đêm nhân với số đêm?\n\nĐáp: Nguyên nhân thường gặp là kỳ lưu trú của bạn có đêm thứ Sáu hoặc thứ Bảy. Trên HST, chủ nhà có thể đặt giá cuối tuần cho hai đêm này cao hơn ngày thường, vì vậy tổng tiền được cộng theo giá từng đêm chứ không lấy một mức giá chung. Bạn có thể xem chi tiết giá từng đêm trong phần tóm tắt đơn trước khi gửi yêu cầu đặt phòng để biết rõ khoản chênh lệch đến từ đâu."
  },
  {
   "id": 12,
@@ -109,7 +109,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi là chủ nhà, khi nào thì tôi nhận được tiền từ khách đặt qua sàn?\n\nĐáp: Hiện tại Homestay AI chưa có cổng thanh toán thật, thanh toán trên sàn chỉ là trạng thái mô phỏng, vì vậy sàn không thu hộ và cũng không chuyển tiền cho chủ nhà. Trạng thái thanh toán trên đơn giúp bạn theo dõi tiến trình đặt phòng. Nếu bạn và khách thỏa thuận thanh toán trực tiếp, hãy trao đổi rõ ràng qua tin nhắn trên sàn để lưu lại thông tin, tránh hiểu lầm về sau."
+  "content": "Hỏi: Tôi là chủ nhà, khi nào thì tôi nhận được tiền từ khách đặt qua sàn?\n\nĐáp: Hiện tại HST chưa có cổng thanh toán thật, thanh toán trên sàn chỉ là trạng thái mô phỏng, vì vậy sàn không thu hộ và cũng không chuyển tiền cho chủ nhà. Trạng thái thanh toán trên đơn giúp bạn theo dõi tiến trình đặt phòng. Nếu bạn và khách thỏa thuận thanh toán trực tiếp, hãy nói rõ số tiền và thời điểm trả ngay từ đầu, tránh hiểu lầm về sau."
  },
  {
   "id": 15,
@@ -117,7 +117,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Đơn đặt phòng của tôi còn chờ xác nhận, tôi đã cần thanh toán chưa?\n\nĐáp: Mọi đơn mới đều ở trạng thái chờ xác nhận, chủ nhà sẽ xem xét rồi xác nhận hoặc từ chối. Trong lúc chờ, bạn có thể hủy đơn ngay bất cứ lúc nào mà không ảnh hưởng gì. Thanh toán trên sàn hiện là trạng thái mô phỏng, không có cổng thanh toán thật, nên bạn không cần nhập thông tin thẻ hay chuyển khoản qua sàn. Hãy theo dõi thông báo để biết khi nào đơn được chủ nhà xác nhận."
+  "content": "Hỏi: Đơn đặt phòng của tôi còn chờ xác nhận, tôi đã cần thanh toán chưa?\n\nĐáp: Mọi đơn mới đều ở trạng thái chờ xác nhận, chủ nhà sẽ xem xét rồi xác nhận hoặc từ chối. Trong lúc chờ, bạn có thể hủy đơn ngay bất cứ lúc nào mà không ảnh hưởng gì. Thanh toán trên sàn hiện là trạng thái mô phỏng, không có cổng thanh toán thật, nên bạn không cần nhập thông tin thẻ hay chuyển khoản qua sàn. Hãy xem trang Đơn của tôi để biết khi nào đơn được chủ nhà xác nhận."
  },
  {
   "id": 16,
@@ -125,7 +125,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi hủy đơn đã xác nhận nhưng đã quá hạn hủy miễn phí, chi phí sẽ được tính ra sao?\n\nĐáp: Khi hủy đơn đã xác nhận sau thời hạn hủy miễn phí, yêu cầu của bạn sẽ được gửi cho chủ nhà duyệt và đơn vẫn giữ nguyên cho tới khi chủ nhà đưa ra quyết định. Sàn không tự động trừ khoản phí nào vì thanh toán hiện chỉ là trạng thái mô phỏng. Bạn nên nhắn tin cho chủ nhà qua sàn, trình bày lý do hủy để hai bên trao đổi thẳng thắn và đạt được thỏa thuận phù hợp."
+  "content": "Hỏi: Tôi hủy đơn đã xác nhận nhưng đã quá hạn hủy miễn phí, chi phí sẽ được tính ra sao?\n\nĐáp: Khi hủy đơn đã xác nhận sau thời hạn hủy miễn phí, yêu cầu của bạn sẽ được gửi cho chủ nhà duyệt và đơn vẫn giữ nguyên cho tới khi chủ nhà đưa ra quyết định. Sàn không tự động trừ khoản phí nào vì thanh toán hiện chỉ là trạng thái mô phỏng. Bạn nên ghi rõ lý do khi gửi yêu cầu hủy, hoặc gọi cho chủ nhà theo số điện thoại trong đơn để hai bên trao đổi."
  },
  {
   "id": 17,
@@ -133,7 +133,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi vừa đặt phòng xong nhưng chủ nhà chưa xác nhận, giờ muốn hủy thì có mất phí không?\n\nĐáp: Không mất phí bạn nhé. Mọi đơn mới trên Homestay AI đều ở trạng thái chờ xác nhận cho đến khi chủ nhà xác nhận hoặc từ chối. Trong thời gian đơn còn chờ xác nhận, bạn có thể hủy ngay bất cứ lúc nào mà không cần chờ ai duyệt. Bạn chỉ cần vào mục đơn đặt phòng của mình, chọn đơn cần hủy và bấm hủy là xong."
+  "content": "Hỏi: Tôi vừa đặt phòng xong nhưng chủ nhà chưa xác nhận, giờ muốn hủy thì có mất phí không?\n\nĐáp: Không mất phí bạn nhé. Mọi đơn mới trên HST đều ở trạng thái chờ xác nhận cho đến khi chủ nhà xác nhận hoặc từ chối. Trong thời gian đơn còn chờ xác nhận, bạn có thể hủy ngay bất cứ lúc nào mà không cần chờ ai duyệt. Bạn chỉ cần vào trang Đơn của tôi, chọn đơn cần hủy và bấm hủy là xong."
  },
  {
   "id": 18,
@@ -173,7 +173,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tiền hoàn lại khi hủy phòng sẽ về tài khoản ngân hàng của tôi sau bao lâu?\n\nĐáp: Hiện tại việc thanh toán trên Homestay AI chỉ là trạng thái mô phỏng, sàn chưa kết nối cổng thanh toán thật nào. Vì vậy sẽ không có giao dịch trừ tiền hay hoàn tiền thực tế vào tài khoản ngân hàng của bạn. Khi bạn hủy đơn, trạng thái thanh toán và trạng thái đơn trên hệ thống sẽ được cập nhật tương ứng để bạn tiện theo dõi."
+  "content": "Hỏi: Tiền hoàn lại khi hủy phòng sẽ về tài khoản ngân hàng của tôi sau bao lâu?\n\nĐáp: Hiện tại việc thanh toán trên HST chỉ là trạng thái mô phỏng, sàn chưa kết nối cổng thanh toán thật nào. Vì vậy sẽ không có giao dịch trừ tiền hay hoàn tiền thực tế vào tài khoản ngân hàng của bạn. Khi bạn hủy đơn, trạng thái thanh toán và trạng thái đơn trên hệ thống sẽ được cập nhật tương ứng để bạn tiện theo dõi."
  },
  {
   "id": 23,
@@ -253,7 +253,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi đã thanh toán cho đơn cũ, đổi ngày xong giá tăng thì phần chênh lệch xử lý thế nào?\n\nĐáp: Hiện tại thanh toán trên sàn Homestay AI chỉ là trạng thái mô phỏng, chưa có cổng thanh toán thật, nên không có giao dịch tiền nào được thực hiện qua sàn. Khi đổi ngày, giá của đơn sẽ được tính lại và hiển thị rõ cho bạn và chủ nhà. Với đơn đã xác nhận, giá mới chỉ áp dụng khi chủ nhà đồng ý đổi ngày, nên bạn hãy trao đổi trực tiếp với chủ nhà về phần chênh lệch trước đó."
+  "content": "Hỏi: Tôi đã thanh toán cho đơn cũ, đổi ngày xong giá tăng thì phần chênh lệch xử lý thế nào?\n\nĐáp: Hiện tại thanh toán trên sàn HST chỉ là trạng thái mô phỏng, chưa có cổng thanh toán thật, nên không có giao dịch tiền nào được thực hiện qua sàn. Khi đổi ngày, giá của đơn sẽ được tính lại và hiển thị rõ cho bạn và chủ nhà. Với đơn đã xác nhận, giá mới chỉ áp dụng khi chủ nhà đồng ý đổi ngày, nên bạn hãy trao đổi trực tiếp với chủ nhà về phần chênh lệch trước đó."
  },
  {
   "id": 33,
@@ -301,7 +301,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Khi nhận phòng tôi có phải thanh toán tiền ngay cho chủ nhà qua sàn không?\n\nĐáp: Hiện tại trạng thái thanh toán trên sàn Homestay AI chỉ là mô phỏng, sàn chưa kết nối cổng thanh toán thật. Vì vậy khi nhận phòng, bạn không thực hiện giao dịch nào qua sàn cả. Bạn nên trao đổi trực tiếp với chủ nhà về cách thanh toán trước chuyến đi để tránh bất tiện. Các quy định về hủy phòng miễn phí vẫn áp dụng theo chính sách hủy mà homestay đã chọn."
+  "content": "Hỏi: Khi nhận phòng tôi có phải thanh toán tiền ngay cho chủ nhà qua sàn không?\n\nĐáp: Hiện tại trạng thái thanh toán trên sàn HST chỉ là mô phỏng, sàn chưa kết nối cổng thanh toán thật. Vì vậy khi nhận phòng, bạn không thực hiện giao dịch nào qua sàn cả. Bạn nên trao đổi trực tiếp với chủ nhà về cách thanh toán trước chuyến đi để tránh bất tiện. Các quy định về hủy phòng miễn phí vẫn áp dụng theo chính sách hủy mà homestay đã chọn."
  },
  {
   "id": 39,
@@ -317,7 +317,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi trả phòng xong rồi, bao giờ thì tôi được viết đánh giá cho homestay?\n\nĐáp: Trên sàn, chỉ những khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Sau khi bạn trả phòng và đơn được ghi nhận là đã hoàn thành, mục viết đánh giá sẽ mở ra trong phần quản lý đơn đặt phòng của bạn. Hãy chia sẻ thật lòng về sự sạch sẽ, chủ nhà, vị trí và trải nghiệm thực tế, vì những nhận xét này giúp các khách sau chọn được chỗ ở phù hợp."
+  "content": "Hỏi: Tôi trả phòng xong rồi, bao giờ thì tôi được viết đánh giá cho homestay?\n\nĐáp: Trên sàn, chỉ những khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Sau khi bạn trả phòng và đơn được ghi nhận là đã hoàn thành, nút viết đánh giá sẽ hiện ở trang Đơn của tôi. Hãy chia sẻ thật lòng về sự sạch sẽ, chủ nhà, vị trí và trải nghiệm thực tế, vì những nhận xét này giúp các khách sau chọn được chỗ ở phù hợp."
  },
  {
   "id": 41,
@@ -449,11 +449,11 @@
  },
  {
   "id": 57,
-  "title": "Đăng ký tài khoản trên Homestay AI cần cung cấp những thông tin gì?",
+  "title": "Đăng ký tài khoản trên HST cần cung cấp những thông tin gì?",
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Đăng ký tài khoản trên Homestay AI cần cung cấp những thông tin gì?\n\nĐáp: Khi đăng ký, bạn cần nhập họ tên, địa chỉ thư điện tử, mật khẩu và chọn vai trò sử dụng là khách hoặc chủ nhà. Số điện thoại là thông tin không bắt buộc, nhưng nên điền để chủ nhà hoặc bộ phận hỗ trợ dễ liên lạc khi cần. Hãy dùng địa chỉ thư điện tử mà bạn thường xuyên kiểm tra, vì đây cũng là thông tin bạn dùng để đăng nhập về sau. Sau khi đăng ký xong, bạn có thể đăng nhập ngay để tìm và đặt homestay."
+  "content": "Hỏi: Đăng ký tài khoản trên HST cần cung cấp những thông tin gì?\n\nĐáp: Khi đăng ký, bạn cần nhập họ tên, địa chỉ thư điện tử, số điện thoại, mật khẩu và chọn vai trò sử dụng là khách hoặc chủ nhà. Số điện thoại là bắt buộc, vì chủ nhà và khách gọi cho nhau qua số này khi đơn đã được xác nhận. Hãy dùng địa chỉ thư điện tử mà bạn thường xuyên kiểm tra, vì đây cũng là thông tin bạn dùng để đăng nhập về sau. Sau khi đăng ký xong, bạn có thể đăng nhập ngay để tìm và đặt homestay."
  },
  {
   "id": 58,
@@ -461,7 +461,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Mình vừa muốn đi du lịch vừa muốn cho thuê nhà, nên chọn vai trò khách hay chủ nhà lúc đăng ký?\n\nĐáp: Lúc đăng ký, bạn sẽ chọn một trong hai vai trò. Vai trò khách dùng để tìm kiếm và đặt phòng, còn vai trò chủ nhà dùng để đăng homestay, quản lý phòng và xác nhận đơn của khách. Nếu mục đích chính của bạn là cho thuê, hãy chọn chủ nhà. Trường hợp bạn cần dùng cả hai vai trò, hãy liên hệ bộ phận hỗ trợ qua mục hỗ trợ trên sàn để được hướng dẫn cách sử dụng phù hợp, tránh tạo nhiều tài khoản trùng thông tin."
+  "content": "Hỏi: Mình vừa muốn đi du lịch vừa muốn cho thuê nhà, nên chọn vai trò khách hay chủ nhà lúc đăng ký?\n\nĐáp: Lúc đăng ký, bạn sẽ chọn một trong hai vai trò. Vai trò khách dùng để tìm kiếm và đặt phòng, còn vai trò chủ nhà dùng để đăng homestay, quản lý phòng và xác nhận đơn của khách. Nếu mục đích chính của bạn là cho thuê, hãy chọn chủ nhà. Trường hợp bạn cần dùng cả hai vai trò, bạn cần hai tài khoản với hai địa chỉ thư điện tử khác nhau, một cho vai trò khách và một cho vai trò chủ nhà."
  },
  {
   "id": 59,
@@ -469,7 +469,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Một địa chỉ thư điện tử có đăng ký được hai tài khoản không?\n\nĐáp: Không. Mỗi địa chỉ thư điện tử chỉ gắn với một tài khoản trên Homestay AI, vì đây chính là thông tin dùng để đăng nhập. Nếu hệ thống báo địa chỉ đã được sử dụng, có thể trước đây bạn đã đăng ký rồi, hãy thử đăng nhập lại bằng địa chỉ đó. Nếu bạn chắc chắn chưa từng đăng ký mà vẫn gặp thông báo này, hãy liên hệ bộ phận hỗ trợ để được kiểm tra, vì có khả năng ai đó đã dùng nhầm địa chỉ của bạn."
+  "content": "Hỏi: Một địa chỉ thư điện tử có đăng ký được hai tài khoản không?\n\nĐáp: Không. Mỗi địa chỉ thư điện tử chỉ gắn với một tài khoản trên HST, vì đây chính là thông tin dùng để đăng nhập. Nếu hệ thống báo địa chỉ đã được sử dụng, có thể trước đây bạn đã đăng ký rồi, hãy thử đăng nhập lại bằng địa chỉ đó. Nếu bạn chắc chắn chưa từng đăng ký mà vẫn gặp thông báo này, có thể ai đó đã dùng nhầm địa chỉ của bạn. Bạn bấm Quên mật khẩu ở trang đăng nhập để quản trị viên kiểm tra."
  },
  {
   "id": 60,
@@ -477,7 +477,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi quên mật khẩu, giờ làm sao để vào lại tài khoản?\n\nĐáp: Trước hết, hãy kiểm tra lại địa chỉ thư điện tử đã nhập có đúng chính tả không, vì nhiều trường hợp chỉ sai một ký tự. Nếu vẫn không nhớ mật khẩu, bạn hãy liên hệ bộ phận hỗ trợ qua mục hỗ trợ trên sàn và cung cấp thông tin tài khoản để được xác minh và hướng dẫn lấy lại quyền truy cập. Sau khi vào lại được, bạn nên đặt mật khẩu mới dễ nhớ với mình nhưng khó đoán với người khác, và không dùng chung mật khẩu với các tài khoản khác."
+  "content": "Hỏi: Tôi quên mật khẩu, giờ làm sao để vào lại tài khoản?\n\nĐáp: Trước hết, hãy kiểm tra lại địa chỉ thư điện tử đã nhập có đúng chính tả không, vì nhiều trường hợp chỉ sai một ký tự. Nếu vẫn không nhớ mật khẩu, bạn bấm Quên mật khẩu ở trang đăng nhập và nhập địa chỉ thư điện tử. Quản trị viên sẽ gọi tới số điện thoại trong tài khoản để xác minh rồi cấp mật khẩu tạm. Sau khi vào lại được, bạn nên vào trang Tài khoản đặt mật khẩu mới dễ nhớ với mình nhưng khó đoán với người khác, và không dùng chung mật khẩu với các tài khoản khác."
  },
  {
   "id": 61,
@@ -493,7 +493,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi hay đăng nhập trên máy tính ở quán cà phê, cần lưu ý gì để không lộ tài khoản?\n\nĐáp: Khi dùng máy tính công cộng, bạn không nên chọn ghi nhớ thông tin đăng nhập trên trình duyệt. Sau khi xong việc, hãy đăng xuất khỏi tài khoản và đóng hẳn trình duyệt. Tránh để người lạ đứng gần khi bạn gõ mật khẩu. Nếu có thể, hãy dùng điện thoại cá nhân thay vì máy dùng chung. Trường hợp nghi ngờ đã để lộ mật khẩu, hãy đổi mật khẩu sớm nhất có thể và liên hệ bộ phận hỗ trợ để được kiểm tra tài khoản."
+  "content": "Hỏi: Tôi hay đăng nhập trên máy tính ở quán cà phê, cần lưu ý gì để không lộ tài khoản?\n\nĐáp: Khi dùng máy tính công cộng, bạn không nên chọn ghi nhớ thông tin đăng nhập trên trình duyệt. Sau khi xong việc, hãy đăng xuất khỏi tài khoản và đóng hẳn trình duyệt. Tránh để người lạ đứng gần khi bạn gõ mật khẩu. Nếu có thể, hãy dùng điện thoại cá nhân thay vì máy dùng chung. Trường hợp nghi ngờ đã để lộ mật khẩu, hãy vào trang Tài khoản đổi mật khẩu sớm nhất có thể."
  },
  {
   "id": 63,
@@ -501,7 +501,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi đã có tài khoản chủ nhà và đăng homestay rồi, sao khách vẫn chưa tìm thấy nhà tôi?\n\nĐáp: Theo quy định của Homestay AI, mọi homestay mới đăng phải được quản trị viên duyệt trước khi hiển thị cho khách. Vì vậy, sau khi bạn đăng, homestay sẽ ở trạng thái chờ duyệt và chưa xuất hiện trong kết quả tìm kiếm. Trong thời gian này, bạn nên kiểm tra lại thông tin mô tả, hình ảnh, sức chứa từng phòng và giờ nhận, trả phòng cho chính xác. Thông tin đầy đủ, rõ ràng sẽ giúp quá trình duyệt thuận lợi hơn."
+  "content": "Hỏi: Tôi đã có tài khoản chủ nhà và đăng homestay rồi, sao khách vẫn chưa tìm thấy nhà tôi?\n\nĐáp: Theo quy định của HST, mọi homestay mới đăng phải được quản trị viên duyệt trước khi hiển thị cho khách. Vì vậy, sau khi bạn đăng, homestay sẽ ở trạng thái chờ duyệt và chưa xuất hiện trong kết quả tìm kiếm. Trong thời gian này, bạn nên kiểm tra lại thông tin mô tả, hình ảnh, sức chứa từng phòng và giờ nhận, trả phòng cho chính xác. Thông tin đầy đủ, rõ ràng sẽ giúp quá trình duyệt thuận lợi hơn."
  },
  {
   "id": 64,
@@ -509,7 +509,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi nhập đúng mật khẩu mà hệ thống vẫn báo thông tin đăng nhập không chính xác, phải làm sao?\n\nĐáp: Bạn hãy kiểm tra một vài điểm thường gặp: phím viết hoa có đang bật không, bàn phím có đang ở chế độ gõ tiếng Việt khiến ký tự bị đổi không, và địa chỉ thư điện tử có thừa khoảng trắng hay sai chính tả không. Mật khẩu phân biệt chữ hoa và chữ thường nên cần gõ chính xác. Nếu đã thử hết mà vẫn không vào được, hãy liên hệ bộ phận hỗ trợ qua mục hỗ trợ trên sàn để được kiểm tra tài khoản."
+  "content": "Hỏi: Tôi nhập đúng mật khẩu mà hệ thống vẫn báo thông tin đăng nhập không chính xác, phải làm sao?\n\nĐáp: Bạn hãy kiểm tra một vài điểm thường gặp: phím viết hoa có đang bật không, bàn phím có đang ở chế độ gõ tiếng Việt khiến ký tự bị đổi không, và địa chỉ thư điện tử có thừa khoảng trắng hay sai chính tả không. Mật khẩu phân biệt chữ hoa và chữ thường nên cần gõ chính xác. Nếu đã thử hết mà vẫn không vào được, hãy bấm Quên mật khẩu ở trang đăng nhập để quản trị viên liên hệ và cấp mật khẩu tạm."
  },
  {
   "id": 65,
@@ -517,7 +517,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Đơn của tôi bị chủ nhà từ chối, vậy tôi có được viết đánh giá cho homestay đó không?\n\nĐáp: Rất tiếc là không được bạn nhé. Trên Homestay AI, chỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Đơn bị từ chối nghĩa là bạn chưa ở tại homestay, nên hệ thống không mở chức năng đánh giá cho đơn đó. Quy định này giúp mọi đánh giá trên sàn đều đến từ trải nghiệm thật. Bạn có thể tìm một homestay khác phù hợp và gửi đơn mới, sau khi ở xong sẽ được đánh giá như bình thường."
+  "content": "Hỏi: Đơn của tôi bị chủ nhà từ chối, vậy tôi có được viết đánh giá cho homestay đó không?\n\nĐáp: Rất tiếc là không được bạn nhé. Trên HST, chỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Đơn bị từ chối nghĩa là bạn chưa ở tại homestay, nên hệ thống không mở chức năng đánh giá cho đơn đó. Quy định này giúp mọi đánh giá trên sàn đều đến từ trải nghiệm thật. Bạn có thể tìm một homestay khác phù hợp và gửi đơn mới, sau khi ở xong sẽ được đánh giá như bình thường."
  },
  {
   "id": 66,
@@ -525,7 +525,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Mình hủy đơn trước ngày nhận phòng thì có để lại nhận xét về chủ nhà được không?\n\nĐáp: Không được bạn ạ. Chức năng đánh giá chỉ dành cho khách đã hoàn thành kỳ lưu trú, còn đơn đã hủy thì kỳ lưu trú chưa diễn ra. Dù bạn hủy khi đơn đang chờ xác nhận hay hủy đơn đã xác nhận trong thời hạn miễn phí, đơn đó cũng không được viết đánh giá. Nếu bạn gặp vấn đề trong quá trình đặt phòng, hãy phản ánh với bộ phận hỗ trợ của sàn để được xem xét."
+  "content": "Hỏi: Mình hủy đơn trước ngày nhận phòng thì có để lại nhận xét về chủ nhà được không?\n\nĐáp: Không được bạn ạ. Chức năng đánh giá chỉ dành cho khách đã hoàn thành kỳ lưu trú, còn đơn đã hủy thì kỳ lưu trú chưa diễn ra. Dù bạn hủy khi đơn đang chờ xác nhận hay hủy đơn đã xác nhận trong thời hạn miễn phí, đơn đó cũng không được viết đánh giá. Nếu bạn gặp vấn đề trong quá trình đặt phòng, bạn nên trao đổi trực tiếp với chủ nhà."
  },
  {
   "id": 67,
@@ -533,7 +533,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi đang ở homestay được hai đêm, thấy rất ưng, viết đánh giá luôn bây giờ được không?\n\nĐáp: Bạn vui lòng đợi đến khi kết thúc kỳ nghỉ nhé. Theo quy định của sàn, chỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Sau khi trả phòng và đơn được ghi nhận hoàn thành, mục đánh giá sẽ mở trong phần đơn đặt phòng của bạn. Chờ đến cuối chuyến cũng giúp bạn có cái nhìn trọn vẹn hơn, từ lúc nhận phòng, sinh hoạt hằng ngày cho đến khi trả phòng."
+  "content": "Hỏi: Tôi đang ở homestay được hai đêm, thấy rất ưng, viết đánh giá luôn bây giờ được không?\n\nĐáp: Bạn vui lòng đợi đến khi kết thúc kỳ nghỉ nhé. Theo quy định của sàn, chỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Sau khi trả phòng và đơn được ghi nhận hoàn thành, nút đánh giá sẽ hiện ở trang Đơn của tôi. Chờ đến cuối chuyến cũng giúp bạn có cái nhìn trọn vẹn hơn, từ lúc nhận phòng, sinh hoạt hằng ngày cho đến khi trả phòng."
  },
  {
   "id": 68,
@@ -541,7 +541,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi là chủ nhà, có thể nhờ người quen chưa từng ở viết vài đánh giá tốt để homestay đỡ trống không?\n\nĐáp: Anh chị không làm vậy được. Trên Homestay AI, chỉ khách đã hoàn thành kỳ lưu trú qua một đơn đặt phòng mới được viết đánh giá, nên người chưa từng ở sẽ không có quyền đánh giá. Cách tốt nhất để có đánh giá là chăm chút trải nghiệm thật cho khách: ảnh đúng thực tế, phòng sạch, thông tin giờ nhận phòng rõ ràng và phản hồi đơn nhanh. Khách hài lòng sẽ tự để lại nhận xét tích cực."
+  "content": "Hỏi: Tôi là chủ nhà, có thể nhờ người quen chưa từng ở viết vài đánh giá tốt để homestay đỡ trống không?\n\nĐáp: Anh chị không làm vậy được. Trên HST, chỉ khách đã hoàn thành kỳ lưu trú qua một đơn đặt phòng mới được viết đánh giá, nên người chưa từng ở sẽ không có quyền đánh giá. Cách tốt nhất để có đánh giá là chăm chút trải nghiệm thật cho khách: ảnh đúng thực tế, phòng sạch, thông tin giờ nhận phòng rõ ràng và phản hồi đơn nhanh. Khách hài lòng sẽ tự để lại nhận xét tích cực."
  },
  {
   "id": 69,
@@ -553,11 +553,11 @@
  },
  {
   "id": 70,
-  "title": "Làm sao biết đánh giá trên Homestay AI là của người thật sự đã ở chứ không phải viết bừa?",
+  "title": "Làm sao biết đánh giá trên HST là của người thật sự đã ở chứ không phải viết bừa?",
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Làm sao biết đánh giá trên Homestay AI là của người thật sự đã ở chứ không phải viết bừa?\n\nĐáp: Sàn chỉ cho phép khách đã hoàn thành kỳ lưu trú viết đánh giá. Nghĩa là mỗi đánh giá đều đi kèm một đơn đặt phòng đã được chủ nhà xác nhận và khách đã ở xong. Người chưa đặt phòng, đơn bị từ chối hoặc đơn đã hủy đều không thể đánh giá. Khi đọc, bạn nên xem nhiều đánh giá khác nhau, chú ý những chi tiết cụ thể như vệ sinh, vị trí, cách chủ nhà hỗ trợ để có cái nhìn khách quan."
+  "content": "Hỏi: Làm sao biết đánh giá trên HST là của người thật sự đã ở chứ không phải viết bừa?\n\nĐáp: Sàn chỉ cho phép khách đã hoàn thành kỳ lưu trú viết đánh giá. Nghĩa là mỗi đánh giá đều đi kèm một đơn đặt phòng đã được chủ nhà xác nhận và khách đã ở xong. Người chưa đặt phòng, đơn bị từ chối hoặc đơn đã hủy đều không thể đánh giá. Khi đọc, bạn nên xem nhiều đánh giá khác nhau, chú ý những chi tiết cụ thể như vệ sinh, vị trí, cách chủ nhà hỗ trợ để có cái nhìn khách quan."
  },
  {
   "id": 71,
@@ -581,7 +581,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Có người tự nhận là chủ nhà nhắn tin bảo tôi chuyển khoản đặt cọc riêng ngoài sàn, tôi có nên chuyển không?\n\nĐáp: Bạn không nên chuyển tiền ra ngoài sàn trong bất kỳ trường hợp nào. Mọi đơn đặt phòng trên Homestay AI đều được tạo và theo dõi trực tiếp trên sàn, với trạng thái chờ xác nhận, đã xác nhận hoặc bị từ chối rõ ràng. Hiện thanh toán trên sàn là trạng thái mô phỏng, không có cổng thanh toán thật, nên càng không có lý do để ai đó yêu cầu bạn chuyển khoản riêng. Hãy giữ lại tin nhắn và báo ngay cho bộ phận hỗ trợ qua mục hỗ trợ trên sàn."
+  "content": "Hỏi: Có người tự nhận là chủ nhà nhắn tin bảo tôi chuyển khoản đặt cọc riêng ngoài sàn, tôi có nên chuyển không?\n\nĐáp: Bạn không nên chuyển tiền ra ngoài sàn trong bất kỳ trường hợp nào. Mọi đơn đặt phòng trên HST đều được tạo và theo dõi trực tiếp trên sàn, với trạng thái chờ xác nhận, đã xác nhận hoặc bị từ chối rõ ràng. Hiện thanh toán trên sàn là trạng thái mô phỏng, không có cổng thanh toán thật, nên càng không có lý do để ai đó yêu cầu bạn chuyển khoản riêng. Hãy giữ lại tin nhắn làm bằng chứng, và chỉ gọi cho chủ nhà theo số điện thoại hiện trong đơn trên sàn."
  },
  {
   "id": 74,
@@ -589,7 +589,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Sàn có lưu số thẻ ngân hàng của tôi khi tôi thanh toán không?\n\nĐáp: Hiện tại, thanh toán trên Homestay AI chỉ là trạng thái mô phỏng và sàn chưa kết nối cổng thanh toán thật. Vì vậy, bạn không cần nhập số thẻ hay thông tin tài khoản ngân hàng để đặt phòng. Nếu có trang nào tự xưng là của sàn và yêu cầu bạn cung cấp số thẻ, mã xác thực ngân hàng hay mật khẩu, đó có thể là lừa đảo. Hãy dừng lại, không nhập thông tin và báo cho bộ phận hỗ trợ."
+  "content": "Hỏi: Sàn có lưu số thẻ ngân hàng của tôi khi tôi thanh toán không?\n\nĐáp: Hiện tại, thanh toán trên HST chỉ là trạng thái mô phỏng và sàn chưa kết nối cổng thanh toán thật. Vì vậy, bạn không cần nhập số thẻ hay thông tin tài khoản ngân hàng để đặt phòng. Nếu có trang nào tự xưng là của sàn và yêu cầu bạn cung cấp số thẻ, mã xác thực ngân hàng hay mật khẩu, đó có thể là lừa đảo. Hãy dừng lại và không nhập thông tin."
  },
  {
   "id": 75,
@@ -597,7 +597,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Làm sao để biết một homestay trên sàn là có thật chứ không phải tin đăng lừa đảo?\n\nĐáp: Mọi homestay mới đăng trên Homestay AI đều phải được quản trị viên duyệt trước khi hiển thị cho khách, giúp hạn chế tin đăng sai sự thật. Ngoài ra, bạn nên đọc kỹ phần đánh giá, vì chỉ những khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Hãy xem hình ảnh, mô tả và địa chỉ có khớp nhau không. Nếu thấy dấu hiệu bất thường như chủ nhà đòi giao dịch ngoài sàn, hãy báo cho bộ phận hỗ trợ."
+  "content": "Hỏi: Làm sao để biết một homestay trên sàn là có thật chứ không phải tin đăng lừa đảo?\n\nĐáp: Mọi homestay mới đăng trên HST đều phải được quản trị viên duyệt trước khi hiển thị cho khách, giúp hạn chế tin đăng sai sự thật. Ngoài ra, bạn nên đọc kỹ phần đánh giá, vì chỉ những khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Hãy xem hình ảnh, mô tả và địa chỉ có khớp nhau không. Nếu thấy dấu hiệu bất thường như chủ nhà đòi giao dịch ngoài sàn, bạn nên hủy đơn và chọn chỗ khác."
  },
  {
   "id": 76,
@@ -605,7 +605,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi nên đặt mật khẩu thế nào cho an toàn?\n\nĐáp: Một mật khẩu an toàn nên đủ dài, kết hợp chữ hoa, chữ thường, chữ số và ký tự đặc biệt. Tránh dùng ngày sinh, số điện thoại, tên người thân hay những chuỗi dễ đoán. Bạn không nên dùng chung mật khẩu Homestay AI với tài khoản mạng xã hội hoặc ngân hàng, vì nếu một nơi bị lộ, các tài khoản còn lại cũng gặp nguy hiểm. Đừng bao giờ chia sẻ mật khẩu cho người khác, kể cả người tự nhận là nhân viên hỗ trợ."
+  "content": "Hỏi: Tôi nên đặt mật khẩu thế nào cho an toàn?\n\nĐáp: Một mật khẩu an toàn nên đủ dài, kết hợp chữ hoa, chữ thường, chữ số và ký tự đặc biệt. Tránh dùng ngày sinh, số điện thoại, tên người thân hay những chuỗi dễ đoán. Bạn không nên dùng chung mật khẩu HST với tài khoản mạng xã hội hoặc ngân hàng, vì nếu một nơi bị lộ, các tài khoản còn lại cũng gặp nguy hiểm. Đừng bao giờ chia sẻ mật khẩu cho người khác, kể cả người tự nhận là nhân viên của sàn."
  },
  {
   "id": 77,
@@ -613,7 +613,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi thấy có đơn đặt phòng lạ trong tài khoản mà mình không hề đặt, phải làm gì?\n\nĐáp: Rất có thể tài khoản của bạn đã bị người khác đăng nhập. Bạn hãy đổi mật khẩu ngay lập tức. Nếu đơn lạ còn ở trạng thái chờ xác nhận, bạn có thể hủy ngay mà không cần chờ, vì đơn chờ xác nhận được hủy bất cứ lúc nào. Nếu đơn đã được xác nhận, hãy liên hệ bộ phận hỗ trợ qua mục hỗ trợ trên sàn để được kiểm tra và hướng dẫn xử lý, đồng thời báo cho chủ nhà biết đây không phải đơn của bạn."
+  "content": "Hỏi: Tôi thấy có đơn đặt phòng lạ trong tài khoản mà mình không hề đặt, phải làm gì?\n\nĐáp: Rất có thể tài khoản của bạn đã bị người khác đăng nhập. Bạn hãy đổi mật khẩu ngay lập tức. Nếu đơn lạ còn ở trạng thái chờ xác nhận, bạn có thể hủy ngay mà không cần chờ, vì đơn chờ xác nhận được hủy bất cứ lúc nào. Nếu đơn đã được xác nhận, hãy gọi cho chủ nhà theo số điện thoại trong đơn để báo đây không phải đơn của bạn rồi gửi yêu cầu hủy."
  },
  {
   "id": 78,
@@ -621,7 +621,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Chủ nhà yêu cầu xem căn cước khi nhận phòng, như vậy có đúng không?\n\nĐáp: Việc chủ nhà xin xem giấy tờ tùy thân khi nhận phòng là bình thường, vì cơ sở lưu trú cần khai báo thông tin khách theo quy định của địa phương. Bạn nên đưa giấy tờ trực tiếp cho chủ nhà tại homestay. Tuy nhiên, hãy cẩn trọng nếu ai đó yêu cầu chụp và gửi giấy tờ qua các kênh lạ trước chuyến đi mà không rõ là ai. Nếu nghi ngờ, hãy kiểm tra thông tin chủ nhà trên đơn đặt phòng hoặc hỏi bộ phận hỗ trợ."
+  "content": "Hỏi: Chủ nhà yêu cầu xem căn cước khi nhận phòng, như vậy có đúng không?\n\nĐáp: Việc chủ nhà xin xem giấy tờ tùy thân khi nhận phòng là bình thường, vì cơ sở lưu trú cần khai báo thông tin khách theo quy định của địa phương. Bạn nên đưa giấy tờ trực tiếp cho chủ nhà tại homestay. Tuy nhiên, hãy cẩn trọng nếu ai đó yêu cầu chụp và gửi giấy tờ qua các kênh lạ trước chuyến đi mà không rõ là ai. Nếu nghi ngờ, hãy so với tên và số điện thoại của chủ nhà hiện trong đơn đặt phòng."
  },
  {
   "id": 79,
@@ -637,7 +637,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Chủ nhà có được thấy những thông tin cá nhân nào của tôi khi tôi đặt phòng?\n\nĐáp: Khi bạn đặt phòng, chủ nhà chỉ cần những thông tin phục vụ đơn đó như tên người đặt, ngày nhận và trả phòng, số khách, cùng thông tin liên lạc để trao đổi khi cần. Mật khẩu tài khoản của bạn không bao giờ được chia sẻ cho chủ nhà. Bạn cũng không cần gửi thêm giấy tờ hay thông tin tài chính qua tin nhắn. Nếu thấy chủ nhà yêu cầu những thông tin không liên quan đến việc lưu trú, hãy báo cho bộ phận hỗ trợ."
+  "content": "Hỏi: Chủ nhà có được thấy những thông tin cá nhân nào của tôi khi tôi đặt phòng?\n\nĐáp: Khi bạn đặt phòng, chủ nhà chỉ cần những thông tin phục vụ đơn đó như tên người đặt, ngày nhận và trả phòng, số khách, cùng thông tin liên lạc để trao đổi khi cần. Mật khẩu tài khoản của bạn không bao giờ được chia sẻ cho chủ nhà. Bạn cũng không cần gửi thêm giấy tờ hay thông tin tài chính qua tin nhắn. Nếu thấy chủ nhà yêu cầu những thông tin không liên quan đến việc lưu trú, bạn có quyền từ chối."
  },
  {
   "id": 81,
@@ -645,7 +645,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tới nơi tôi thấy phòng khác hẳn hình ảnh đăng trên sàn, tôi nên làm gì?\n\nĐáp: Trước tiên, hãy trao đổi trực tiếp với chủ nhà để xem có nhầm phòng hay có thể đổi sang phòng đúng như mô tả không. Bạn nên chụp ảnh, quay video hiện trạng phòng để làm bằng chứng. Nếu hai bên không thống nhất được, hãy gửi khiếu nại qua mục hỗ trợ trên sàn kèm mã đơn và hình ảnh. Sau khi hoàn thành kỳ lưu trú, bạn cũng có thể viết đánh giá trung thực để những khách sau tham khảo."
+  "content": "Hỏi: Tới nơi tôi thấy phòng khác hẳn hình ảnh đăng trên sàn, tôi nên làm gì?\n\nĐáp: Trước tiên, hãy trao đổi trực tiếp với chủ nhà để xem có nhầm phòng hay có thể đổi sang phòng đúng như mô tả không. Bạn nên chụp ảnh, quay video hiện trạng phòng để làm bằng chứng. Nếu hai bên không thống nhất được, hãy giữ lại hình ảnh và nêu sự việc trong bài đánh giá sau khi trả phòng. Sau khi hoàn thành kỳ lưu trú, bạn cũng có thể viết đánh giá trung thực để những khách sau tham khảo."
  },
  {
   "id": 82,
@@ -653,7 +653,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi gửi yêu cầu hủy đơn sau hạn miễn phí mà chủ nhà mãi chưa phản hồi thì sao?\n\nĐáp: Khi hủy đơn đã xác nhận sau thời hạn hủy miễn phí, yêu cầu của bạn sẽ được gửi cho chủ nhà duyệt. Trong lúc chờ, đơn vẫn giữ nguyên trạng thái đã xác nhận cho tới khi chủ nhà quyết định. Bạn có thể nhắn tin cho chủ nhà để trình bày lý do và nhắc họ xem yêu cầu. Nếu đã gần tới ngày nhận phòng mà vẫn chưa có phản hồi, hãy liên hệ bộ phận hỗ trợ qua mục hỗ trợ trên sàn để được hỗ trợ liên hệ."
+  "content": "Hỏi: Tôi gửi yêu cầu hủy đơn sau hạn miễn phí mà chủ nhà mãi chưa phản hồi thì sao?\n\nĐáp: Khi hủy đơn đã xác nhận sau thời hạn hủy miễn phí, yêu cầu của bạn sẽ được gửi cho chủ nhà duyệt. Trong lúc chờ, đơn vẫn giữ nguyên trạng thái đã xác nhận cho tới khi chủ nhà quyết định. Bạn có thể gọi cho chủ nhà theo số điện thoại trong đơn để trình bày lý do và nhắc họ xem yêu cầu. Nếu đã gần tới ngày nhận phòng mà vẫn chưa có phản hồi, bạn nên gọi lại, vì đơn vẫn có hiệu lực cho tới khi chủ nhà đồng ý."
  },
  {
   "id": 83,
@@ -661,7 +661,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Homestay phục vụ không tốt, tôi muốn viết đánh giá ngay khi đang ở có được không?\n\nĐáp: Theo quy định của sàn, chỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Vì vậy, khi đang ở, bạn chưa thể đăng đánh giá. Nếu gặp vấn đề, hãy báo ngay cho chủ nhà để họ có cơ hội khắc phục. Nếu vấn đề nghiêm trọng hoặc chủ nhà không hợp tác, bạn có thể gửi khiếu nại qua mục hỗ trợ trên sàn. Sau khi trả phòng, bạn hãy viết đánh giá khách quan, nêu rõ cả điểm tốt và điểm chưa tốt."
+  "content": "Hỏi: Homestay phục vụ không tốt, tôi muốn viết đánh giá ngay khi đang ở có được không?\n\nĐáp: Theo quy định của sàn, chỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Vì vậy, khi đang ở, bạn chưa thể đăng đánh giá. Nếu gặp vấn đề, hãy báo ngay cho chủ nhà để họ có cơ hội khắc phục. Nếu vấn đề nghiêm trọng hoặc chủ nhà không hợp tác, bạn nên giữ lại hình ảnh và nêu sự việc trong bài đánh giá sau khi trả phòng. Sau khi trả phòng, bạn hãy viết đánh giá khách quan, nêu rõ cả điểm tốt và điểm chưa tốt."
  },
  {
   "id": 84,
@@ -669,7 +669,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi là chủ nhà, khách làm vỡ đồ đạc trong phòng thì tôi khiếu nại ở đâu?\n\nĐáp: Bạn nên chụp ảnh, ghi lại hiện trạng hư hỏng ngay khi phát hiện và trao đổi lịch sự với khách để tìm hướng giải quyết. Nhiều trường hợp hai bên có thể tự thỏa thuận được. Nếu không thống nhất, hãy gửi khiếu nại qua mục hỗ trợ trên sàn, kèm mã đơn, hình ảnh và mô tả cụ thể. Để phòng ngừa, bạn nên ghi rõ nội quy homestay và những vật dụng dễ vỡ trong phần mô tả để khách biết trước."
+  "content": "Hỏi: Tôi là chủ nhà, khách làm vỡ đồ đạc trong phòng thì tôi khiếu nại ở đâu?\n\nĐáp: Bạn nên chụp ảnh, ghi lại hiện trạng hư hỏng ngay khi phát hiện và trao đổi lịch sự với khách để tìm hướng giải quyết. Nhiều trường hợp hai bên có thể tự thỏa thuận được. Nếu không thống nhất, hãy giữ lại hình ảnh, hóa đơn và nội dung trao đổi làm căn cứ khi hai bên thương lượng. Để phòng ngừa, bạn nên ghi rõ nội quy homestay và những vật dụng dễ vỡ trong phần mô tả để khách biết trước."
  },
  {
   "id": 85,
@@ -677,7 +677,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Nửa đêm homestay bị mất nước, tôi nên liên hệ ai trước?\n\nĐáp: Với các sự cố trong thời gian lưu trú như mất điện, mất nước hay hỏng thiết bị, bạn nên liên hệ chủ nhà trước, vì họ ở gần và có thể xử lý nhanh nhất. Hãy giữ thông tin liên lạc của chủ nhà ngay từ lúc nhận phòng. Nếu chủ nhà không liên lạc được hoặc sự cố kéo dài làm ảnh hưởng nghiêm trọng tới kỳ nghỉ, hãy gửi yêu cầu qua mục hỗ trợ trên sàn để được hỗ trợ tiếp, kèm mã đơn và mô tả tình huống."
+  "content": "Hỏi: Nửa đêm homestay bị mất nước, tôi nên liên hệ ai trước?\n\nĐáp: Với các sự cố trong thời gian lưu trú như mất điện, mất nước hay hỏng thiết bị, bạn nên liên hệ chủ nhà trước, vì họ ở gần và có thể xử lý nhanh nhất. Hãy giữ thông tin liên lạc của chủ nhà ngay từ lúc nhận phòng. Nếu chủ nhà không liên lạc được hoặc sự cố kéo dài làm ảnh hưởng nghiêm trọng tới kỳ nghỉ, hãy giữ lại hình ảnh và nêu sự việc trong bài đánh giá để khách sau được biết."
  },
  {
   "id": 86,
@@ -685,7 +685,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tổng tiền đơn cao hơn tôi tính, tôi muốn khiếu nại thì cần kiểm tra gì trước?\n\nĐáp: Trước khi khiếu nại, hãy xem chi tiết giá từng đêm trong đơn. Trên sàn, giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường do áp dụng giá cuối tuần. Ngoài ra, nếu bạn đã đổi ngày của đơn đã xác nhận, giá sẽ được tính lại theo ngày mới. Nếu đã kiểm tra mà vẫn thấy con số không hợp lý, hãy gửi yêu cầu qua mục hỗ trợ trên sàn kèm mã đơn để được rà soát lại."
+  "content": "Hỏi: Tổng tiền đơn cao hơn tôi tính, tôi muốn khiếu nại thì cần kiểm tra gì trước?\n\nĐáp: Trước khi khiếu nại, hãy xem chi tiết giá từng đêm trong đơn. Trên sàn, giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường do áp dụng giá cuối tuần. Ngoài ra, nếu bạn đã đổi ngày của đơn đã xác nhận, giá sẽ được tính lại theo ngày mới. Nếu đã kiểm tra mà vẫn thấy con số không hợp lý, hãy gọi cho chủ nhà theo số điện thoại trong đơn để hỏi lại."
  },
  {
   "id": 87,
@@ -693,7 +693,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi là chủ nhà, khách để lại đánh giá không đúng sự thật thì tôi xử lý thế nào?\n\nĐáp: Bạn nên giữ bình tĩnh và trả lời đánh giá một cách lịch sự, nêu rõ thông tin thực tế để những khách khác có góc nhìn đầy đủ. Tránh tranh cãi gay gắt vì sẽ ảnh hưởng hình ảnh homestay. Nếu đánh giá có nội dung xúc phạm, bịa đặt hoặc không liên quan tới kỳ lưu trú, hãy gửi phản ánh qua mục hỗ trợ trên sàn kèm bằng chứng. Lưu ý chỉ khách đã hoàn thành kỳ lưu trú mới viết được đánh giá."
+  "content": "Hỏi: Tôi là chủ nhà, khách để lại đánh giá không đúng sự thật thì tôi xử lý thế nào?\n\nĐáp: Bạn nên giữ bình tĩnh và trả lời đánh giá một cách lịch sự, nêu rõ thông tin thực tế để những khách khác có góc nhìn đầy đủ. Tránh tranh cãi gay gắt vì sẽ ảnh hưởng hình ảnh homestay. Nếu đánh giá có nội dung xúc phạm, bịa đặt hoặc không liên quan tới kỳ lưu trú, quản trị viên có quyền ẩn bài đánh giá đó, và bài đã ẩn không tính vào điểm. Lưu ý chỉ khách đã hoàn thành kỳ lưu trú mới viết được đánh giá."
  },
  {
   "id": 88,
@@ -701,7 +701,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Gửi khiếu nại cho sàn thì tôi cần chuẩn bị những thông tin gì để được xử lý nhanh?\n\nĐáp: Để khiếu nại được xử lý nhanh, bạn nên chuẩn bị mã đơn đặt phòng, tên homestay, ngày nhận và trả phòng, cùng mô tả ngắn gọn sự việc theo trình tự thời gian. Hãy đính kèm hình ảnh, video hoặc ảnh chụp tin nhắn trao đổi với chủ nhà hay khách nếu có. Nêu rõ mong muốn của bạn, ví dụ cần hỗ trợ liên hệ, đổi phòng hay xem xét lại đơn. Thông tin càng rõ ràng, bộ phận hỗ trợ càng dễ kiểm tra."
+  "content": "Hỏi: Gửi khiếu nại cho sàn thì tôi cần chuẩn bị những thông tin gì để được xử lý nhanh?\n\nĐáp: Sàn hiện chưa có mục gửi khiếu nại trực tuyến. Bạn nên gọi cho chủ nhà hoặc khách theo số điện thoại hiện trong đơn, chuẩn bị sẵn mã đơn đặt phòng, hình ảnh và mô tả ngắn gọn sự việc theo trình tự thời gian. Nếu hai bên không thống nhất được, khách có thể nêu sự việc trong bài đánh giá sau khi trả phòng."
  },
  {
   "id": 89,
@@ -773,7 +773,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi vừa đăng homestay lên sàn mà tìm kiếm mãi không thấy nhà mình xuất hiện, có phải bị lỗi không?\n\nĐáp: Không phải lỗi đâu bạn. Trên Homestay AI, mọi homestay mới đăng đều phải được quản trị viên duyệt trước khi hiển thị cho khách tìm kiếm và đặt phòng. Trong thời gian chờ duyệt, nhà của bạn chưa xuất hiện trong kết quả tìm kiếm. Bạn nên kiểm tra lại thông tin đã khai báo như địa chỉ, mô tả, hình ảnh, giá phòng và sức chứa để hồ sơ đầy đủ, rõ ràng. Sau khi được duyệt, homestay sẽ hiển thị và khách có thể gửi yêu cầu đặt phòng."
+  "content": "Hỏi: Tôi vừa đăng homestay lên sàn mà tìm kiếm mãi không thấy nhà mình xuất hiện, có phải bị lỗi không?\n\nĐáp: Không phải lỗi đâu bạn. Trên HST, mọi homestay mới đăng đều phải được quản trị viên duyệt trước khi hiển thị cho khách tìm kiếm và đặt phòng. Trong thời gian chờ duyệt, nhà của bạn chưa xuất hiện trong kết quả tìm kiếm. Bạn nên kiểm tra lại thông tin đã khai báo như địa chỉ, mô tả, hình ảnh, giá phòng và sức chứa để hồ sơ đầy đủ, rõ ràng. Sau khi được duyệt, homestay sẽ hiển thị và khách có thể gửi yêu cầu đặt phòng."
  },
  {
   "id": 98,
@@ -837,7 +837,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Đêm Chủ nhật có bị tính theo giá cuối tuần không hay chỉ thứ Bảy thôi?\n\nĐáp: Trên Homestay AI, giá cuối tuần áp dụng cho đêm thứ Sáu và đêm thứ Bảy, tức là những đêm bạn ngủ lại từ tối thứ Sáu sang sáng thứ Bảy và từ tối thứ Bảy sang sáng Chủ nhật. Đêm Chủ nhật được tính như ngày thường. Lưu ý là giá cuối tuần chỉ có thể cao hơn, không phải homestay nào cũng đặt mức chênh lệch. Bạn có thể xem chi tiết giá từng đêm trong phần tổng tiền trước khi gửi yêu cầu đặt phòng."
+  "content": "Hỏi: Đêm Chủ nhật có bị tính theo giá cuối tuần không hay chỉ thứ Bảy thôi?\n\nĐáp: Trên HST, giá cuối tuần áp dụng cho đêm thứ Sáu và đêm thứ Bảy, tức là những đêm bạn ngủ lại từ tối thứ Sáu sang sáng thứ Bảy và từ tối thứ Bảy sang sáng Chủ nhật. Đêm Chủ nhật được tính như ngày thường. Lưu ý là giá cuối tuần chỉ có thể cao hơn, không phải homestay nào cũng đặt mức chênh lệch. Bạn có thể xem chi tiết giá từng đêm trong phần tổng tiền trước khi gửi yêu cầu đặt phòng."
  },
  {
   "id": 106,
@@ -869,7 +869,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Nghỉ Tết tôi muốn thuê homestay ở luôn từ trước Tết tới sau rằm tháng Giêng, một đơn có đủ không?\n\nĐáp: Mỗi đơn đặt phòng trên Homestay AI tối đa 30 đêm. Nếu khoảng thời gian bạn muốn ở không vượt quá 30 đêm thì có thể đặt trong một đơn. Nếu dài hơn, bạn cần tách thành nhiều đơn liên tiếp và mỗi đơn sẽ được chủ nhà xác nhận riêng. Dịp Tết nhu cầu cao, bạn nên đặt sớm, đồng thời nhớ rằng các đêm thứ Sáu và thứ Bảy trong kỳ ở có thể được tính theo giá cuối tuần."
+  "content": "Hỏi: Nghỉ Tết tôi muốn thuê homestay ở luôn từ trước Tết tới sau rằm tháng Giêng, một đơn có đủ không?\n\nĐáp: Mỗi đơn đặt phòng trên HST tối đa 30 đêm. Nếu khoảng thời gian bạn muốn ở không vượt quá 30 đêm thì có thể đặt trong một đơn. Nếu dài hơn, bạn cần tách thành nhiều đơn liên tiếp và mỗi đơn sẽ được chủ nhà xác nhận riêng. Dịp Tết nhu cầu cao, bạn nên đặt sớm, đồng thời nhớ rằng các đêm thứ Sáu và thứ Bảy trong kỳ ở có thể được tính theo giá cuối tuần."
  },
  {
   "id": 110,
@@ -909,7 +909,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Homestay có cho thuê xe máy hay đặt tour, mình có đặt chung vào đơn phòng được không?\n\nĐáp: Đơn đặt phòng trên Homestay AI được tính theo giá phòng của từng đêm, các dịch vụ thêm như thuê xe máy, đặt tour hay xe đưa đón do từng chủ nhà tự cung cấp. Bạn xem phần mô tả homestay để biết nơi đó có những dịch vụ gì, sau đó trao đổi trực tiếp với chủ nhà về cách đặt và chi phí. Nên thống nhất rõ ràng trước chuyến đi để tránh hiểu lầm khi nhận phòng."
+  "content": "Hỏi: Homestay có cho thuê xe máy hay đặt tour, mình có đặt chung vào đơn phòng được không?\n\nĐáp: Đơn đặt phòng trên HST được tính theo giá phòng của từng đêm, các dịch vụ thêm như thuê xe máy, đặt tour hay xe đưa đón do từng chủ nhà tự cung cấp. Bạn xem phần mô tả homestay để biết nơi đó có những dịch vụ gì, sau đó trao đổi trực tiếp với chủ nhà về cách đặt và chi phí. Nên thống nhất rõ ràng trước chuyến đi để tránh hiểu lầm khi nhận phòng."
  },
  {
   "id": 115,
@@ -981,7 +981,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Làm sao tôi biết chủ nhà đã xác nhận đơn của mình chưa?\n\nĐáp: Bạn có thể xem trạng thái đơn trong mục quản lý đơn đặt phòng của tài khoản. Đơn mới luôn ở trạng thái chờ xác nhận. Khi chủ nhà đồng ý, đơn chuyển sang trạng thái đã xác nhận; nếu chủ nhà không nhận, đơn sẽ chuyển sang bị từ chối. Bạn chỉ nên lên kế hoạch di chuyển chắc chắn khi đơn đã được xác nhận. Nếu đơn chờ lâu mà gần tới ngày đi, hãy chủ động liên hệ chủ nhà hoặc cân nhắc đặt phương án khác."
+  "content": "Hỏi: Làm sao tôi biết chủ nhà đã xác nhận đơn của mình chưa?\n\nĐáp: Bạn có thể xem trạng thái đơn trong trang Đơn của tôi. Đơn mới luôn ở trạng thái chờ xác nhận. Khi chủ nhà đồng ý, đơn chuyển sang trạng thái đã xác nhận; nếu chủ nhà không nhận, đơn sẽ chuyển sang bị từ chối. Bạn chỉ nên lên kế hoạch di chuyển chắc chắn khi đơn đã được xác nhận. Nếu đơn chờ lâu mà gần tới ngày đi, hãy chủ động liên hệ chủ nhà hoặc cân nhắc đặt phương án khác."
  },
  {
   "id": 124,
@@ -997,7 +997,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Sao hệ thống không cho tôi đặt khi tôi chọn sáu khách cho phòng gia đình?\n\nĐáp: Mỗi phòng trên Homestay AI có sức chứa tối đa do chủ nhà khai báo, và số khách trong đơn không được vượt quá con số này. Nếu bạn chọn số khách nhiều hơn sức chứa, hệ thống sẽ không cho đặt. Bạn có thể tìm phòng có sức chứa lớn hơn, hoặc chia nhóm ra đặt thêm phòng khác. Việc khai đúng số người giúp chủ nhà chuẩn bị đủ giường, chăn gối và đảm bảo an toàn cho mọi người."
+  "content": "Hỏi: Sao hệ thống không cho tôi đặt khi tôi chọn sáu khách cho phòng gia đình?\n\nĐáp: Mỗi phòng trên HST có sức chứa tối đa do chủ nhà khai báo, và số khách trong đơn không được vượt quá con số này. Nếu bạn chọn số khách nhiều hơn sức chứa, hệ thống sẽ không cho đặt. Bạn có thể tìm phòng có sức chứa lớn hơn, hoặc chia nhóm ra đặt thêm phòng khác. Việc khai đúng số người giúp chủ nhà chuẩn bị đủ giường, chăn gối và đảm bảo an toàn cho mọi người."
  },
  {
   "id": 126,
@@ -1029,7 +1029,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Sàn đang hỗ trợ những hình thức thanh toán nào, tôi có trả bằng thẻ ngân hàng được không?\n\nĐáp: Hiện tại, thanh toán trên Homestay AI chỉ là trạng thái mô phỏng, sàn chưa kết nối cổng thanh toán thật nào. Vì vậy bạn chưa thể trả tiền phòng bằng thẻ ngân hàng hay ví điện tử thông qua sàn, và trạng thái thanh toán hiển thị trong đơn không đi kèm giao dịch trừ tiền thật. Khi sàn có thay đổi về hình thức thanh toán, thông tin sẽ được cập nhật để khách và chủ nhà nắm rõ trước khi đặt phòng."
+  "content": "Hỏi: Sàn đang hỗ trợ những hình thức thanh toán nào, tôi có trả bằng thẻ ngân hàng được không?\n\nĐáp: Hiện tại, thanh toán trên HST chỉ là trạng thái mô phỏng, sàn chưa kết nối cổng thanh toán thật nào. Vì vậy bạn chưa thể trả tiền phòng bằng thẻ ngân hàng hay ví điện tử thông qua sàn, và trạng thái thanh toán hiển thị trong đơn không đi kèm giao dịch trừ tiền thật. Khi sàn có thay đổi về hình thức thanh toán, thông tin sẽ được cập nhật để khách và chủ nhà nắm rõ trước khi đặt phòng."
  },
  {
   "id": 130,
@@ -1045,7 +1045,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Nhóm mình năm người muốn chia đều tiền phòng, sàn có cho mỗi người thanh toán phần của mình không?\n\nĐáp: Mỗi đơn đặt phòng trên sàn do một người đặt và đứng tên, số khách không được vượt sức chứa của phòng. Hiện thanh toán trên Homestay AI chỉ là trạng thái mô phỏng, chưa có cổng thanh toán thật, nên sàn chưa hỗ trợ tách khoản thanh toán cho từng thành viên. Cả nhóm có thể tự thống nhất chia tiền với nhau dựa trên tổng tiền hiển thị trong đơn, trong đó đã tính đủ từng đêm kể cả giá cuối tuần nếu có."
+  "content": "Hỏi: Nhóm mình năm người muốn chia đều tiền phòng, sàn có cho mỗi người thanh toán phần của mình không?\n\nĐáp: Mỗi đơn đặt phòng trên sàn do một người đặt và đứng tên, số khách không được vượt sức chứa của phòng. Hiện thanh toán trên HST chỉ là trạng thái mô phỏng, chưa có cổng thanh toán thật, nên sàn chưa hỗ trợ tách khoản thanh toán cho từng thành viên. Cả nhóm có thể tự thống nhất chia tiền với nhau dựa trên tổng tiền hiển thị trong đơn, trong đó đã tính đủ từng đêm kể cả giá cuối tuần nếu có."
  },
  {
   "id": 132,
@@ -1061,7 +1061,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Tôi là chủ nhà, tôi có cần khai báo số tài khoản ngân hàng để nhận tiền phòng không?\n\nĐáp: Hiện tại thanh toán trên Homestay AI chỉ là trạng thái mô phỏng, sàn chưa có cổng thanh toán thật, nên chưa có luồng chuyển tiền phòng từ sàn về tài khoản của chủ nhà. Việc bạn cần làm lúc này là hoàn thiện thông tin homestay để được quản trị viên duyệt, sau đó theo dõi các đơn mới và xác nhận hoặc từ chối kịp thời. Khi sàn thay đổi về thanh toán, hướng dẫn sẽ được cập nhật cho chủ nhà."
+  "content": "Hỏi: Tôi là chủ nhà, tôi có cần khai báo số tài khoản ngân hàng để nhận tiền phòng không?\n\nĐáp: Hiện tại thanh toán trên HST chỉ là trạng thái mô phỏng, sàn chưa có cổng thanh toán thật, nên chưa có luồng chuyển tiền phòng từ sàn về tài khoản của chủ nhà. Việc bạn cần làm lúc này là hoàn thiện thông tin homestay để được quản trị viên duyệt, sau đó theo dõi các đơn mới và xác nhận hoặc từ chối kịp thời. Khi sàn thay đổi về thanh toán, hướng dẫn sẽ được cập nhật cho chủ nhà."
  },
  {
   "id": 134,
@@ -1069,7 +1069,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Chủ nhà bảo tôi chuyển khoản trước để giữ phòng, có cần làm vậy không?\n\nĐáp: Trên Homestay AI, phòng của bạn được giữ thông qua đơn đặt phòng: đơn mới ở trạng thái chờ xác nhận và trở thành đã xác nhận khi chủ nhà đồng ý. Thanh toán trên sàn hiện là trạng thái mô phỏng, không có cổng thanh toán thật. Bạn nên cân nhắc kỹ trước khi chuyển tiền ra ngoài sàn, vì những khoản đó không được ghi nhận trong đơn. Hãy ưu tiên chờ đơn được xác nhận và giữ lại mọi trao đổi với chủ nhà."
+  "content": "Hỏi: Chủ nhà bảo tôi chuyển khoản trước để giữ phòng, có cần làm vậy không?\n\nĐáp: Trên HST, phòng của bạn được giữ thông qua đơn đặt phòng: đơn mới ở trạng thái chờ xác nhận và trở thành đã xác nhận khi chủ nhà đồng ý. Thanh toán trên sàn hiện là trạng thái mô phỏng, không có cổng thanh toán thật. Bạn nên cân nhắc kỹ trước khi chuyển tiền ra ngoài sàn, vì những khoản đó không được ghi nhận trong đơn. Hãy ưu tiên chờ đơn được xác nhận và giữ lại mọi trao đổi với chủ nhà."
  },
  {
   "id": 135,
@@ -1141,7 +1141,7 @@
   "doc_type": "faq",
   "province": null,
   "source": "datagen:faq",
-  "content": "Hỏi: Bão lớn khiến tôi không thể đi được, hủy đơn trong trường hợp này có được miễn phí không?\n\nĐáp: Sàn áp dụng chính sách hủy của từng homestay cho mọi trường hợp. Nếu bạn hủy trong thời hạn miễn phí, việc hủy được miễn phí như bình thường. Nếu đã quá hạn, yêu cầu hủy đơn đã xác nhận sẽ được gửi cho chủ nhà duyệt và đơn giữ nguyên tới khi chủ nhà quyết định. Bạn nên trình bày rõ tình hình thời tiết trong tin nhắn, nhiều chủ nhà sẽ thông cảm. Bạn cũng có thể đề xuất đổi sang ngày khác."
+  "content": "Hỏi: Bão lớn khiến tôi không thể đi được, hủy đơn trong trường hợp này có được miễn phí không?\n\nĐáp: Sàn áp dụng chính sách hủy của từng homestay cho mọi trường hợp. Nếu bạn hủy trong thời hạn miễn phí, việc hủy được miễn phí như bình thường. Nếu đã quá hạn, yêu cầu hủy đơn đã xác nhận sẽ được gửi cho chủ nhà duyệt và đơn giữ nguyên tới khi chủ nhà quyết định. Bạn nên trình bày rõ tình hình thời tiết trong lý do hủy, nhiều chủ nhà sẽ thông cảm. Bạn cũng có thể đề xuất đổi sang ngày khác."
  },
  {
   "id": 144,
@@ -3765,7 +3765,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Điều khoản sử dụng chung\n\n## Phạm vi\nĐiều khoản này điều chỉnh việc sử dụng sàn đặt phòng Homestay AI của khách lưu trú và chủ nhà. Khi tạo tài khoản và sử dụng dịch vụ, người dùng được xem là đã đọc và đồng ý với các điều khoản dưới đây.\n\n## Đăng tải homestay\nChủ nhà có trách nhiệm cung cấp thông tin chính xác về homestay, phòng, sức chứa, giá và nội quy. Homestay mới đăng phải được quản trị viên duyệt trước khi hiển thị công khai trên sàn.\n\n## Đặt phòng\nĐơn đặt phòng mới ở trạng thái chờ xác nhận; chủ nhà có quyền xác nhận hoặc từ chối. Mỗi đơn có tối đa 30 đêm và số khách không được vượt quá sức chứa của phòng. Giờ nhận phòng mặc định là 14:00 và trả phòng là 12:00, từng homestay có thể quy định khác. Giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường.\n\n## Thanh toán\nThanh toán trên sàn hiện chỉ là trạng thái mô phỏng, sàn chưa có cổng thanh toán thật.\n\n## Hủy và đổi ngày\nViệc hủy phòng tuân theo chính sách hủy mà homestay áp dụng: linh hoạt, vừa phải hoặc nghiêm ngặt. Đổi ngày của đơn đã xác nhận cần chủ nhà duyệt và giá được tính lại; đơn giữ nguyên ngày cũ cho tới khi chủ nhà đồng ý.\n\n## Đánh giá\nChỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Nội dung đánh giá cần trung thực, tôn trọng và không chứa thông tin cá nhân của người khác."
+  "content": "# Điều khoản sử dụng chung\n\n## Phạm vi\nĐiều khoản này điều chỉnh việc sử dụng sàn đặt phòng HST của khách lưu trú và chủ nhà. Khi tạo tài khoản và sử dụng dịch vụ, người dùng được xem là đã đọc và đồng ý với các điều khoản dưới đây.\n\n## Đăng tải homestay\nChủ nhà có trách nhiệm cung cấp thông tin chính xác về homestay, phòng, sức chứa, giá và nội quy. Homestay mới đăng phải được quản trị viên duyệt trước khi hiển thị công khai trên sàn.\n\n## Đặt phòng\nĐơn đặt phòng mới ở trạng thái chờ xác nhận; chủ nhà có quyền xác nhận hoặc từ chối. Mỗi đơn có tối đa 30 đêm và số khách không được vượt quá sức chứa của phòng. Giờ nhận phòng mặc định là 14:00 và trả phòng là 12:00, từng homestay có thể quy định khác. Giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường.\n\n## Thanh toán\nThanh toán trên sàn hiện chỉ là trạng thái mô phỏng, sàn chưa có cổng thanh toán thật.\n\n## Hủy và đổi ngày\nViệc hủy phòng tuân theo chính sách hủy mà homestay áp dụng: linh hoạt, vừa phải hoặc nghiêm ngặt. Đổi ngày của đơn đã xác nhận cần chủ nhà duyệt và giá được tính lại; đơn giữ nguyên ngày cũ cho tới khi chủ nhà đồng ý.\n\n## Đánh giá\nChỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Nội dung đánh giá cần trung thực, tôn trọng và không chứa thông tin cá nhân của người khác."
  },
  {
   "id": 472,
@@ -3797,7 +3797,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Quy trình hủy muộn cần chủ nhà duyệt\n\n## Khi nào áp dụng\nQuy trình này áp dụng khi khách muốn hủy một đơn đã được xác nhận nhưng thời hạn hủy miễn phí theo chính sách của homestay đã qua. Thời hạn đó là 1 ngày với chính sách linh hoạt, 5 ngày với chính sách vừa phải và 14 ngày với chính sách nghiêm ngặt, tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam.\n\n## Bước 1: Gửi yêu cầu hủy\nKhách vào mục quản lý đơn đặt phòng, chọn đơn cần hủy và gửi yêu cầu. Khách nên ghi rõ lý do để chủ nhà có thêm cơ sở xem xét.\n\n## Bước 2: Chủ nhà xem xét\nYêu cầu được chuyển đến chủ nhà. Trong thời gian này, đơn đặt phòng vẫn giữ nguyên trạng thái đã xác nhận cho tới khi chủ nhà quyết định.\n\n## Bước 3: Kết quả\nNếu chủ nhà chấp nhận, đơn sẽ được hủy. Nếu chủ nhà không chấp nhận, đơn tiếp tục có hiệu lực như ban đầu. Khách sẽ nhận thông báo về kết quả trên ứng dụng.\n\n## Lưu ý\nĐơn đang ở trạng thái chờ xác nhận không cần qua quy trình này vì có thể hủy ngay bất cứ lúc nào. Thanh toán trên sàn hiện là trạng thái mô phỏng, chưa có giao dịch tiền thật."
+  "content": "# Quy trình hủy muộn cần chủ nhà duyệt\n\n## Khi nào áp dụng\nQuy trình này áp dụng khi khách muốn hủy một đơn đã được xác nhận nhưng thời hạn hủy miễn phí theo chính sách của homestay đã qua. Thời hạn đó là 1 ngày với chính sách linh hoạt, 5 ngày với chính sách vừa phải và 14 ngày với chính sách nghiêm ngặt, tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam.\n\n## Bước 1: Gửi yêu cầu hủy\nKhách vào trang Đơn của tôi, chọn đơn cần hủy và gửi yêu cầu. Khách nên ghi rõ lý do để chủ nhà có thêm cơ sở xem xét.\n\n## Bước 2: Chủ nhà xem xét\nYêu cầu được chuyển đến chủ nhà. Trong thời gian này, đơn đặt phòng vẫn giữ nguyên trạng thái đã xác nhận cho tới khi chủ nhà quyết định.\n\n## Bước 3: Kết quả\nNếu chủ nhà chấp nhận, đơn sẽ được hủy. Nếu chủ nhà không chấp nhận, đơn tiếp tục có hiệu lực như ban đầu. Khách xem kết quả trong trang Đơn của tôi.\n\n## Lưu ý\nĐơn đang ở trạng thái chờ xác nhận không cần qua quy trình này vì có thể hủy ngay bất cứ lúc nào. Thanh toán trên sàn hiện là trạng thái mô phỏng, chưa có giao dịch tiền thật."
  },
  {
   "id": 476,
@@ -3805,7 +3805,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Chính sách hoàn tiền\n\n## Phạm vi áp dụng\nChính sách này áp dụng cho mọi đơn đặt phòng được tạo trên sàn Homestay AI. Hiện tại, việc thanh toán trên sàn chỉ là trạng thái mô phỏng và sàn chưa tích hợp cổng thanh toán thật. Vì vậy, sàn không trực tiếp thu hay chuyển trả bất kỳ khoản tiền nào; trạng thái hoàn tiền trên hệ thống phản ánh kết quả hủy đơn theo chính sách của homestay.\n\n## Trường hợp được hủy miễn phí\nKhách được hủy miễn phí khi hủy trước ngày nhận phòng ít nhất 1 ngày với chính sách linh hoạt, 5 ngày với chính sách vừa phải và 14 ngày với chính sách nghiêm ngặt. Thời hạn được tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam. Đơn đang ở trạng thái chờ xác nhận có thể hủy ngay bất cứ lúc nào.\n\n## Hủy sau thời hạn miễn phí\nVới đơn đã được xác nhận, nếu khách hủy sau thời hạn miễn phí, yêu cầu hủy sẽ được gửi cho chủ nhà xem xét. Trong thời gian chờ, đơn đặt phòng được giữ nguyên. Kết quả hoàn tiền phụ thuộc vào quyết định của chủ nhà.\n\n## Đơn bị từ chối\nNếu chủ nhà từ chối đơn đang chờ xác nhận, đơn sẽ không được thực hiện và khách không phải chịu bất kỳ nghĩa vụ nào đối với đơn đó.\n\n## Lưu ý\nKhách nên đọc kỹ chính sách hủy của từng homestay trước khi đặt phòng để tránh phát sinh tranh chấp."
+  "content": "# Chính sách hoàn tiền\n\n## Phạm vi áp dụng\nChính sách này áp dụng cho mọi đơn đặt phòng được tạo trên sàn HST. Hiện tại, việc thanh toán trên sàn chỉ là trạng thái mô phỏng và sàn chưa tích hợp cổng thanh toán thật. Vì vậy, sàn không trực tiếp thu hay chuyển trả bất kỳ khoản tiền nào; trạng thái hoàn tiền trên hệ thống phản ánh kết quả hủy đơn theo chính sách của homestay.\n\n## Trường hợp được hủy miễn phí\nKhách được hủy miễn phí khi hủy trước ngày nhận phòng ít nhất 1 ngày với chính sách linh hoạt, 5 ngày với chính sách vừa phải và 14 ngày với chính sách nghiêm ngặt. Thời hạn được tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam. Đơn đang ở trạng thái chờ xác nhận có thể hủy ngay bất cứ lúc nào.\n\n## Hủy sau thời hạn miễn phí\nVới đơn đã được xác nhận, nếu khách hủy sau thời hạn miễn phí, yêu cầu hủy sẽ được gửi cho chủ nhà xem xét. Trong thời gian chờ, đơn đặt phòng được giữ nguyên. Kết quả hoàn tiền phụ thuộc vào quyết định của chủ nhà.\n\n## Đơn bị từ chối\nNếu chủ nhà từ chối đơn đang chờ xác nhận, đơn sẽ không được thực hiện và khách không phải chịu bất kỳ nghĩa vụ nào đối với đơn đó.\n\n## Lưu ý\nKhách nên đọc kỹ chính sách hủy của từng homestay trước khi đặt phòng để tránh phát sinh tranh chấp."
  },
  {
   "id": 477,
@@ -3813,7 +3813,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Phương thức thanh toán\n\n## Tình trạng thanh toán hiện tại\nSàn Homestay AI hiện chưa tích hợp cổng thanh toán thật. Toàn bộ thao tác thanh toán trên sàn chỉ là trạng thái mô phỏng, dùng để thể hiện tiến trình của đơn đặt phòng. Khách hàng không cần và không được yêu cầu nhập thông tin thẻ ngân hàng hay ví điện tử trên sàn.\n\n## Quy trình đặt phòng\nSau khi khách gửi yêu cầu, đơn mới sẽ ở trạng thái chờ xác nhận. Chủ nhà có quyền xác nhận hoặc từ chối đơn. Trạng thái thanh toán mô phỏng sẽ được cập nhật tương ứng với tình trạng của đơn trên hệ thống.\n\n## Tổng tiền hiển thị\nTổng tiền của đơn được tính dựa trên số đêm lưu trú và giá từng đêm do chủ nhà thiết lập. Giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường theo quy định về giá cuối tuần. Mỗi đơn có tối đa 30 đêm.\n\n## Khuyến cáo an toàn\nSàn không yêu cầu khách chuyển khoản ra ngoài hệ thống. Nếu có bất kỳ ai tự xưng là đại diện của sàn và đề nghị chuyển tiền, khách vui lòng không thực hiện và báo cho bộ phận hỗ trợ thông qua kênh liên hệ trong ứng dụng.\n\n## Thay đổi trong tương lai\nKhi sàn triển khai phương thức thanh toán thật, điều khoản này sẽ được cập nhật và thông báo đến người dùng trước khi áp dụng."
+  "content": "# Phương thức thanh toán\n\n## Tình trạng thanh toán hiện tại\nSàn HST hiện chưa tích hợp cổng thanh toán thật. Toàn bộ thao tác thanh toán trên sàn chỉ là trạng thái mô phỏng, dùng để thể hiện tiến trình của đơn đặt phòng. Khách hàng không cần và không được yêu cầu nhập thông tin thẻ ngân hàng hay ví điện tử trên sàn.\n\n## Quy trình đặt phòng\nSau khi khách gửi yêu cầu, đơn mới sẽ ở trạng thái chờ xác nhận. Chủ nhà có quyền xác nhận hoặc từ chối đơn. Trạng thái thanh toán mô phỏng sẽ được cập nhật tương ứng với tình trạng của đơn trên hệ thống.\n\n## Tổng tiền hiển thị\nTổng tiền của đơn được tính dựa trên số đêm lưu trú và giá từng đêm do chủ nhà thiết lập. Giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường theo quy định về giá cuối tuần. Mỗi đơn có tối đa 30 đêm.\n\n## Khuyến cáo an toàn\nSàn không yêu cầu khách chuyển khoản ra ngoài hệ thống. Nếu có bất kỳ ai tự xưng là đại diện của sàn và đề nghị chuyển tiền, khách vui lòng không thực hiện.\n\n## Thay đổi trong tương lai\nKhi sàn triển khai phương thức thanh toán thật, điều khoản này sẽ được cập nhật trước khi áp dụng."
  },
  {
   "id": 478,
@@ -3829,7 +3829,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Quy định đổi ngày lưu trú\n\n## Đối tượng áp dụng\nQuy định này áp dụng khi khách muốn thay đổi ngày nhận phòng hoặc ngày trả phòng của một đơn đặt phòng trên sàn Homestay AI.\n\n## Đổi ngày với đơn đã xác nhận\nKhi khách đổi ngày của đơn đã được chủ nhà xác nhận, yêu cầu được gửi cho chủ nhà đồng ý hoặc từ chối. Trong lúc chờ, và cả khi chủ nhà từ chối, khách vẫn giữ đơn với ngày cũ. Chỉ gửi được yêu cầu khi đơn còn trong hạn hủy miễn phí. Khách xem kết quả ở trang Đơn của tôi.\n\n## Giá được tính lại\nKhi chủ nhà đồng ý đổi ngày, giá của đơn sẽ được tính lại theo các đêm mới. Các đêm thứ Sáu và thứ Bảy có thể áp dụng giá cuối tuần, do đó tổng tiền có thể tăng hoặc giảm so với đơn ban đầu.\n\n## Giới hạn khi đổi ngày\nKỳ lưu trú mới vẫn phải tuân thủ quy định chung: mỗi đơn tối đa 30 đêm và số khách không được vượt quá sức chứa của phòng. Giờ nhận phòng mặc định là 14:00 và giờ trả phòng là 12:00, trừ khi homestay có quy định khác.\n\n## Lưu ý về chính sách hủy\nThời hạn hủy miễn phí của đơn sau khi đổi ngày được xác định dựa trên ngày nhận phòng mới và chính sách hủy của homestay. Khách nên cân nhắc kỹ trước khi đổi ngày sát thời điểm lưu trú."
+  "content": "# Quy định đổi ngày lưu trú\n\n## Đối tượng áp dụng\nQuy định này áp dụng khi khách muốn thay đổi ngày nhận phòng hoặc ngày trả phòng của một đơn đặt phòng trên sàn HST.\n\n## Đổi ngày với đơn đã xác nhận\nKhi khách đổi ngày của đơn đã được chủ nhà xác nhận, yêu cầu được gửi cho chủ nhà đồng ý hoặc từ chối. Trong lúc chờ, và cả khi chủ nhà từ chối, khách vẫn giữ đơn với ngày cũ. Chỉ gửi được yêu cầu khi đơn còn trong hạn hủy miễn phí. Khách xem kết quả ở trang Đơn của tôi.\n\n## Giá được tính lại\nKhi chủ nhà đồng ý đổi ngày, giá của đơn sẽ được tính lại theo các đêm mới. Các đêm thứ Sáu và thứ Bảy có thể áp dụng giá cuối tuần, do đó tổng tiền có thể tăng hoặc giảm so với đơn ban đầu.\n\n## Giới hạn khi đổi ngày\nKỳ lưu trú mới vẫn phải tuân thủ quy định chung: mỗi đơn tối đa 30 đêm và số khách không được vượt quá sức chứa của phòng. Giờ nhận phòng mặc định là 14:00 và giờ trả phòng là 12:00, trừ khi homestay có quy định khác.\n\n## Lưu ý về chính sách hủy\nThời hạn hủy miễn phí của đơn sau khi đổi ngày được xác định dựa trên ngày nhận phòng mới và chính sách hủy của homestay. Khách nên cân nhắc kỹ trước khi đổi ngày sát thời điểm lưu trú."
  },
  {
   "id": 480,
@@ -3837,7 +3837,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Quy định số khách tối đa\n\n## Nguyên tắc chung\nMỗi phòng trên sàn Homestay AI đều có sức chứa tối đa do chủ nhà khai báo. Số khách trong một đơn đặt phòng không được vượt quá sức chứa của phòng đã chọn. Hệ thống sẽ không cho phép gửi yêu cầu đặt phòng nếu số khách lớn hơn sức chứa.\n\n## Khai báo trung thực\nKhách có trách nhiệm khai báo đúng số người thực tế sẽ lưu trú, bao gồm cả trẻ em nếu homestay có yêu cầu. Việc đưa thêm người vào ở mà không khai báo có thể ảnh hưởng đến an toàn, vệ sinh và quyền lợi của chính khách cũng như chủ nhà.\n\n## Nhóm đông người\nNếu đi theo nhóm vượt quá sức chứa của một phòng, khách nên chọn phòng có sức chứa lớn hơn hoặc đặt nhiều phòng phù hợp. Mỗi đơn đặt phòng có tối đa 30 đêm.\n\n## Quyền của chủ nhà\nChủ nhà có quyền từ chối đơn đang chờ xác nhận nếu nhận thấy thông tin số khách không phù hợp. Trong trường hợp số người đến nhận phòng vượt quá sức chứa đã khai báo, chủ nhà có thể từ chối phục vụ số khách vượt mức theo nội quy của homestay.\n\n## Khách thăm\nKhách đến thăm nhưng không lưu trú qua đêm cần tuân theo nội quy riêng của từng homestay về giờ giấc và khu vực được phép sử dụng."
+  "content": "# Quy định số khách tối đa\n\n## Nguyên tắc chung\nMỗi phòng trên sàn HST đều có sức chứa tối đa do chủ nhà khai báo. Số khách trong một đơn đặt phòng không được vượt quá sức chứa của phòng đã chọn. Hệ thống sẽ không cho phép gửi yêu cầu đặt phòng nếu số khách lớn hơn sức chứa.\n\n## Khai báo trung thực\nKhách có trách nhiệm khai báo đúng số người thực tế sẽ lưu trú, bao gồm cả trẻ em nếu homestay có yêu cầu. Việc đưa thêm người vào ở mà không khai báo có thể ảnh hưởng đến an toàn, vệ sinh và quyền lợi của chính khách cũng như chủ nhà.\n\n## Nhóm đông người\nNếu đi theo nhóm vượt quá sức chứa của một phòng, khách nên chọn phòng có sức chứa lớn hơn hoặc đặt nhiều phòng phù hợp. Mỗi đơn đặt phòng có tối đa 30 đêm.\n\n## Quyền của chủ nhà\nChủ nhà có quyền từ chối đơn đang chờ xác nhận nếu nhận thấy thông tin số khách không phù hợp. Trong trường hợp số người đến nhận phòng vượt quá sức chứa đã khai báo, chủ nhà có thể từ chối phục vụ số khách vượt mức theo nội quy của homestay.\n\n## Khách thăm\nKhách đến thăm nhưng không lưu trú qua đêm cần tuân theo nội quy riêng của từng homestay về giờ giấc và khu vực được phép sử dụng."
  },
  {
   "id": 481,
@@ -3845,7 +3845,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Quy định cho khách mang thú cưng\n\n## Phạm vi áp dụng\nQuy định này áp dụng cho mọi khách đặt phòng trên sàn Homestay AI có dự định mang theo chó, mèo hoặc vật nuôi khác trong kỳ lưu trú.\n\n## Kiểm tra trước khi đặt\nMỗi homestay tự quyết định có nhận thú cưng hay không và ghi rõ trong phần nội quy. Khách có trách nhiệm đọc kỹ nội quy trước khi gửi yêu cầu đặt phòng. Nếu nội quy không nói rõ, khách nên nhắn tin cho chủ nhà qua ứng dụng để hỏi trước. Việc chủ nhà đã xác nhận đơn không có nghĩa là đồng ý cho mang thú cưng nếu khách không thông báo.\n\n## Trách nhiệm của khách\n- Thông báo loại, số lượng và kích thước thú cưng ngay khi đặt phòng.\n- Giữ thú cưng trong tầm kiểm soát, không để gây ồn hoặc làm phiền khách khác.\n- Tự dọn chất thải và giữ vệ sinh khu vực chung.\n- Bồi thường thiệt hại do thú cưng gây ra theo thỏa thuận với chủ nhà.\n\n## Trường hợp vi phạm\nNếu khách mang thú cưng tới homestay không cho phép, chủ nhà có quyền từ chối phục vụ. Trường hợp này được xử lý theo chính sách hủy của homestay, sàn không bảo đảm hoàn tiền cho khách vi phạm nội quy.\n\n## Động vật hỗ trợ\nKhách cần mang động vật hỗ trợ vì lý do sức khỏe nên trao đổi với chủ nhà trước khi đặt để hai bên thống nhất cách sắp xếp phù hợp."
+  "content": "# Quy định cho khách mang thú cưng\n\n## Phạm vi áp dụng\nQuy định này áp dụng cho mọi khách đặt phòng trên sàn HST có dự định mang theo chó, mèo hoặc vật nuôi khác trong kỳ lưu trú.\n\n## Kiểm tra trước khi đặt\nMỗi homestay tự quyết định có nhận thú cưng hay không và ghi rõ trong phần nội quy. Khách có trách nhiệm đọc kỹ nội quy trước khi gửi yêu cầu đặt phòng. Nếu nội quy không nói rõ, khách nên hỏi trong phần ghi chú khi đặt phòng. Việc chủ nhà đã xác nhận đơn không có nghĩa là đồng ý cho mang thú cưng nếu khách không thông báo.\n\n## Trách nhiệm của khách\n- Thông báo loại, số lượng và kích thước thú cưng ngay khi đặt phòng.\n- Giữ thú cưng trong tầm kiểm soát, không để gây ồn hoặc làm phiền khách khác.\n- Tự dọn chất thải và giữ vệ sinh khu vực chung.\n- Bồi thường thiệt hại do thú cưng gây ra theo thỏa thuận với chủ nhà.\n\n## Trường hợp vi phạm\nNếu khách mang thú cưng tới homestay không cho phép, chủ nhà có quyền từ chối phục vụ. Trường hợp này được xử lý theo chính sách hủy của homestay, sàn không bảo đảm hoàn tiền cho khách vi phạm nội quy.\n\n## Động vật hỗ trợ\nKhách cần mang động vật hỗ trợ vì lý do sức khỏe nên trao đổi với chủ nhà trước khi đặt để hai bên thống nhất cách sắp xếp phù hợp."
  },
  {
   "id": 482,
@@ -3853,7 +3853,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Quy định về trẻ em\n\n## Tính trẻ em vào số khách\nTrên sàn Homestay AI, trẻ em được tính vào tổng số khách của đơn đặt phòng. Tổng số người lớn và trẻ em không được vượt quá sức chứa của phòng đã ghi trong trang thông tin. Khách vui lòng khai báo đúng số lượng khi đặt để chủ nhà chuẩn bị chăn gối, nệm phụ cho phù hợp.\n\n## Homestay phù hợp với gia đình\nMột số homestay có cầu thang dốc, hồ bơi không có người trông, ban công cao hoặc nằm gần suối, vực. Chủ nhà nên mô tả rõ những điểm này trong phần nội quy. Phụ huynh có trách nhiệm đọc kỹ thông tin và tự đánh giá mức độ an toàn trước khi đặt phòng.\n\n## Trách nhiệm giám sát\n- Trẻ em phải luôn có người lớn đi kèm và giám sát trong suốt kỳ lưu trú.\n- Phụ huynh chịu trách nhiệm với các hư hỏng do trẻ gây ra.\n- Khách giữ trật tự, đặc biệt trong giờ yên lặng của homestay.\n\n## Yêu cầu đặc biệt\nNếu cần nôi em bé, ghế ăn trẻ em hoặc giường phụ, khách nhắn tin cho chủ nhà qua ứng dụng trước ngày nhận phòng. Việc đáp ứng tùy thuộc vào điều kiện của từng homestay và chi phí phát sinh (nếu có) do chủ nhà thông báo.\n\n## Quyền của chủ nhà\nChủ nhà có thể từ chối đơn đặt phòng nếu số khách, tính cả trẻ em, vượt quá sức chứa của phòng."
+  "content": "# Quy định về trẻ em\n\n## Tính trẻ em vào số khách\nTrên sàn HST, trẻ em được tính vào tổng số khách của đơn đặt phòng. Tổng số người lớn và trẻ em không được vượt quá sức chứa của phòng đã ghi trong trang thông tin. Khách vui lòng khai báo đúng số lượng khi đặt để chủ nhà chuẩn bị chăn gối, nệm phụ cho phù hợp.\n\n## Homestay phù hợp với gia đình\nMột số homestay có cầu thang dốc, hồ bơi không có người trông, ban công cao hoặc nằm gần suối, vực. Chủ nhà nên mô tả rõ những điểm này trong phần nội quy. Phụ huynh có trách nhiệm đọc kỹ thông tin và tự đánh giá mức độ an toàn trước khi đặt phòng.\n\n## Trách nhiệm giám sát\n- Trẻ em phải luôn có người lớn đi kèm và giám sát trong suốt kỳ lưu trú.\n- Phụ huynh chịu trách nhiệm với các hư hỏng do trẻ gây ra.\n- Khách giữ trật tự, đặc biệt trong giờ yên lặng của homestay.\n\n## Yêu cầu đặc biệt\nNếu cần nôi em bé, ghế ăn trẻ em hoặc giường phụ, khách ghi vào phần ghi chú khi đặt, hoặc gọi cho chủ nhà theo số điện thoại trong đơn trước ngày nhận phòng. Việc đáp ứng tùy thuộc vào điều kiện của từng homestay và chi phí phát sinh (nếu có) do chủ nhà thông báo.\n\n## Quyền của chủ nhà\nChủ nhà có thể từ chối đơn đặt phòng nếu số khách, tính cả trẻ em, vượt quá sức chứa của phòng."
  },
  {
   "id": 483,
@@ -3861,7 +3861,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Quy định giờ nhận và trả phòng\n\n## Giờ mặc định\nTrên sàn Homestay AI, giờ nhận phòng mặc định là 14:00 và giờ trả phòng mặc định là 12:00. Mỗi homestay có thể áp dụng khung giờ khác; khi đó giờ riêng của homestay được hiển thị trên trang thông tin và trong chi tiết đơn đặt phòng, và giờ đó được ưu tiên áp dụng.\n\n## Nhận phòng sớm, trả phòng muộn\nKhách muốn nhận phòng sớm hoặc trả phòng muộn cần nhắn tin cho chủ nhà qua ứng dụng trước ngày đến. Yêu cầu này phụ thuộc vào tình trạng phòng và quyết định của chủ nhà, không được bảo đảm. Mọi khoản phụ phí phát sinh do chủ nhà thông báo và thỏa thuận trực tiếp với khách.\n\n## Đến muộn\nNếu dự kiến đến muộn hơn nhiều so với giờ nhận phòng, khách nên báo trước để chủ nhà sắp xếp người đón hoặc hướng dẫn tự nhận phòng.\n\n## Thời gian lưu trú\nMỗi đơn đặt phòng tối đa 30 đêm. Khách muốn ở lâu hơn cần tạo đơn mới. Muốn thay đổi ngày của đơn đã xác nhận thì cần chủ nhà duyệt và giá được tính lại theo ngày mới, bao gồm giá cuối tuần cho các đêm thứ Sáu và thứ Bảy nếu có.\n\n## Trả phòng\nKhi trả phòng, khách vui lòng kiểm tra đồ dùng cá nhân, tắt thiết bị điện và bàn giao chìa khóa theo hướng dẫn của chủ nhà."
+  "content": "# Quy định giờ nhận và trả phòng\n\n## Giờ mặc định\nTrên sàn HST, giờ nhận phòng mặc định là 14:00 và giờ trả phòng mặc định là 12:00. Mỗi homestay có thể áp dụng khung giờ khác; khi đó giờ riêng của homestay được hiển thị trên trang thông tin và trong chi tiết đơn đặt phòng, và giờ đó được ưu tiên áp dụng.\n\n## Nhận phòng sớm, trả phòng muộn\nKhách muốn nhận phòng sớm hoặc trả phòng muộn cần gọi cho chủ nhà theo số điện thoại trong đơn trước ngày đến. Yêu cầu này phụ thuộc vào tình trạng phòng và quyết định của chủ nhà, không được bảo đảm. Mọi khoản phụ phí phát sinh do chủ nhà thông báo và thỏa thuận trực tiếp với khách.\n\n## Đến muộn\nNếu dự kiến đến muộn hơn nhiều so với giờ nhận phòng, khách nên báo trước để chủ nhà sắp xếp người đón hoặc hướng dẫn tự nhận phòng.\n\n## Thời gian lưu trú\nMỗi đơn đặt phòng tối đa 30 đêm. Khách muốn ở lâu hơn cần tạo đơn mới. Muốn thay đổi ngày của đơn đã xác nhận thì cần chủ nhà duyệt và giá được tính lại theo ngày mới, bao gồm giá cuối tuần cho các đêm thứ Sáu và thứ Bảy nếu có.\n\n## Trả phòng\nKhi trả phòng, khách vui lòng kiểm tra đồ dùng cá nhân, tắt thiết bị điện và bàn giao chìa khóa theo hướng dẫn của chủ nhà."
  },
  {
   "id": 484,
@@ -3869,7 +3869,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Bảo vệ dữ liệu cá nhân\n\n## Dữ liệu chúng tôi thu thập\nĐể vận hành dịch vụ, sàn Homestay AI thu thập các thông tin cần thiết như họ tên, thông tin tài khoản, lịch sử đặt phòng, nội dung tin nhắn trao đổi trong ứng dụng và các đánh giá mà người dùng gửi.\n\n## Mục đích sử dụng\n- Xử lý đơn đặt phòng và kết nối khách với chủ nhà.\n- Hỗ trợ khách hàng và giải quyết khiếu nại.\n- Cải thiện chất lượng tìm kiếm, gợi ý và trợ lý trả lời câu hỏi.\n- Phát hiện và ngăn chặn hành vi gian lận, lạm dụng.\n\n## Chia sẻ dữ liệu\nChủ nhà chỉ nhận được thông tin cần thiết để phục vụ đơn đặt phòng của khách. Sàn không bán dữ liệu cá nhân cho bên thứ ba. Thanh toán trên sàn hiện là trạng thái mô phỏng, không có cổng thanh toán thật, vì vậy sàn không thu thập số thẻ ngân hàng của người dùng.\n\n## Quyền của người dùng\nNgười dùng có quyền xem, chỉnh sửa thông tin trong hồ sơ cá nhân và yêu cầu xóa tài khoản. Một số dữ liệu liên quan đến đơn đặt phòng đã hoàn thành có thể được lưu lại trong thời gian cần thiết để giải quyết tranh chấp.\n\n## Trách nhiệm bảo mật\nNgười dùng tự bảo quản mật khẩu, không chia sẻ tài khoản và không gửi thông tin nhạy cảm cho người khác ngoài ứng dụng. Khi phát hiện tài khoản bị truy cập trái phép, người dùng cần đổi mật khẩu và báo cho bộ phận hỗ trợ ngay."
+  "content": "# Bảo vệ dữ liệu cá nhân\n\n## Dữ liệu chúng tôi thu thập\nĐể vận hành dịch vụ, sàn HST thu thập các thông tin cần thiết như họ tên, thông tin tài khoản, lịch sử đặt phòng, nội dung trò chuyện với trợ lý và các đánh giá mà người dùng gửi.\n\n## Mục đích sử dụng\n- Xử lý đơn đặt phòng và kết nối khách với chủ nhà.\n- Cải thiện chất lượng tìm kiếm, gợi ý và trợ lý trả lời câu hỏi.\n- Phát hiện và ngăn chặn hành vi gian lận, lạm dụng.\n\n## Chia sẻ dữ liệu\nChủ nhà chỉ nhận được thông tin cần thiết để phục vụ đơn đặt phòng của khách. Sàn không bán dữ liệu cá nhân cho bên thứ ba. Thanh toán trên sàn hiện là trạng thái mô phỏng, không có cổng thanh toán thật, vì vậy sàn không thu thập số thẻ ngân hàng của người dùng.\n\n## Quyền của người dùng\nNgười dùng xem và sửa họ tên, số điện thoại, mật khẩu của mình trong trang Tài khoản. Một số dữ liệu liên quan đến đơn đặt phòng đã hoàn thành có thể được lưu lại trong thời gian cần thiết để giải quyết tranh chấp.\n\n## Trách nhiệm bảo mật\nNgười dùng tự bảo quản mật khẩu, không chia sẻ tài khoản và không gửi thông tin nhạy cảm cho người khác. Khi phát hiện tài khoản bị truy cập trái phép, người dùng cần đổi mật khẩu ngay trong trang Tài khoản."
  },
  {
   "id": 485,
@@ -3877,7 +3877,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Quy tắc ứng xử của khách\n\n## Nguyên tắc chung\nKhách sử dụng sàn Homestay AI cam kết cư xử lịch sự, tôn trọng chủ nhà, khách lưu trú khác và cộng đồng dân cư xung quanh homestay.\n\n## Trong kỳ lưu trú\n- Tuân thủ nội quy riêng của từng homestay, bao gồm giờ yên lặng, quy định hút thuốc, thú cưng và khách thăm.\n- Số người lưu trú không vượt quá số khách đã khai báo và sức chứa của phòng.\n- Giữ gìn tài sản, không tự ý di chuyển hoặc mang đồ của homestay ra ngoài.\n- Không sử dụng chỗ ở cho hoạt động trái pháp luật.\n- Tôn trọng phong tục, tập quán của địa phương, đặc biệt ở các bản làng vùng cao.\n\n## Giao tiếp trên sàn\nKhách nên trao đổi với chủ nhà qua tính năng nhắn tin trong ứng dụng để có căn cứ khi cần giải quyết vấn đề. Không dùng lời lẽ xúc phạm, đe dọa hoặc quấy rối.\n\n## Đánh giá trung thực\nChỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Nội dung đánh giá cần trung thực, đúng trải nghiệm thực tế, không chứa thông tin cá nhân của người khác và không mang tính bôi nhọ.\n\n## Xử lý vi phạm\nTùy mức độ, sàn có thể nhắc nhở, ẩn nội dung vi phạm, hạn chế hoặc khóa tài khoản của khách. Thiệt hại về tài sản do khách gây ra được giải quyết theo thỏa thuận giữa khách và chủ nhà."
+  "content": "# Quy tắc ứng xử của khách\n\n## Nguyên tắc chung\nKhách sử dụng sàn HST cam kết cư xử lịch sự, tôn trọng chủ nhà, khách lưu trú khác và cộng đồng dân cư xung quanh homestay.\n\n## Trong kỳ lưu trú\n- Tuân thủ nội quy riêng của từng homestay, bao gồm giờ yên lặng, quy định hút thuốc, thú cưng và khách thăm.\n- Số người lưu trú không vượt quá số khách đã khai báo và sức chứa của phòng.\n- Giữ gìn tài sản, không tự ý di chuyển hoặc mang đồ của homestay ra ngoài.\n- Không sử dụng chỗ ở cho hoạt động trái pháp luật.\n- Tôn trọng phong tục, tập quán của địa phương, đặc biệt ở các bản làng vùng cao.\n\n## Giao tiếp trên sàn\nKhách trao đổi với chủ nhà qua phần ghi chú khi đặt phòng, và qua số điện thoại hiện trong đơn khi đơn đã được xác nhận. Không dùng lời lẽ xúc phạm, đe dọa hoặc quấy rối.\n\n## Đánh giá trung thực\nChỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Nội dung đánh giá cần trung thực, đúng trải nghiệm thực tế, không chứa thông tin cá nhân của người khác và không mang tính bôi nhọ.\n\n## Xử lý vi phạm\nTùy mức độ, sàn có thể nhắc nhở, ẩn nội dung vi phạm, hạn chế hoặc khóa tài khoản của khách. Thiệt hại về tài sản do khách gây ra được giải quyết theo thỏa thuận giữa khách và chủ nhà."
  },
  {
   "id": 486,
@@ -3909,7 +3909,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Xử lý tranh chấp giữa khách và chủ nhà\n\n## Nguyên tắc chung\nHomestay AI khuyến khích khách và chủ nhà trao đổi trực tiếp, thiện chí qua tin nhắn trên sàn để giải quyết vướng mắc. Mọi trao đổi nên được lưu lại trên sàn để làm căn cứ khi cần.\n\n## Các tranh chấp thường gặp\nTranh chấp có thể phát sinh khi homestay không đúng mô tả, khách vi phạm nội quy, có hư hỏng tài sản hoặc bất đồng về việc hủy đơn. Với việc hủy, sàn áp dụng đúng chính sách đã công bố: hủy miễn phí khi hủy trước ngày nhận phòng ít nhất 1 ngày (linh hoạt), 5 ngày (vừa phải) hoặc 14 ngày (nghiêm ngặt), tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam. Đơn chờ xác nhận có thể hủy ngay bất cứ lúc nào. Sau thời hạn miễn phí, yêu cầu hủy đơn đã xác nhận được gửi cho chủ nhà duyệt và đơn giữ nguyên tới khi chủ nhà quyết định.\n\n## Gửi khiếu nại\nNếu không tự thỏa thuận được, một trong hai bên có thể gửi khiếu nại qua mục hỗ trợ, kèm mã đơn, mô tả sự việc, hình ảnh và nội dung trao đổi liên quan.\n\n## Quá trình xem xét\nQuản trị viên xem xét thông tin từ cả hai phía, đối chiếu với mô tả homestay, nội quy và quy định của sàn để đưa ra hướng giải quyết. Các bên cần hợp tác, cung cấp thông tin trung thực.\n\n## Lưu ý về thanh toán\nThanh toán trên sàn hiện là trạng thái mô phỏng, không có cổng thanh toán thật; các vấn đề tiền bạc phát sinh ngoài sàn do hai bên tự chịu trách nhiệm."
+  "content": "# Xử lý tranh chấp giữa khách và chủ nhà\n\n## Nguyên tắc chung\nHST khuyến khích khách và chủ nhà trao đổi trực tiếp, thiện chí qua điện thoại để giải quyết vướng mắc. Số điện thoại của mỗi bên hiện trong đơn đã được xác nhận. Hai bên nên giữ lại hình ảnh và nội dung trao đổi để làm căn cứ khi cần.\n\n## Các tranh chấp thường gặp\nTranh chấp có thể phát sinh khi homestay không đúng mô tả, khách vi phạm nội quy, có hư hỏng tài sản hoặc bất đồng về việc hủy đơn. Với việc hủy, sàn áp dụng đúng chính sách đã công bố: hủy miễn phí khi hủy trước ngày nhận phòng ít nhất 1 ngày (linh hoạt), 5 ngày (vừa phải) hoặc 14 ngày (nghiêm ngặt), tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam. Đơn chờ xác nhận có thể hủy ngay bất cứ lúc nào. Sau thời hạn miễn phí, yêu cầu hủy đơn đã xác nhận được gửi cho chủ nhà duyệt và đơn giữ nguyên tới khi chủ nhà quyết định.\n\n## Khi không tự thỏa thuận được\nSàn hiện chưa có mục gửi khiếu nại trực tuyến. Khách có thể nêu sự việc trong bài đánh giá sau khi trả phòng. Quản trị viên có quyền ẩn homestay, ẩn đánh giá hoặc khóa tài khoản vi phạm quy định của sàn.\n\n## Lưu ý về thanh toán\nThanh toán trên sàn hiện là trạng thái mô phỏng, không có cổng thanh toán thật; các vấn đề tiền bạc phát sinh ngoài sàn do hai bên tự chịu trách nhiệm."
  },
  {
   "id": 490,
@@ -3917,7 +3917,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Quy định về bồi thường hư hỏng\n\n## Trách nhiệm của khách\nKhách có trách nhiệm giữ gìn tài sản, trang thiết bị của homestay trong suốt thời gian lưu trú. Khi gây hư hỏng, mất mát do sử dụng sai cách hoặc vi phạm nội quy, khách cần chủ động báo cho chủ nhà và có trách nhiệm bồi thường hợp lý. Người đặt đơn chịu trách nhiệm cho cả những người lưu trú cùng đơn.\n\n## Hao mòn thông thường\nNhững hao mòn tự nhiên trong quá trình sử dụng bình thường như ga giường cũ dần, đồ dùng xuống cấp theo thời gian không thuộc diện phải bồi thường.\n\n## Trách nhiệm của chủ nhà\nChủ nhà cần ghi rõ trong nội quy các vật dụng có giá trị và yêu cầu sử dụng đặc biệt. Khi phát hiện hư hỏng, chủ nhà nên kiểm tra và chụp ảnh ngay khi khách trả phòng, thông báo cho khách qua tin nhắn trên sàn kèm mô tả và chi phí sửa chữa, thay thế hợp lý.\n\n## Thỏa thuận và khiếu nại\nHai bên ưu tiên tự thỏa thuận mức bồi thường. Nếu không đạt được thống nhất, có thể gửi khiếu nại tới quản trị viên theo quy trình xử lý tranh chấp. Do thanh toán trên sàn hiện là trạng thái mô phỏng và không có cổng thanh toán thật, sàn không trực tiếp thu hay chuyển tiền bồi thường mà chỉ hỗ trợ xem xét, hòa giải.\n\n## Vi phạm nghiêm trọng\nKhách cố ý phá hoại tài sản có thể bị khóa tài khoản."
+  "content": "# Quy định về bồi thường hư hỏng\n\n## Trách nhiệm của khách\nKhách có trách nhiệm giữ gìn tài sản, trang thiết bị của homestay trong suốt thời gian lưu trú. Khi gây hư hỏng, mất mát do sử dụng sai cách hoặc vi phạm nội quy, khách cần chủ động báo cho chủ nhà và có trách nhiệm bồi thường hợp lý. Người đặt đơn chịu trách nhiệm cho cả những người lưu trú cùng đơn.\n\n## Hao mòn thông thường\nNhững hao mòn tự nhiên trong quá trình sử dụng bình thường như ga giường cũ dần, đồ dùng xuống cấp theo thời gian không thuộc diện phải bồi thường.\n\n## Trách nhiệm của chủ nhà\nChủ nhà cần ghi rõ trong nội quy các vật dụng có giá trị và yêu cầu sử dụng đặc biệt. Khi phát hiện hư hỏng, chủ nhà nên kiểm tra và chụp ảnh ngay khi khách trả phòng, gọi cho khách theo số điện thoại trong đơn, nói rõ tình trạng và chi phí sửa chữa, thay thế hợp lý.\n\n## Thỏa thuận giữa hai bên\nHai bên ưu tiên tự thỏa thuận mức bồi thường. Nếu không đạt được thống nhất, hai bên giữ lại hình ảnh và nội dung trao đổi làm căn cứ. Do thanh toán trên sàn hiện là trạng thái mô phỏng và không có cổng thanh toán thật, sàn không trực tiếp thu hay chuyển tiền bồi thường.\n\n## Vi phạm nghiêm trọng\nKhách cố ý phá hoại tài sản có thể bị khóa tài khoản."
  },
  {
   "id": 491,
@@ -3925,7 +3925,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Chính sách chống phân biệt đối xử\n\n## Mục đích\nHomestay AI cam kết xây dựng một cộng đồng nơi mọi khách và chủ nhà đều được đối xử công bằng, tôn trọng. Chính sách này áp dụng cho toàn bộ hoạt động đăng tin, đặt phòng, giao tiếp và đánh giá trên sàn.\n\n## Hành vi bị nghiêm cấm\nChủ nhà không được từ chối, hủy đơn, đặt điều kiện khác biệt hoặc có lời lẽ xúc phạm khách vì lý do dân tộc, tôn giáo, giới tính, xu hướng tính dục, tuổi tác, quê quán, tình trạng khuyết tật hay hoàn cảnh gia đình. Khách cũng không được có hành vi tương tự đối với chủ nhà và nhân viên của homestay.\n\n## Những trường hợp được phép\nChủ nhà có quyền xác nhận hoặc từ chối đơn đang chờ xác nhận dựa trên các lý do khách quan như phòng không còn trống, số khách vượt sức chứa phòng hoặc yêu cầu của khách trái với nội quy đã công bố. Nội quy phải được ghi rõ trong trang homestay và áp dụng như nhau cho mọi khách.\n\n## Báo cáo và xử lý\nNgười dùng gặp hành vi phân biệt đối xử có thể gửi phản ánh kèm nội dung tin nhắn hoặc bằng chứng liên quan qua mục hỗ trợ trên sàn. Quản trị viên sẽ xem xét và có thể nhắc nhở, tạm ẩn homestay hoặc khóa tài khoản vi phạm tùy mức độ."
+  "content": "# Chính sách chống phân biệt đối xử\n\n## Mục đích\nHST cam kết xây dựng một cộng đồng nơi mọi khách và chủ nhà đều được đối xử công bằng, tôn trọng. Chính sách này áp dụng cho toàn bộ hoạt động đăng tin, đặt phòng, giao tiếp và đánh giá trên sàn.\n\n## Hành vi bị nghiêm cấm\nChủ nhà không được từ chối, hủy đơn, đặt điều kiện khác biệt hoặc có lời lẽ xúc phạm khách vì lý do dân tộc, tôn giáo, giới tính, xu hướng tính dục, tuổi tác, quê quán, tình trạng khuyết tật hay hoàn cảnh gia đình. Khách cũng không được có hành vi tương tự đối với chủ nhà và nhân viên của homestay.\n\n## Những trường hợp được phép\nChủ nhà có quyền xác nhận hoặc từ chối đơn đang chờ xác nhận dựa trên các lý do khách quan như phòng không còn trống, số khách vượt sức chứa phòng hoặc yêu cầu của khách trái với nội quy đã công bố. Nội quy phải được ghi rõ trong trang homestay và áp dụng như nhau cho mọi khách.\n\n## Báo cáo và xử lý\nNgười dùng gặp hành vi phân biệt đối xử nên giữ lại bằng chứng và nêu sự việc trong bài đánh giá sau khi trả phòng. Quản trị viên sẽ xem xét và có thể nhắc nhở, tạm ẩn homestay hoặc khóa tài khoản vi phạm tùy mức độ."
  },
  {
   "id": 492,
@@ -3933,7 +3933,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# An toàn phòng cháy chữa cháy\n\n## Trách nhiệm của chủ nhà\nMỗi homestay đăng trên Homestay AI phải tuân thủ quy định phòng cháy chữa cháy của địa phương. Chủ nhà cần trang bị bình chữa cháy còn hạn sử dụng, đặt ở vị trí dễ thấy, bố trí lối thoát hiểm thông thoáng và có biển chỉ dẫn rõ ràng. Hệ thống điện, bếp gas và thiết bị sưởi phải được kiểm tra định kỳ.\n\n## Thông tin cho khách\nChủ nhà nên hướng dẫn khách vị trí bình chữa cháy, lối thoát hiểm và cách ngắt cầu dao điện ngay khi khách nhận phòng. Nội quy về việc đốt lửa trại, nướng BBQ hoặc dùng bếp phải được ghi rõ trên trang homestay.\n\n## Trách nhiệm của khách\nKhách không được tự ý đốt lửa, thắp nến, dùng bếp than hay thiết bị sinh nhiệt ngoài khu vực chủ nhà cho phép. Không hút thuốc tại những nơi bị cấm, không để thiết bị điện hoạt động khi rời phòng và không cản trở lối thoát hiểm bằng hành lý.\n\n## Khi xảy ra sự cố\nKhi phát hiện cháy, khách cần báo ngay cho chủ nhà, gọi lực lượng cứu hỏa và di chuyển ra ngoài theo lối thoát hiểm. Homestay vi phạm nghiêm trọng các yêu cầu an toàn có thể bị quản trị viên tạm ẩn khỏi sàn cho tới khi khắc phục xong."
+  "content": "# An toàn phòng cháy chữa cháy\n\n## Trách nhiệm của chủ nhà\nMỗi homestay đăng trên HST phải tuân thủ quy định phòng cháy chữa cháy của địa phương. Chủ nhà cần trang bị bình chữa cháy còn hạn sử dụng, đặt ở vị trí dễ thấy, bố trí lối thoát hiểm thông thoáng và có biển chỉ dẫn rõ ràng. Hệ thống điện, bếp gas và thiết bị sưởi phải được kiểm tra định kỳ.\n\n## Thông tin cho khách\nChủ nhà nên hướng dẫn khách vị trí bình chữa cháy, lối thoát hiểm và cách ngắt cầu dao điện ngay khi khách nhận phòng. Nội quy về việc đốt lửa trại, nướng BBQ hoặc dùng bếp phải được ghi rõ trên trang homestay.\n\n## Trách nhiệm của khách\nKhách không được tự ý đốt lửa, thắp nến, dùng bếp than hay thiết bị sinh nhiệt ngoài khu vực chủ nhà cho phép. Không hút thuốc tại những nơi bị cấm, không để thiết bị điện hoạt động khi rời phòng và không cản trở lối thoát hiểm bằng hành lý.\n\n## Khi xảy ra sự cố\nKhi phát hiện cháy, khách cần báo ngay cho chủ nhà, gọi lực lượng cứu hỏa và di chuyển ra ngoài theo lối thoát hiểm. Homestay vi phạm nghiêm trọng các yêu cầu an toàn có thể bị quản trị viên tạm ẩn khỏi sàn cho tới khi khắc phục xong."
  },
  {
   "id": 493,
@@ -3941,7 +3941,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Quy định về khách đặt hộ người khác\n\n## Phạm vi áp dụng\nHomestay AI cho phép người dùng đặt phòng cho người thân, bạn bè hoặc đồng nghiệp. Tuy nhiên, người đặt đơn là chủ tài khoản và chịu trách nhiệm chính đối với đơn đặt phòng đó.\n\n## Nghĩa vụ của người đặt hộ\nNgười đặt cần ghi đúng số khách thực tế lưu trú; số khách không được vượt sức chứa của phòng. Người đặt có trách nhiệm chuyển đầy đủ thông tin về giờ nhận phòng mặc định 14:00, giờ trả phòng 12:00 (hoặc giờ riêng của homestay), nội quy và chính sách hủy cho người sẽ ở. Mọi hư hỏng hay vi phạm nội quy do người lưu trú gây ra đều gắn với đơn của người đặt.\n\n## Thay đổi và hủy đơn\nĐơn mới ở trạng thái chờ xác nhận và có thể hủy ngay bất cứ lúc nào. Khi đơn đã xác nhận, việc đổi ngày cần chủ nhà duyệt và giá được tính lại. Thời hạn hủy miễn phí phụ thuộc chính sách của homestay: linh hoạt 1 ngày, vừa phải 5 ngày, nghiêm ngặt 14 ngày trước ngày nhận phòng.\n\n## Đánh giá sau lưu trú\nChỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Đánh giá được thực hiện từ tài khoản đã đặt đơn, vì vậy người đặt hộ nên tham khảo ý kiến người ở thực tế để nhận xét trung thực."
+  "content": "# Quy định về khách đặt hộ người khác\n\n## Phạm vi áp dụng\nHST cho phép người dùng đặt phòng cho người thân, bạn bè hoặc đồng nghiệp. Tuy nhiên, người đặt đơn là chủ tài khoản và chịu trách nhiệm chính đối với đơn đặt phòng đó.\n\n## Nghĩa vụ của người đặt hộ\nNgười đặt cần ghi đúng số khách thực tế lưu trú; số khách không được vượt sức chứa của phòng. Người đặt có trách nhiệm chuyển đầy đủ thông tin về giờ nhận phòng mặc định 14:00, giờ trả phòng 12:00 (hoặc giờ riêng của homestay), nội quy và chính sách hủy cho người sẽ ở. Mọi hư hỏng hay vi phạm nội quy do người lưu trú gây ra đều gắn với đơn của người đặt.\n\n## Thay đổi và hủy đơn\nĐơn mới ở trạng thái chờ xác nhận và có thể hủy ngay bất cứ lúc nào. Khi đơn đã xác nhận, việc đổi ngày cần chủ nhà duyệt và giá được tính lại. Thời hạn hủy miễn phí phụ thuộc chính sách của homestay: linh hoạt 1 ngày, vừa phải 5 ngày, nghiêm ngặt 14 ngày trước ngày nhận phòng.\n\n## Đánh giá sau lưu trú\nChỉ khách đã hoàn thành kỳ lưu trú mới được viết đánh giá. Đánh giá được thực hiện từ tài khoản đã đặt đơn, vì vậy người đặt hộ nên tham khảo ý kiến người ở thực tế để nhận xét trung thực."
  },
  {
   "id": 494,
@@ -3957,7 +3957,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Quy định về hút thuốc và chất cấm\n\n## Hút thuốc\nMỗi homestay trên Homestay AI tự quy định khu vực được phép hút thuốc và phải ghi rõ trong nội quy. Nếu nội quy cấm hút thuốc trong phòng hoặc trong nhà, khách phải tuân thủ tuyệt đối, kể cả với thuốc lá điện tử. Khách hút thuốc tại khu vực cho phép cần dùng gạt tàn, không vứt tàn thuốc ra vườn, rừng hay bãi biển.\n\n## Chất cấm\nNghiêm cấm tàng trữ, sử dụng, mua bán hoặc tổ chức sử dụng ma túy và các chất cấm khác theo quy định pháp luật Việt Nam tại bất kỳ homestay nào trên sàn. Chủ nhà phát hiện vi phạm có quyền yêu cầu khách rời đi và báo cơ quan chức năng.\n\n## Rượu bia\nKhách được sử dụng rượu bia ở mức hợp lý nếu nội quy homestay cho phép, nhưng không được gây mất trật tự hay làm phiền khách khác, đặc biệt trong giờ yên lặng.\n\n## Xử lý vi phạm\nChi phí khử mùi, vệ sinh hoặc sửa chữa phát sinh do vi phạm quy định hút thuốc có thể được chủ nhà yêu cầu bồi thường theo quy định về hư hỏng của sàn. Tài khoản vi phạm nghiêm trọng hoặc lặp lại có thể bị quản trị viên khóa. Chủ nhà cho phép hoặc bao che hoạt động liên quan tới chất cấm sẽ bị gỡ homestay khỏi sàn."
+  "content": "# Quy định về hút thuốc và chất cấm\n\n## Hút thuốc\nMỗi homestay trên HST tự quy định khu vực được phép hút thuốc và phải ghi rõ trong nội quy. Nếu nội quy cấm hút thuốc trong phòng hoặc trong nhà, khách phải tuân thủ tuyệt đối, kể cả với thuốc lá điện tử. Khách hút thuốc tại khu vực cho phép cần dùng gạt tàn, không vứt tàn thuốc ra vườn, rừng hay bãi biển.\n\n## Chất cấm\nNghiêm cấm tàng trữ, sử dụng, mua bán hoặc tổ chức sử dụng ma túy và các chất cấm khác theo quy định pháp luật Việt Nam tại bất kỳ homestay nào trên sàn. Chủ nhà phát hiện vi phạm có quyền yêu cầu khách rời đi và báo cơ quan chức năng.\n\n## Rượu bia\nKhách được sử dụng rượu bia ở mức hợp lý nếu nội quy homestay cho phép, nhưng không được gây mất trật tự hay làm phiền khách khác, đặc biệt trong giờ yên lặng.\n\n## Xử lý vi phạm\nChi phí khử mùi, vệ sinh hoặc sửa chữa phát sinh do vi phạm quy định hút thuốc có thể được chủ nhà yêu cầu bồi thường theo quy định về hư hỏng của sàn. Tài khoản vi phạm nghiêm trọng hoặc lặp lại có thể bị quản trị viên khóa. Chủ nhà cho phép hoặc bao che hoạt động liên quan tới chất cấm sẽ bị gỡ homestay khỏi sàn."
  },
  {
   "id": 496,
@@ -3965,15 +3965,15 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Quy định khi có thiên tai, dịch bệnh\n\n## Phạm vi áp dụng\nQuy định này áp dụng khi xảy ra bão, lũ, sạt lở đất, dịch bệnh hoặc các sự kiện bất khả kháng khác khiến khách không thể đến homestay hoặc chủ nhà không thể đón khách an toàn, đặc biệt khi cơ quan chức năng có thông báo hạn chế đi lại.\n\n## Đối với khách\n- Đơn đang chờ xác nhận có thể hủy ngay bất cứ lúc nào.\n- Đơn đã xác nhận nếu hủy trong thời hạn miễn phí theo chính sách của homestay (linh hoạt 1 ngày, vừa phải 5 ngày, nghiêm ngặt 14 ngày trước ngày nhận phòng, tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam) sẽ được hủy miễn phí.\n- Nếu đã quá thời hạn miễn phí, khách gửi yêu cầu hủy kèm lý do; yêu cầu được chuyển cho chủ nhà duyệt và đơn giữ nguyên tới khi chủ nhà quyết định.\n- Khách cũng có thể đề nghị đổi ngày; với đơn đã xác nhận, yêu cầu cần chủ nhà duyệt và giá được tính lại.\n\n## Đối với chủ nhà\nChủ nhà được khuyến khích xem xét thiện chí các yêu cầu hủy hoặc đổi ngày do thiên tai, dịch bệnh. Nếu homestay bị ảnh hưởng và không thể đón khách, chủ nhà cần chủ động thông báo cho khách qua ứng dụng càng sớm càng tốt.\n\n## Vai trò của sàn\nSàn Homestay AI hỗ trợ kết nối hai bên, cung cấp thông tin trong ứng dụng và ghi nhận phản ánh. Thanh toán trên sàn hiện là trạng thái mô phỏng nên không phát sinh giao dịch hoàn tiền thật qua sàn."
+  "content": "# Quy định khi có thiên tai, dịch bệnh\n\n## Phạm vi áp dụng\nQuy định này áp dụng khi xảy ra bão, lũ, sạt lở đất, dịch bệnh hoặc các sự kiện bất khả kháng khác khiến khách không thể đến homestay hoặc chủ nhà không thể đón khách an toàn, đặc biệt khi cơ quan chức năng có thông báo hạn chế đi lại.\n\n## Đối với khách\n- Đơn đang chờ xác nhận có thể hủy ngay bất cứ lúc nào.\n- Đơn đã xác nhận nếu hủy trong thời hạn miễn phí theo chính sách của homestay (linh hoạt 1 ngày, vừa phải 5 ngày, nghiêm ngặt 14 ngày trước ngày nhận phòng, tính từ 0 giờ ngày nhận phòng theo giờ Việt Nam) sẽ được hủy miễn phí.\n- Nếu đã quá thời hạn miễn phí, khách gửi yêu cầu hủy kèm lý do; yêu cầu được chuyển cho chủ nhà duyệt và đơn giữ nguyên tới khi chủ nhà quyết định.\n- Khách cũng có thể đề nghị đổi ngày; với đơn đã xác nhận, yêu cầu cần chủ nhà duyệt và giá được tính lại.\n\n## Đối với chủ nhà\nChủ nhà được khuyến khích xem xét thiện chí các yêu cầu hủy hoặc đổi ngày do thiên tai, dịch bệnh. Nếu homestay bị ảnh hưởng và không thể đón khách, chủ nhà cần gọi cho khách theo số điện thoại trong đơn càng sớm càng tốt.\n\n## Vai trò của sàn\nSàn HST hiện số điện thoại của mỗi bên trong đơn đã xác nhận để hai bên liên lạc. Thanh toán trên sàn hiện là trạng thái mô phỏng nên không phát sinh giao dịch hoàn tiền thật qua sàn."
  },
  {
   "id": 497,
-  "title": "Hỗ trợ khách hàng và kênh liên hệ trong ứng dụng",
+  "title": "Liên hệ với chủ nhà và nhờ trợ giúp",
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Hỗ trợ khách hàng và kênh liên hệ trong ứng dụng\n\n## Kênh liên hệ chính thức\nMọi yêu cầu hỗ trợ của người dùng sàn Homestay AI được tiếp nhận ngay trong ứng dụng. Sàn không yêu cầu người dùng cung cấp mật khẩu hay thông tin nhạy cảm qua bất kỳ kênh nào khác.\n\n## Nhắn tin với chủ nhà\nKhách nên trao đổi trực tiếp với chủ nhà qua tính năng nhắn tin trong ứng dụng về giờ đến, nhận phòng sớm, chỉ đường hoặc yêu cầu đặc biệt. Lịch sử tin nhắn được lưu lại làm căn cứ khi cần giải quyết tranh chấp.\n\n## Trợ lý trả lời tự động\nTrợ lý trong ứng dụng có thể trả lời nhanh các câu hỏi thường gặp về chính sách hủy, giờ nhận trả phòng, quy trình đặt phòng và gợi ý homestay. Với vấn đề phức tạp, người dùng nên gửi yêu cầu hỗ trợ để được xử lý.\n\n## Gửi yêu cầu hỗ trợ\n- Ghi rõ mã đơn đặt phòng liên quan.\n- Mô tả sự việc ngắn gọn, đính kèm hình ảnh nếu có.\n- Theo dõi phản hồi trong mục thông báo của ứng dụng.\n\n## Các trường hợp ưu tiên\nYêu cầu liên quan đến an toàn của khách, homestay không đúng mô tả nghiêm trọng hoặc không thể nhận phòng sẽ được ưu tiên xem xét. Trong trường hợp khẩn cấp đe dọa tính mạng, khách cần liên hệ ngay cơ quan chức năng tại địa phương."
+  "content": "# Liên hệ với chủ nhà và nhờ trợ giúp\n\n## Liên hệ với chủ nhà\nSàn chưa có tính năng nhắn tin. Khi đặt phòng, khách viết điều cần nói với chủ nhà vào phần ghi chú, ví dụ giờ đến hoặc yêu cầu đặc biệt. Khi đơn được xác nhận, tên và số điện thoại của chủ nhà hiện trong trang Đơn của tôi để khách gọi. Chủ nhà cũng thấy số điện thoại của khách trong đơn.\n\n## Hỏi trợ lý Đức\nTrợ lý Đức có mặt ở góc phải mọi trang, trả lời câu hỏi về chính sách hủy, giờ nhận trả phòng, tìm phòng, và đặt, sửa hoặc hủy đơn khi khách đã đăng nhập.\n\n## Theo dõi đơn\nSàn chưa gửi thông báo qua tin nhắn hay thư điện tử. Khách xem trạng thái đơn, kết quả yêu cầu hủy và đổi ngày trong trang Đơn của tôi. Chủ nhà xem đơn mới và yêu cầu cần duyệt trong khu vực quản lý của mình.\n\n## Quên mật khẩu\nNgười dùng bấm Quên mật khẩu ở trang đăng nhập. Quản trị viên gọi tới số điện thoại trong tài khoản để xác minh rồi cấp mật khẩu tạm.\n\n## Trường hợp khẩn cấp\nKhi có nguy hiểm tới tính mạng, khách cần gọi ngay cơ quan chức năng tại địa phương."
  },
  {
   "id": 498,
@@ -3981,7 +3981,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Sử dụng trợ lý AI và giới hạn trách nhiệm\n\n## Chức năng của trợ lý AI\nSàn Homestay AI cung cấp trợ lý AI giúp người dùng tìm kiếm homestay, trả lời câu hỏi về chính sách của sàn, gợi ý điểm đến và giải thích quy trình đặt phòng. Trợ lý dựa trên dữ liệu homestay, chính sách và bài viết hướng dẫn có trên sàn.\n\n## Giới hạn của câu trả lời\n- Câu trả lời của trợ lý chỉ mang tính tham khảo và có thể chưa chính xác hoặc chưa cập nhật.\n- Thông tin chính thức về giá, tình trạng phòng, giờ nhận trả phòng và chính sách hủy là thông tin hiển thị trên trang homestay và trong chi tiết đơn đặt phòng.\n- Trợ lý không thể tự đặt, hủy, đổi ngày đơn hay thay mặt chủ nhà đưa ra quyết định.\n- Gợi ý về địa điểm du lịch, thời tiết, đường đi cần được người dùng tự kiểm chứng trước khi lên kế hoạch.\n\n## Trách nhiệm của người dùng\nNgười dùng không nhập mật khẩu, số giấy tờ tùy thân hay thông tin nhạy cảm vào cuộc trò chuyện với trợ lý. Không sử dụng trợ lý để tạo nội dung vi phạm pháp luật hoặc quấy rối.\n\n## Giới hạn trách nhiệm\nSàn không chịu trách nhiệm đối với thiệt hại phát sinh do người dùng chỉ dựa vào câu trả lời của trợ lý mà không kiểm tra lại thông tin chính thức. Khi phát hiện câu trả lời sai, người dùng có thể phản hồi để sàn cải thiện."
+  "content": "# Sử dụng trợ lý AI và giới hạn trách nhiệm\n\n## Chức năng của trợ lý AI\nSàn HST cung cấp trợ lý AI giúp người dùng tìm kiếm homestay, trả lời câu hỏi về chính sách của sàn, gợi ý điểm đến và giải thích quy trình đặt phòng. Trợ lý dựa trên dữ liệu homestay, chính sách và bài viết hướng dẫn có trên sàn.\n\n## Giới hạn của câu trả lời\n- Câu trả lời của trợ lý chỉ mang tính tham khảo và có thể chưa chính xác hoặc chưa cập nhật.\n- Thông tin chính thức về giá, tình trạng phòng, giờ nhận trả phòng và chính sách hủy là thông tin hiển thị trên trang homestay và trong chi tiết đơn đặt phòng.\n- Trợ lý chỉ đặt, sửa hoặc hủy đơn sau khi người dùng bấm đồng ý trên thẻ xác nhận, và không thay mặt chủ nhà đưa ra quyết định.\n- Gợi ý về địa điểm du lịch, thời tiết, đường đi cần được người dùng tự kiểm chứng trước khi lên kế hoạch.\n\n## Trách nhiệm của người dùng\nNgười dùng không nhập mật khẩu, số giấy tờ tùy thân hay thông tin nhạy cảm vào cuộc trò chuyện với trợ lý. Không sử dụng trợ lý để tạo nội dung vi phạm pháp luật hoặc quấy rối.\n\n## Giới hạn trách nhiệm\nSàn không chịu trách nhiệm đối với thiệt hại phát sinh do người dùng chỉ dựa vào câu trả lời của trợ lý mà không kiểm tra lại thông tin chính thức. Khi phát hiện câu trả lời sai, người dùng có thể bấm nút đánh giá dưới câu trả lời để sàn cải thiện."
  },
  {
   "id": 499,
@@ -3989,7 +3989,7 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Quyền và nghĩa vụ của sàn\n\n## Vai trò của sàn\nHomestay AI là sàn trung gian kết nối khách du lịch với chủ homestay. Sàn không trực tiếp sở hữu hay vận hành các homestay được đăng tải.\n\n## Quyền của sàn\n- Duyệt homestay mới đăng: mọi homestay phải được quản trị viên duyệt trước khi hiển thị.\n- Ẩn hoặc gỡ homestay, đánh giá, nội dung vi phạm quy định hoặc pháp luật.\n- Hạn chế hoặc khóa tài khoản có hành vi gian lận, lạm dụng.\n- Điều chỉnh tính năng và điều khoản dịch vụ theo quy định về thay đổi điều khoản.\n\n## Nghĩa vụ của sàn\n- Hiển thị rõ chính sách hủy, giá ngày thường và giá cuối tuần, giờ nhận trả phòng của từng homestay.\n- Áp dụng đúng quy định: đơn mới ở trạng thái chờ xác nhận, chủ nhà xác nhận hoặc từ chối; mỗi đơn tối đa 30 đêm; số khách không vượt sức chứa phòng.\n- Chỉ cho phép khách đã hoàn thành kỳ lưu trú viết đánh giá, nhằm bảo đảm đánh giá trung thực.\n- Bảo vệ dữ liệu cá nhân của người dùng.\n- Tiếp nhận và hỗ trợ giải quyết phản ánh qua kênh trong ứng dụng.\n\n## Thanh toán\nThanh toán trên sàn hiện là trạng thái mô phỏng; không có cổng thanh toán thật. Sàn không thu tiền thay chủ nhà ở giai đoạn này.\n\n## Giới hạn\nSàn không chịu trách nhiệm cho các thỏa thuận riêng giữa khách và chủ nhà ngoài ứng dụng."
+  "content": "# Quyền và nghĩa vụ của sàn\n\n## Vai trò của sàn\nHST là sàn trung gian kết nối khách du lịch với chủ homestay. Sàn không trực tiếp sở hữu hay vận hành các homestay được đăng tải.\n\n## Quyền của sàn\n- Duyệt homestay mới đăng: mọi homestay phải được quản trị viên duyệt trước khi hiển thị.\n- Ẩn hoặc gỡ homestay, đánh giá, nội dung vi phạm quy định hoặc pháp luật.\n- Hạn chế hoặc khóa tài khoản có hành vi gian lận, lạm dụng.\n- Điều chỉnh tính năng và điều khoản dịch vụ theo quy định về thay đổi điều khoản.\n\n## Nghĩa vụ của sàn\n- Hiển thị rõ chính sách hủy, giá ngày thường và giá cuối tuần, giờ nhận trả phòng của từng homestay.\n- Áp dụng đúng quy định: đơn mới ở trạng thái chờ xác nhận, chủ nhà xác nhận hoặc từ chối; mỗi đơn tối đa 30 đêm; số khách không vượt sức chứa phòng.\n- Chỉ cho phép khách đã hoàn thành kỳ lưu trú viết đánh giá, nhằm bảo đảm đánh giá trung thực.\n- Bảo vệ dữ liệu cá nhân của người dùng.\n\n## Thanh toán\nThanh toán trên sàn hiện là trạng thái mô phỏng; không có cổng thanh toán thật. Sàn không thu tiền thay chủ nhà ở giai đoạn này.\n\n## Giới hạn\nSàn không chịu trách nhiệm cho các thỏa thuận riêng giữa khách và chủ nhà."
  },
  {
   "id": 500,
@@ -3997,6 +3997,6 @@
   "doc_type": "platform_policy",
   "province": null,
   "source": "datagen:platform_policy",
-  "content": "# Thay đổi điều khoản\n\n## Quyền cập nhật điều khoản\nSàn Homestay AI có thể sửa đổi, bổ sung điều khoản dịch vụ và các chính sách liên quan để phù hợp với quy định pháp luật, thay đổi tính năng hoặc cải thiện trải nghiệm người dùng.\n\n## Thông báo thay đổi\n- Phiên bản điều khoản mới được đăng tải trong ứng dụng kèm ngày có hiệu lực.\n- Với thay đổi quan trọng ảnh hưởng tới quyền lợi của khách hoặc chủ nhà, sàn sẽ gửi thông báo trong ứng dụng trước khi áp dụng.\n- Người dùng nên thường xuyên xem lại mục chính sách để nắm thông tin mới nhất.\n\n## Áp dụng đối với đơn đặt phòng\nĐơn đặt phòng được tạo trước ngày điều khoản mới có hiệu lực tiếp tục áp dụng chính sách hủy đã hiển thị tại thời điểm đặt, trừ khi pháp luật có quy định khác. Nếu khách đổi ngày của đơn đã xác nhận, yêu cầu cần chủ nhà duyệt và giá được tính lại theo thông tin hiện hành.\n\n## Chấp nhận điều khoản\nViệc người dùng tiếp tục sử dụng sàn sau khi điều khoản mới có hiệu lực được hiểu là đồng ý với các thay đổi đó. Nếu không đồng ý, người dùng có thể ngừng sử dụng dịch vụ và yêu cầu xóa tài khoản.\n\n## Thắc mắc\nMọi câu hỏi về nội dung thay đổi, người dùng gửi yêu cầu qua kênh hỗ trợ trong ứng dụng."
+  "content": "# Thay đổi điều khoản\n\n## Quyền cập nhật điều khoản\nSàn HST có thể sửa đổi, bổ sung điều khoản dịch vụ và các chính sách liên quan để phù hợp với quy định pháp luật, thay đổi tính năng hoặc cải thiện trải nghiệm người dùng.\n\n## Thông báo thay đổi\n- Điều khoản mới có ghi ngày có hiệu lực.\n- Người dùng có thể hỏi trợ lý Đức để biết quy định đang áp dụng.\n\n## Áp dụng đối với đơn đặt phòng\nĐơn đặt phòng được tạo trước ngày điều khoản mới có hiệu lực tiếp tục áp dụng chính sách hủy đã hiển thị tại thời điểm đặt, trừ khi pháp luật có quy định khác. Nếu khách đổi ngày của đơn đã xác nhận, yêu cầu cần chủ nhà duyệt và giá được tính lại theo thông tin hiện hành.\n\n## Chấp nhận điều khoản\nViệc người dùng tiếp tục sử dụng sàn sau khi điều khoản mới có hiệu lực được hiểu là đồng ý với các thay đổi đó. Nếu không đồng ý, người dùng có thể ngừng sử dụng dịch vụ."
  }
 ]
