@@ -4,6 +4,7 @@ name: deploy
 # infra/deploy.sh, which smoke-tests and rolls back by itself. Run it by hand to redeploy or roll back
 # to any earlier tag.
 # Secrets: VPS_HOST, VPS_USER, VPS_SSH_KEY (private key), optional VPS_KNOWN_HOSTS (ssh-keyscan output).
+# Until VPS_HOST is set, the automatic run after ci skips the deploy instead of failing.
 # Variable (optional): VPS_DIR, the repo checkout on the server (default ~/DATT).
 on:
   workflow_run:
@@ -30,7 +31,22 @@ jobs:
     environment: production
     timeout-minutes: 30
     steps:
+      - name: Check that a VPS is configured
+        id: vps
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          if [ -n "$VPS_HOST" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo "::error::Set the secrets VPS_HOST, VPS_USER and VPS_SSH_KEY first (docs/DEPLOY.md)"
+            exit 1
+          else
+            echo "::notice::No VPS configured, deploy skipped (docs/DEPLOY.md)"
+          fi
+
       - name: Pick the image tag
+        if: steps.vps.outputs.ready == 'true'
         id: tag
         env:
           INPUT_TAG: ${{ github.event.inputs.tag }}
@@ -42,6 +58,7 @@ jobs:
           echo "Deploying $tag"
 
       - name: SSH setup
+        if: steps.vps.outputs.ready == 'true'
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
@@ -57,6 +74,7 @@ jobs:
           fi
 
       - name: Deploy on the VPS
+        if: steps.vps.outputs.ready == 'true'
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
