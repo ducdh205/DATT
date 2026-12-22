@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { createApp } from '../src/app';
+import { listRoutes } from './list-routes';
 
 const app = createApp();
 
@@ -23,7 +24,6 @@ describe('OpenAPI docs', () => {
         Object.keys(ops).map((m) => `${m.toUpperCase()} ${p}`),
       ),
     );
-    const { listRoutes } = await import('../src/openapi');
     const routes = listRoutes(app);
     // guard against a vacuous pass if route discovery breaks
     expect(routes).toContain('POST /api/v1/bookings/{id}/cancel');
