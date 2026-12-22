@@ -26,6 +26,7 @@ export default function BookingCard({ booking, today, showStatus, busy, onDecide
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-base font-semibold text-navy-900">{booking.guest?.name ?? booking.code}</span>
           {showStatus && <Badge tone={STATUS_TONES[booking.status]}>{STATUS_LABELS[booking.status]}</Badge>}
+          {booking.guestId === null && <Badge>Khách gọi điện</Badge>}
           <GuestRequests booking={booking} />
         </div>
         {booking.guest?.phone && (

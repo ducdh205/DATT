@@ -4,7 +4,7 @@ import { roomInclude, serializeRoom } from '../models/room.model';
 import type { AuthUser } from '../models/user.model';
 import { dateOnly, todayVN } from '../utils/dates';
 import { HttpError, notFound } from '../utils/http-error';
-import { overlapWhere } from '../utils/overlap';
+import { blockedWhere, overlapWhere } from '../utils/overlap';
 import { canManage } from '../utils/ownership';
 import { pageArgs, pageMeta } from '../utils/pagination';
 import { assertValidStay, calcTotalPrice, hasWeekendNight } from '../utils/pricing';
@@ -43,7 +43,9 @@ function buildWhere(query: SearchRoomsQuery, stay: StayQuery | null): Prisma.Roo
     conditions.push({ OR: [{ name: { contains: query.q } }, { homestay: { name: { contains: query.q } } }] });
   }
   if (stay) {
-    conditions.push({ bookings: { none: overlapWhere(dateOnly(stay.checkIn), dateOnly(stay.checkOut)) } });
+    const checkIn = dateOnly(stay.checkIn);
+    const checkOut = dateOnly(stay.checkOut);
+    conditions.push({ bookings: { none: overlapWhere(checkIn, checkOut) }, blocks: { none: blockedWhere(checkIn, checkOut) } });
   }
   // Lọc theo giá đêm cao nhất của kỳ ở: có tối thứ Sáu, thứ Bảy thì dùng giá cuối tuần. Giá tối thiểu và tối đa
   // phải so với cùng một giá, nếu không phòng 450.000đ (cuối tuần 600.000đ) sẽ không thuộc khoảng giá nào.
@@ -149,23 +151,28 @@ export async function getRoom(id: number, user?: AuthUser) {
 /**
  * Phòng còn trống không, giá bao nhiêu.
  * - `movingBookingId`: khách đang đổi ngày đơn này của mình, nên không tính nó là trùng ngày.
+ * - `closedByHost`: chủ nhà đã chặn những ngày này, không phải có người đặt.
  * - `yourBookingCode`: mã đơn của chính người hỏi đang giữ những ngày này, để không báo là "có người đặt".
  */
 export async function availability(id: number, query: AvailabilityQuery, user?: AuthUser) {
   const { checkIn, checkOut, movingBookingId } = query;
   assertValidStay(checkIn, checkOut, todayVN());
-  const [room, overlapping] = await Promise.all([
+  const start = dateOnly(checkIn);
+  const end = dateOnly(checkOut);
+  const [room, overlapping, blocked] = await Promise.all([
     visibleRoom(id, user),
     prisma.booking.findMany({
-      where: { roomId: id, ...overlapWhere(dateOnly(checkIn), dateOnly(checkOut)) },
+      where: { roomId: id, ...overlapWhere(start, end) },
       select: { id: true, code: true, guestId: true },
     }),
+    prisma.roomBlock.count({ where: { roomId: id, ...blockedWhere(start, end) } }),
   ]);
   const ownBookings = overlapping.filter((booking) => booking.guestId === user?.id);
   const isMoving = ownBookings.some((booking) => booking.id === movingBookingId);
   const takenCount = overlapping.length - (isMoving ? 1 : 0);
   return {
-    available: takenCount === 0 && room.status === 'active',
+    available: takenCount === 0 && blocked === 0 && room.status === 'active',
+    closedByHost: blocked > 0,
     yourBookingCode: ownBookings[0]?.code ?? null,
     ...priceFor(room, { checkIn, checkOut }),
   };

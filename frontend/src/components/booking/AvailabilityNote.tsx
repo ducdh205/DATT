@@ -23,6 +23,7 @@ export default function AvailabilityNote({ problem, checking, error, result }: P
       </span>
     )
   }
+  if (result.closedByHost) return <span className="text-rose-700">Chủ nhà không nhận khách những ngày này. Thử ngày hoặc phòng khác nhé.</span>
   if (!result.available) return <span className="text-rose-700">{OVERLAP_MESSAGE}. Thử ngày hoặc phòng khác nhé.</span>
   return (
     <span className="flex items-center gap-1 font-medium text-navy-700">

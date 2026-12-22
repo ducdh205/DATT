@@ -109,6 +109,12 @@ describe('BookingPanel', () => {
     expect(screen.queryByText(/đã có người đặt/)).toBeNull()
   })
 
+  it('says the host closed these days, not that somebody booked them', async () => {
+    renderPanel('guest', { 'GET /api/rooms/7/availability': { ...availability, available: false, closedByHost: true } })
+    expect(await screen.findByText(/Chủ nhà không nhận khách những ngày này/)).toBeInTheDocument()
+    expect(screen.queryByText(/đã có người đặt/)).toBeNull()
+  })
+
   it('without dates it asks for them and never calls the server', async () => {
     localStorage.setItem('token', 'tok')
     const api = mockApi({ 'GET /api/auth/me': { id: 11, name: 'Hà', email: 'g@x.vn', role: 'guest' } })

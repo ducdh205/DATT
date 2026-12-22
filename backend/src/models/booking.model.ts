@@ -30,7 +30,7 @@ export const STAYED_STATUSES: BookingStatus[] = ['checked_in', 'completed'];
 export const EARNING_STATUSES: BookingStatus[] = ['confirmed', 'checked_in', 'completed'];
 
 /** Đổi đơn đọc từ MySQL sang dạng trả cho client: ngày là chuỗi, phòng chỉ kèm một ảnh bìa. */
-export function serializeBooking(booking: BookingWithRoom) {
+export function serializeBooking({ guestName: _guestName, guestPhone: _guestPhone, ...booking }: BookingWithRoom) {
   const { images, ...room } = booking.room;
   return {
     ...booking,
@@ -38,4 +38,17 @@ export function serializeBooking(booking: BookingWithRoom) {
     checkIn: toDateString(booking.checkIn),
     checkOut: toDateString(booking.checkOut),
   };
+}
+
+type Account = { id: number; name: string; phone: string | null; email?: string };
+type BookingWithGuest = { guest: Account | null; guestName: string | null; guestPhone: string | null };
+
+/** Khách của đơn: tài khoản đã đặt, hoặc tên và số điện thoại chủ nhà nhập cho khách gọi điện (id là null). */
+export function guestOf({ guest, guestName, guestPhone }: BookingWithGuest) {
+  return guest ?? { id: null, name: guestName ?? 'Khách', email: null, phone: guestPhone };
+}
+
+/** Như serializeBooking, kèm khách của đơn. Dùng cho chủ nhà và admin. */
+export function serializeWithGuest(booking: BookingWithRoom & BookingWithGuest) {
+  return { ...serializeBooking(booking), guest: guestOf(booking) };
 }

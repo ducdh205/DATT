@@ -227,9 +227,9 @@ describe('GET /rooms/:id and /rooms/:id/availability', () => {
     await makeBooking(room.id, guestId, D(10), D(12));
     const busy = await request(app).get(`/api/v1/rooms/${room.id}/availability`).query({ checkIn: D(11), checkOut: D(13) });
     expect(busy.status).toBe(200);
-    expect(busy.body.data).toEqual({ available: false, yourBookingCode: null, nights: 2, totalPrice: 1_000_000 });
+    expect(busy.body.data).toEqual({ available: false, closedByHost: false, yourBookingCode: null, nights: 2, totalPrice: 1_000_000 });
     const free = await request(app).get(`/api/v1/rooms/${room.id}/availability`).query({ checkIn: D(12), checkOut: D(13) });
-    expect(free.body.data).toEqual({ available: true, yourBookingCode: null, nights: 1, totalPrice: 500_000 });
+    expect(free.body.data).toEqual({ available: true, closedByHost: false, yourBookingCode: null, nights: 1, totalPrice: 500_000 });
     const bad = await request(app).get(`/api/v1/rooms/${room.id}/availability`).query({ checkIn: D(13), checkOut: D(12) });
     expect(bad.status).toBe(400);
     expect(bad.body.error.code).toBe('INVALID_DATES');

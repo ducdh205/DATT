@@ -39,6 +39,11 @@ export function formatDayMonth(iso: string): string {
   return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
 }
 
+/** Khoảng ngày tính cả hai đầu: "24/12–26/12", một ngày thì chỉ "24/12". */
+export function formatPeriod({ from, to }: { from: string; to: string }): string {
+  return from === to ? formatDayMonth(from) : `${formatDayMonth(from)}–${formatDayMonth(to)}`
+}
+
 /** Kỳ ở, kèm năm: "20/12 → 22/12/2026". Qua năm mới thì ghi năm ở cả hai ngày. */
 export function formatStay(checkIn: string, checkOut: string): string {
   const sameYear = checkIn.slice(0, 4) === checkOut.slice(0, 4)

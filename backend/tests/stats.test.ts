@@ -8,6 +8,7 @@ const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
 
 type U = Awaited<ReturnType<typeof makeUser>>;
 let guest: U, host: U, otherHost: U, admin: U;
+let homestayId: number;
 let roomA: number, roomB: number, otherRoom: number;
 
 beforeEach(async () => {
@@ -17,6 +18,7 @@ beforeEach(async () => {
   otherHost = await makeUser('host');
   admin = await makeUser('admin');
   const hs = await makeHomestay(host.user.id);
+  homestayId = hs.id;
   roomA = (await makeRoom(hs.id)).id;
   roomB = (await makeRoom(hs.id)).id;
   otherRoom = (await makeRoom((await makeHomestay(otherHost.user.id)).id)).id;
@@ -54,6 +56,39 @@ describe('GET /stats/host', () => {
     const r = await stats(host, { from: '2026-04-01', to: '2026-04-30' });
     expect(r.body.data).toMatchObject({ revenue: 0, bookings: 0, byMonth: [] });
     expect(r.body.data.occupancyRate).toBeCloseTo(2 / 60, 4); // Apr 1 and Apr 2 nights, 2 rooms × 30 nights
+  });
+
+  it('splits the money of guests who came from bookings still to come, and by homestay', async () => {
+    const quiet = await makeHomestay(host.user.id, { name: 'Nhà Vắng' });
+    const second = await makeHomestay(host.user.id, { name: 'Nhà Hai' });
+    await makeRoom(quiet.id);
+    const roomC = (await makeRoom(second.id)).id;
+    await makeBooking(roomA, guest.user.id, '2026-01-10', '2026-01-12', { status: 'completed', totalPrice: 1_000_000 });
+    await makeBooking(roomA, guest.user.id, '2026-01-20', '2026-01-21', { status: 'confirmed', totalPrice: 500_000 });
+    await makeBooking(roomC, guest.user.id, '2026-02-03', '2026-02-05', { status: 'checked_in', totalPrice: 2_000_000 });
+
+    const { data } = (await stats(host, { from: '2026-01-01', to: '2026-02-28' })).body;
+    expect(data).toMatchObject({ revenue: 3_500_000, upcomingRevenue: 500_000 });
+    expect(data.byMonth).toEqual([
+      { month: '2026-01', revenue: 1_500_000, upcomingRevenue: 500_000, bookings: 2 },
+      { month: '2026-02', revenue: 2_000_000, upcomingRevenue: 0, bookings: 1 },
+    ]);
+    // nhiều tiền đứng trước; homestay không có đơn thì không có trong danh sách
+    expect(data.byHomestay).toEqual([
+      { id: second.id, name: 'Nhà Hai', revenue: 2_000_000, upcomingRevenue: 0, bookings: 1 },
+      { id: homestayId, name: expect.any(String), revenue: 1_500_000, upcomingRevenue: 500_000, bookings: 2 },
+    ]);
+  });
+
+  it('can look at one homestay only, never at one of another host', async () => {
+    await makeBooking(roomA, guest.user.id, '2026-01-10', '2026-01-12', { status: 'completed', totalPrice: 1_000_000 });
+    const roomC = (await makeRoom((await makeHomestay(host.user.id)).id)).id;
+    await makeBooking(roomC, guest.user.id, '2026-01-10', '2026-01-12', { status: 'completed', totalPrice: 3_000_000 });
+    const january = { from: '2026-01-01', to: '2026-01-31', homestayId: String(homestayId) };
+    const mine = (await stats(host, january)).body.data;
+    expect(mine.revenue).toBe(1_000_000);
+    expect(mine.occupancyRate).toBeCloseTo(2 / 62, 4); // homestay này có 2 phòng × 31 đêm
+    expect((await stats(otherHost, january)).body.data).toMatchObject({ revenue: 0, byHomestay: [] });
   });
 
   it('admin sees every homestay; guest → 403; bad range → 400', async () => {

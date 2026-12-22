@@ -3,9 +3,9 @@ import { formatDayMonth } from '../../lib/format'
 import type { AdminStats } from '../../lib/types'
 import { Card } from '../ui'
 
-/** Smallest of 2, 4, 10, 20, 40, 100… that is at least `n`: an axis top whose half is a whole number too. */
+/** Smallest of 2, 4, 6, 10, 20, 40, 60, 100… that is at least `n`: an axis top whose half is a whole number too. */
 export function niceTop(n: number) {
-  for (let unit = 1; ; unit *= 10) for (const step of [2, 4, 10]) if (step * unit >= n) return step * unit
+  for (let unit = 1; ; unit *= 10) for (const step of [2, 4, 6, 10]) if (step * unit >= n) return step * unit
 }
 
 /**

@@ -112,7 +112,8 @@ export type Booking = {
   id: number
   code: string
   roomId: number
-  guestId: number
+  /** null: đơn chủ nhà nhập cho khách gọi điện, khách không có tài khoản. */
+  guestId: number | null
   checkIn: string
   checkOut: string
   numGuests: number
@@ -126,7 +127,7 @@ export type Booking = {
   createdAt: string
   updatedAt?: string
   room?: { id: number; name: string; homestay?: HomestaySummary; coverImage?: string | null }
-  guest?: { id: number; name: string; email?: string; phone?: string | null }
+  guest?: { id: number | null; name: string; email?: string | null; phone?: string | null }
   /** Khách đã xin hủy muộn, đang chờ chủ nhà trả lời. */
   cancelRequested?: boolean
   dateChangeRequest?: DateChange | null
@@ -156,10 +157,30 @@ export type HostOverview = {
 
 export type CalendarBooking = { id: number; code: string; status: BookingStatus; checkIn: string; checkOut: string; guestName: string }
 
+/** Những đêm chủ nhà không nhận khách, tính cả đêm đầu và đêm cuối. */
+export type RoomBlock = { id: number; from: string; to: string; reason: string | null }
+
 /** GET /host/calendar */
 export type HostCalendar = {
   days: string[]
-  rooms: { id: number; name: string; status: 'active' | 'inactive'; homestay: { id: number; name: string }; bookings: CalendarBooking[] }[]
+  rooms: {
+    id: number
+    name: string
+    status: 'active' | 'inactive'
+    homestay: { id: number; name: string }
+    bookings: CalendarBooking[]
+    blocks: RoomBlock[]
+  }[]
+}
+
+/** Tổng của một nhóm đơn. upcomingRevenue: phần trong revenue của những đơn khách chưa nhận phòng. */
+export type RevenueTotals = { revenue: number; upcomingRevenue: number; bookings: number }
+
+/** GET /stats/host */
+export type HostStats = RevenueTotals & {
+  occupancyRate: number
+  byMonth: (RevenueTotals & { month: string })[]
+  byHomestay: (RevenueTotals & { id: number; name: string })[]
 }
 
 /** GET /host/rooms item; meta.summary carries the counts. */
@@ -170,6 +191,8 @@ export type Availability = {
   available: boolean
   nights: number
   totalPrice: number
+  /** Chủ nhà đã chặn những ngày này, không phải có người đặt. */
+  closedByHost?: boolean
   /** Mã đơn của chính người đang xem, nếu đơn đó giữ những ngày này. */
   yourBookingCode?: string | null
 }
@@ -257,7 +280,7 @@ export type AdminHomestay = {
 
 export type AdminBooking = Booking & {
   createdAt: string
-  guest: { id: number; name: string; email: string; phone: string | null }
+  guest: { id: number | null; name: string; email: string | null; phone: string | null }
   room: { id: number; name: string; homestay: { id: number; name: string; host: { id: number; name: string; status: UserStatus } } }
 }
 

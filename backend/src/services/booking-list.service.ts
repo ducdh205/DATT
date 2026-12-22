@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
-import { bookingInclude, EARNING_STATUSES, serializeBooking } from '../models/booking.model';
+import { bookingInclude, EARNING_STATUSES, serializeBooking, serializeWithGuest } from '../models/booking.model';
 import type { AuthUser } from '../models/user.model';
 import { managedHomestaysWhere } from '../utils/ownership';
 import { pageArgs, pageMeta } from '../utils/pagination';
@@ -81,8 +81,7 @@ export async function listForHost(user: AuthUser, query: ListBookingsQuery) {
     loadWaitingRequests({ homestay }),
   ]);
   const data = bookings.map((booking) => ({
-    ...serializeBooking(booking),
-    guest: booking.guest,
+    ...serializeWithGuest(booking),
     ...waitingRequestsOf(booking.id),
   }));
   return { data, meta: pageMeta(query, total) };

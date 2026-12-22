@@ -24,8 +24,8 @@ export default function BookingRow({ booking, today, open, busy, onToggle, onCan
         <td className="font-mono text-xs font-medium">{booking.code}</td>
         <td className="max-lg:order-2 max-lg:basis-full lg:max-w-44">
           <p className="truncate">{booking.guest.name}</p>
-          <p className="truncate text-xs text-muted" title={booking.guest.email}>
-            {booking.guest.email}
+          <p className="truncate text-xs text-muted" title={booking.guest.email ?? undefined}>
+            {booking.guest.email ?? 'Khách gọi điện'}
           </p>
         </td>
         <td className="max-lg:order-3 max-lg:basis-full lg:max-w-52">

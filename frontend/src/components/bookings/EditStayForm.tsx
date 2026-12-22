@@ -28,6 +28,7 @@ export default function EditStayForm({ booking, onDone, onClose }: { booking: My
 
   const quote = useAvailability(booking.roomId, checkIn, checkOut, booking.id)
   const taken = datesChanged && quote.data?.data.available === false
+  const takenReason = quote.data?.data.closedByHost ? 'Chủ nhà không nhận khách những ngày này' : 'Phòng đã có người đặt trong khoảng ngày này'
   const save = useMutation({
     mutationFn: () => apiFetch<MyBooking>(`/bookings/${booking.id}`, { method: 'PATCH', json: { checkIn, checkOut, numGuests: guests } }),
     onSuccess: ({ data }) => onDone(doneMessage(data, datesChanged)),
@@ -72,7 +73,7 @@ export default function EditStayForm({ booking, onDone, onClose }: { booking: My
         </div>
       </div>
       {!validDates && <Alert>{`Chọn từ 1 đến ${MAX_NIGHTS} đêm, bắt đầu từ hôm nay.`}</Alert>}
-      {taken && <Alert>Phòng đã có người đặt trong khoảng ngày này. Bạn thử ngày khác nhé.</Alert>}
+      {taken && <Alert>{takenReason}. Bạn thử ngày khác nhé.</Alert>}
       {datesChanged && validDates && !taken && quote.data && (
         <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
           {`${nights} đêm`}

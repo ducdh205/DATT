@@ -56,6 +56,14 @@ async function cancelFirst(reason: string) {
 }
 
 describe('AdminBookingsPage', () => {
+  it('shows a booking the host entered for a guest without an account', async () => {
+    found = [{ ...bk(5, 'HSPHONE1', 'confirmed'), guestId: null, guest: { id: null, name: 'Cô Hạnh', email: null, phone: '0912345678' } }] as unknown as typeof rows
+    renderWithProviders(<AdminBookingsPage />)
+    expect(await screen.findByText('Khách gọi điện, chủ nhà nhập đơn')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '0912345678' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Cô Hạnh' })).not.toBeInTheDocument()
+  })
+
   it('sends search, status, check-in range and keeps them in the URL-driven inputs', async () => {
     renderWithProviders(<AdminBookingsPage />)
     await screen.findByText('HSAAA111')

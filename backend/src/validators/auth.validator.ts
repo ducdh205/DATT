@@ -4,7 +4,7 @@ const name = z.string().trim().min(1).max(100);
 const email = z.string().trim().toLowerCase().email();
 const newPassword = z.string().min(8).max(100);
 // Bắt buộc: khách và chủ nhà cần gọi được cho nhau.
-const phone = z.string().trim().max(20).regex(/^\+?[\d\s.-]{9,16}$/, 'Số điện thoại chưa đúng');
+export const phone = z.string().trim().max(20).regex(/^\+?[\d\s.-]{9,16}$/, 'Số điện thoại chưa đúng');
 
 export const registerSchema = z.object({
   name,

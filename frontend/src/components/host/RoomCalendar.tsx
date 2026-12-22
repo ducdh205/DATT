@@ -1,20 +1,14 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
-import { Link } from 'react-router-dom'
 import { cx } from '../../lib/cx'
-import { addDays, formatDayMonth, todayVn } from '../../lib/format'
-import type { BookingStatus, CalendarBooking, HostCalendar } from '../../lib/types'
+import { formatDayMonth, todayVn } from '../../lib/format'
+import type { BookingStatus, HostCalendar, RoomBlock } from '../../lib/types'
+import { BLOCK_COLOR, BlockBar, STAY_COLOR, StayBar } from './CalendarBars'
+import { groupByHomestay, takenOn, type CalendarRoom, type HomestayGroup } from './calendarRooms'
 
 const weekday = (iso: string) => {
   const d = new Date(`${iso}T00:00:00Z`).getUTCDay()
   return d === 0 ? 'CN' : `T${d + 1}`
-}
-
-const BAR: Partial<Record<BookingStatus, string>> = {
-  confirmed: 'bg-ocean-500 text-white',
-  checked_in: 'bg-navy-900 text-white',
-  completed: 'bg-mist-300 text-navy-900',
-  pending: 'border border-dashed border-amber-400 bg-amber-50 text-amber-900',
 }
 
 const LEGEND: [BookingStatus, string][] = [
@@ -26,83 +20,18 @@ const LEGEND: [BookingStatus, string][] = [
 
 const isWeekend = (iso: string) => [0, 6].includes(new Date(`${iso}T00:00:00Z`).getUTCDay())
 
-type CalendarRoom = HostCalendar['rooms'][number]
-type Group = { id: number; name: string; rooms: CalendarRoom[] }
-
-/** Rooms grouped by homestay, in the order the API gave them. */
-function groupByHomestay(rooms: CalendarRoom[]): Group[] {
-  const groups = new Map<number, Group>()
-  for (const r of rooms) {
-    if (!groups.has(r.homestay.id)) groups.set(r.homestay.id, { ...r.homestay, rooms: [] })
-    groups.get(r.homestay.id)!.rooms.push(r)
-  }
-  return [...groups.values()]
-}
-
-/** How many of these rooms are taken on the night of `day`. */
-const takenOn = (rooms: CalendarRoom[], day: string) => rooms.filter((r) => r.bookings.some((b) => b.checkIn <= day && day < b.checkOut)).length
-
-/** Share of open room-nights already taken in the window, 0–100. */
-export function occupancy({ days, rooms }: HostCalendar): number {
-  const open = rooms.filter((r) => r.status === 'active')
-  const nights = open.length * days.length
-  return nights ? Math.round((days.reduce((sum, d) => sum + takenOn(open, d), 0) / nights) * 100) : 0
-}
-
-/** Grid columns a stay covers inside the window: from max(checkIn, first day) up to (not incl.) min(checkOut, after last day). */
-function span(b: CalendarBooking, days: string[]): { start: number; length: number } {
-  const start = b.checkIn < days[0] ? 0 : days.indexOf(b.checkIn)
-  const end = b.checkOut > days[days.length - 1] ? days.length : days.indexOf(b.checkOut)
-  return { start, length: Math.max(1, end - start) }
-}
-
-/** Which end of a stay lies outside the window: that end is drawn flat, with an arrow, as the stay goes on there. */
-function continues(b: CalendarBooking, days: string[]): 'before' | 'after' | 'both' | undefined {
-  const before = b.checkIn < days[0]
-  const after = b.checkOut > addDays(days[days.length - 1], 1)
-  if (before && after) return 'both'
-  if (before) return 'before'
-  return after ? 'after' : undefined
-}
-
-/** One stay as a bar over its nights. A one-night bar only has room for the given name (the last word). */
-function StayBar({ b, days }: { b: CalendarBooking; days: string[] }) {
-  const { start, length } = span(b, days)
-  const goesOn = continues(b, days)
-  const cutLeft = goesOn === 'before' || goesOn === 'both'
-  const cutRight = goesOn === 'after' || goesOn === 'both'
-  const label = `${b.code} · ${b.guestName} · ${formatDayMonth(b.checkIn)}–${formatDayMonth(b.checkOut)}`
-  return (
-    <Link
-      to={`/host/bookings?code=${b.code}`}
-      title={label}
-      aria-label={label}
-      data-continues={goesOn}
-      className={cx(
-        'z-0 flex min-w-0 items-center px-1 py-1 text-xs font-medium hover:opacity-85',
-        cutLeft ? 'ml-0' : 'ml-0.5 rounded-l-lg',
-        cutRight ? 'mr-0' : 'mr-0.5 rounded-r-lg',
-        BAR[b.status],
-      )}
-      style={{ gridRow: 1, gridColumn: `${start + 2} / span ${length}` }}
-    >
-      {cutLeft && <ChevronLeft aria-hidden className="size-3 shrink-0" />}
-      <span className="min-w-0 flex-1 truncate">{length === 1 ? b.guestName.split(' ').pop() : b.guestName}</span>
-      {cutRight && <ChevronRight aria-hidden className="size-3 shrink-0" />}
-    </Link>
-  )
-}
+type Props = { data: HostCalendar; onOpenBlock: (room: CalendarRoom, block: RoomBlock) => void }
 
 /**
- * Read-only room × day grid; each stay is a bar linking to that booking. Homestays fold: the ones with guests
- * start open, the others show one line. Fits 14 days on desktop, scrolls sideways on phones.
+ * Room × day grid; each stay is a bar linking to that booking, closed days are bars that open `onOpenBlock`.
+ * Homestays fold: the ones with guests or closed days start open, the others show one line. Fits 14 days on desktop, scrolls sideways on phones.
  */
-export default function RoomCalendar({ data }: { data: HostCalendar }) {
+export default function RoomCalendar({ data, onOpenBlock }: Props) {
   const { days, rooms } = data
   const today = todayVn()
   const [toggled, setToggled] = useState<Record<number, boolean>>({})
   const groups = groupByHomestay(rooms)
-  const isOpen = (g: Group) => toggled[g.id] ?? (groups.length === 1 || g.rooms.some((r) => r.bookings.length > 0))
+  const isOpen = (g: HomestayGroup<CalendarRoom>) => toggled[g.id] ?? (groups.length === 1 || g.rooms.some((r) => r.bookings.length > 0 || r.blocks.length > 0))
   const allOpen = groups.every(isOpen)
   const grid: CSSProperties = { gridTemplateColumns: `var(--room-col) repeat(${days.length}, minmax(0, 1fr))` }
   const dayTint = (d: string) => (d === today ? 'bg-mist-100/60' : isWeekend(d) && 'bg-canvas')
@@ -177,7 +106,10 @@ export default function RoomCalendar({ data }: { data: HostCalendar }) {
                       <div key={d} className={cx('h-9 border-l border-mist-100', dayTint(d))} style={{ gridRow: 1, gridColumn: i + 2 }} />
                     ))}
                     {r.bookings.map((b) => (
-                      <StayBar key={b.id} b={b} days={days} />
+                      <StayBar key={b.id} booking={b} days={days} />
+                    ))}
+                    {r.blocks.map((block) => (
+                      <BlockBar key={block.id} block={block} days={days} onClick={() => onOpenBlock(r, block)} />
                     ))}
                   </div>
                 ))}
@@ -189,10 +121,14 @@ export default function RoomCalendar({ data }: { data: HostCalendar }) {
       <div className="mt-2 flex flex-wrap gap-4 text-xs text-muted">
         {LEGEND.map(([status, label]) => (
           <span key={status} className="inline-flex items-center gap-1.5">
-            <span className={cx('inline-block h-3 w-6 rounded', BAR[status])} />
+            <span className={cx('inline-block h-3 w-6 rounded', STAY_COLOR[status])} />
             {label}
           </span>
         ))}
+        <span className="inline-flex items-center gap-1.5">
+          <span className={cx('inline-block h-3 w-6 rounded', BLOCK_COLOR)} />
+          Đã chặn
+        </span>
       </div>
     </div>
   )

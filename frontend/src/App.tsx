@@ -26,6 +26,7 @@ import KnowledgeDocsPage from './pages/admin/KnowledgeDocsPage'
 import HostBookingsPage from './pages/host/HostBookingsPage'
 import HostHomestayEditPage from './pages/host/HostHomestayEditPage'
 import HostOverviewPage from './pages/host/HostOverviewPage'
+import HostRevenuePage from './pages/host/HostRevenuePage'
 import HostReviewsPage from './pages/host/HostReviewsPage'
 import HostRoomEditPage from './pages/host/HostRoomEditPage'
 import HostRoomsPage from './pages/host/HostRoomsPage'
@@ -76,6 +77,7 @@ export function AppRoutes() {
           <Route path="/host/homestays/new" element={<HostHomestayEditPage />} />
           <Route path="/host/homestays/:id" element={<HostHomestayEditPage />} />
           <Route path="/host/bookings" element={<HostBookingsPage />} />
+          <Route path="/host/revenue" element={<HostRevenuePage />} />
           <Route path="/host/reviews" element={<HostReviewsPage />} />
           <Route path="/host/approvals" element={<ApprovalsPage />} />
         </Route>

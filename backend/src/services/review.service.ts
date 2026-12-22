@@ -18,6 +18,8 @@ async function countByStar(where: Prisma.ReviewWhereInput): Promise<Record<numbe
   return distribution;
 }
 
+// Chỉ khách có tài khoản mới viết được đánh giá, nên đơn có đánh giá thì luôn có `guest`.
+
 /** Đánh giá công khai của một homestay, mới nhất trước. Tên khách được viết tắt, không bao giờ kèm email. */
 export async function listHomestayReviews(homestayId: number, query: ListReviewsQuery) {
   const where: Prisma.ReviewWhereInput = { ...VISIBLE_REVIEW_WHERE, booking: { room: { homestayId } } };
@@ -38,7 +40,7 @@ export async function listHomestayReviews(homestayId: number, query: ListReviews
     comment: review.comment,
     createdAt: review.createdAt,
     roomName: review.booking.room.name,
-    guestName: shortName(review.booking.guest.name),
+    guestName: shortName(review.booking.guest!.name),
     hostReply: review.hostReply,
   }));
   return { data, meta: { ...pageMeta(query, total), distribution } };
@@ -64,7 +66,7 @@ function serializeForHost({ booking, ...review }: HostReviewRow) {
     comment: review.comment,
     createdAt: review.createdAt,
     hostReply: review.hostReply,
-    guestName: booking.guest.name,
+    guestName: booking.guest!.name,
     bookingCode: booking.code,
     roomName: booking.room.name,
     homestay: { id, name },

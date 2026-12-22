@@ -145,7 +145,8 @@ def host_tools(deps: ToolDeps) -> list[BaseTool]:
         make_tool("reject_booking", "Từ chối một đơn đặt phòng đang chờ, kèm lý do." + need, RejectBookingArgs, reject_booking),
         make_tool(
             "get_host_stats",
-            "Thống kê của chủ nhà trong một khoảng ngày: doanh thu, số đơn (đã xác nhận + hoàn thành), công suất phòng, chia theo tháng.",
+            "Thống kê của chủ nhà trong một khoảng ngày: doanh thu, số đơn (đã xác nhận + hoàn thành), công suất phòng, chia theo tháng và theo homestay. "
+            "upcomingRevenue là phần doanh thu của đơn khách chưa nhận phòng.",
             HostStatsArgs,
             get_host_stats,
         ),
