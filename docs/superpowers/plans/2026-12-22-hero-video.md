@@ -30,20 +30,20 @@
 
 **Files:** Create `frontend/scripts/hero-film/make_film.py`, `frontend/public/media/{hero.mp4,hero-mobile.mp4,hero-poster.jpg}`
 
-**Interfaces:** Produces `/media/hero.mp4` (1920x1080), `/media/hero-mobile.mp4` (960x540), `/media/hero-poster.jpg` (frame 0).
+**Interfaces:** Produces `/media/hero.mp4` (1920x1080), `/media/hero-mobile.mp4` (720x1080, middle crop), `/media/hero-poster.jpg` (frame 0).
 
-- [ ] Script: 5 scenes, 3.6 s each, 0.7 s crossfades, time wraps so the last scene fades into the first; frame 0 is Hạ Long alone.
-- [ ] Render a 540p preview, look at frames of every scene and fade, fix tearing.
-- [ ] Render final; check size limits, no audio stream, first/last frame continuity. Commit.
+- [x] Script: 5 scenes, 3.6 s each, 0.7 s crossfades, time wraps so the last scene fades into the first; frame 0 is Hạ Long alone.
+- [x] Render a 540p preview, look at frames of every scene and fade, fix tearing.
+- [x] Render final; check size limits, no audio stream, first/last frame continuity. Commit.
 
 ### Task 2: HeroVideo
 
 **Files:** Create `frontend/src/components/landing/HeroVideo.tsx`, `HeroVideo.test.tsx`
 
-**Interfaces:** Produces `default function HeroVideo()`: fills its positioned parent, with the pause button bottom right.
+**Interfaces:** Produces `default function HeroVideo()`: fills its positioned parent, with the pause button bottom left.
 
-- [ ] Failing tests: poster always rendered; `<video>` muted, loop, playsInline, `src` by viewport; no video with reduced motion, `saveData`, or `effectiveType` 2g/3g; renders without `navigator.connection`; `error` removes video and button; button toggles "Tạm dừng video nền" / "Chạy video nền" following the `play`/`pause` events; refused autoplay leaves "Chạy video nền".
-- [ ] Implement, run tests, commit.
+- [x] Failing tests: poster always rendered; `<video>` muted, loop, playsInline, `src` by viewport; no video with reduced motion, `saveData`, or `effectiveType` 2g/3g; renders without `navigator.connection`; `error` removes video and button; button toggles "Tạm dừng video nền" / "Chạy video nền" following the `play`/`pause` events; refused autoplay leaves "Chạy video nền".
+- [x] Implement, run tests, commit.
 
 ### Task 3: IntroCurtain and headline
 
@@ -51,10 +51,10 @@
 
 **Interfaces:** Consumes `HeroVideo()`. Produces `default function IntroCurtain()`; sessionStorage key `hst.intro`.
 
-- [ ] Failing tests: shows once, not on a second mount; gone after its time; click, key and scroll each dismiss it; absent with reduced motion; shows when sessionStorage throws; h1 accessible name stays "Ở như người bản địa".
-- [ ] Implement, run tests, commit.
+- [x] Failing tests: shows once, not on a second mount; gone after its time; click, key and scroll each dismiss it; absent with reduced motion; shows when sessionStorage throws; h1 accessible name stays "Ở như người bản địa".
+- [x] Implement, run tests, commit.
 
 ### Task 4: Verify
 
-- [ ] Full frontend tests, lint, build.
-- [ ] Real browser (Edge): desktop and phone screenshots during the intro, on the film and after the loop; text contrast; pause; reduced motion.
+- [x] Full frontend tests, lint, build.
+- [x] Real browser (Edge): desktop and phone screenshots during the intro, on the film and after the loop; text contrast; pause; reduced motion.

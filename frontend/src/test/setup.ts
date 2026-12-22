@@ -24,6 +24,9 @@ if (!('IntersectionObserver' in window)) {
   vi.stubGlobal('IntersectionObserver', NoopObserver)
 }
 Element.prototype.scrollIntoView ??= () => {}
+// jsdom only logs "not implemented" for these.
+HTMLMediaElement.prototype.play = async () => {}
+HTMLMediaElement.prototype.pause = () => {}
 
 afterEach(() => {
   cleanup()

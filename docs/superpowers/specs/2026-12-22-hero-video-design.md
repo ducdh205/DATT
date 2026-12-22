@@ -33,7 +33,7 @@ Khi có cảnh quay thật, chỉ cần thay file trong `frontend/public/media/`
 1. **Phim nền**: ảnh tĩnh (khung đầu của phim) hiện trước; phim tải sau khi trang tải xong và hiện dần khi
    đã chạy. Điện thoại dùng bản nhỏ hơn.
 2. **Chỉ ảnh tĩnh** khi máy bật giảm chuyển động, bật tiết kiệm dữ liệu, mạng 2G/3G, hoặc phim lỗi.
-3. **Nút tạm dừng/chạy** ở góc dưới phải (chuyển động lặp trên 5 giây phải dừng được).
+3. **Nút tạm dừng/chạy** ở góc dưới trái, vì góc phải là nút chat của Đức (chuyển động lặp trên 5 giây phải dừng được).
 4. **Mở màn**: logo HST trên nền navy, sóng rút xuống để lộ phim, khoảng 1,5 giây. Mỗi phiên trình duyệt
    chỉ hiện một lần; bấm, gõ phím hay cuộn là bỏ qua. Không hiện khi giảm chuyển động.
 5. **Tiêu đề** hiện từng chữ, rồi ô tìm phòng trượt lên. Trình đọc màn hình vẫn đọc nguyên câu.

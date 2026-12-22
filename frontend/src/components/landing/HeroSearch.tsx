@@ -1,16 +1,18 @@
 import { CalendarHeart, Search } from 'lucide-react'
-import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { Fragment, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import DucAvatar from '../../chat/DucAvatar'
 import { useDuc } from '../../chat/DucContext'
 import { cx } from '../../lib/cx'
-import { HERO_IMAGE } from '../../lib/destinations'
 import { searchHref } from '../../lib/filters'
 import { PROVINCES, addDays, formatDayMonth, todayVn } from '../../lib/format'
 import GuestStepper from '../home/GuestStepper'
 import { LAST_DATE, checkOutFor, nextWeekend, stayProblem } from '../home/stay'
 import { DateInput } from '../ui'
 import Eyebrow from './Eyebrow'
+import HeroVideo from './HeroVideo'
+
+const HEADLINE = 'Ở như người bản địa'
 
 const delay = (ms: number) => ({ '--reveal-delay': `${ms}ms` }) as CSSProperties
 
@@ -29,7 +31,7 @@ function Slot({ label, htmlFor, wide, children }: { label: string; htmlFor: stri
 // White text on the glass bar. The province list opens light (white options, ink text).
 const field = 'w-full bg-transparent text-base sm:text-sm font-medium text-white placeholder:text-white/60 focus:outline-none [&>option]:bg-white [&>option]:text-ink'
 
-/** Landing hero: full-bleed photo, tagline and the search bar (place, dates, guests). Đức is the secondary way in. */
+/** Landing hero: full-bleed looping film, tagline and the search bar (place, dates, guests). Đức is the secondary way in. */
 export default function HeroSearch() {
   const navigate = useNavigate()
   const { setOpen } = useDuc()
@@ -56,8 +58,10 @@ export default function HeroSearch() {
 
   return (
     <section className="relative isolate flex min-h-[92vh] items-center overflow-hidden bg-navy-900 pt-32 pb-20 sm:pt-24">
-      <img src={HERO_IMAGE} alt="" aria-hidden className="ken-burns absolute inset-0 -z-10 size-full object-cover" />
+      <HeroVideo />
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-900/45 via-navy-900/35 to-navy-900/85" />
+      {/* Keeps the text readable over the busy scenes. */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-900/65 via-navy-900/30 to-transparent" />
       <div aria-hidden className="pointer-events-none absolute inset-x-6 top-24 bottom-6 hidden border border-white/30 sm:block" />
       <div className="mx-auto w-full max-w-6xl px-4 py-12 text-white sm:px-10">
         <div className="rise-in" style={delay(0)}>
@@ -65,10 +69,17 @@ export default function HeroSearch() {
             Homestay chọn lọc · Việt Nam
           </Eyebrow>
         </div>
-        <h1 className="rise-in mt-5 font-display text-4xl leading-[1.05] sm:text-6xl" style={delay(60)}>
-          Ở như người bản địa
+        <h1 className="mt-5 font-display text-4xl leading-[1.05] sm:text-6xl">
+          {HEADLINE.split(' ').map((word, i) => (
+            <Fragment key={word}>
+              {i > 0 && ' '}
+              <span className="rise-in inline-block" style={delay(60 + i * 80)}>
+                {word}
+              </span>
+            </Fragment>
+          ))}
         </h1>
-        <p className="rise-in mt-4 max-w-2xl text-lg text-balance text-mist-100/90" style={delay(120)}>
+        <p className="rise-in mt-4 max-w-2xl text-lg text-balance text-mist-100/90" style={delay(300)}>
           Tám điểm đến, từ cao nguyên đá Hà Giang đến đảo ngọc Phú Quốc.
         </p>
 
@@ -77,7 +88,7 @@ export default function HeroSearch() {
           aria-label="Tìm homestay"
           noValidate
           className="rise-in mt-9 grid max-w-4xl grid-cols-2 rounded-2xl border border-white/35 bg-navy-900/35 p-2 shadow-2xl shadow-navy-900/30 backdrop-blur-md sm:flex sm:items-stretch"
-          style={delay(240)}
+          style={delay(400)}
         >
           <Slot label="Đi đâu?" htmlFor="hero-province" wide>
             <select id="hero-province" value={province} onChange={(e) => setProvince(e.target.value)} className={cx(field, '-ml-1')}>
@@ -112,7 +123,7 @@ export default function HeroSearch() {
           </p>
         )}
 
-        <div className="rise-in mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm" style={delay(360)}>
+        <div className="rise-in mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm" style={delay(500)}>
           <button
             type="button"
             aria-pressed={checkIn === weekend.checkIn && checkOut === weekend.checkOut}

@@ -43,6 +43,11 @@ describe('HomePage (landing)', () => {
     expect(await screen.findByRole('heading', { name: 'Được yêu thích' })).toBeInTheDocument()
   })
 
+  it('reads the word-by-word headline as one sentence', () => {
+    renderHome()
+    expect(screen.getByRole('heading', { level: 1, name: 'Ở như người bản địa' })).toBeInTheDocument()
+  })
+
   it('shows the trust strip under the hero', () => {
     renderHome()
     expect(screen.getByText('chủ nhà xác thực')).toBeInTheDocument()
