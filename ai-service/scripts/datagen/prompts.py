@@ -139,7 +139,7 @@ BUSINESS_FACTS = """Quy định thật của sàn (bắt buộc viết đúng, k
 - Đơn đang chờ xác nhận có thể hủy ngay bất cứ lúc nào.
 - Hủy đơn đã xác nhận sau thời hạn miễn phí: yêu cầu được gửi cho chủ nhà duyệt; đơn giữ nguyên tới khi chủ nhà quyết định.
 - Đơn mới ở trạng thái chờ xác nhận; chủ nhà xác nhận hoặc từ chối.
-- Đổi ngày của đơn đã xác nhận thì đơn quay về chờ xác nhận và giá được tính lại.
+- Đổi ngày của đơn đã xác nhận: chỉ gửi được khi còn trong hạn hủy miễn phí; yêu cầu được gửi cho chủ nhà duyệt, đơn giữ nguyên ngày và giá cũ tới khi chủ nhà đồng ý; giá được tính lại theo ngày mới.
 - Giá đêm thứ Sáu và thứ Bảy có thể cao hơn ngày thường (giá cuối tuần).
 - Mỗi đơn tối đa 30 đêm; số khách không vượt sức chứa phòng.
 - Giờ nhận phòng mặc định 14:00, trả phòng 12:00 (từng homestay có thể khác).

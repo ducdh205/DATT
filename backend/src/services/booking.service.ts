@@ -129,8 +129,8 @@ export async function updateBooking(user: AuthUser, id: number, input: UpdateBoo
   const data: Prisma.BookingUpdateInput = { numGuests, note: input.note }; // note undefined: giữ ghi chú cũ
 
   if (datesChanged) {
-    // Đơn "chờ xác nhận" được hủy miễn phí. Nếu cho đổi ngày khi đã quá hạn, khách có thể đổi ngày để đơn
-    // quay về "chờ xác nhận" rồi hủy, tránh được bước chủ nhà duyệt hủy muộn.
+    // Hạn hủy miễn phí tính theo ngày nhận phòng. Nếu cho đổi ngày khi đã quá hạn, khách có thể dời đơn
+    // sang ngày xa hơn rồi hủy miễn phí, tránh được bước chủ nhà duyệt hủy muộn.
     const policy = booking.room.homestay.cancellationPolicy;
     if (booking.status === 'confirmed' && !isFreeCancellation(policy, oldCheckIn, new Date())) {
       throw new HttpError(409, 'LATE_CHANGE', 'Đã quá hạn hủy miễn phí nên không thể đổi ngày. Bạn có thể gửi yêu cầu hủy để chủ nhà duyệt.');
