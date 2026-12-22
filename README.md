@@ -12,9 +12,11 @@ Cần Docker Engine + compose plugin, khoảng 8 GB RAM trống và 10 GB đĩa 
 
 ```bash
 cp .env.example .env    # rồi điền OPENROUTER_API_KEY hoặc GROQ_API_KEY, SEED_ADMIN_PASSWORD, đổi JWT_SECRET và SERVICE_KEY
+# mọi lệnh docker compose bên dưới đều cần hai biến này (chạy trong cùng một terminal)
+export DOMAIN=:80 GRAFANA_ADMIN_PASSWORD=admin
 
 # 1. build và chạy cả stack (MySQL, Redis, Qdrant, backend, ai-service, frontend, Caddy, Prometheus, Grafana)
-DOMAIN=:80 GRAFANA_ADMIN_PASSWORD=admin docker compose --env-file .env -f infra/docker-compose.prod.yml -f infra/docker-compose.local.yml up -d --build
+docker compose --env-file .env -f infra/docker-compose.prod.yml -f infra/docker-compose.local.yml up -d --build
 
 # 2. nạp dữ liệu mẫu (image backend không chứa data/ và tsx nên seed chạy trong một container Node tạm)
 docker run --rm --network homestay_default -v "$PWD":/src -w /src/backend --env-file .env \
@@ -26,17 +28,22 @@ docker compose --env-file .env -f infra/docker-compose.prod.yml -f infra/docker-
 
 # 4. mở web
 xdg-open http://localhost 2>/dev/null || echo "mở http://localhost"
+
+# kiểm tra nhanh: web, API, ai-service, đăng nhập guest1 và một lượt chat → in "SMOKE OK"
+bash infra/smoke.sh http://localhost
 ```
+
+Lần đầu ai-service tải bge-m3 và bge-reranker-v2-m3 (khoảng 4,5 GB) nên có thể chưa healthy trong 10–15 phút. Nếu file tải trong volume `hf_cache` đứng yên lâu (mạng chập chờn làm kết nối treo), chạy `docker compose ... restart ai-service` (cùng các cờ `--env-file`/`-f` như trên) để tải tiếp từ chỗ dở, rồi chạy lại bước 3.
 
 Grafana ở `http://localhost/grafana` (admin / `admin`). Bản production trên VPS dùng image từ GHCR và HTTPS: xem [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ### Tài khoản demo (sau khi seed)
 
-| Vai trò | Email | Mật khẩu |
+| Vai trò | Tên đăng nhập | Mật khẩu |
 |---|---|---|
-| Khách | `guest1@homestay.local` (… `guest<n>`) | `Demo@123` |
-| Chủ nhà | `host1@homestay.local` (… `host<n>`) | `Demo@123` |
-| Admin | `admin@homestay.local` | giá trị `SEED_ADMIN_PASSWORD` trong `.env` |
+| Admin | `admin@gmail.com` | giá trị `SEED_ADMIN_PASSWORD` trong `.env` (máy demo: `Demo@123456`) |
+| Khách | `khach@gmail.com` (các khách khác: `guest2@homestay.local` … `guest20`) | `Demo@123456` |
+| Chủ nhà | `chunha@gmail.com` (các chủ nhà khác: `host2@homestay.local` … `host9`) | `Demo@123456` |
 
 Người chưa đăng nhập vẫn chat hỏi đáp và tìm phòng được; đặt/sửa/hủy đơn cần đăng nhập.
 
