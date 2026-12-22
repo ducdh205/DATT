@@ -12,3 +12,6 @@ coverage
 # uploaded room photos (backend UPLOAD_DIR default)
 backend/uploads/
 .ui-review/
+
+# Tài liệu hướng dẫn sử dụng (file Word), chỉ giữ trên máy
+docs/huong-dan-su-dung/
