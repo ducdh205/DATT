@@ -2,16 +2,19 @@ import { Star, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import SafeImage from '../components/SafeImage'
 import { formatRating, formatVnd } from '../lib/format'
-import type { RoomCardData } from './types'
+import { stayQuery } from '../components/detail/stayUrl'
+import type { AskedStay, RoomCardData } from './types'
 
 /** A room in Đức's reply: photo, name, place, rating, guests and price. */
-export default function RoomCard({ room }: { room: RoomCardData }) {
+export default function RoomCard({ room, stay }: { room: RoomCardData; stay?: AskedStay }) {
   // The price for the searched dates when known (one night reads "/ đêm"), else the base nightly price.
   const price = room.totalPrice ?? room.pricePerNight
   const nights = room.totalPrice != null ? (room.nights ?? 1) : 1
+  // Mang theo ngày đã hỏi, để trang phòng tính đúng giá đang ghi trên thẻ.
+  const query = stay?.checkIn && stay.checkOut ? stayQuery({ checkIn: stay.checkIn, checkOut: stay.checkOut, guests: stay.guests ?? undefined }) : ''
   return (
     <Link
-      to={`/homestays/${room.homestay.id}#room-${room.id}`}
+      to={`/homestays/${room.homestay.id}${query}#room-${room.id}`}
       title={`${room.name} · ${room.homestay.name}`}
       className="flex flex-col overflow-hidden rounded-xl border border-line bg-white text-left transition hover:-translate-y-px hover:border-mist-300 hover:shadow-md"
     >

@@ -1,9 +1,11 @@
 import { LogOut } from 'lucide-react'
 import { startTransition, type ComponentProps } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { cx } from '../../lib/cx'
 import { Button } from '../ui'
+
+const NO_RETURN_PATHS = ['/', '/login', '/register', '/forgot-password']
 
 type HeaderButtonProps = ComponentProps<typeof Button> & { overlay: boolean; overlayClass: string }
 
@@ -23,6 +25,7 @@ function HeaderButton({ overlay, overlayClass, variant, ...rest }: HeaderButtonP
 export default function AccountArea({ overlay }: { overlay: boolean }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { pathname, search } = useLocation()
 
   function signOut() {
     navigate('/')
@@ -31,12 +34,15 @@ export default function AccountArea({ overlay }: { overlay: boolean }) {
   }
 
   if (!user) {
+    // Đăng nhập xong thì quay lại trang đang xem. Trang chủ và chính các trang đăng nhập thì không cần nhớ.
+    const hasPageToReturn = !NO_RETURN_PATHS.includes(pathname)
+    const next = hasPageToReturn ? `?next=${encodeURIComponent(pathname + search)}` : ''
     return (
       <div className="flex gap-2">
-        <HeaderButton overlay={overlay} overlayClass="hover:bg-white/10" variant="ghost" onClick={() => navigate('/login')}>
+        <HeaderButton overlay={overlay} overlayClass="hover:bg-white/10" variant="ghost" onClick={() => navigate(`/login${next}`)}>
           Đăng nhập
         </HeaderButton>
-        <HeaderButton overlay={overlay} overlayClass="border border-white/60 hover:bg-white hover:text-navy-900" onClick={() => navigate('/register')}>
+        <HeaderButton overlay={overlay} overlayClass="border border-white/60 hover:bg-white hover:text-navy-900" onClick={() => navigate(`/register${next}`)}>
           Đăng ký
         </HeaderButton>
       </div>
