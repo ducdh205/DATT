@@ -1,6 +1,6 @@
 import { config } from './config';
 import { createApp } from './app';
-import { expireStalePending } from './services/booking.service';
+import { expireStalePending } from './services/booking-host.service';
 import { HttpNotifier } from './services/notifier.service';
 
 const HOUR_MS = 60 * 60 * 1000;
