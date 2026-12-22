@@ -111,7 +111,7 @@ export default function MyBookingsPage() {
             <TripCard
               key={b.id}
               booking={b}
-              onEdited={(needsConfirm) => changed(needsConfirm ? 'Đã đổi ngày, chờ chủ nhà xác nhận' : 'Đã cập nhật số khách')}
+              onEdited={changed}
               onCancelled={(awaiting) => cancelled(b, awaiting)}
             />
           ))}

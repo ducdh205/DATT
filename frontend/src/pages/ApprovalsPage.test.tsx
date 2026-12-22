@@ -50,6 +50,76 @@ describe('ApprovalsPage', () => {
     expect(posted).toEqual(['/api/approvals/5/approve'])
   })
 
+  it('a date change shows the old and the new dates and price', async () => {
+    const change = {
+      ...lateCancel,
+      type: 'date_change',
+      payload: { bookingId: 31, checkIn: '2026-12-10', checkOut: '2026-12-13', numGuests: 3, totalPrice: 2100000 },
+      booking: { ...lateCancel.booking, numGuests: 2, totalPrice: 1400000 },
+    }
+    const posted: string[] = []
+    mockApi({
+      'GET /api/approvals': () => json(200, { data: [change], meta: { page: 1, limit: 50, total: 1 } }),
+      'POST /api/approvals/': (path: string) => {
+        posted.push(path)
+        return json(200, { data: change })
+      },
+    })
+    renderWithProviders(<ApprovalsPage />)
+    const row = await screen.findByTestId('approval-row')
+    expect(within(row).getByText('Đổi ngày')).toBeInTheDocument()
+    expect(row).toHaveTextContent('05/12/2026 → 07/12/2026 · 2 khách · 1.400.000đ')
+    expect(row).toHaveTextContent('10/12/2026 → 13/12/2026 · 3 khách · 2.100.000đ')
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    await userEvent.click(within(row).getByRole('button', { name: 'Đồng ý đổi ngày' }))
+    await waitFor(() => expect(posted).toEqual(['/api/approvals/5/approve']))
+  })
+
+  it('the admin sees the homestay before publishing it, and must say why when rejecting', async () => {
+    const homestay = {
+      id: 3,
+      name: 'Mây Homestay',
+      province: 'Sa Pa',
+      district: null,
+      address: '37 Cầu Mây',
+      description: 'Nhà gỗ nhìn ra thung lũng',
+      houseRules: 'Không hút thuốc',
+      cancellationPolicy: 'strict',
+      status: 'pending_review',
+      rooms: [
+        { id: 9, name: 'Phòng Đồi', capacity: 2, pricePerNight: 600000, coverImage: '/uploads/a.jpg' },
+        { id: 10, name: 'Phòng Gió', capacity: 4, pricePerNight: 900000, coverImage: null },
+      ],
+    }
+    const publish = { ...lateCancel, id: 6, type: 'homestay_publish', payload: { homestayId: 3 }, booking: null, homestay }
+    const empty = { ...publish, id: 7, homestay: { ...homestay, id: 4, name: 'Nhà Trống', rooms: [] } }
+    const sent: unknown[] = []
+    localStorage.setItem('token', 'tok')
+    mockApi({
+      'GET /api/auth/me': { id: 1, name: 'Admin', email: 'a@x.vn', role: 'admin' },
+      'GET /api/approvals': () => json(200, { data: [publish, empty], meta: { page: 1, limit: 50, total: 2 } }),
+      'POST /api/approvals/6/reject': (_path: string, init?: RequestInit) => {
+        sent.push(JSON.parse(String(init?.body)))
+        return json(200, { data: publish })
+      },
+    })
+    renderWithProviders(<ApprovalsPage />)
+    const [row, emptyRow] = await screen.findAllByTestId('approval-row')
+    expect(row).toHaveTextContent('37 Cầu Mây, Sa Pa')
+    expect(row).toHaveTextContent('Nhà gỗ nhìn ra thung lũng')
+    expect(within(row).getByRole('img', { name: 'Phòng Đồi' })).toHaveAttribute('src', '/uploads/a.jpg')
+    expect(row).toHaveTextContent('Phòng Gió · 4 khách · 900.000đ')
+    expect(row).toHaveTextContent('1 phòng chưa có ảnh')
+    expect(within(row).getByRole('link', { name: 'Xem trang homestay' })).toHaveAttribute('href', '/homestays/3')
+    expect(emptyRow).toHaveTextContent('Chưa có phòng nào')
+
+    await userEvent.click(await within(row).findByRole('button', { name: 'Từ chối' }))
+    const dialog = screen.getByRole('dialog', { name: 'Từ chối đăng homestay' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Thiếu ảnh phòng' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Từ chối' }))
+    await waitFor(() => expect(sent).toEqual([{ reason: 'Thiếu ảnh phòng' }]))
+  })
+
   it('a host cannot decide a homestay-publish request, an admin can', async () => {
     const publish = { ...lateCancel, id: 6, type: 'homestay_publish', payload: { homestayId: 3 }, booking: null }
     const as = (role: string) => {

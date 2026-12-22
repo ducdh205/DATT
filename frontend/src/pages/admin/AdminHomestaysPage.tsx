@@ -10,6 +10,7 @@ import type { AdminHomestay, AdminHomestayState } from '../../lib/types'
 const STATES: Record<AdminHomestayState, { label: string; tone: 'emerald' | 'amber' | 'rose' | 'slate' }> = {
   published: { label: 'Đang đăng', tone: 'emerald' },
   pending_review: { label: 'Chờ duyệt', tone: 'amber' },
+  rejected: { label: 'Đã từ chối', tone: 'rose' },
   admin_hidden: { label: 'Admin đã ẩn', tone: 'rose' },
   deleted: { label: 'Chủ nhà đã xóa', tone: 'slate' },
 }

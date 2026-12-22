@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { ACCOUNT_LOCKED_EVENT, apiFetch, getToken, setToken } from '../lib/api'
+import { SESSION_ENDED_EVENT, apiFetch, getToken, setToken } from '../lib/api'
 import type { Role, User } from '../lib/types'
 
 export type RegisterInput = { name: string; email: string; password: string; phone?: string; role: Extract<Role, 'guest' | 'host'> }
@@ -36,19 +36,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false
     apiFetch<User>('/auth/me')
       .then(({ data }) => !cancelled && setUser(data))
-      .catch(() => !cancelled && apply(null)) // expired or revoked token
+      .catch(() => {}) // token bị từ chối: SESSION_ENDED_EVENT lo. Máy chủ lỗi thì giữ token, tải lại trang là vào được.
       .finally(() => !cancelled && setReady(true))
     return () => {
       cancelled = true
     }
   }, [token, user, apply])
 
-  // A locked account is logged out on its first rejected request.
+  // A locked account or an expired token is logged out on its first rejected request.
   useEffect(() => {
-    const onLocked = () => apply(null)
-    window.addEventListener(ACCOUNT_LOCKED_EVENT, onLocked)
-    return () => window.removeEventListener(ACCOUNT_LOCKED_EVENT, onLocked)
+    const onEnded = () => apply(null)
+    window.addEventListener(SESSION_ENDED_EVENT, onEnded)
+    return () => window.removeEventListener(SESSION_ENDED_EVENT, onEnded)
   }, [apply])
+
+  // Các tab dùng chung một token. Tab khác đổi tài khoản hay đăng xuất thì tab này phải đổi theo, nếu không nó vẫn
+  // hiện tên người cũ trong khi đơn đặt phòng lại được gửi bằng token của người mới.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== 'token' && event.key !== null) return // key null: tab khác xóa sạch localStorage
+      const newToken = getToken()
+      setTokenState(newToken)
+      setUser(null)
+      setReady(newToken === null)
+      queryClient.clear()
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [queryClient])
 
   /** Login and register both answer `{ user, token }`; store it and mark the session ready. */
   const authenticate = useCallback(

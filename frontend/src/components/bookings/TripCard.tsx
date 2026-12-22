@@ -37,7 +37,7 @@ function nextStep(b: MyBooking): { icon: LucideIcon; text: string } | null {
 /** An upcoming or current stay: countdown, dates with check-in times, address, and change / cancel. */
 export default function TripCard({ booking: b, onEdited, onCancelled }: {
   booking: MyBooking
-  onEdited: (needsConfirm: boolean) => void
+  onEdited: (message: string) => void
   onCancelled: (awaitingHost: boolean) => void
 }) {
   const [open, setOpen] = useState<'edit' | 'cancel' | null>(null)
@@ -51,7 +51,8 @@ export default function TripCard({ booking: b, onEdited, onCancelled }: {
   const address = [homestay?.address, homestay?.district, place?.province].filter(Boolean).join(', ')
   const canCancel = b.status !== 'checked_in' && !b.cancelRequested
   // Past the free days, moving the dates would be a way around the host's approval.
-  const canEdit = canCancel && !isLateCancel(b) && b.checkIn >= todayVn()
+  const change = b.dateChangeRequest
+  const canEdit = canCancel && !change && !isLateCancel(b) && b.checkIn >= todayVn()
   const next = nextStep(b)
   const close = () => setOpen(null)
 
@@ -67,6 +68,7 @@ export default function TripCard({ booking: b, onEdited, onCancelled }: {
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={STATUS_TONES[b.status]}>{STATUS_LABELS[b.status]}</Badge>
               {b.cancelRequested && <Badge tone="amber">Chờ chủ nhà duyệt hủy</Badge>}
+              {change && <Badge tone="amber">Chờ chủ nhà duyệt đổi ngày</Badge>}
               <span className="ml-auto font-mono text-xs text-muted">{b.code}</span>
             </div>
             {place && (
@@ -115,6 +117,13 @@ export default function TripCard({ booking: b, onEdited, onCancelled }: {
             </div>
           </div>
 
+          {change && (
+            <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-ink">
+              Xin đổi sang {formatDayMonth(change.checkIn)} → {formatDayMonth(change.checkOut)}, {change.numGuests} khách, {formatVnd(change.totalPrice)}. Trong lúc
+              chờ, đơn vẫn giữ ngày ở trên.
+            </p>
+          )}
+
           {(next || canCancel) && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
               {next && (
@@ -144,9 +153,9 @@ export default function TripCard({ booking: b, onEdited, onCancelled }: {
         <EditStayForm
           booking={b}
           onClose={close}
-          onDone={(needsConfirm) => {
+          onDone={(message) => {
             close()
-            onEdited(needsConfirm)
+            onEdited(message)
           }}
         />
       )}

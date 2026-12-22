@@ -31,8 +31,8 @@ export function addAuthHeader(h: Headers): Headers {
   return h
 }
 
-/** Fired on window when the backend says the account is locked; AuthProvider logs out. */
-export const ACCOUNT_LOCKED_EVENT = 'hst:account-locked'
+/** Fired on window when the backend no longer accepts the session (account locked, token expired); AuthProvider logs out. */
+export const SESSION_ENDED_EVENT = 'hst:session-ended'
 
 export type ApiInit = RequestInit & { auth?: boolean; json?: unknown }
 
@@ -44,6 +44,7 @@ export async function apiFetch<T>(path: string, init: ApiInit = {}): Promise<{ d
     h.set('Content-Type', 'application/json')
     rest.body = JSON.stringify(json)
   }
+  const sentToken = auth ? getToken() : null
   if (auth) addAuthHeader(h)
 
   let res: Response
@@ -54,9 +55,11 @@ export async function apiFetch<T>(path: string, init: ApiInit = {}): Promise<{ d
   }
   const body = await res.json().catch(() => null)
   if (!res.ok) {
-    if (body?.error?.code === 'ACCOUNT_LOCKED') {
+    // Chỉ kết thúc phiên nếu token bị từ chối vẫn là token đang dùng: trong lúc chờ, người dùng có thể đã đăng nhập lại.
+    const tokenRejected = res.status === 401 && sentToken !== null && sentToken === getToken()
+    if (body?.error?.code === 'ACCOUNT_LOCKED' || tokenRejected) {
       setToken(null)
-      window.dispatchEvent(new Event(ACCOUNT_LOCKED_EVENT))
+      window.dispatchEvent(new Event(SESSION_ENDED_EVENT))
     }
     throw new ApiError(res.status, body?.error?.code ?? `HTTP_${res.status}`, body?.error?.message ?? res.statusText)
   }

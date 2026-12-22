@@ -21,7 +21,7 @@ const booking = {
   createdAt: '2026-12-01T00:00:00.000Z',
   room: { id: 12, name: 'Deluxe Đồi Thông', capacity: 3, homestay: { id: 3, name: 'Mây Lang Thang', province: 'Đà Lạt', cancellationPolicy: 'moderate' } },
 }
-type Row = typeof booking & { cancelRequested?: boolean; host?: { name: string; phone: string } }
+type Row = typeof booking & { cancelRequested?: boolean; dateChangeRequest?: object | null; host?: { name: string; phone: string } }
 
 /** Mock the page's calls; `list` is read on every request so a test can change it. */
 function mockPage(list: () => Row[], more: Record<string, unknown> = {}) {
@@ -95,9 +95,32 @@ describe('MyBookingsPage', () => {
     expect(screen.queryByRole('button', { name: 'Hủy đơn' })).toBeNull()
   })
 
-  it('changes the dates after showing the new price', async () => {
+  it('a confirmed booking: new dates are a request, and the old dates stay on the card', async () => {
     const sent: unknown[] = []
-    mockPage(() => [booking], {
+    const change = { checkIn: inDays(20), checkOut: inDays(23), numGuests: 2, totalPrice: 2100000 }
+    mockPage(() => [{ ...booking, dateChangeRequest: sent.length > 0 ? change : null }], {
+      'GET /api/rooms/12/availability': { available: false, nights: 3, totalPrice: 2100000 },
+      'PATCH /api/bookings/31': (_path: string, init?: RequestInit) => {
+        sent.push(JSON.parse(String(init?.body)))
+        return json(202, { data: { ...booking, dateChangeRequest: change } })
+      },
+    })
+    renderWithProviders(<MyBookingsPage />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Sửa đơn' }))
+    fireEvent.change(screen.getByLabelText('Trả phòng'), { target: { value: inDays(23) } })
+    expect(await screen.findByText(/giữ ngày cũ cho tới khi chủ nhà đồng ý/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Gửi yêu cầu đổi ngày' }))
+    expect(await screen.findByText(/Đã gửi yêu cầu đổi ngày/)).toBeInTheDocument()
+    expect(await screen.findByText('Chờ chủ nhà duyệt đổi ngày')).toBeInTheDocument()
+    expect(screen.getByText(/2.100.000đ/)).toBeInTheDocument()
+    expect(screen.getByText('1.400.000đ')).toBeInTheDocument() // giá của đơn chưa đổi
+    expect(screen.queryByRole('button', { name: 'Sửa đơn' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Hủy đơn' })).toBeInTheDocument()
+  })
+
+  it('changes the dates of a pending booking after showing the new price', async () => {
+    const sent: unknown[] = []
+    mockPage(() => [{ ...booking, status: 'pending' }], {
       'GET /api/rooms/12/availability': { available: false, nights: 3, totalPrice: 2100000 },
       'PATCH /api/bookings/31': (_path: string, init?: RequestInit) => {
         sent.push(JSON.parse(String(init?.body)))

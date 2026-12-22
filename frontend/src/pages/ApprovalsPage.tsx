@@ -1,18 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { MessageSquareText } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
+import { ReasonDialog, type ReasonRequest } from '../components/admin/Dialog'
+import ApprovalRow from '../components/approvals/ApprovalRow'
 import FilterTabs from '../components/host/FilterTabs'
-import { Badge, Button, Card, PageAlert, PageTitle, QueryStatus } from '../components/ui'
+import { Card, PageAlert, PageTitle, QueryStatus } from '../components/ui'
 import { apiFetch, errorMessage } from '../lib/api'
 import { askRejectReason } from '../lib/ask'
-import { STATUS_LABELS, formatDate, formatTime } from '../lib/format'
+import { formatDate } from '../lib/format'
 import { queryKeys } from '../lib/queryKeys'
 import type { ApprovalRequest, ApprovalStatus } from '../lib/types'
 
-const TYPE_LABELS: Record<ApprovalRequest['type'], string> = {
-  late_cancellation: 'Hủy muộn',
-  homestay_publish: 'Đăng homestay',
+/** Câu hỏi lại trước khi đồng ý. */
+function approveQuestion({ type, booking, homestay, payload }: ApprovalRequest): string {
+  if (type === 'late_cancellation') return `Đồng ý hủy đơn ${booking?.code ?? ''}?`
+  if (type === 'date_change') return `Đổi đơn ${booking?.code ?? ''} sang ${formatDate(payload.checkIn ?? '')} → ${formatDate(payload.checkOut ?? '')}?`
+  return `Duyệt đăng ${homestay?.name ?? 'homestay'}?`
 }
 
 const STATUS_FILTERS: { value: ApprovalStatus; label: string }[] = [
@@ -27,6 +30,7 @@ export default function ApprovalsPage() {
   const [status, setStatus] = useState<ApprovalStatus>('pending')
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
+  const [ask, setAsk] = useState<ReasonRequest | null>(null)
   const { user } = useAuth()
   const byStatus = (s: ApprovalStatus) => ({
     queryKey: queryKeys.approvals(s),
@@ -39,6 +43,7 @@ export default function ApprovalsPage() {
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: queryKeys.allApprovals })
+    qc.invalidateQueries({ queryKey: queryKeys.allHost }) // duyệt xong thì đơn của chủ nhà cũng đổi
     qc.invalidateQueries({ queryKey: queryKeys.adminStats }) // pending badge in the admin sidebar
   }
 
@@ -57,16 +62,24 @@ export default function ApprovalsPage() {
     },
   })
 
-  function reject(id: number) {
+  function reject(a: ApprovalRequest) {
+    if (a.type === 'homestay_publish') {
+      setAsk({
+        title: 'Từ chối đăng homestay',
+        about: `${a.homestay?.name ?? 'Homestay'}: chủ nhà sẽ thấy lý do, sửa lại rồi gửi duyệt lần nữa.`,
+        confirm: 'Từ chối',
+        reasons: ['Thiếu ảnh phòng', 'Chưa có phòng nào', 'Mô tả quá sơ sài', 'Địa chỉ không rõ'],
+        onConfirm: (reason) => decide.mutate({ id: a.id, action: 'reject', reason }),
+      })
+      return
+    }
     const reason = askRejectReason()
     if (reason === null) return
-    decide.mutate({ id, action: 'reject', reason })
+    decide.mutate({ id: a.id, action: 'reject', reason })
   }
 
   function approve(a: ApprovalRequest) {
-    const what = a.type === 'late_cancellation' ? `Đồng ý hủy đơn ${a.booking?.code ?? ''}?` : `Duyệt đăng ${a.homestay?.name ?? 'homestay'}?`
-    if (!window.confirm(what)) return
-    decide.mutate({ id: a.id, action: 'approve' })
+    if (window.confirm(approveQuestion(a))) decide.mutate({ id: a.id, action: 'approve' })
   }
 
   return (
@@ -89,47 +102,10 @@ export default function ApprovalsPage() {
       )}
       <div className="space-y-3">
         {list.data?.data.map((a) => (
-          <Card key={a.id}>
-            <div data-testid="approval-row" className="flex flex-wrap items-start justify-between gap-4">
-              <div className="space-y-1 text-sm">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-base font-semibold text-navy-900">{a.requester?.name ?? `#${a.requestedBy}`}</span>
-                  <Badge tone={a.type === 'late_cancellation' ? 'amber' : 'sky'}>{TYPE_LABELS[a.type]}</Badge>
-                </div>
-                {a.booking && (
-                  <p className="font-medium text-ink">
-                    {formatDate(a.booking.checkIn)} → {formatDate(a.booking.checkOut)}
-                    <span className="font-normal text-muted"> · đơn {STATUS_LABELS[a.booking.status].toLowerCase()}</span>
-                  </p>
-                )}
-                <p className="text-muted">{[a.booking?.room?.name, a.homestay?.name].filter(Boolean).join(' · ')}</p>
-                {a.payload?.reason && (
-                  <p className="flex items-start gap-1.5 text-ink">
-                    <MessageSquareText aria-hidden className="mt-0.5 size-4 shrink-0 text-ocean-500" />
-                    {a.payload.reason}
-                  </p>
-                )}
-                {a.decisionReason && <p className="text-muted">Lý do quyết định: {a.decisionReason}</p>}
-                <p className="text-xs text-faint">
-                  {a.booking && <span className="font-mono">{a.booking.code}</span>}
-                  {a.booking && ' · '}gửi {formatTime(a.createdAt)}
-                </p>
-              </div>
-              {a.status === 'pending' && !canDecide(a) && <Badge tone="amber">Chờ quản trị viên duyệt</Badge>}
-              {a.status === 'pending' && canDecide(a) && (
-                <div className="flex gap-2">
-                  <Button disabled={decide.isPending} onClick={() => approve(a)}>
-                    {a.type === 'late_cancellation' ? 'Đồng ý hủy' : 'Duyệt'}
-                  </Button>
-                  <Button variant="secondary" disabled={decide.isPending} onClick={() => reject(a.id)}>
-                    Từ chối
-                  </Button>
-                </div>
-              )}
-            </div>
-          </Card>
+          <ApprovalRow key={a.id} request={a} canDecide={canDecide(a)} busy={decide.isPending} onApprove={() => approve(a)} onReject={() => reject(a)} />
         ))}
       </div>
+      {ask && <ReasonDialog request={ask} onClose={() => setAsk(null)} />}
     </div>
   )
 }

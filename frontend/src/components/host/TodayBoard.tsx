@@ -1,9 +1,10 @@
-import { BedDouble, ChevronRight, ClipboardCheck, DoorOpen, LogIn, LogOut, Phone, type LucideIcon } from 'lucide-react'
+import { BedDouble, ChevronRight, ClipboardCheck, DoorOpen, Inbox, LogIn, LogOut, Phone, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cx } from '../../lib/cx'
 import { formatDayMonth } from '../../lib/format'
 import type { Booking, HostOverview } from '../../lib/types'
 import { Card } from '../ui'
+import GuestRequests from './GuestRequests'
 import StayActions, { type ActionResult } from './StayActions'
 import StayFlags from './StayFlags'
 
@@ -32,6 +33,7 @@ function StayRow({ booking, today, onResult }: { booking: Booking; today: string
             {booking.guest?.name}
           </Link>
           <StayFlags flags={booking.flags} />
+          <GuestRequests booking={booking} />
         </div>
         <p className="text-ink">{booking.room?.name}</p>
         <p className="text-muted">
@@ -90,6 +92,15 @@ export default function TodayBoard({ overview, today, onResult }: Props) {
         <div className="flex items-center rounded-2xl border border-line bg-white p-3 sm:p-4">
           <Count icon={DoorOpen} value={`${overview.freeTonight}/${overview.totalActiveRooms}`} label="phòng trống tối nay" />
         </div>
+        {overview.waitingRequestCount > 0 && (
+          <Link
+            to="/host/approvals"
+            aria-label={`${overview.waitingRequestCount} yêu cầu của khách chờ trả lời`}
+            className="col-span-2 flex items-center rounded-2xl border border-amber-300 bg-amber-50 p-3 transition-colors hover:border-navy-700 sm:p-4 lg:col-span-1"
+          >
+            <Count icon={Inbox} value={overview.waitingRequestCount} label="khách xin hủy, đổi ngày" alert />
+          </Link>
+        )}
       </div>
       <Column icon={LogIn} label="khách đến" items={overview.arrivals} today={today} onResult={onResult} />
       <Column icon={BedDouble} label="khách đang ở" items={overview.inHouse} today={today} onResult={onResult} />

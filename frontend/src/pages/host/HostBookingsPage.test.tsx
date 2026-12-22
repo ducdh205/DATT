@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { json, mockApi, renderWithProviders } from '../../test/render'
@@ -49,6 +49,38 @@ describe('HostBookingsPage stay actions', () => {
     expect(await screen.findByText('HS7K2P9Q')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Nhận phòng' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Không đến' })).not.toBeInTheDocument()
+  })
+
+  it('the host cancels a confirmed booking before the guest arrives, with a reason', async () => {
+    const sent: unknown[] = []
+    setup([{ ...base, status: 'confirmed', checkIn: '2026-12-08', checkOut: '2026-12-10' }], {
+      'POST /api/bookings/31/host-cancel': (_path: string, init?: RequestInit) => {
+        sent.push(JSON.parse(String(init?.body)))
+        return json(200, { data: { ...base, status: 'cancelled' } })
+      },
+    })
+    renderWithProviders(<HostBookingsPage />, '/host/bookings?status=')
+    await userEvent.click(await screen.findByRole('button', { name: 'Hủy đơn' }))
+    const dialog = screen.getByRole('dialog', { name: 'Hủy đơn đã xác nhận' })
+    expect(within(dialog).getByRole('button', { name: 'Hủy đơn' })).toBeDisabled()
+    await userEvent.type(within(dialog).getByLabelText('Lý do'), 'Hỏng nước')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Hủy đơn' }))
+    expect(await screen.findByText('Đã hủy đơn HS7K2P9Q.')).toBeInTheDocument()
+    expect(sent).toEqual([{ reason: 'Hỏng nước' }])
+  })
+
+  it('a guest who asked to cancel or to move is marked, and the action asks with that in mind', async () => {
+    const change = { checkIn: '2026-12-12', checkOut: '2026-12-13', numGuests: 2, totalPrice: 1 }
+    setup([
+      { ...base, status: 'confirmed', checkIn: '2026-12-05', checkOut: '2026-12-07', cancelRequested: true, dateChangeRequest: null },
+      { ...base, id: 32, code: 'HSMOVE01', status: 'confirmed', checkIn: '2026-12-10', checkOut: '2026-12-11', cancelRequested: false, dateChangeRequest: change },
+    ])
+    renderWithProviders(<HostBookingsPage />, '/host/bookings?status=')
+    expect(await screen.findByRole('link', { name: 'Khách xin hủy' })).toHaveAttribute('href', '/host/approvals')
+    expect(screen.getByRole('link', { name: 'Khách xin đổi ngày' })).toHaveAttribute('href', '/host/approvals')
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    await userEvent.click(screen.getByRole('button', { name: 'Nhận phòng' }))
+    expect(confirm.mock.calls[0][0]).toContain('Khách đang xin hủy đơn này')
   })
 
   it('an in-house stay offers check-out and shows the check-in time', async () => {
