@@ -1,24 +1,38 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { apiFetch } from '../../lib/api'
 import { cx } from '../../lib/cx'
 import { addDays, formatDayMonth } from '../../lib/format'
 import { queryKeys } from '../../lib/queryKeys'
-import type { HostCalendar } from '../../lib/types'
-import { Button, QueryStatus } from '../ui'
-import RoomCalendar, { occupancy } from './RoomCalendar'
+import type { HostCalendar, RoomBlock } from '../../lib/types'
+import { Button, PageAlert, QueryStatus } from '../ui'
+import { BlockDaysDialog, UnblockDialog } from './BlockDays'
+import { occupancy, type CalendarRoom } from './calendarRooms'
+import RoomCalendar from './RoomCalendar'
 
 const WINDOW = 14 // số ngày hiện trên lịch
 
+/** Hộp thoại đang mở: chặn thêm ngày, hoặc xem một khoảng đã chặn. */
+type OpenDialog = { type: 'block' } | { type: 'unblock'; room: CalendarRoom; block: RoomBlock }
+
 type Props = { from: string; today: string; homestayId: string; showFrom: (day: string) => void }
 
-/** Lịch phòng 14 ngày, có nút lùi, tiến và về hôm nay. */
+/** Lịch phòng 14 ngày: lùi, tiến, về hôm nay, chặn ngày và mở lại. */
 export default function CalendarSection({ from, today, homestayId, showFrom }: Props) {
+  const [dialog, setDialog] = useState<OpenDialog | null>(null)
+  const [message, setMessage] = useState('')
   const homestayFilter = homestayId ? `&homestayId=${homestayId}` : ''
   const calendar = useQuery({
     queryKey: queryKeys.hostCalendar(from, homestayId),
     queryFn: () => apiFetch<HostCalendar>(`/host/calendar?from=${from}&days=${WINDOW}${homestayFilter}`),
     placeholderData: (previous) => previous, // giữ lịch cũ trên màn hình trong lúc tải 14 ngày tiếp theo
   })
+  const rooms = calendar.data?.data.rooms ?? []
+  const close = () => setDialog(null)
+  const finish = (done: string) => {
+    setMessage(done)
+    close()
+  }
 
   return (
     <>
@@ -34,24 +48,34 @@ export default function CalendarSection({ from, today, homestayId, showFrom }: P
             )}
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="secondary" aria-label="14 ngày trước" onClick={() => showFrom(addDays(from, -WINDOW))}>
-            ‹
-          </Button>
-          <Button variant="secondary" disabled={from === today} onClick={() => showFrom(today)}>
-            Hôm nay
-          </Button>
-          <Button variant="secondary" aria-label="14 ngày sau" onClick={() => showFrom(addDays(from, WINDOW))}>
-            ›
-          </Button>
+        <div className="flex flex-wrap gap-2">
+          {rooms.length > 0 && (
+            <Button variant="secondary" onClick={() => setDialog({ type: 'block' })}>
+              Chặn ngày
+            </Button>
+          )}
+          <div className="flex gap-2">
+            <Button variant="secondary" aria-label="14 ngày trước" onClick={() => showFrom(addDays(from, -WINDOW))}>
+              ‹
+            </Button>
+            <Button variant="secondary" disabled={from === today} onClick={() => showFrom(today)}>
+              Hôm nay
+            </Button>
+            <Button variant="secondary" aria-label="14 ngày sau" onClick={() => showFrom(addDays(from, WINDOW))}>
+              ›
+            </Button>
+          </div>
         </div>
       </div>
+      {message && <PageAlert tone="success">{message}</PageAlert>}
       <QueryStatus query={calendar} />
       {calendar.data && (
         <div className={cx('transition-opacity', calendar.isPlaceholderData && 'pointer-events-none opacity-50')}>
-          <RoomCalendar data={calendar.data.data} />
+          <RoomCalendar data={calendar.data.data} onOpenBlock={(room, block) => setDialog({ type: 'unblock', room, block })} />
         </div>
       )}
+      {dialog?.type === 'block' && <BlockDaysDialog rooms={rooms} onClose={close} onDone={finish} />}
+      {dialog?.type === 'unblock' && <UnblockDialog room={dialog.room} block={dialog.block} onClose={close} onDone={finish} />}
     </>
   )
 }

@@ -63,6 +63,7 @@ const TABLES = [
   'approval_requests',
   'reviews',
   'bookings',
+  'room_blocks',
   'room_images',
   'room_amenities',
   'rooms',

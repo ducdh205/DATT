@@ -156,10 +156,20 @@ export type HostOverview = {
 
 export type CalendarBooking = { id: number; code: string; status: BookingStatus; checkIn: string; checkOut: string; guestName: string }
 
+/** Những đêm chủ nhà không nhận khách, tính cả đêm đầu và đêm cuối. */
+export type RoomBlock = { id: number; from: string; to: string; reason: string | null }
+
 /** GET /host/calendar */
 export type HostCalendar = {
   days: string[]
-  rooms: { id: number; name: string; status: 'active' | 'inactive'; homestay: { id: number; name: string }; bookings: CalendarBooking[] }[]
+  rooms: {
+    id: number
+    name: string
+    status: 'active' | 'inactive'
+    homestay: { id: number; name: string }
+    bookings: CalendarBooking[]
+    blocks: RoomBlock[]
+  }[]
 }
 
 /** GET /host/rooms item; meta.summary carries the counts. */
@@ -170,6 +180,8 @@ export type Availability = {
   available: boolean
   nights: number
   totalPrice: number
+  /** Chủ nhà đã chặn những ngày này, không phải có người đặt. */
+  closedByHost?: boolean
   /** Mã đơn của chính người đang xem, nếu đơn đó giữ những ngày này. */
   yourBookingCode?: string | null
 }

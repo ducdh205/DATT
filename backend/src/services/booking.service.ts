@@ -9,7 +9,7 @@ import { isFreeCancellation } from '../utils/cancellation';
 import { dateOnly, toDateString, todayVN } from '../utils/dates';
 import { withRoomLock } from '../utils/db-lock';
 import { HttpError, notFound } from '../utils/http-error';
-import { overlapWhere } from '../utils/overlap';
+import { blockedWhere, overlapWhere } from '../utils/overlap';
 import { canManage } from '../utils/ownership';
 import { assertValidStay, calcTotalPrice } from '../utils/pricing';
 import { isUniqueViolation } from '../utils/prisma-error';
@@ -37,7 +37,7 @@ function assertCapacity(numGuests: number, capacity: number) {
   if (numGuests > capacity) throw new HttpError(400, 'OVER_CAPACITY', `Phòng chỉ chứa tối đa ${capacity} khách`);
 }
 
-/** Báo lỗi nếu phòng đã có đơn khác trùng ngày. Phải gọi bên trong withRoomLock. */
+/** Báo lỗi nếu phòng đã có đơn khác trùng ngày, hoặc chủ nhà đã chặn những ngày này. Phải gọi bên trong withRoomLock. */
 export async function assertRoomFree(
   tx: Prisma.TransactionClient,
   roomId: number,
@@ -49,6 +49,9 @@ export async function assertRoomFree(
     where: { roomId, id: { not: ignoreBookingId }, ...overlapWhere(checkIn, checkOut) },
   });
   if (overlapping > 0) throw new HttpError(409, 'BOOKING_OVERLAP', 'Phòng đã có người đặt trong khoảng ngày này');
+
+  const blocked = await tx.roomBlock.count({ where: { roomId, ...blockedWhere(checkIn, checkOut) } });
+  if (blocked > 0) throw new HttpError(409, 'BOOKING_OVERLAP', 'Phòng không nhận khách trong khoảng ngày này');
 }
 
 type NewBooking = {

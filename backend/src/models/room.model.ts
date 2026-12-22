@@ -1,4 +1,5 @@
-import type { Prisma } from '@prisma/client';
+import type { Prisma, RoomBlock } from '@prisma/client';
+import { toDateString } from '../utils/dates';
 
 export const roomInclude = {
   amenities: { include: { amenity: true } },
@@ -15,4 +16,9 @@ export function serializeRoom(room: RoomWithRelations) {
     amenities: amenities.map((item) => item.amenity.code).sort(),
     images: images.map(({ id, url, sortOrder }) => ({ id, url, sortOrder })),
   };
+}
+
+/** Đổi một khoảng ngày đã chặn sang dạng trả cho client: ngày là chuỗi, tính cả đêm đầu và đêm cuối. */
+export function serializeBlock({ id, firstNight, lastNight, reason }: RoomBlock) {
+  return { id, from: toDateString(firstNight), to: toDateString(lastNight), reason };
 }

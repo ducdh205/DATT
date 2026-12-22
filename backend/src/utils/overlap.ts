@@ -17,6 +17,11 @@ export function overlapWhere(checkIn: Date, checkOut: Date) {
   } satisfies Prisma.BookingWhereInput;
 }
 
+/** Điều kiện tìm các khoảng chủ nhà đã chặn mà có ít nhất một đêm trong [checkIn, checkOut). */
+export function blockedWhere(checkIn: Date, checkOut: Date) {
+  return { firstNight: { lt: checkOut }, lastNight: { gte: checkIn } } satisfies Prisma.RoomBlockWhereInput;
+}
+
 /** Các đơn vẫn phải phục vụ: chưa tới ngày nhận phòng, hoặc khách đang ở. */
 function activeFutureBookingsWhere(): Prisma.BookingWhereInput {
   return {

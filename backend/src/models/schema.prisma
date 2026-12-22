@@ -131,8 +131,24 @@ model Room {
   amenities RoomAmenity[]
   images    RoomImage[]
   bookings  Booking[]
+  blocks    RoomBlock[]
 
   @@map("rooms")
+}
+
+// Những đêm chủ nhà không nhận khách (sửa phòng, để nhà dùng). Tính cả đêm đầu và đêm cuối.
+model RoomBlock {
+  id         Int      @id @default(autoincrement())
+  roomId     Int      @map("room_id")
+  firstNight DateTime @map("first_night") @db.Date
+  lastNight  DateTime @map("last_night") @db.Date
+  reason     String?  @db.VarChar(255)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, firstNight, lastNight])
+  @@map("room_blocks")
 }
 
 model Amenity {

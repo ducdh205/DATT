@@ -2,7 +2,7 @@ import type { z, ZodTypeAny } from 'zod';
 import { idParams } from '../utils/pagination';
 import { changePasswordSchema, forgotPasswordSchema, loginSchema, registerSchema, updateMeSchema } from '../validators/auth.validator';
 import { createHomestaySchema, listHomestaysQuery, updateHomestaySchema } from '../validators/homestay.validator';
-import { createRoomSchema, reorderImagesSchema, roomImageParams, searchRoomsQuery, availabilityQuery, updateRoomSchema } from '../validators/room.validator';
+import { blockRoomSchema, createRoomSchema, reorderImagesSchema, roomBlockParams, roomImageParams, searchRoomsQuery, availabilityQuery, updateRoomSchema } from '../validators/room.validator';
 import {
   createBookingSchema,
   idOrCodeParams,
@@ -62,6 +62,8 @@ export const endpoints: Endpoint[] = [
   { method: 'get', path: '/api/v1/rooms/{id}/availability', tag: 'rooms', summary: 'Kiểm tra phòng trống và giá', auth: 'optional', params: idParams, query: availabilityQuery, errors: ['400 INVALID_DATES'] },
   { method: 'patch', path: '/api/v1/rooms/{id}', tag: 'rooms', summary: 'Sửa phòng (không đổi homestay)', auth: 'host|admin', params: idParams, body: updateRoomSchema },
   { method: 'delete', path: '/api/v1/rooms/{id}', tag: 'rooms', summary: 'Xóa mềm phòng', auth: 'host|admin', params: idParams, errors: ['409 ROOM_HAS_FUTURE_BOOKINGS'] },
+  { method: 'post', path: '/api/v1/rooms/{id}/blocks', tag: 'rooms', summary: 'Chủ nhà chặn vài ngày: khách không tìm thấy và không đặt được (from, to tính cả hai đêm đầu cuối)', auth: 'host|admin', params: idParams, body: blockRoomSchema, status: 201, errors: ['400 INVALID_DATES', '409 ROOM_HAS_BOOKINGS', '409 ALREADY_BLOCKED'] },
+  { method: 'delete', path: '/api/v1/rooms/{id}/blocks/{blockId}', tag: 'rooms', summary: 'Mở lại những ngày đã chặn', auth: 'host|admin', params: roomBlockParams, errors: ['404 NOT_FOUND'] },
   { method: 'post', path: '/api/v1/rooms/{id}/images', tag: 'rooms', summary: 'Tải ảnh phòng (multipart, trường files, tối đa 10 ảnh JPG/PNG/WebP ≤ 5 MB; mỗi phòng ≤ 20 ảnh)', auth: 'host|admin', params: idParams, status: 201, errors: ['400 INVALID_IMAGE', '400 IMAGE_TOO_LARGE', '400 TOO_MANY_IMAGES', '400 TOO_MANY_FILES'] },
   { method: 'put', path: '/api/v1/rooms/{id}/images/order', tag: 'rooms', summary: 'Sắp xếp lại toàn bộ ảnh phòng (ảnh đầu là ảnh bìa)', auth: 'host|admin', params: idParams, body: reorderImagesSchema, errors: ['400 INVALID_ORDER'] },
   { method: 'delete', path: '/api/v1/rooms/{id}/images/{imageId}', tag: 'rooms', summary: 'Xóa một ảnh phòng (xóa cả file đã tải lên)', auth: 'host|admin', params: roomImageParams },
@@ -82,7 +84,7 @@ export const endpoints: Endpoint[] = [
   { method: 'get', path: '/api/v1/host/bookings', tag: 'bookings', summary: 'Đơn thuộc các homestay của chủ nhà', auth: 'host|admin', query: listBookingsQuery },
   { method: 'get', path: '/api/v1/host/homestays', tag: 'homestays', summary: 'Homestay của chủ nhà (mọi trạng thái, kèm phòng; rejectReason là lý do bị từ chối, approvedAt là lúc được duyệt)', auth: 'host|admin' },
   { method: 'get', path: '/api/v1/host/overview', tag: 'host', summary: 'Bảng hôm nay: khách sắp đến / đang ở / trả phòng, số đơn chờ duyệt, phòng trống tối nay', auth: 'host|admin', query: overviewQuery },
-  { method: 'get', path: '/api/v1/host/calendar', tag: 'host', summary: 'Lịch phòng × ngày (mặc định 14 ngày từ hôm nay, tối đa 31): đơn pending/confirmed/checked_in', auth: 'host|admin', query: calendarQuery },
+  { method: 'get', path: '/api/v1/host/calendar', tag: 'host', summary: 'Lịch phòng × ngày (mặc định 14 ngày từ hôm nay, tối đa 31): đơn pending/confirmed/checked_in và những ngày đã chặn', auth: 'host|admin', query: calendarQuery },
   { method: 'get', path: '/api/v1/host/rooms', tag: 'host', summary: 'Phòng của chủ nhà: tìm theo tên, lọc homestay/trạng thái/loại, sắp xếp; meta.summary = tổng/đang mở/tạm ngưng', auth: 'host|admin', query: hostRoomsQuery },
   { method: 'get', path: '/api/v1/host/reviews', tag: 'host', summary: 'Đánh giá của các homestay chủ nhà quản lý (lọc số sao, homestay, chưa trả lời)', auth: 'host|admin', query: hostReviewsQuery },
 

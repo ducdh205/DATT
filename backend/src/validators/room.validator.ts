@@ -47,6 +47,14 @@ export const updateRoomSchema = createRoomSchema.partial();
 export type CreateRoomInput = z.infer<typeof createRoomSchema>;
 export type UpdateRoomInput = z.infer<typeof updateRoomSchema>;
 
+/** Những đêm chủ nhà muốn chặn, tính cả đêm đầu và đêm cuối. */
+export const blockRoomSchema = z.object({ from: dateString, to: dateString, reason: z.string().trim().max(200).optional() });
+export type BlockRoomInput = z.infer<typeof blockRoomSchema>;
+export const roomBlockParams = z.object({
+  id: z.coerce.number().int().positive(),
+  blockId: z.coerce.number().int().positive(),
+});
+
 export const roomImageParams = z.object({
   id: z.coerce.number().int().positive(),
   imageId: z.coerce.number().int().positive(),
