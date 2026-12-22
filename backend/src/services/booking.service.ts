@@ -115,7 +115,11 @@ export async function getBooking(user: AuthUser, idOrCode: string) {
 
   const canSee = booking.guestId === user.id || canManage(user, booking.room.homestay);
   if (!canSee) throw bookingNotFound(); // trả 404 chứ không phải 403, để người lạ không dò được mã đơn nào có thật
-  return serializeBooking(booking);
+  const serialized = serializeBooking(booking);
+  // Khách hủy lúc này thì được hủy ngay, hay phải chờ chủ nhà đồng ý? Trợ lý AI cần biết để ghi lên thẻ xác nhận.
+  const freeCancellation =
+    booking.status === 'pending' || isFreeCancellation(booking.room.homestay.cancellationPolicy, serialized.checkIn, new Date());
+  return { ...serialized, freeCancellation };
 }
 
 /**

@@ -133,6 +133,14 @@ describe('reading bookings', () => {
     expect(byId).toEqual({ [done.id]: 4, [open.id]: null });
   });
 
+  it('GET /bookings/:id says whether cancelling now is free', async () => {
+    const freeOf = async (booking: { id: number }) =>
+      (await request(app).get(`/api/v1/bookings/${booking.id}`).set(auth(guestA.token))).body.data.freeCancellation;
+    expect(await freeOf(await makeBooking(roomId, guestA.user.id, D(1), D(2)))).toBe(false);
+    expect(await freeOf(await makeBooking(roomId, guestA.user.id, D(40), D(41)))).toBe(true);
+    expect(await freeOf(await makeBooking(roomId, guestA.user.id, D(3), D(4), { status: 'pending' }))).toBe(true);
+  });
+
   it('GET /bookings/:idOrCode — owner, homestay host and admin see it; other guest and other host get 404', async () => {
     const b = await makeBooking(roomId, guestA.user.id, D(1), D(2));
     for (const u of [guestA, host, admin]) {

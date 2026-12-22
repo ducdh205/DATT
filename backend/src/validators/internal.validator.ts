@@ -16,8 +16,12 @@ export const markIndexedSchema = z.object({ docIds: z.array(z.string().max(100))
 
 const optionalInt = z.number().int().min(0).nullable().optional();
 
+const threadId = z.string().trim().min(1).max(191);
+
+export const threadLogsQuery = z.object({ threadId });
+
 export const createChatLogSchema = z.object({
-  threadId: z.string().trim().min(1).max(191),
+  threadId,
   userId: z.number().int().positive().nullable().optional(),
   role: z.string().trim().min(1).max(20),
   intent: z.string().trim().min(1).max(50),
@@ -41,5 +45,6 @@ export const listChatLogsQuery = z.object({
 });
 
 export type CreateChatLogInput = z.infer<typeof createChatLogSchema>;
+export type ThreadLogsQuery = z.infer<typeof threadLogsQuery>;
 export type ListChatLogsQuery = z.infer<typeof listChatLogsQuery>;
 export type InternalDocsQuery = z.infer<typeof internalDocsQuery>;
