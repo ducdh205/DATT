@@ -145,6 +145,16 @@ describe('chat logs', () => {
     expect(knowledge.body.data.map((l: { id: number }) => l.id)).toEqual([a.body.data.id]);
     expect(knowledge.body.meta.total).toBe(1);
   });
+
+  it('admin reads one whole conversation with ?threadId', async () => {
+    await request(app).post('/internal/chat-logs').set(KEY).send({ ...log, userMessage: 'Câu một' });
+    await request(app).post('/internal/chat-logs').set(KEY).send({ ...log, threadId: 't-other' });
+    await request(app).post('/internal/chat-logs').set(KEY).send({ ...log, userMessage: 'Câu hai' });
+    const admin = await makeUser('admin');
+    const thread = await request(app).get('/api/v1/admin/chat-logs').query({ threadId: 't-1' }).set(auth(admin.token));
+    expect(thread.body.data.map((row: { userMessage: string }) => row.userMessage)).toEqual(['Câu hai', 'Câu một']);
+    expect(thread.body.meta.total).toBe(2);
+  });
 });
 
 describe('POST /internal/docs/indexed', () => {

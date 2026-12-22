@@ -41,6 +41,7 @@ export const feedbackSchema = z.object({ feedback: z.union([z.literal(1), z.lite
 export const listChatLogsQuery = z.object({
   feedback: z.coerce.number().pipe(z.union([z.literal(1), z.literal(-1)])).optional(),
   intent: z.string().trim().min(1).max(50).optional(),
+  threadId: threadId.optional(),
   ...paginationShape,
 });
 

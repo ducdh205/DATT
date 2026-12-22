@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import ChatThread from '../../components/admin/ChatThread'
 import { Dialog } from '../../components/admin/Dialog'
 import { AdminTable } from '../../components/admin/shared'
 import { plainText } from '../../components/admin/text'
 import { useAdminList } from '../../components/admin/useAdmin'
-import { Badge, PageTitle, Select } from '../../components/ui'
+import { Badge, Button, PageTitle, Select } from '../../components/ui'
 import { formatDateTime } from '../../lib/format'
 import type { ChatLog } from '../../lib/types'
 
@@ -72,8 +73,9 @@ export default function ChatLogsPage() {
   )
 }
 
-/** Pop-up with every field of one log. */
+/** Pop-up with every field of one log, and the conversation it belongs to on demand. */
 function ChatLogDetail({ log, onClose }: { log: ChatLog; onClose: () => void }) {
+  const [showThread, setShowThread] = useState(false)
   return (
     <Dialog title={`Câu hỏi #${log.id}`} onClose={onClose} className="max-w-2xl">
       <h3 className="text-sm font-medium text-ink">Câu hỏi</h3>
@@ -83,8 +85,8 @@ function ChatLogDetail({ log, onClose }: { log: ChatLog; onClose: () => void }) 
       <dl className="mt-4 grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1 text-sm">
         <dt className="text-muted">Thời gian</dt>
         <dd>{formatDateTime(log.createdAt)}</dd>
-        <dt className="text-muted">Thread</dt>
-        <dd className="font-mono text-xs">{log.threadId}</dd>
+        <dt className="text-muted">Mã cuộc trò chuyện</dt>
+        <dd className="break-all font-mono text-xs">{log.threadId}</dd>
         <dt className="text-muted">Người dùng</dt>
         <dd>
           {log.role}
@@ -106,6 +108,12 @@ function ChatLogDetail({ log, onClose }: { log: ChatLog; onClose: () => void }) 
         <dt className="text-muted">Cache</dt>
         <dd>{log.cached ? 'có' : 'không'}</dd>
       </dl>
+      <div className="mt-4 border-t border-line pt-3">
+        <Button type="button" variant="secondary" aria-expanded={showThread} onClick={() => setShowThread((shown) => !shown)}>
+          {showThread ? 'Thu gọn cuộc trò chuyện' : 'Xem cả cuộc trò chuyện'}
+        </Button>
+        {showThread && <ChatThread threadId={log.threadId} currentId={log.id} />}
+      </div>
     </Dialog>
   )
 }

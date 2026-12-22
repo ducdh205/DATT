@@ -100,7 +100,7 @@ export const endpoints: Endpoint[] = [
   { method: 'post', path: '/api/v1/knowledge-docs', tag: 'knowledge-docs', summary: 'Tạo tài liệu (re-index kb:{id})', auth: 'admin', body: createKnowledgeDocSchema, status: 201 },
   { method: 'patch', path: '/api/v1/knowledge-docs/{id}', tag: 'knowledge-docs', summary: 'Sửa tài liệu', auth: 'admin', params: idParams, body: updateKnowledgeDocSchema },
   { method: 'delete', path: '/api/v1/knowledge-docs/{id}', tag: 'knowledge-docs', summary: 'Xóa tài liệu', auth: 'admin', params: idParams },
-  { method: 'get', path: '/api/v1/admin/chat-logs', tag: 'admin', summary: 'Log hội thoại (lọc theo feedback, intent)', auth: 'admin', query: listChatLogsQuery },
+  { method: 'get', path: '/api/v1/admin/chat-logs', tag: 'admin', summary: 'Log hội thoại (lọc theo feedback, intent, hoặc cả một cuộc trò chuyện theo threadId)', auth: 'admin', query: listChatLogsQuery },
   { method: 'post', path: '/api/v1/admin/reindex', tag: 'admin', summary: 'Re-index toàn bộ (gọi ai-service /ingest/full); 502 AI_UNAVAILABLE nếu ai-service không chạy', auth: 'admin', status: 202, errors: ['502 AI_UNAVAILABLE'] },
   { method: 'get', path: '/api/v1/admin/stats', tag: 'admin', summary: 'Số liệu tổng quan: người dùng, homestay đang đăng, đơn tháng này, doanh thu tháng này (đã ở / sắp tới / chưa chốt), đơn 30 ngày, yêu cầu chờ duyệt', auth: 'admin' },
   { method: 'get', path: '/api/v1/admin/users', tag: 'admin', summary: 'Danh sách người dùng (tìm tên/email/SĐT, không cần dấu; lọc vai trò, trạng thái)', auth: 'admin', query: listUsersQuery },
