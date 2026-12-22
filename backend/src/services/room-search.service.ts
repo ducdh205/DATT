@@ -38,6 +38,26 @@ function weekendPriceCap(q: SearchRoomsQuery, stay: Stay | null): Prisma.RoomWhe
   return [{ OR: [{ weekendPrice: null }, { weekendPrice: { lte: q.maxPrice } }] }];
 }
 
+const include = {
+  amenities: { include: { amenity: true } },
+  homestay: true,
+  images: { orderBy: { sortOrder: 'asc' }, take: 1 },
+} satisfies Prisma.RoomInclude;
+
+/** One page of rooms ordered by what the whole stay costs; the total is computed, so MySQL cannot sort by it. */
+async function pageByStayTotal(where: Prisma.RoomWhereInput, q: SearchRoomsQuery, stay: Stay) {
+  const { skip, take } = pageArgs(q);
+  const dir = q.sort === 'price_desc' ? -1 : 1;
+  const prices = await prisma.room.findMany({ where, select: { id: true, pricePerNight: true, weekendPrice: true } });
+  const ids = prices
+    .map((r) => ({ id: r.id, total: priceFor(r, stay).totalPrice }))
+    .sort((a, b) => dir * (a.total - b.total) || a.id - b.id)
+    .slice(skip, skip + take)
+    .map((r) => r.id);
+  const rooms = await prisma.room.findMany({ where: { id: { in: ids } }, include });
+  return rooms.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+}
+
 export async function searchRooms(q: SearchRoomsQuery) {
   const stay = stayFrom(q);
   const where: Prisma.RoomWhereInput = {
@@ -50,12 +70,9 @@ export async function searchRooms(q: SearchRoomsQuery) {
     ...(stay ? { bookings: { none: overlapWhere(dateOnly(stay.checkIn), dateOnly(stay.checkOut)) } } : {}),
   };
   const [rooms, total] = await Promise.all([
-    prisma.room.findMany({
-      where,
-      include: { amenities: { include: { amenity: true } }, homestay: true, images: { orderBy: { sortOrder: 'asc' }, take: 1 } },
-      orderBy: q.sort ? SORTS[q.sort] : { id: 'asc' },
-      ...pageArgs(q),
-    }),
+    q.sort && stay
+      ? pageByStayTotal(where, q, stay)
+      : prisma.room.findMany({ where, include, orderBy: q.sort ? SORTS[q.sort] : { id: 'asc' }, ...pageArgs(q) }),
     prisma.room.count({ where }),
   ]);
   const ratings = await roomRatings(rooms.map((r) => r.id));

@@ -3,6 +3,7 @@ import { Prisma, type ApprovalRequest, type BookingStatus } from '@prisma/client
 import { isFreeCancellation } from '../utils/cancellation';
 import { prisma } from '../config/prisma';
 import { ACTIVE_STATUSES, bookingInclude, type BookingWithRoom, serializeBooking } from '../models/booking.model';
+import type { LateCancellationPayload } from '../models/approval.model';
 import type { AuthUser } from '../models/user.model';
 import { dateOnly, toDateString, todayVN } from '../utils/dates';
 import { HttpError, notFound } from '../utils/http-error';
@@ -18,6 +19,8 @@ const overlapError = () => new HttpError(409, 'BOOKING_OVERLAP', 'Phòng đã c�
 const overCapacity = (cap: number) => new HttpError(400, 'OVER_CAPACITY', `Phòng chỉ chứa tối đa ${cap} khách`);
 export const invalidStatus = (status: string) =>
   new HttpError(409, 'INVALID_STATUS', `Không thể thực hiện với đơn ở trạng thái ${status}`);
+const lateChange = () =>
+  new HttpError(409, 'LATE_CHANGE', 'Đã quá hạn hủy miễn phí nên không thể đổi ngày. Bạn có thể gửi yêu cầu hủy để chủ nhà duyệt.');
 const bookingNotFound = () => notFound('Không tìm thấy đơn đặt phòng');
 
 const CODE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -98,21 +101,54 @@ export async function getBooking(user: AuthUser, idOrCode: string) {
 async function list(where: Prisma.BookingWhereInput, q: ListBookingsQuery) {
   const full = { ...where, ...statusFilter(q) };
   const [items, total] = await Promise.all([
-    prisma.booking.findMany({ where: full, include: bookingInclude, orderBy: { checkIn: 'desc' }, ...pageArgs(q) }),
+    prisma.booking.findMany({ where: full, include: bookingInclude, orderBy: [{ checkIn: 'desc' }, { id: 'desc' }], ...pageArgs(q) }),
     prisma.booking.count({ where: full }),
   ]);
   return { data: items.map(serializeBooking), meta: pageMeta(q, total) };
 }
 
-/** The guest's own bookings; each carries reviewRating (null until reviewed) so the page knows what is left to review. */
+/** Of these bookings, the ones with a late cancel waiting for the host's answer. */
+async function awaitingCancelApproval(guestId: number): Promise<Set<number>> {
+  const open = await prisma.approvalRequest.findMany({
+    where: { type: 'late_cancellation', status: 'pending', requestedBy: guestId },
+    select: { payload: true },
+  });
+  return new Set(open.map((a) => (a.payload as LateCancellationPayload).bookingId));
+}
+
+/** Name and phone of each booking's host, by booking id, for the stays the host has accepted. */
+async function hostContacts(bookings: { id: number; status: BookingStatus; room: { homestay: { hostId: number } } }[]) {
+  const accepted = bookings.filter((b) => b.status === 'confirmed' || b.status === 'checked_in');
+  const hosts = await prisma.user.findMany({
+    where: { id: { in: accepted.map((b) => b.room.homestay.hostId) } },
+    select: { id: true, name: true, phone: true },
+  });
+  const byId = new Map(hosts.map(({ id, ...contact }) => [id, contact]));
+  return new Map(accepted.map((b) => [b.id, byId.get(b.room.homestay.hostId) ?? null]));
+}
+
+/**
+ * The guest's own bookings, each with reviewRating (null until reviewed), cancelRequested (a late cancel
+ * waits for the host) and the host's contact once the host has confirmed.
+ */
 export async function listMine(user: AuthUser, q: ListBookingsQuery) {
   const page = await list({ guestId: user.id }, q);
-  const reviews = await prisma.review.findMany({
-    where: { bookingId: { in: page.data.map((b) => b.id) } },
-    select: { bookingId: true, rating: true },
-  });
+  const [reviews, awaiting, hosts] = await Promise.all([
+    prisma.review.findMany({
+      where: { bookingId: { in: page.data.map((b) => b.id) } },
+      select: { bookingId: true, rating: true },
+    }),
+    awaitingCancelApproval(user.id),
+    hostContacts(page.data),
+  ]);
   const ratings = new Map(reviews.map((r) => [r.bookingId, r.rating]));
-  return { ...page, data: page.data.map((b) => ({ ...b, reviewRating: ratings.get(b.id) ?? null })) };
+  const data = page.data.map((b) => ({
+    ...b,
+    reviewRating: ratings.get(b.id) ?? null,
+    cancelRequested: awaiting.has(b.id),
+    host: hosts.get(b.id) ?? null,
+  }));
+  return { ...page, data };
 }
 
 /** Host view: like `list`, plus the guest's name and phone for check-in. */
@@ -120,7 +156,7 @@ export async function listForHost(user: AuthUser, q: ListBookingsQuery) {
   const where = { room: { homestay: managedHomestaysWhere(user) }, ...statusFilter(q) };
   const include = { ...bookingInclude, guest: { select: { id: true, name: true, phone: true } } } satisfies Prisma.BookingInclude;
   const [items, total] = await Promise.all([
-    prisma.booking.findMany({ where, include, orderBy: { checkIn: 'desc' }, ...pageArgs(q) }),
+    prisma.booking.findMany({ where, include, orderBy: [{ checkIn: 'desc' }, { id: 'desc' }], ...pageArgs(q) }),
     prisma.booking.count({ where }),
   ]);
   return { data: items.map((b) => ({ ...serializeBooking(b), guest: b.guest })), meta: pageMeta(q, total) };
@@ -139,6 +175,8 @@ export async function updateBooking(user: AuthUser, id: number, input: UpdateBoo
 
   const data: Prisma.BookingUpdateInput = { numGuests, ...(input.note !== undefined ? { note: input.note } : {}) };
   if (datesChanged) {
+    // Moving the dates resets the booking to pending, which cancels for free: that must not bypass a late cancel's approval.
+    if (b.status === 'confirmed' && !isFreeCancellation(b.room.homestay.cancellationPolicy, toDateString(b.checkIn), new Date())) throw lateChange();
     assertValidStay(checkIn, checkOut, todayVN());
     const room = await prisma.room.findUniqueOrThrow({ where: { id: b.roomId } });
     Object.assign(data, {

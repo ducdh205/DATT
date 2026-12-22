@@ -107,6 +107,23 @@ describe('reading bookings', () => {
     expect(pending.body.data).toHaveLength(1);
   });
 
+  it('GET /bookings/mine tells which stays wait for the host to approve a late cancel (cancelRequested)', async () => {
+    const late = await makeBooking(roomId, guestA.user.id, D(2), D(3), { status: 'confirmed' });
+    const other = await makeBooking(roomId, guestA.user.id, D(30), D(31), { status: 'confirmed' });
+    await request(app).post(`/api/v1/bookings/${late.id}/cancel`).set(auth(guestA.token)).send({});
+    const res = await request(app).get('/api/v1/bookings/mine').set(auth(guestA.token));
+    const byId = Object.fromEntries(res.body.data.map((b: { id: number; cancelRequested: boolean }) => [b.id, b.cancelRequested]));
+    expect(byId).toEqual({ [late.id]: true, [other.id]: false });
+  });
+
+  it('GET /bookings/mine gives the host contact only once the host has confirmed', async () => {
+    const pending = await makeBooking(roomId, guestA.user.id, D(10), D(11), { status: 'pending' });
+    const confirmed = await makeBooking(roomId, guestA.user.id, D(20), D(21), { status: 'confirmed' });
+    const res = await request(app).get('/api/v1/bookings/mine').set(auth(guestA.token));
+    const byId = Object.fromEntries(res.body.data.map((b: { id: number; host: unknown }) => [b.id, b.host]));
+    expect(byId).toEqual({ [pending.id]: null, [confirmed.id]: { name: host.user.name, phone: host.user.phone } });
+  });
+
   it('GET /bookings/mine tells which stays are already reviewed (reviewRating)', async () => {
     const done = await makeBooking(roomId, guestA.user.id, D(-5), D(-3), { status: 'completed' });
     const open = await makeBooking(roomId, guestA.user.id, D(-9), D(-7), { status: 'completed' });
@@ -150,6 +167,15 @@ describe('PATCH /bookings/:id', () => {
     const r = await request(app).patch(`/api/v1/bookings/${b.id}`).set(auth(guestA.token)).send({ checkIn: D(10), checkOut: D(13) });
     expect(r.status).toBe(200);
     expect(r.body.data).toMatchObject({ checkOut: D(13), totalPrice: 1_500_000, status: 'pending' });
+  });
+
+  it('past the free cancellation days, a confirmed booking cannot change dates (that would skip the host approval)', async () => {
+    const b = await makeBooking(roomId, guestA.user.id, D(2), D(4), { status: 'confirmed' }); // policy moderate: 5 days
+    const patch = (body: object) => request(app).patch(`/api/v1/bookings/${b.id}`).set(auth(guestA.token)).send(body);
+    const moved = await patch({ checkIn: D(20), checkOut: D(22) });
+    expect(moved.status).toBe(409);
+    expect(moved.body.error.code).toBe('LATE_CHANGE');
+    expect((await patch({ numGuests: 1 })).status).toBe(200);
   });
 
   it('extending into own dates is fine; overlapping another booking → 409', async () => {

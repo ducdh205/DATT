@@ -10,7 +10,7 @@ import { invalidStatus } from './booking.service';
 
 const include = {
   ...bookingInclude,
-  guest: { select: { id: true, name: true, email: true } },
+  guest: { select: { id: true, name: true, email: true, phone: true } },
   room: {
     select: {
       ...bookingInclude.room.select,
@@ -24,7 +24,8 @@ export const ADMIN_CANCELLED_DECISION = 'Đơn đã được admin hủy';
 
 export async function listBookings(q: ListAdminBookingsQuery) {
   const and: Prisma.BookingWhereInput[] = [];
-  if (q.q) and.push({ OR: [{ code: q.q }, { guest: { email: { contains: q.q } } }] }); // code compare is case-insensitive (ci collation)
+  // Compares ignore case and accents (ci collation). Emails match from their start only: "Hồ" would otherwise find every "@homestay...".
+  if (q.q) and.push({ OR: [{ code: q.q }, { guest: { OR: [{ name: { contains: q.q } }, { phone: { contains: q.q } }, { email: { startsWith: q.q } }] } }] });
   if (q.status) and.push({ status: q.status });
   if (q.from || q.to) and.push({ checkIn: { ...(q.from ? { gte: dateOnly(q.from) } : {}), ...(q.to ? { lte: dateOnly(q.to) } : {}) } });
   if (q.lockedHost === 'true') {
@@ -35,8 +36,10 @@ export async function listBookings(q: ListAdminBookingsQuery) {
     });
   }
   const where: Prisma.BookingWhereInput = { AND: and };
+  // Work still to come reads soonest first; everything else newest first.
+  const dir = q.status === 'pending' || q.from || q.lockedHost === 'true' ? 'asc' : 'desc';
   const [rows, total] = await Promise.all([
-    prisma.booking.findMany({ where, include, orderBy: [{ checkIn: 'desc' }, { id: 'desc' }], ...pageArgs(q) }),
+    prisma.booking.findMany({ where, include, orderBy: [{ checkIn: dir }, { id: dir }], ...pageArgs(q) }),
     prisma.booking.count({ where }),
   ]);
   return { data: rows.map(serializeBooking), meta: pageMeta(q, total) };

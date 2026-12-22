@@ -10,7 +10,7 @@ export async function listUsers(q: ListUsersQuery) {
   const where: Prisma.UserWhereInput = {
     ...(q.role ? { role: q.role } : {}),
     ...(q.status ? { status: q.status } : {}),
-    ...(q.q ? { OR: [{ name: { contains: q.q } }, { email: { contains: q.q } }] } : {}),
+    ...(q.q ? { OR: [{ name: { contains: q.q } }, { email: { contains: q.q } }, { phone: { contains: q.q } }] } : {}),
   };
   const [rows, total] = await Promise.all([
     prisma.user.findMany({ where, orderBy: { id: 'desc' }, ...pageArgs(q) }),

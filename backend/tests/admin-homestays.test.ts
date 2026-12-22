@@ -47,6 +47,7 @@ describe('admin homestays', () => {
   it('filters by province, name and state', async () => {
     expect((await list('?province=Sa%20Pa')).body.meta.total).toBe(2);
     expect((await list('?q=M%C3%A2y')).body.data.map((h: { id: number }) => h.id)).toEqual([pubId]);
+    expect((await list(`?q=${encodeURIComponent(host.user.name)}`)).body.data.map((h: { id: number }) => h.id)).toContain(pubId);
     expect((await list('?state=deleted')).body.data.map((h: { id: number }) => h.id)).toEqual([deletedId]);
     await hide(pubId);
     expect((await list('?state=admin_hidden')).body.data.map((h: { id: number }) => h.id)).toEqual([pubId]);

@@ -159,6 +159,22 @@ describe('GET /rooms/search price rules', () => {
     expect(ids(await search({ maxPrice: 800_000 }))).toEqual([pricey.id, flat.id, cheap.id]);
   });
 
+  it('with dates, sorts by the total of the stay (weekend nights included), across pages', async () => {
+    const hs = await makeHomestay(hostId);
+    const pricey = await makeRoom(hs.id, { pricePerNight: 400_000, weekendPrice: 900_000 });
+    const flat = await makeRoom(hs.id, { pricePerNight: 500_000, weekendPrice: null });
+    const mid = await makeRoom(hs.id, { pricePerNight: 450_000, weekendPrice: 700_000 });
+    const fri = nextWeekday(5);
+    const stay = { checkIn: fri, checkOut: plusDays(fri, 1), limit: 2 };
+    const order = (res: request.Response) => res.body.data.map((r: { id: number }) => r.id);
+
+    const first = await search({ ...stay, sort: 'price_asc' });
+    expect(order(first)).toEqual([flat.id, mid.id]);
+    expect(first.body.meta.total).toBe(3);
+    expect(order(await search({ ...stay, sort: 'price_asc', page: 2 }))).toEqual([pricey.id]);
+    expect(order(await search({ ...stay, sort: 'price_desc' }))).toEqual([pricey.id, mid.id]);
+  });
+
   it('sorts by nightly price with sort=price_asc / price_desc; rejects other values', async () => {
     const hs = await makeHomestay(hostId);
     const mid = await makeRoom(hs.id, { pricePerNight: 600_000 });

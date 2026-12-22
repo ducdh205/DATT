@@ -42,6 +42,15 @@ describe('GET /host/calendar', () => {
     expect(room.bookings[0]).toMatchObject({ status: 'checked_in', checkIn: D(-2), checkOut: D(1), guestName: 'Khách Lan' });
   });
 
+  it('an earlier period shows the stays that were completed', async () => {
+    const done = await makeBooking(roomId, guest.user.id, D(-6), D(-4), { status: 'completed' });
+    await makeBooking(roomId, guest.user.id, D(-3), D(-2), { status: 'cancelled' });
+    const leftEarly = await makeBooking(roomId, guest.user.id, D(-1), D(3), { status: 'completed' }); // room is free again
+    const shown = async (from: string) => (await calendar(host, { from })).body.data.rooms[0].bookings.map((b: { id: number }) => b.id);
+    expect(await shown(D(-14))).toEqual([done.id]);
+    expect(await shown(D(0))).not.toContain(leftEarly.id);
+  });
+
   it('days above 31 → 400', async () => {
     expect((await calendar(host, { days: 40 })).status).toBe(400);
   });

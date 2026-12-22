@@ -76,7 +76,8 @@ export async function hostOverview(user: AuthUser, q: OverviewQuery, now: Date =
 
 /**
  * Read-only room × day grid: `days` dates from `from` (default today in Vietnam), every non-deleted room in scope
- * (ordered by homestay, then room name) with its blocking bookings that intersect [from, from + days).
+ * (ordered by homestay, then room name) with the bookings that intersect [from, from + days): those holding the
+ * room, plus finished stays (not ones that left early, whose remaining nights are free again).
  */
 export async function hostCalendar(user: AuthUser, q: CalendarQuery, now: Date = new Date()) {
   const start = dateOnly(q.from ?? todayVN(now));
@@ -91,7 +92,12 @@ export async function hostCalendar(user: AuthUser, q: CalendarQuery, now: Date =
       status: true,
       homestay: { select: { id: true, name: true } },
       bookings: {
-        where: overlapWhere(start, end),
+        where: {
+          OR: [
+            overlapWhere(start, end),
+            { status: 'completed', checkIn: { lt: end }, checkOut: { gt: start, lte: dateOnly(todayVN(now)) } },
+          ],
+        },
         orderBy: { checkIn: 'asc' },
         select: { id: true, code: true, status: true, checkIn: true, checkOut: true, guest: { select: { name: true } } },
       },
