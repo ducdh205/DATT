@@ -15,16 +15,28 @@ Dấu ✔ là lỗi đã được kiểm tra lại lần nữa ngoài báo cáo 
 
 ## A. Nặng: sai đơn, sai dữ liệu hoặc không làm được việc chính
 
+Cả 10 mục đã sửa trên nhánh `fix/loi-nang-nguoi-dung-thu`. Các nhóm sau chưa sửa.
+
 1. ✔ **Hai tab, hai tài khoản: đơn vào nhầm người.** Tab A đang là khách X, tab B đăng xuất rồi đăng nhập khách Y. Tab A vẫn hiện tên X nhưng bấm Đặt phòng thì đơn thuộc về Y. Nên đồng bộ các tab (sự kiện `storage`) và xử lý lỗi 401. `frontend/src/auth/AuthContext.tsx`, `lib/api.ts`
+    - **Đã sửa:** Các tab tự đổi theo tài khoản mới đăng nhập; gặp 401 thì yêu cầu đăng nhập lại. (`a0f9144`)
 2. ✔ **Khách đổi ngày đơn đã xác nhận, chủ nhà từ chối thì khách mất luôn chỗ cũ.** Ngày cũ bị ghi đè ngay. Chủ nhà thấy như đơn mới, không biết đó là đơn đổi ngày. Khách không được cảnh báo. `backend/src/services/booking.service.ts` (`updateBooking`), `EditStayForm.tsx`, `BookingCard.tsx`
+    - **Đã sửa:** Đổi ngày đơn đã xác nhận giờ là một yêu cầu gửi chủ nhà. Đơn giữ ngày cũ tới khi được đồng ý. Tài liệu của Đức cũng sửa theo. (`4024825`, `a0f9144`)
 3. ✔ **Yêu cầu hủy sát ngày bị treo.** Tổng quan và Đơn đặt không báo khách đã xin hủy. Nếu chủ nhà bấm Nhận phòng hoặc Không đến thì yêu cầu nằm mãi ở "Đang chờ", bấm Đồng ý báo "đơn đang ở trạng thái checked_in". `approval.service.ts`, `booking-host.service.ts`
+    - **Đã sửa:** Tổng quan và Đơn đặt báo khách đang xin hủy, duyệt được ngay ở đó. Nhận phòng, Không đến tự đóng yêu cầu. (`4024825`, `a0f9144`)
 4. ✔ **Homestay bị admin từ chối vẫn ghi "Chờ duyệt" mãi,** không thấy lý do ở trang homestay, không gửi duyệt lại được. `approval.service.ts` (`reject`)
+    - **Đã sửa:** Có trạng thái "Bị từ chối", admin phải ghi lý do, chủ nhà xem được lý do, sửa rồi gửi duyệt lại. (`4024825`, `a0f9144`)
 5. ✔ **Đức hiện thẻ "Đặt ngay" cho sai phòng.** Khách ghi "Phòng Đôi Vách Kính Bình Minh", thẻ ra "Căn nhà gỗ Đồi Thông (#259)" ở Mộc Châu, ngày đã qua, không có giá, không có tên homestay. Lần này server chặn vì ngày đã qua. `ai-service/app/agent/tools/summaries.py`
+    - **Đã sửa:** Trước khi hiện thẻ, code kiểm tra phòng có trong cuộc trò chuyện, ngày hợp lệ và còn trống. Thẻ ghi tên homestay và tỉnh. (`4d00e1a`)
 6. ✔ **Đức nói sai số phòng và sai phòng rẻ nhất.** Đà Lạt thứ Bảy: Đức nói rẻ nhất 650.000đ, thật là 400.000đ. Đức chỉ nhận 5 phòng đầu, không có tổng số, không sắp theo giá (API đã có sẵn `sort` và `meta.total`). `ai-service/app/agent/tools/common.py`
+    - **Đã sửa:** Công cụ tìm phòng trả tổng số phòng và sắp được theo giá. (`4d00e1a`)
 7. ✔ **Chat dài thì Đức hỏng, "Thử lại" vẫn hỏng.** Groq trả 413 (giới hạn 7.000 token, gửi 9.024) vì gửi lại nguyên kết quả công cụ cũ. `ai-service/app/agent/messages.py`
+    - **Đã sửa:** Chỉ gửi lại phần gần nhất của cuộc trò chuyện, vừa giới hạn của Groq. Chưa thử với một cuộc chat dài thật, mới có test tự động. (`4d00e1a`)
 8. ✔ **Chủ nhà không hủy được đơn đã xác nhận trước ngày đến.** Phòng hỏng hay bấm nhầm Xác nhận đều không gỡ được. `StayActions.tsx`, `booking-host.service.ts`
+    - **Đã sửa:** Chủ nhà hủy được đơn đã xác nhận, phải ghi lý do, khách xem được lý do. (`4024825`, `a0f9144`)
 9. ✔ **Không có màn hình đăng homestay.** Chủ nhà mới chỉ có một câu gợi ý nhờ trợ lý ảo, không có nút. Tên, mô tả, nội quy, địa chỉ, chính sách hủy cũng không sửa được. API đã có sẵn. `App.tsx`, `HomestayList.tsx`
+    - **Đã sửa:** Có trang đăng và sửa homestay: `/host/homestays/new`, `/host/homestays/:id`. (`a0f9144`)
 10. **Admin duyệt homestay mà chỉ thấy tên nhà,** tên chủ và giờ gửi: không địa chỉ, mô tả, ảnh, số phòng hay link xem. (Hai vai cùng gặp.) `ApprovalsPage.tsx`
+    - **Đã sửa:** Trang duyệt hiện địa chỉ, mô tả, nội quy, chính sách hủy và các phòng kèm ảnh, giá. (`4024825`, `a0f9144`)
 
 ## B. Vừa: làm được nhưng sai hoặc dễ nhầm
 
