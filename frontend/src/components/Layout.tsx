@@ -7,6 +7,7 @@ import { apiFetch } from '../lib/api'
 import { cx } from '../lib/cx'
 import { DESTINATIONS } from '../lib/destinations'
 import { searchHref } from '../lib/filters'
+import { queryKeys } from '../lib/queryKeys'
 import { SEARCH_PATH, isWorkArea } from '../lib/routes'
 import type { Role } from '../lib/types'
 import { useScrolledPast } from '../lib/useScrolledPast'
@@ -42,7 +43,7 @@ function Header({ overlay, landing, wide }: { overlay: boolean; landing: boolean
   const who = user?.role ?? 'anon'
   // Requests waiting for the host's answer, shown on the menu so they are not missed.
   const waiting = useQuery({
-    queryKey: ['approvals', 'waiting'],
+    queryKey: queryKeys.approvalsWaiting,
     queryFn: () => apiFetch<unknown[]>('/approvals?status=pending&limit=1'),
     enabled: who === 'host',
   }).data?.meta?.total

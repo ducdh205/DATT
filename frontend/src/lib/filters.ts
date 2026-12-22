@@ -1,7 +1,9 @@
-import type { AmenityCode } from './types'
+import { AMENITY_LABELS } from './format'
 import { SEARCH_PATH } from './routes'
+import { stayProblem } from './stay'
+import type { AmenityCode } from './types'
 
-/** Room search filters; they live in the URL query string so a search can be shared or reloaded. */
+/** Bộ lọc tìm phòng. Nằm trên địa chỉ trang nên tải lại hay gửi link đều giữ nguyên. */
 export type RoomFilters = {
   province?: string
   checkIn?: string
@@ -10,21 +12,20 @@ export type RoomFilters = {
   minPrice?: string
   maxPrice?: string
   amenities?: AmenityCode[]
-  sort?: string // 'price_asc' | 'price_desc'; empty = default order
+  sort?: string // 'price_asc' | 'price_desc', để trống là thứ tự mặc định
 }
 
-export function filtersToQuery(f: RoomFilters): string {
-  const q = new URLSearchParams()
-  for (const [k, v] of Object.entries(f)) {
-    if (Array.isArray(v)) {
-      if (v.length) q.set(k, v.join(','))
-    } else if (v) q.set(k, v)
+export function filtersToQuery(filters: RoomFilters): string {
+  const query = new URLSearchParams()
+  for (const [name, value] of Object.entries(filters)) {
+    const text = Array.isArray(value) ? value.join(',') : value
+    if (text) query.set(name, text)
   }
-  return q.toString()
+  return query.toString()
 }
 
-export function readFilters(p: URLSearchParams): RoomFilters {
-  const get = (k: string) => p.get(k) ?? undefined
+export function readFilters(params: URLSearchParams): RoomFilters {
+  const get = (name: string) => params.get(name) ?? undefined
   return {
     province: get('province'),
     checkIn: get('checkIn'),
@@ -33,12 +34,36 @@ export function readFilters(p: URLSearchParams): RoomFilters {
     minPrice: get('minPrice'),
     maxPrice: get('maxPrice'),
     sort: get('sort'),
-    amenities: (p.get('amenities')?.split(',').filter(Boolean) ?? []) as AmenityCode[],
+    amenities: (get('amenities')?.split(',').filter(Boolean) ?? []) as AmenityCode[],
   }
 }
 
-/** Link to the search page with these filters (no query string when there are none). */
-export function searchHref(f: RoomFilters): string {
-  const q = filtersToQuery(f)
-  return q ? `${SEARCH_PATH}?${q}` : SEARCH_PATH
+const wholeNumber = (text?: string) => (text && /^\d+$/.test(text) ? text : undefined)
+
+/**
+ * Bỏ những giá trị mà API sẽ từ chối, để link cũ hoặc link sửa tay vẫn hiện được phòng.
+ * `notice` nói vì sao ngày bị bỏ, ví dụ ngày trong link đã qua.
+ */
+export function usableFilters(raw: RoomFilters): { filters: RoomFilters; notice: string | null } {
+  const notice = stayProblem(raw.checkIn, raw.checkOut)
+  const guests = Number(wholeNumber(raw.guests))
+  const filters: RoomFilters = {
+    ...raw,
+    guests: guests >= 1 && guests <= 50 ? raw.guests : undefined,
+    minPrice: wholeNumber(raw.minPrice),
+    maxPrice: wholeNumber(raw.maxPrice),
+    amenities: raw.amenities?.filter((code) => code in AMENITY_LABELS),
+    sort: raw.sort === 'price_asc' || raw.sort === 'price_desc' ? raw.sort : undefined,
+  }
+  if (notice) {
+    filters.checkIn = undefined
+    filters.checkOut = undefined
+  }
+  return { filters, notice }
+}
+
+/** Link tới trang tìm phòng với bộ lọc này. */
+export function searchHref(filters: RoomFilters): string {
+  const query = filtersToQuery(filters)
+  return query ? `${SEARCH_PATH}?${query}` : SEARCH_PATH
 }

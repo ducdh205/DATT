@@ -2,6 +2,7 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 import { Star } from 'lucide-react'
 import { apiFetch } from '../../lib/api'
 import { formatDate, formatRating, ratingLabel } from '../../lib/format'
+import { queryKeys } from '../../lib/queryKeys'
 import type { HomestayReview, ReviewsMeta } from '../../lib/types'
 import ClampText from './ClampText'
 
@@ -37,7 +38,7 @@ function ReviewCard({ r }: { r: HomestayReview }) {
 export default function ReviewsSection({ homestayId, rating, reviewCount }: { homestayId: number; rating: number | null; reviewCount: number }) {
   const hasReviews = rating != null && reviewCount > 0
   const pages = useInfiniteQuery({
-    queryKey: ['homestay-reviews', homestayId],
+    queryKey: queryKeys.homestayReviews(homestayId),
     queryFn: async ({ pageParam }) => {
       const res = await apiFetch<HomestayReview[]>(`/homestays/${homestayId}/reviews?page=${pageParam}&limit=6`, { auth: false })
       return { data: res.data, meta: res.meta as ReviewsMeta }

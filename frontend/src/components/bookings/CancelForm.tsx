@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { ApiError, apiFetch, errorMessage } from '../../lib/api'
 import { Alert, Button, Input } from '../ui'
-import { isLateCancel, type MyBooking } from './stay'
+import { isLateCancel, type MyBooking } from './myBooking'
 
 /** Asks before cancelling and says what will happen: cancelled at once, or a request the host must approve. */
 export default function CancelForm({ booking, onDone, onClose }: { booking: MyBooking; onDone: (awaitingHost: boolean) => void; onClose: () => void }) {

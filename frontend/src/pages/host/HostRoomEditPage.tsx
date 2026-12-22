@@ -5,6 +5,7 @@ import RoomForm, { type RoomInput } from '../../components/RoomForm'
 import RoomPhotos from '../../components/host/RoomPhotos'
 import { Card, Field, PageAlert, PageTitle, QueryStatus, Select } from '../../components/ui'
 import { apiFetch, errorMessage } from '../../lib/api'
+import { queryKeys } from '../../lib/queryKeys'
 import type { Homestay, Room } from '../../lib/types'
 
 const CREATED = 'created'
@@ -22,12 +23,12 @@ export default function HostRoomEditPage() {
   const [saved, setSaved] = useState(false)
 
   const room = useQuery({
-    queryKey: ['host', 'room', roomId],
+    queryKey: queryKeys.hostRoom(roomId),
     queryFn: () => apiFetch<Room>(`/rooms/${roomId}`),
     enabled: roomId !== null,
   })
   const homestays = useQuery({
-    queryKey: ['host', 'homestays'],
+    queryKey: queryKeys.hostHomestays,
     queryFn: () => apiFetch<Homestay[]>('/host/homestays'),
     enabled: roomId === null,
   })
@@ -39,7 +40,7 @@ export default function HostRoomEditPage() {
         : apiFetch<Room>(`/homestays/${homestayId}/rooms`, { method: 'POST', json: input }),
     onSuccess: ({ data }) => {
       setError(null)
-      qc.invalidateQueries({ queryKey: ['host'] })
+      qc.invalidateQueries({ queryKey: queryKeys.allHost })
       if (roomId) {
         setSaved(true)
         window.scrollTo({ top: 0, behavior: 'smooth' })

@@ -9,6 +9,7 @@ import { Badge, Button, Card, Input, PageAlert, PageTitle, QueryStatus } from '.
 import { apiFetch, errorMessage } from '../../lib/api'
 import { askRejectReason } from '../../lib/ask'
 import { STATUS_LABELS, STATUS_TONES, formatDayMonth, formatTime, formatVnd, nightsBetween, todayVn } from '../../lib/format'
+import { queryKeys } from '../../lib/queryKeys'
 import type { Booking, BookingStatus } from '../../lib/types'
 
 const STATUSES = ['pending', 'confirmed', 'checked_in', 'completed', 'cancelled', 'rejected'] as const
@@ -130,7 +131,7 @@ export default function HostBookingsPage() {
   const q = params.get('q') ?? params.get('code') ?? ''
   const [result, setResult] = useState<ActionResult>({})
   const [limit, setLimit] = useState(SHOW_STEP)
-  const list = useQuery({ queryKey: ['host', 'bookings'], queryFn: fetchAllBookings })
+  const list = useQuery({ queryKey: queryKeys.hostBookings, queryFn: fetchAllBookings })
   const today = todayVn()
 
   const found = (list.data ?? []).filter((b) => matches(b, fold(q.trim())))
@@ -145,7 +146,7 @@ export default function HostBookingsPage() {
       apiFetch<Booking>(`/bookings/${id}/${action}`, { method: 'POST', json: action === 'reject' ? (reason ? { reason } : {}) : undefined }),
     onSuccess: ({ data }, { action }) => {
       setResult({ done: `${action === 'confirm' ? 'Đã xác nhận' : 'Đã từ chối'} đơn ${data.code}.` })
-      return qc.invalidateQueries({ queryKey: ['host'] })
+      return qc.invalidateQueries({ queryKey: queryKeys.allHost })
     },
     onError: (e) => setResult({ error: errorMessage(e) }),
   })

@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { DucProvider } from '../../chat/DucContext'
 import { renderWithProviders } from '../../test/render'
-import { nextWeekend } from '../home/stay'
+import { nextWeekend } from '../../lib/stay'
 import HeroSearch from './HeroSearch'
 
 function LocationProbe() {

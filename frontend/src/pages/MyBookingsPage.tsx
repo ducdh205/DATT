@@ -5,10 +5,11 @@ import { Link } from 'react-router-dom'
 import DucAvatar from '../chat/DucAvatar'
 import PastRow from '../components/bookings/PastRow'
 import TripCard from '../components/bookings/TripCard'
-import { tabOf, type BookingTab, type MyBooking } from '../components/bookings/stay'
+import { tabOf, type BookingTab, type MyBooking } from '../components/bookings/myBooking'
 import { Alert, Button, PageTitle, QueryStatus } from '../components/ui'
 import { apiFetch } from '../lib/api'
 import { cx } from '../lib/cx'
+import { queryKeys } from '../lib/queryKeys'
 import { SEARCH_PATH } from '../lib/routes'
 
 const TABS: { id: BookingTab; label: string }[] = [
@@ -47,7 +48,7 @@ function NoTrips() {
 
 export default function MyBookingsPage() {
   const qc = useQueryClient()
-  const bookings = useQuery({ queryKey: ['bookings', 'mine'], queryFn: () => apiFetch<MyBooking[]>('/bookings/mine?limit=50') })
+  const bookings = useQuery({ queryKey: queryKeys.myBookings, queryFn: () => apiFetch<MyBooking[]>('/bookings/mine?limit=50') })
   const [tab, setTab] = useState<BookingTab>('upcoming')
   const [onlyUnreviewed, setOnlyUnreviewed] = useState(false)
   const [limit, setLimit] = useState(PAGE_SIZE)
@@ -75,7 +76,7 @@ export default function MyBookingsPage() {
   }
   function changed(message: string) {
     setNotice(message)
-    qc.invalidateQueries({ queryKey: ['bookings', 'mine'] })
+    qc.invalidateQueries({ queryKey: queryKeys.myBookings })
   }
   function cancelled(b: MyBooking, awaiting: boolean) {
     changed(awaiting ? 'Đã gửi yêu cầu hủy, chờ chủ nhà trả lời' : `Đã hủy đơn ${b.code}`)

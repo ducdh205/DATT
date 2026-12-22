@@ -9,6 +9,7 @@ import { Button, Card, PageAlert, PageTitle, QueryStatus, Select } from '../../c
 import { apiFetch } from '../../lib/api'
 import { cx } from '../../lib/cx'
 import { addDays, formatDayMonth, todayVn } from '../../lib/format'
+import { queryKeys } from '../../lib/queryKeys'
 import type { Booking, Homestay, HostCalendar, HostOverview } from '../../lib/types'
 
 const WINDOW = 14
@@ -90,13 +91,13 @@ export default function HostOverviewPage() {
   }
   const showFrom = (day: string) => setParam('from', day === today ? '' : day)
 
-  const homestays = useQuery({ queryKey: ['host', 'homestays'], queryFn: () => apiFetch<Homestay[]>('/host/homestays') })
+  const homestays = useQuery({ queryKey: queryKeys.hostHomestays, queryFn: () => apiFetch<Homestay[]>('/host/homestays') })
   const overview = useQuery({
-    queryKey: ['host', 'overview', homestayId],
+    queryKey: queryKeys.hostOverview(homestayId),
     queryFn: () => apiFetch<HostOverview>(`/host/overview${hs ? `?${hs}` : ''}`),
   })
   const calendar = useQuery({
-    queryKey: ['host', 'calendar', from, homestayId],
+    queryKey: queryKeys.hostCalendar(from, homestayId),
     queryFn: () => apiFetch<HostCalendar>(`/host/calendar?from=${from}&days=${WINDOW}${hs ? `&${hs}` : ''}`),
     placeholderData: (previous) => previous, // keep the grid on screen while the next 14 days load
   })

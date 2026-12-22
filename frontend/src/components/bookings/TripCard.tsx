@@ -5,12 +5,13 @@ import { Link } from 'react-router-dom'
 import { apiFetch } from '../../lib/api'
 import { cx } from '../../lib/cx'
 import { STATUS_LABELS, STATUS_TONES, formatDayMonth, formatVnd, nightsBetween, todayVn } from '../../lib/format'
+import { queryKeys } from '../../lib/queryKeys'
 import type { Homestay } from '../../lib/types'
 import SafeImage from '../SafeImage'
 import { Badge, Button } from '../ui'
 import CancelForm from './CancelForm'
 import EditStayForm from './EditStayForm'
-import { countdown, isLateCancel, lastFreeCancelDay, weekday, type MyBooking } from './stay'
+import { countdown, isLateCancel, lastFreeCancelDay, weekday, type MyBooking } from './myBooking'
 
 function DateBlock({ label, date, time }: { label: string; date: string; time: string }) {
   return (
@@ -43,7 +44,7 @@ export default function TripCard({ booking: b, onEdited, onCancelled }: {
   const place = b.room?.homestay
   // Address and check-in times are on the homestay, not on the booking.
   const homestay = useQuery({
-    queryKey: ['homestay', String(place?.id)],
+    queryKey: queryKeys.homestay(String(place?.id)),
     queryFn: () => apiFetch<Homestay>(`/homestays/${place?.id}`),
     enabled: !!place,
   }).data?.data

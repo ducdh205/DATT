@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { Homestay, Room } from '../lib/types'
 import { json, mockApi, renderWithProviders } from '../test/render'
 import BookingPanel from './BookingPanel'
-import type { Stay } from './detail/stay'
+import type { Stay } from './detail/stayUrl'
 
 const room: Room = {
   id: 7,

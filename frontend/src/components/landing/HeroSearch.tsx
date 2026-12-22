@@ -8,7 +8,7 @@ import { HERO_IMAGE } from '../../lib/destinations'
 import { searchHref } from '../../lib/filters'
 import { PROVINCES, addDays, formatDayMonth, todayVn } from '../../lib/format'
 import GuestStepper from '../home/GuestStepper'
-import { LAST_DATE, checkOutFor, nextWeekend, stayProblem } from '../home/stay'
+import { LAST_DATE, checkOutFor, nextWeekend, stayProblem } from '../../lib/stay'
 import { DateInput } from '../ui'
 import Eyebrow from './Eyebrow'
 

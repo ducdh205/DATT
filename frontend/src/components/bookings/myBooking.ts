@@ -1,0 +1,53 @@
+import { nightsBetween, todayVn } from '../../lib/format'
+import { freeCancelUntil } from '../../lib/stay'
+import type { Booking } from '../../lib/types'
+
+/** Một đơn ở trang "Đơn của tôi". GET /bookings/mine trả thêm vài trường so với Booking thường. */
+export type MyBooking = Omit<Booking, 'room'> & {
+  reviewRating?: number | null
+  /** Đã xin hủy muộn, đang chờ chủ nhà trả lời. */
+  cancelRequested?: boolean
+  /** Người để liên hệ, chỉ có sau khi chủ nhà xác nhận đơn. */
+  host?: { name: string; phone: string | null } | null
+  room?: NonNullable<Booking['room']> & {
+    capacity?: number
+    homestay?: NonNullable<Booking['room']>['homestay'] & { cancellationPolicy?: string }
+  }
+}
+
+export type BookingTab = 'upcoming' | 'done' | 'cancelled'
+
+/** Đơn nằm ở tab nào. Đã qua ngày trả phòng thì coi như xong, dù chủ nhà chưa bấm trả phòng. */
+export function tabOf(booking: MyBooking, today = todayVn()): BookingTab {
+  if (booking.status === 'cancelled' || booking.status === 'rejected') return 'cancelled'
+  if (booking.status === 'completed' || booking.checkOut < today) return 'done'
+  return 'upcoming'
+}
+
+/** "Còn 5 ngày", "Ngày mai", "Hôm nay". Đang ở thì nói còn mấy đêm. */
+export function countdown(booking: MyBooking, today = todayVn()): string {
+  if (booking.status === 'checked_in' || booking.checkIn < today) {
+    const nightsLeft = nightsBetween(today, booking.checkOut)
+    return nightsLeft <= 0 ? 'Trả phòng hôm nay' : `Còn ${nightsLeft} đêm`
+  }
+  const days = nightsBetween(today, booking.checkIn)
+  if (days === 0) return 'Hôm nay'
+  if (days === 1) return 'Ngày mai'
+  return `Còn ${days} ngày`
+}
+
+/** Ngày cuối cùng được hủy miễn phí đơn này. null nếu không biết chính sách. */
+export function lastFreeCancelDay(booking: MyBooking): string | null {
+  return freeCancelUntil(booking.room?.homestay?.cancellationPolicy, booking.checkIn)
+}
+
+/** Hủy lúc này có phải chờ chủ nhà duyệt không: đơn đã xác nhận và đã qua hạn hủy miễn phí. */
+export function isLateCancel(booking: MyBooking, today = todayVn()): boolean {
+  const lastDay = lastFreeCancelDay(booking)
+  return booking.status === 'confirmed' && lastDay !== null && today > lastDay
+}
+
+const WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
+
+/** '2026-12-22' → 'T3' */
+export const weekday = (day: string) => WEEKDAYS[new Date(`${day}T00:00:00Z`).getUTCDay()]

@@ -2,12 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MessageSquareText } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
-import { adminStatsQuery } from '../components/admin/AdminLayout'
 import FilterTabs from '../components/host/FilterTabs'
 import { Badge, Button, Card, PageAlert, PageTitle, QueryStatus } from '../components/ui'
 import { apiFetch, errorMessage } from '../lib/api'
 import { askRejectReason } from '../lib/ask'
 import { STATUS_LABELS, formatDate, formatTime } from '../lib/format'
+import { queryKeys } from '../lib/queryKeys'
 import type { ApprovalRequest, ApprovalStatus } from '../lib/types'
 
 const TYPE_LABELS: Record<ApprovalRequest['type'], string> = {
@@ -29,7 +29,7 @@ export default function ApprovalsPage() {
   const [done, setDone] = useState<string | null>(null)
   const { user } = useAuth()
   const byStatus = (s: ApprovalStatus) => ({
-    queryKey: ['approvals', s],
+    queryKey: queryKeys.approvals(s),
     queryFn: () => apiFetch<ApprovalRequest[]>(`/approvals?status=${s}&limit=50`),
   })
   const list = useQuery(byStatus(status))
@@ -38,8 +38,8 @@ export default function ApprovalsPage() {
   const canDecide = (a: ApprovalRequest) => a.type !== 'homestay_publish' || user?.role === 'admin'
 
   const refresh = () => {
-    qc.invalidateQueries({ queryKey: ['approvals'] })
-    qc.invalidateQueries({ queryKey: adminStatsQuery.queryKey }) // pending badge in the admin sidebar
+    qc.invalidateQueries({ queryKey: queryKeys.allApprovals })
+    qc.invalidateQueries({ queryKey: queryKeys.adminStats }) // pending badge in the admin sidebar
   }
 
   const decide = useMutation({
