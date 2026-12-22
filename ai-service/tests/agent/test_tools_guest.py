@@ -9,6 +9,7 @@ from app.agent.backend_client import BackendClient
 from app.agent.tools.common import common_tools
 from app.agent.tools.deps import ToolDeps
 from app.agent.tools.guest import guest_tools
+from app.agent.tools.summaries import summarize_action
 from app.rag.models import RetrievedChunk
 from app.rag.reranker import IdentityReranker
 from tests.fakes import FakeRetriever
@@ -122,3 +123,16 @@ async def test_search_knowledge_returns_numbered_chunks():
     out = json.loads(await _tool(deps, "search_knowledge").ainvoke({"query": "hủy phòng", "province": "da lat"}))
     assert len(out) == 5 and out[0] == {"n": 1, "title": "T0", "text": "văn bản 0"}
     assert deps.retriever.calls[0]["filters"].province == "Đà Lạt"
+
+
+@pytest.mark.parametrize(
+    ("dates", "expected"),
+    [
+        ({"check_in": "2026-12-25"}, "đổi ngày nhận phòng thành 25/12/2026"),
+        ({"check_out": "2026-12-27"}, "đổi ngày trả phòng thành 27/12/2026"),
+        ({"check_in": "2026-12-25", "check_out": "2026-12-27"}, "đổi ngày từ 25/12 đến 27/12/2026"),
+    ],
+)
+async def test_summary_update_booking_names_only_the_dates_that_change(dates, expected):
+    text = await summarize_action("update_booking", {"booking_id": 7, **dates}, BackendClient(BASE, "t"))
+    assert text == f"Sửa đơn đặt phòng #7: {expected}"

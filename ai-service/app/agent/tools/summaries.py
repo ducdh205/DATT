@@ -48,6 +48,15 @@ def _range(check_in: Any, check_out: Any) -> str:
     return f"từ {start} đến {b:%d/%m/%Y}"
 
 
+def _date_change(check_in: Any, check_out: Any) -> str:
+    """An update may move only one end of the stay; name just the date that changes."""
+    if check_in and check_out:
+        return f"đổi ngày {_range(check_in, check_out)}"
+    label, value = ("nhận", check_in) if check_in else ("trả", check_out)
+    day = _d(value)
+    return f"đổi ngày {label} phòng thành {f'{day:%d/%m/%Y}' if day else value}"
+
+
 async def _room_label(client: BackendClient, room_id: Any) -> str:
     r = await client.get(f"{API}/rooms/{room_id}")
     name = r.data.get("name") if r.ok and isinstance(r.data, dict) else None
@@ -95,7 +104,7 @@ async def summarize_action(name: str, args: dict, client: BackendClient) -> str:
     if name == "update_booking":
         parts = []
         if args.get("check_in") or args.get("check_out"):
-            parts.append(f"đổi ngày {_range(args.get('check_in'), args.get('check_out'))}")
+            parts.append(_date_change(args.get("check_in"), args.get("check_out")))
         rest = _changes(args, {"booking_id", "check_in", "check_out"})
         if rest:
             parts.append(rest)
