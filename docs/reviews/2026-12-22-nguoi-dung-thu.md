@@ -175,7 +175,7 @@ Cả 15 mục đã sửa: 2 mục ở nhóm B, 13 mục trên nhánh `fix/loi-nh
 - Khung chat cuộn xuống cuối, che đầu câu trả lời có thẻ phòng.
   - **Đã sửa:** câu trả lời dài hơn khung thì dừng ở dòng đầu của nó. (`0941481`)
 - "Cuối tuần này" ở trang chủ là 2 đêm, với Đức là 1 đêm.
-  - **Đã sửa:** ngày cuối tuần được tính sẵn bằng code rồi đưa cho Đức, giống hệt trang chủ (prompt v8). Chưa thử với model thật. (`3aaf505`)
+  - **Đã sửa:** ngày cuối tuần được tính sẵn bằng code rồi đưa cho Đức, giống hệt trang chủ (prompt v8). Đã thử hai câu với model thật, chọn đúng ngày. (`3aaf505`)
 - Hỏi gặp người thật thì Đức chỉ sang kênh hỗ trợ không có trên web.
   - **Đã sửa:** cùng nhóm B, tài liệu không còn nhắc các kênh đó.
 - Log chat AI không xem được cả cuộc trò chuyện.
