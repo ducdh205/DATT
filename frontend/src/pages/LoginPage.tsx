@@ -36,7 +36,7 @@ export default function LoginPage() {
     <AuthShell title="Đăng nhập" other={{ question: 'Chưa có tài khoản?', label: 'Đăng ký', to: '/register' }}>
       <form noValidate onSubmit={submit} aria-label="Đăng nhập" className="space-y-4">
         <AuthField
-          label="Tên đăng nhập"
+          label="Email"
           type="email"
           autoComplete="email"
           placeholder="ban@email.com"

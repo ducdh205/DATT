@@ -39,7 +39,7 @@ Grafana ở `http://localhost/grafana` (admin / `admin`). Bản production trên
 
 ### Tài khoản demo (sau khi seed)
 
-| Vai trò | Tên đăng nhập | Mật khẩu |
+| Vai trò | Email | Mật khẩu |
 |---|---|---|
 | Admin | `admin@gmail.com` | giá trị `SEED_ADMIN_PASSWORD` trong `.env` (máy demo: `Demo@123456`) |
 | Khách | `khach@gmail.com` (các khách khác: `guest2@homestay.local` … `guest20`) | `Demo@123456` |
@@ -47,7 +47,7 @@ Grafana ở `http://localhost/grafana` (admin / `admin`). Bản production trên
 
 Người chưa đăng nhập vẫn chat hỏi đáp và tìm phòng được; đặt/sửa/hủy đơn cần đăng nhập.
 
-Admin đăng nhập vào khu `/admin`: tổng quan số liệu, khóa/mở khóa tài khoản, ẩn homestay hoặc đánh giá vi phạm, tra cứu và hủy đơn (kèm lý do), duyệt homestay mới, cấp mật khẩu tạm cho người bấm "Quên mật khẩu" (dự án chưa gửi email), log chat AI và tài liệu AI.
+Admin đăng nhập vào khu `/admin`: tổng quan số liệu, khóa/mở khóa tài khoản, ẩn homestay hoặc đánh giá vi phạm, tra cứu và hủy đơn (kèm lý do), duyệt homestay mới, cấp mật khẩu tạm cho người bấm "Quên mật khẩu" (dự án chưa gửi email), log chat AI (xem được cả cuộc trò chuyện) và tài liệu AI.
 
 ### Biến môi trường chính (`.env`)
 
@@ -146,7 +146,7 @@ Chủ nhà đăng nhập là vào thẳng **Tổng quan** (`/host`):
 - **Lịch phòng**: lưới phòng × 14 ngày (‹ / › để lùi, tiến), bấm vào một đơn để mở nó ở trang Đơn đặt.
 - **Đánh giá** (`/host/reviews`): xem và trả lời đánh giá của khách; câu trả lời hiện ở trang homestay.
 
-Trạng thái đơn: `pending` → `confirmed` → `checked_in` (Đang ở) → `completed`. Đơn đang ở vẫn giữ phòng và khách không tự hủy được; khách đánh giá được sau khi trả phòng.
+Trạng thái đơn: `pending` → `confirmed` → `checked_in` (Đang ở) → `completed`. Đơn đang ở vẫn giữ phòng và khách không tự hủy được; khách đánh giá được sau khi trả phòng, và sửa được đánh giá tới khi chủ nhà trả lời.
 
 Khách đổi ngày một đơn đã xác nhận, hoặc xin hủy khi đã quá hạn miễn phí, thì chủ nhà nhận một yêu cầu để đồng ý hoặc từ chối; đơn giữ nguyên cho tới khi được đồng ý. Chủ nhà hủy được đơn đã xác nhận, kèm lý do cho khách.
 

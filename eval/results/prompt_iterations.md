@@ -19,4 +19,4 @@ sai kiểu, gọi tên tool không tồn tại). Lỗi này nằm ở khâu sinh
 v1, v2 chạy ngày 2026-12-03; v3 chạy ngày 2026-12-04.
 
 Từ v4 trở đi không chạy lại 20 ca này: v4 thêm tên và giọng của trợ lý, v5 làm câu trả lời ngắn hơn, v6 (2026-12-22) thêm quy tắc dùng
-`total`, `sort`, `name` của `search_rooms` và cách báo "đã gửi yêu cầu đổi ngày".
+`total`, `sort`, `name` của `search_rooms` và cách báo "đã gửi yêu cầu đổi ngày", v7 đưa sẵn lịch hai tuần để khỏi sai thứ, v8 tính sẵn ngày của "cuối tuần này" cho khớp với web.

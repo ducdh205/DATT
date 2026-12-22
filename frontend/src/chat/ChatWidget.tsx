@@ -20,6 +20,21 @@ const ROUND_BUTTON =
 
 const SMALL_SCREEN = '(max-width: 639px)'
 
+/** Khoảng hở phía trên câu trả lời khi cuộn tới nó. */
+const ANSWER_GAP = 12
+
+/** Cuộn xuống cuối, nhưng câu trả lời dài hơn khung (có thẻ phòng) thì dừng ở dòng đầu của nó để đọc từ đầu. */
+function showNewest(list: HTMLElement, endsWithAnswer: boolean) {
+  const bottom = list.scrollHeight - list.clientHeight
+  const answer = list.lastElementChild
+  if (!endsWithAnswer || !answer) {
+    list.scrollTop = bottom
+    return
+  }
+  const answerTop = answer.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop
+  list.scrollTop = Math.min(bottom, answerTop - ANSWER_GAP)
+}
+
 /** Đức: the "Hỏi Đức" launcher and the right-side chat drawer. */
 export default function ChatWidget() {
   const { messages, streaming, loading, canStop, stop, send, confirm, rate, retry, newThread } = useChat()
@@ -29,8 +44,7 @@ export default function ChatWidget() {
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
-    const el = listRef.current
-    if (el) el.scrollTop = el.scrollHeight
+    if (listRef.current) showNewest(listRef.current, messages.at(-1)?.role === 'assistant')
   }, [messages, open])
 
   // A question from ask(): send it once the saved history has loaded (loading it replaces the messages);

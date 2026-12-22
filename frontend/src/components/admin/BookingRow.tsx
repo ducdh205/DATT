@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 import { cx } from '../../lib/cx'
-import { STATUS_LABELS, STATUS_TONES, formatDate, formatDayMonth, formatVnd, nightsBetween } from '../../lib/format'
+import { STATUS_LABELS, STATUS_TONES, formatStay, formatVnd, nightsBetween } from '../../lib/format'
 import type { AdminBooking } from '../../lib/types'
 import { Badge } from '../ui'
 import BookingDetails from './BookingDetails'
@@ -37,7 +37,7 @@ export default function BookingRow({ booking, today, open, busy, onToggle, onCan
           </p>
         </td>
         <td className="whitespace-nowrap tabular-nums max-lg:order-4">
-          {formatDayMonth(booking.checkIn)} → {formatDate(booking.checkOut)}
+          {formatStay(booking.checkIn, booking.checkOut)}
           <p className="text-xs text-muted">
             {soon && <span className="font-semibold text-amber-800">{soon} · </span>}
             {nightsBetween(booking.checkIn, booking.checkOut)} đêm · {booking.numGuests} khách

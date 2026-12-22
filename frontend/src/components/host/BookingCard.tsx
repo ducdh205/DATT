@@ -1,5 +1,5 @@
-import { ArrowRight, MessageSquareText, Phone } from 'lucide-react'
-import { STATUS_LABELS, STATUS_TONES, formatDayMonth, formatTime, formatVnd, nightsBetween } from '../../lib/format'
+import { MessageSquareText, Phone } from 'lucide-react'
+import { STATUS_LABELS, STATUS_TONES, formatStay, formatTime, formatVnd, nightsBetween } from '../../lib/format'
 import type { Booking } from '../../lib/types'
 import { Badge, Button, Card } from '../ui'
 import GuestRequests from './GuestRequests'
@@ -21,7 +21,7 @@ type Props = {
 export default function BookingCard({ booking, today, showStatus, busy, onDecide, onResult }: Props) {
   const timing = stayTiming(booking, today)
   return (
-    <Card className="grid gap-x-6 gap-y-2 text-sm lg:grid-cols-[14rem_16rem_minmax(0,1fr)_15rem]">
+    <Card className="grid gap-x-6 gap-y-2 text-sm lg:grid-cols-[14rem_18rem_minmax(0,1fr)_15rem]">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:block lg:space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-base font-semibold text-navy-900">{booking.guest?.name ?? booking.code}</span>
@@ -36,15 +36,9 @@ export default function BookingCard({ booking, today, showStatus, busy, onDecide
         )}
       </div>
       <div className="flex flex-wrap items-center gap-x-3 lg:block lg:space-y-1">
-        <p className="flex items-center gap-1.5 text-base font-semibold text-navy-900">
-          {formatDayMonth(booking.checkIn)}
-          <ArrowRight aria-hidden className="size-3.5 shrink-0 text-faint" />
-          {formatDayMonth(booking.checkOut)}
-          {timing && (
-            <Badge tone={timing.tone} className="ml-1">
-              {timing.label}
-            </Badge>
-          )}
+        <p className="flex flex-wrap items-center gap-1.5 text-base font-semibold text-navy-900">
+          <span className="whitespace-nowrap">{formatStay(booking.checkIn, booking.checkOut)}</span>
+          {timing && <Badge tone={timing.tone}>{timing.label}</Badge>}
         </p>
         <p className="text-muted">
           {nightsBetween(booking.checkIn, booking.checkOut)} đêm · {booking.numGuests} khách

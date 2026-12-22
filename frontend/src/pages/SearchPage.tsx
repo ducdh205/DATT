@@ -58,8 +58,8 @@ export default function SearchPage() {
               aria-controls="search-filters"
               onClick={() => setFiltersOpen((open) => !open)}
             >
-              <SlidersHorizontal aria-hidden className="size-4" strokeWidth={1.8} />
-              {filtersOpen ? 'Ẩn bộ lọc' : 'Bộ lọc'}
+              <SlidersHorizontal aria-hidden className="size-4 max-[359px]:hidden" strokeWidth={1.8} />
+              <span className="whitespace-nowrap">{filtersOpen ? 'Ẩn bộ lọc' : 'Bộ lọc'}</span>
               {inBar.length > 0 && <span className="rounded-full bg-navy-900 px-2 text-xs text-white">{inBar.length}</span>}
             </Button>
             <Select aria-label="Sắp xếp" className="flex-1" value={filters.sort ?? ''} onChange={(e) => update({ sort: e.target.value })}>

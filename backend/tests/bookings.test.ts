@@ -124,13 +124,19 @@ describe('reading bookings', () => {
     expect(byId).toEqual({ [pending.id]: null, [confirmed.id]: { name: host.user.name, phone: host.user.phone } });
   });
 
-  it('GET /bookings/mine tells which stays are already reviewed (reviewRating)', async () => {
+  it('GET /bookings/mine gives the review of each stay and whether it can still be changed', async () => {
     const done = await makeBooking(roomId, guestA.user.id, D(-5), D(-3), { status: 'completed' });
+    const replied = await makeBooking(roomId, guestA.user.id, D(-15), D(-13), { status: 'completed' });
     const open = await makeBooking(roomId, guestA.user.id, D(-9), D(-7), { status: 'completed' });
-    await prisma.review.create({ data: { bookingId: done.id, rating: 4, comment: 'Ổn' } });
+    const review = await prisma.review.create({ data: { bookingId: done.id, rating: 4, comment: 'Ổn' } });
+    const answered = await prisma.review.create({ data: { bookingId: replied.id, rating: 5, comment: 'Thích', hostReply: 'Cảm ơn bạn' } });
     const res = await request(app).get('/api/v1/bookings/mine').set(auth(guestA.token));
-    const byId = Object.fromEntries(res.body.data.map((b: { id: number; reviewRating: number | null }) => [b.id, b.reviewRating]));
-    expect(byId).toEqual({ [done.id]: 4, [open.id]: null });
+    const byId = Object.fromEntries(res.body.data.map((b: { id: number; review: object | null }) => [b.id, b.review]));
+    expect(byId).toEqual({
+      [done.id]: { id: review.id, rating: 4, comment: 'Ổn', canEdit: true },
+      [replied.id]: { id: answered.id, rating: 5, comment: 'Thích', canEdit: false },
+      [open.id]: null,
+    });
   });
 
   it('GET /bookings/:id says whether cancelling now is free', async () => {

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { json, mockApi, renderWithProviders } from '../../test/render'
@@ -37,5 +37,21 @@ describe('ChatLogsPage', () => {
 
     await userEvent.selectOptions(screen.getByLabelText('Phản hồi'), '-1')
     await waitFor(() => expect(paths.some((p) => p.includes('feedback=-1'))).toBe(true))
+  })
+
+  it('opens the whole conversation of one question, oldest first', async () => {
+    const earlier = { ...log, id: 0, userMessage: 'Có homestay nào ở Đà Lạt?', answer: 'Có 12 chỗ nhé.', feedback: null }
+    mockApi({
+      'GET /api/admin/chat-logs': () => json(200, { data: [log], meta: { page: 1, limit: 20, total: 1 } }),
+      'GET /api/admin/chat-logs?threadId=u11%3Aabc': () => json(200, { data: [log, earlier], meta: { page: 1, limit: 50, total: 2 } }),
+    })
+    renderWithProviders(<ChatLogsPage />)
+    await userEvent.click(await screen.findByText('Chính sách hủy ở Mây Homestay?'))
+    await userEvent.click(screen.getByRole('button', { name: 'Xem cả cuộc trò chuyện' }))
+    const turns = within(await screen.findByRole('list', { name: 'Cả cuộc trò chuyện' })).getAllByRole('listitem')
+    expect(turns).toHaveLength(2)
+    expect(turns[0]).toHaveTextContent('Có homestay nào ở Đà Lạt?')
+    expect(turns[0]).toHaveTextContent('Có 12 chỗ nhé.')
+    expect(turns[1]).toHaveAttribute('aria-current', 'true')
   })
 })

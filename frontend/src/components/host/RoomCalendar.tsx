@@ -1,8 +1,8 @@
-import { ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { cx } from '../../lib/cx'
-import { formatDayMonth, todayVn } from '../../lib/format'
+import { addDays, formatDayMonth, todayVn } from '../../lib/format'
 import type { BookingStatus, CalendarBooking, HostCalendar } from '../../lib/types'
 
 const weekday = (iso: string) => {
@@ -56,19 +56,39 @@ function span(b: CalendarBooking, days: string[]): { start: number; length: numb
   return { start, length: Math.max(1, end - start) }
 }
 
+/** Which end of a stay lies outside the window: that end is drawn flat, with an arrow, as the stay goes on there. */
+function continues(b: CalendarBooking, days: string[]): 'before' | 'after' | 'both' | undefined {
+  const before = b.checkIn < days[0]
+  const after = b.checkOut > addDays(days[days.length - 1], 1)
+  if (before && after) return 'both'
+  if (before) return 'before'
+  return after ? 'after' : undefined
+}
+
 /** One stay as a bar over its nights. A one-night bar only has room for the given name (the last word). */
 function StayBar({ b, days }: { b: CalendarBooking; days: string[] }) {
   const { start, length } = span(b, days)
+  const goesOn = continues(b, days)
+  const cutLeft = goesOn === 'before' || goesOn === 'both'
+  const cutRight = goesOn === 'after' || goesOn === 'both'
   const label = `${b.code} · ${b.guestName} · ${formatDayMonth(b.checkIn)}–${formatDayMonth(b.checkOut)}`
   return (
     <Link
       to={`/host/bookings?code=${b.code}`}
       title={label}
       aria-label={label}
-      className={cx('z-0 mx-0.5 truncate rounded-lg px-1.5 py-1 text-xs font-medium hover:opacity-85', BAR[b.status])}
+      data-continues={goesOn}
+      className={cx(
+        'z-0 flex min-w-0 items-center px-1 py-1 text-xs font-medium hover:opacity-85',
+        cutLeft ? 'ml-0' : 'ml-0.5 rounded-l-lg',
+        cutRight ? 'mr-0' : 'mr-0.5 rounded-r-lg',
+        BAR[b.status],
+      )}
       style={{ gridRow: 1, gridColumn: `${start + 2} / span ${length}` }}
     >
-      {length === 1 ? b.guestName.split(' ').pop() : b.guestName}
+      {cutLeft && <ChevronLeft aria-hidden className="size-3 shrink-0" />}
+      <span className="min-w-0 flex-1 truncate">{length === 1 ? b.guestName.split(' ').pop() : b.guestName}</span>
+      {cutRight && <ChevronRight aria-hidden className="size-3 shrink-0" />}
     </Link>
   )
 }

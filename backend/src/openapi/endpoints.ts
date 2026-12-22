@@ -12,7 +12,7 @@ import {
 } from '../validators/booking.validator';
 import { decisionSchema, listApprovalsQuery } from '../validators/approval.validator';
 import { calendarQuery, hostRoomsQuery, overviewQuery } from '../validators/host.validator';
-import { createReviewSchema, hostReviewsQuery, hostStatsRange, listReviewsQuery, replySchema } from '../validators/review.validator';
+import { createReviewSchema, hostReviewsQuery, hostStatsRange, listReviewsQuery, replySchema, updateReviewSchema } from '../validators/review.validator';
 import {
   createKnowledgeDocSchema,
   listKnowledgeDocsQuery,
@@ -91,6 +91,7 @@ export const endpoints: Endpoint[] = [
   { method: 'post', path: '/api/v1/approvals/{id}/reject', tag: 'approvals', summary: 'Từ chối yêu cầu (homestay_publish bắt buộc có lý do)', auth: 'host|admin', params: idParams, body: decisionSchema, errors: ['409 APPROVAL_DECIDED'] },
 
   { method: 'post', path: '/api/v1/reviews', tag: 'reviews', summary: 'Khách đánh giá đơn đã hoàn thành (mỗi đơn một lần)', auth: 'guest', body: createReviewSchema, status: 201, errors: ['400 BOOKING_NOT_COMPLETED', '409 REVIEW_EXISTS'] },
+  { method: 'patch', path: '/api/v1/reviews/{id}', tag: 'reviews', summary: 'Khách sửa đánh giá của mình, tới khi chủ nhà trả lời hoặc admin ẩn', auth: 'guest', params: idParams, body: updateReviewSchema, errors: ['404 NOT_FOUND', '409 REVIEW_LOCKED'] },
   { method: 'put', path: '/api/v1/reviews/{id}/reply', tag: 'reviews', summary: 'Chủ nhà trả lời đánh giá (gửi lần nữa là sửa)', auth: 'host|admin', params: idParams, body: replySchema },
   { method: 'get', path: '/api/v1/stats/host', tag: 'stats', summary: 'Doanh thu, số đơn, công suất phòng theo tháng (đơn confirmed + completed; tối đa 366 ngày)', auth: 'host|admin', query: hostStatsRange },
 
@@ -99,7 +100,7 @@ export const endpoints: Endpoint[] = [
   { method: 'post', path: '/api/v1/knowledge-docs', tag: 'knowledge-docs', summary: 'Tạo tài liệu (re-index kb:{id})', auth: 'admin', body: createKnowledgeDocSchema, status: 201 },
   { method: 'patch', path: '/api/v1/knowledge-docs/{id}', tag: 'knowledge-docs', summary: 'Sửa tài liệu', auth: 'admin', params: idParams, body: updateKnowledgeDocSchema },
   { method: 'delete', path: '/api/v1/knowledge-docs/{id}', tag: 'knowledge-docs', summary: 'Xóa tài liệu', auth: 'admin', params: idParams },
-  { method: 'get', path: '/api/v1/admin/chat-logs', tag: 'admin', summary: 'Log hội thoại (lọc theo feedback, intent)', auth: 'admin', query: listChatLogsQuery },
+  { method: 'get', path: '/api/v1/admin/chat-logs', tag: 'admin', summary: 'Log hội thoại (lọc theo feedback, intent, hoặc cả một cuộc trò chuyện theo threadId)', auth: 'admin', query: listChatLogsQuery },
   { method: 'post', path: '/api/v1/admin/reindex', tag: 'admin', summary: 'Re-index toàn bộ (gọi ai-service /ingest/full); 502 AI_UNAVAILABLE nếu ai-service không chạy', auth: 'admin', status: 202, errors: ['502 AI_UNAVAILABLE'] },
   { method: 'get', path: '/api/v1/admin/stats', tag: 'admin', summary: 'Số liệu tổng quan: người dùng, homestay đang đăng, đơn tháng này, doanh thu tháng này (đã ở / sắp tới / chưa chốt), đơn 30 ngày, yêu cầu chờ duyệt', auth: 'admin' },
   { method: 'get', path: '/api/v1/admin/users', tag: 'admin', summary: 'Danh sách người dùng (tìm tên/email/SĐT, không cần dấu; lọc vai trò, trạng thái)', auth: 'admin', query: listUsersQuery },

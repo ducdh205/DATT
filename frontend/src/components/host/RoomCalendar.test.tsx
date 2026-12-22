@@ -38,6 +38,15 @@ describe('RoomCalendar', () => {
     expect(screen.getByRole('link', { name: /HSAAAA02/ }).style.gridColumn).toBe('14 / span 2')
   })
 
+  it('marks the side on which a stay goes on outside the window', () => {
+    const inside = { ...data.rooms[0].bookings[0], id: 9, code: 'HSAAAA03', checkIn: '2026-12-08', checkOut: '2026-12-19' }
+    renderWithProviders(<RoomCalendar data={{ days, rooms: [{ ...data.rooms[0], bookings: [...data.rooms[0].bookings, inside] }] }} />)
+    const bar = (code: RegExp) => screen.getByRole('link', { name: code })
+    expect(bar(/HSAAAA01/)).toHaveAttribute('data-continues', 'before')
+    expect(bar(/HSAAAA02/)).toHaveAttribute('data-continues', 'after')
+    expect(bar(/HSAAAA03/)).not.toHaveAttribute('data-continues') // trả phòng ngay sau ngày cuối: kết thúc thật
+  })
+
   it('shows homestay heading, day headers and inactive rooms', () => {
     renderWithProviders(<RoomCalendar data={data} />)
     expect(screen.getByText('Mây Núi')).toBeInTheDocument()

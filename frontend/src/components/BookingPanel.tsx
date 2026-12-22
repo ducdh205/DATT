@@ -3,7 +3,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError, errorMessage } from '../lib/api'
-import { formatRating, formatVnd, reviewedRating } from '../lib/format'
+import { formatRating, reviewedRating } from '../lib/format'
 import { stayProblem } from '../lib/stay'
 import type { Homestay, Room } from '../lib/types'
 import { useAvailability } from '../lib/useAvailability'
@@ -11,22 +11,20 @@ import AvailabilityNote from './booking/AvailabilityNote'
 import Booked from './booking/Booked'
 import BookingAction from './booking/BookingAction'
 import BookingTerms from './booking/BookingTerms'
+import NightPrice from './booking/NightPrice'
 import PriceBreakdown from './booking/PriceBreakdown'
 import StayPicker from './booking/StayPicker'
 import { useBookRoom } from './booking/useBookRoom'
 import { stayQuery, type Stay } from './detail/stayUrl'
 import { Alert, Textarea } from './ui'
 
-function PriceHeader({ room, homestay }: { room: Room; homestay: Homestay }) {
+function PriceHeader({ room, homestay, stay }: { room: Room; homestay: Homestay; stay: Stay }) {
   const rating = reviewedRating(homestay)
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2">
-        <p>
-          <span className="text-2xl font-bold text-navy-900">{formatVnd(room.pricePerNight)}</span>
-          <span className="text-sm text-muted"> / đêm</span>
-        </p>
-        <span className="flex items-center gap-1 text-sm text-ink">
+        <NightPrice room={room} stay={stay} amountClass="text-2xl font-bold text-navy-900" unitClass="text-sm text-muted" />
+        <span className="flex shrink-0 items-center gap-1 text-sm text-ink">
           <Star aria-hidden className="size-4 fill-ocean-500 text-ocean-500" strokeWidth={1.8} />
           {rating != null ? (
             <>
@@ -100,7 +98,7 @@ export default function BookingPanel({ room, homestay, stay, onStayChange }: Pro
 
   return (
     <form onSubmit={submit} aria-label={`Đặt ${room.name}`} className="space-y-4">
-      <PriceHeader room={room} homestay={homestay} />
+      <PriceHeader room={room} homestay={homestay} stay={stay} />
       <StayPicker stay={stay} guests={guests} capacity={room.capacity} onChange={onStayChange} />
       <div className="text-sm" aria-live="polite">
         <AvailabilityNote problem={problem} checking={availability.isFetching} error={availability.error} result={result} />

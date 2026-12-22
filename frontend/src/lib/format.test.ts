@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AMENITY_LABELS, PROVINCES, STATUS_LABELS, STATUS_TONES, addDays, formatDate, formatRating, formatTime, formatVnd, nightsBetween, ratingLabel } from './format'
+import { AMENITY_LABELS, PROVINCES, STATUS_LABELS, STATUS_TONES, addDays, formatDate, formatRating, formatStay, formatTime, formatVnd, nightsBetween, ratingLabel } from './format'
 
 describe('format', () => {
   it('formats ratings with one decimal and a comma', () => {
@@ -20,6 +20,11 @@ describe('format', () => {
     expect(formatVnd(1400000)).toBe('1.400.000đ')
     expect(formatVnd(0)).toBe('0đ')
     expect(formatVnd('650000')).toBe('650.000đ')
+  })
+
+  it('writes a stay with its year once, or twice over New Year', () => {
+    expect(formatStay('2026-12-20', '2026-12-22')).toBe('20/12 → 22/12/2026')
+    expect(formatStay('2026-12-30', '2027-01-02')).toBe('30/12/2026 → 02/01/2027')
   })
 
   it('formats ISO dates as dd/mm/yyyy', () => {

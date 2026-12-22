@@ -44,7 +44,7 @@ export default function SimilarHomestays({ homestayId }: { homestayId: number })
   return (
     <section className="space-y-4">
       <h2 className="font-display text-2xl text-navy-900">Mọi người cũng xem</h2>
-      <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
+      <div className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
         {items.map((h) => (
           <Card key={h.id} h={h} />
         ))}

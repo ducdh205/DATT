@@ -47,6 +47,20 @@ export function weekendNights(checkIn: string, checkOut: string): number {
   return count
 }
 
+/**
+ * Giá một đêm để in to ở khung đặt phòng, theo những ngày đang chọn. `weekend`: đêm nào cũng là cuối tuần.
+ * `varies`: kỳ ở có cả đêm thường lẫn đêm cuối tuần, `amount` là giá thấp hơn.
+ */
+export function nightRate(room: { pricePerNight: number; weekendPrice?: number | null }, checkIn = '', checkOut = '') {
+  const { pricePerNight, weekendPrice } = room
+  const weekday = { amount: pricePerNight, varies: false, weekend: false }
+  if (!weekendPrice || !checkIn || stayProblem(checkIn, checkOut)) return weekday
+  const weekend = weekendNights(checkIn, checkOut)
+  if (weekend === 0) return weekday
+  if (weekend === nightsBetween(checkIn, checkOut)) return { amount: weekendPrice, varies: false, weekend: true }
+  return { amount: Math.min(pricePerNight, weekendPrice), varies: true, weekend: false }
+}
+
 /** Ngày cuối cùng được hủy miễn phí. null nếu không biết chính sách. */
 export function freeCancelUntil(policy: string | undefined, checkIn: string): string | null {
   const days = FREE_CANCELLATION_DAYS[policy ?? '']

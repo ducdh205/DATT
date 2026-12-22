@@ -19,7 +19,7 @@ from app.agent.state import AgentState
 from app.agent.tools.common import continue_numbering
 from app.agent.tools.registry import WRITE_TOOLS
 from app.agent.tools.summaries import summarize_action
-from app.agent.weekdays import calendar_text, today_text
+from app.agent.weekdays import calendar_text, today_text, weekend_text
 from app.prompts import AGENT_SYSTEM, SYS_CANARY
 
 MAX_TOOL_ROUNDS = 6
@@ -68,6 +68,7 @@ class ActionNodes:
             canary=SYS_CANARY,
             today=today_text(),
             calendar=calendar_text(),
+            weekend=weekend_text(),
             role=ROLE_LABELS.get(user.get("role"), "khách"),
             profile=describe_profile(profile),
         )

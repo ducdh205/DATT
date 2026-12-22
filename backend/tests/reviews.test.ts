@@ -69,3 +69,45 @@ describe('POST /reviews', () => {
     expect((await post(guest, { bookingId: b.id, rating: 3, comment: '   ' })).status).toBe(400);
   });
 });
+
+describe('PATCH /reviews/:id', () => {
+  const patch = (u: U | null, id: number, body: Record<string, unknown>) => {
+    const req = request(app).patch(`/api/v1/reviews/${id}`);
+    return (u ? req.set(auth(u.token)) : req).send(body);
+  };
+  async function makeReview(data: { hostReply?: string; hiddenAt?: Date } = {}) {
+    const booking = await makeBooking(roomId, guest.user.id, D(-10), D(-8), { status: 'completed' });
+    return prisma.review.create({ data: { bookingId: booking.id, rating: 2, comment: 'Bấm nhầm', ...data } });
+  }
+
+  it('the guest corrects the stars and the comment; the homestay is re-indexed', async () => {
+    const review = await makeReview();
+    const res = await patch(guest, review.id, { rating: 5, comment: 'Rất sạch' });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual({ id: review.id, rating: 5, comment: 'Rất sạch', canEdit: true });
+    expect(await prisma.review.findUniqueOrThrow({ where: { id: review.id } })).toMatchObject({ rating: 5, comment: 'Rất sạch' });
+    expect(notifier.calls).toEqual([{ method: 'syncHomestay', homestayId }]);
+  });
+
+  it('is closed once the host has replied or an admin has hidden it → 409', async () => {
+    const replied = await makeReview({ hostReply: 'Cảm ơn bạn' });
+    const hidden = await makeReview({ hiddenAt: new Date() });
+    for (const review of [replied, hidden]) {
+      const res = await patch(guest, review.id, { rating: 5, comment: 'Đổi ý' });
+      expect(res.status).toBe(409);
+      expect(res.body.error.code).toBe('REVIEW_LOCKED');
+    }
+    expect(await prisma.review.count({ where: { rating: 2 } })).toBe(2);
+    expect(notifier.calls).toEqual([]);
+  });
+
+  it("someone else's review or none at all → 404; host → 403; anonymous → 401; bad stars → 400", async () => {
+    const { id } = await makeReview();
+    const body = { rating: 5, comment: 'x' };
+    expect((await patch(otherGuest, id, body)).status).toBe(404);
+    expect((await patch(guest, id + 999, body)).status).toBe(404);
+    expect((await patch(host, id, body)).status).toBe(403);
+    expect((await patch(null, id, body)).status).toBe(401);
+    expect((await patch(guest, id, { rating: 6, comment: 'x' })).status).toBe(400);
+  });
+});

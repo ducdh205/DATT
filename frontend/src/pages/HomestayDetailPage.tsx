@@ -153,7 +153,7 @@ function HomestayDetail({ homestay }: { homestay: Homestay }) {
           </Section>
 
           <Section id="rules" title="Chính sách & nội quy">
-            <Policies homestay={homestay} />
+            <Policies homestay={homestay} checkIn={stay.checkIn} />
           </Section>
         </div>
       </div>
@@ -162,7 +162,7 @@ function HomestayDetail({ homestay }: { homestay: Homestay }) {
         <SimilarHomestays homestayId={homestay.id} />
       </div>
 
-      {selected && <MobileBookingBar room={selected} onBook={() => scrollToBooking('smooth')} />}
+      {selected && <MobileBookingBar room={selected} stay={stay} onBook={() => scrollToBooking('smooth')} />}
     </div>
   )
 }

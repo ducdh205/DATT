@@ -67,6 +67,24 @@ describe('ChatWidget (Đức)', () => {
     expect(document.body.style.overflow).toBe('')
   })
 
+  it('an answer taller than the drawer is shown from its first line', async () => {
+    const answerTop = 900 // câu trả lời cao 1100px, khung chỉ 600px
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(2000)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.dataset.testid !== 'assistant-message') return { top: 0 } as DOMRect
+      return { top: answerTop - this.parentElement!.scrollTop } as DOMRect // cuộn xuống thì câu trả lời trôi lên
+    })
+    mockApi({ 'POST /ai/chat': () => sse(['token', { text: 'Có 2 phòng nè' }], ['done', { threadId: 't9' }]) })
+    renderWithProbe()
+    await userEvent.click(await screen.findByRole('button', { name: 'probe-2' }))
+    const drawer = screen.getByRole('dialog', { name: 'Trợ lý Đức' })
+    await within(drawer).findByText('Có 2 phòng nè')
+    const list = drawer.querySelector<HTMLElement>('[aria-live="polite"]')!
+    await waitFor(() => expect(list.scrollTop).toBeGreaterThan(800))
+    expect(list.scrollTop).toBeLessThanOrEqual(900)
+  })
+
   it('on a wide screen, the drawer stays open while the guest browses', async () => {
     phoneScreen(false)
     mockApi({ 'POST /ai/chat': () => sse(['token', { text: 'Có 2 phòng nè' }], ['done', { threadId: 't9' }]) })
@@ -258,7 +276,7 @@ describe('ChatWidget (Đức)', () => {
       'GET /ai/threads/': () => json(200, { messages: [{ role: 'user', content: 'Đặt phòng Mây giúp mình' }, { role: 'assistant', content: 'Bạn đăng nhập nhé' }], pendingConfirm: null }),
     })
     renderWithProviders(<AppRoutes />, '/login')
-    await userEvent.type(await screen.findByLabelText('Tên đăng nhập'), 'khach@gmail.com')
+    await userEvent.type(await screen.findByLabelText('Email'), 'khach@gmail.com')
     await userEvent.type(screen.getByLabelText('Mật khẩu'), 'MatKhau123')
     await userEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Đăng nhập' }))
     await screen.findByTestId('current-user')

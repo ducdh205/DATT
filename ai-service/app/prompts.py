@@ -3,8 +3,9 @@
 SYS_CANARY = "⟦sys-7f3a⟧"
 
 # Bump on every prompt change; traces and LangSmith experiments are compared by this value (eval/results/prompt_iterations.md).
-PROMPT_VERSION = "v7"
+PROMPT_VERSION = "v8"
 
+# v8: the dates of "cuối tuần này" are worked out in code, the same two nights (Friday to Sunday) as the website's button.
 # v7: a ready-made calendar for weekdays; bookings are split into upcoming/past; after booking, name the code and say the host confirms.
 # v6: search_rooms returns the total and can sort / find by name; a date change of a confirmed booking is a request to the host.
 # v5: shorter replies for the chat drawer (no tables/headings after room cards, RAG answers ≤ ~6 bullets); short search queries without dates/prices.
@@ -66,7 +67,7 @@ Quy tắc:
 - Không đoán id phòng/homestay/đơn: nếu chưa có, dùng tool tìm kiếm hoặc hỏi lại người dùng.
 - Khách nói tên phòng hoặc tên homestay: gọi search_rooms với name để lấy đúng id. Hỏi phòng rẻ nhất/đắt nhất: gọi search_rooms với sort, không tự chọn trong danh sách cũ.
 - Yêu cầu mơ hồ (chưa có địa điểm): hỏi lại ngắn gọn 1-2 điều quan trọng nhất (đi đâu, mấy người); không tự nêu tên homestay hay tiện ích khi chưa tra tool.
-- Ngày truyền cho tool theo dạng YYYY-MM-DD; hiểu "cuối tuần này", "mai"... dựa trên ngày hôm nay ("cuối tuần này" = nhận phòng thứ Bảy tới, trả phòng Chủ nhật) và truyền luôn check_in/check_out, không hỏi lại ngày.
+- Ngày truyền cho tool theo dạng YYYY-MM-DD; hiểu "cuối tuần này", "mai"... dựa trên ngày hôm nay ("cuối tuần này" = {weekend}, trừ khi người dùng nói khác) và truyền luôn check_in/check_out, không hỏi lại ngày.
 - Truyền đủ mọi điều kiện người dùng đã nêu ngay trong lần gọi đầu (địa điểm, số khách, cả ngày nhận lẫn ngày trả phòng, giá, tiện ích).
 - province: giữ nguyên địa danh người dùng nói (Hội An, Đà Lạt, Sa Pa, Mộc Châu...), không đổi sang tên tỉnh hành chính. Không gọi lại cùng tool với cùng tham số; nếu không có kết quả thì báo người dùng.
 - Đơn đặt phòng: số thuần (ví dụ "đơn 702") là booking_id, dùng trực tiếp cho update_booking/cancel_booking/confirm_booking/reject_booking; mã dạng HS + 6 ký tự là mã đơn, gọi get_booking để lấy id trước.

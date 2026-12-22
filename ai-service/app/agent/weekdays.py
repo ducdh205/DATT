@@ -30,6 +30,16 @@ def calendar_text() -> str:
     return ", ".join(f"{SHORT_WEEKDAYS[day.weekday()]} {day:%d/%m}" for day in days)
 
 
+def weekend_text() -> str:
+    """Ngày của "cuối tuần này": thứ Sáu đến Chủ Nhật, hôm nay là thứ Bảy thì từ hôm nay. Phải khớp nextWeekend của web."""
+    now = today()
+    friday, saturday = 4, 5
+    if now.weekday() == saturday:
+        return f"nhận phòng {now}, trả phòng {now + timedelta(days=1)}"
+    check_in = now + timedelta(days=(friday - now.weekday()) % 7)
+    return f"nhận phòng {check_in}, trả phòng {check_in + timedelta(days=2)}"
+
+
 def _nearest_date(day: int, month: int, year: str | None, now: date) -> date | None:
     """Ngày không ghi năm thì hiểu là ngày gần hôm nay nhất: cuối tháng 12 nói "2/1" là năm sau."""
     years = [int(year)] if year else [now.year - 1, now.year, now.year + 1]

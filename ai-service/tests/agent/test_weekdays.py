@@ -5,7 +5,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 
 from app.agent import weekdays
 from app.agent.router import RouteDecision
-from app.agent.weekdays import calendar_text, fix_weekdays
+from app.agent.weekdays import calendar_text, fix_weekdays, weekend_text
 from tests.agent.graph_helpers import cfg, make
 
 NOW = date(2026, 12, 22)  # Thứ Ba
@@ -33,6 +33,28 @@ def test_the_calendar_covers_the_next_two_weeks(monkeypatch):
     monkeypatch.setattr(weekdays, "today", lambda: NOW)
     assert calendar_text().startswith("T4 23/12, T5 24/12, T6 25/12, T7 26/12, CN 27/12, T2 28/12")
     assert calendar_text().endswith("T3 05/01")
+
+
+@pytest.mark.parametrize(
+    ("now", "expected"),
+    [
+        (date(2026, 12, 22), "nhận phòng 2026-12-25, trả phòng 2026-12-27"),  # Thứ Ba
+        (date(2026, 12, 25), "nhận phòng 2026-12-25, trả phòng 2026-12-27"),  # Thứ Sáu
+        (date(2026, 12, 26), "nhận phòng 2026-12-26, trả phòng 2026-12-27"),  # Thứ Bảy
+        (date(2026, 12, 27), "nhận phòng 2027-01-01, trả phòng 2027-01-03"),  # Chủ Nhật
+    ],
+)
+def test_this_weekend_is_the_same_as_on_the_website(monkeypatch, now, expected):
+    """Phải khớp nextWeekend trong frontend/src/lib/stay.ts."""
+    monkeypatch.setattr(weekdays, "today", lambda: now)
+    assert weekend_text() == expected
+
+
+async def test_the_agent_is_told_the_dates_of_this_weekend(monkeypatch):
+    monkeypatch.setattr(weekdays, "today", lambda: NOW)
+    harness = make(main=[AIMessage("Bạn muốn đi đâu?")], fast=[RouteDecision(intent="action")])
+    await harness.graph.ainvoke({"messages": [HumanMessage("tìm phòng cuối tuần này")]}, cfg())
+    assert "nhận phòng 2026-12-25, trả phòng 2026-12-27" in harness.main.calls[0][0].content
 
 
 async def test_a_wrong_weekday_never_reaches_the_guest():

@@ -59,6 +59,8 @@ describe('BookingPanel', () => {
     renderPanel(null)
     expect(await screen.findByText('Còn phòng những ngày này')).toBeInTheDocument()
     expect(screen.getByText('Tổng · 2 đêm')).toBeInTheDocument()
+    expect(screen.queryByText('650.000đ')).toBeNull() // cả hai đêm là cuối tuần: không in to giá ngày thường
+    expect(screen.getByText('900.000đ')).toBeInTheDocument()
     expect(screen.getAllByText('1.800.000đ').length).toBeGreaterThan(0)
     expect(screen.queryByText(/650\.000đ ×/)).toBeNull()
     expect(screen.getByText('900.000đ × 2 đêm cuối tuần')).toBeInTheDocument()
@@ -161,6 +163,6 @@ describe('BookingPanel', () => {
     renderPanel('host')
     expect(await screen.findByText('Chỉ tài khoản khách mới đặt phòng được.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Đặt phòng' })).toBeDisabled()
-    expect(screen.getByText('650.000đ')).toBeInTheDocument()
+    expect(screen.getByText('900.000đ')).toBeInTheDocument()
   })
 })

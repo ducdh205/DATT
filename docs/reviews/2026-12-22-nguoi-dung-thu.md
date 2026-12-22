@@ -150,21 +150,38 @@ Cả 48 mục đã sửa trên nhánh `fix/loi-vua-nguoi-dung-thu`. Nhóm C và 
 
 ## C. Nhẹ
 
+Cả 15 mục đã sửa: 2 mục ở nhóm B, 13 mục trên nhánh `fix/loi-nhe-nguoi-dung-thu`.
+
 - ✔ `maxPrice` cực lớn trên URL làm server trả 500.
+  - **Đã sửa:** cùng nhóm B, số tiền tối đa 1 tỷ, lớn hơn thì trả 400.
 - Thẻ đơn và trang Đơn đặt không ghi năm.
+  - **Đã sửa:** ghi "25/11 → 26/11/2026"; qua năm mới thì ghi năm ở cả hai ngày. (`29cda8b`, `6b25543`)
 - Nhãn "Tên đăng nhập" nhưng phải nhập email.
+  - **Đã sửa:** nhãn là "Email". (`29cda8b`)
 - Form đánh giá chọn sẵn 5 sao, gửi rồi không sửa được.
+  - **Đã sửa:** không chọn sẵn sao; khách sửa được số sao và nhận xét tới khi chủ nhà trả lời hoặc admin ẩn (`PATCH /reviews/:id`). (`c532c44`)
 - Hạn "trước 5 ngày" dễ đếm nhầm, nên ghi ngày cụ thể ở mục Chính sách.
+  - **Đã sửa:** ghi ngày cuối được hủy miễn phí theo ngày đang chọn, chưa chọn thì lấy ví dụ. (`29cda8b`)
 - Khung đặt in to giá ngày thường khi đang chọn cuối tuần.
+  - **Đã sửa:** toàn đêm cuối tuần thì in giá cuối tuần, lẫn cả hai loại thì ghi "Từ …". (`29cda8b`)
 - Mở ảnh lớn trên điện thoại lại nhỏ hơn ảnh trên trang.
+  - **Đã sửa:** ảnh chiếm cả màn hình điện thoại. (`0941481`)
 - Bấm "Giới thiệu" thì thanh mục tô "Chính sách"; dải "Mọi người cũng xem" dính mép trái.
+  - **Đã sửa:** tô mục đứng trên cùng thay vì mục ở giữa màn hình; dải giữ khoảng cách lề. (`29cda8b`)
 - Trang "không có quyền" không có nút quay về.
+  - **Đã sửa:** có nút về trang chủ hoặc trang quản lý của người đó. (`29cda8b`)
 - Màn 320px bị cắt chữ ở ô ngày và bộ lọc.
+  - **Đã sửa:** ô ngày bỏ biểu tượng, số khách và giá chiếm cả hàng. (`6b25543`)
 - Khung chat cuộn xuống cuối, che đầu câu trả lời có thẻ phòng.
+  - **Đã sửa:** câu trả lời dài hơn khung thì dừng ở dòng đầu của nó. (`0941481`)
 - "Cuối tuần này" ở trang chủ là 2 đêm, với Đức là 1 đêm.
+  - **Đã sửa:** ngày cuối tuần được tính sẵn bằng code rồi đưa cho Đức, giống hệt trang chủ (prompt v8). Đã thử hai câu với model thật, chọn đúng ngày. (`3aaf505`)
 - Hỏi gặp người thật thì Đức chỉ sang kênh hỗ trợ không có trên web.
+  - **Đã sửa:** cùng nhóm B, tài liệu không còn nhắc các kênh đó.
 - Log chat AI không xem được cả cuộc trò chuyện.
+  - **Đã sửa:** nút "Xem cả cuộc trò chuyện" trong cửa sổ chi tiết. (`237ed65`)
 - Lịch cắt đơn dài mà vẫn bo tròn như kết thúc ở đó.
+  - **Đã sửa:** phía còn tiếp thì cạnh thẳng, có mũi tên. (`4c681b5`)
 
 ## D. Tính năng người dùng thật cần mà chưa có
 

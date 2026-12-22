@@ -23,7 +23,7 @@ export async function setFeedback(id: number, feedback: 1 | -1) {
 }
 
 export async function listChatLogs(query: ListChatLogsQuery) {
-  const where: Prisma.ChatLogWhereInput = { feedback: query.feedback, intent: query.intent };
+  const where: Prisma.ChatLogWhereInput = { feedback: query.feedback, intent: query.intent, threadId: query.threadId };
   const [logs, total] = await Promise.all([
     prisma.chatLog.findMany({ where, orderBy: { id: 'desc' }, ...pageArgs(query) }),
     prisma.chatLog.count({ where }),

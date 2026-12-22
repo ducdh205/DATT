@@ -49,6 +49,28 @@ describe('SectionNav', () => {
     header.remove()
   })
 
+  it('of several sections on screen, the top one is current: a short section is not skipped', () => {
+    let report: IntersectionObserverCallback = () => {}
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: IntersectionObserverCallback) {
+          report = cb
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    renderNav()
+    const seen = (id: string, isIntersecting: boolean) => ({ target: document.getElementById(id)!, isIntersecting }) as unknown as IntersectionObserverEntry
+    const current = () => screen.getAllByRole('link').find((a) => a.getAttribute('aria-current'))?.textContent
+    act(() => report([seen('amenities', true), seen('reviews', true)], {} as IntersectionObserver))
+    expect(current()).toBe('Đánh giá')
+    act(() => report([seen('reviews', false)], {} as IntersectionObserver))
+    expect(current()).toBe('Tiện ích')
+    vi.unstubAllGlobals()
+  })
+
   it('marks the section in view as current', () => {
     let report: IntersectionObserverCallback = () => {}
     vi.stubGlobal(

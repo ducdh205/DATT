@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { Prisma, Review } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import type { AuthUser } from '../models/user.model';
 import { HttpError, notFound } from '../utils/http-error';
@@ -8,7 +8,7 @@ import { isUniqueViolation } from '../utils/prisma-error';
 import { shortName } from '../utils/short-name';
 import { VISIBLE_REVIEW_WHERE } from '../utils/visibility';
 import { syncHomestay } from './notifier.service';
-import type { CreateReviewInput, HostReviewsQuery, ListReviewsQuery } from '../validators/review.validator';
+import type { CreateReviewInput, HostReviewsQuery, ListReviewsQuery, UpdateReviewInput } from '../validators/review.validator';
 
 /** Số đánh giá của từng mức sao, ví dụ { 5: 10, 4: 3, 3: 0, 2: 0, 1: 1 }. */
 async function countByStar(where: Prisma.ReviewWhereInput): Promise<Record<number, number>> {
@@ -93,6 +93,32 @@ export async function replyToReview(user: AuthUser, id: number, hostReply: strin
   if (!found || found.hiddenAt || !canManage(user, found.booking.room.homestay)) throw notFound('Không tìm thấy đánh giá');
   const review = await prisma.review.update({ where: { id }, data: { hostReply, hostRepliedAt: new Date() }, include: hostReviewInclude });
   return serializeForHost(review);
+}
+
+/** Khách còn sửa được đánh giá khi chủ nhà chưa trả lời (câu trả lời sẽ lạc đề) và admin chưa ẩn. */
+const EDITABLE_REVIEW_WHERE = { ...VISIBLE_REVIEW_WHERE, hostReply: null } satisfies Prisma.ReviewWhereInput;
+
+/** Đánh giá theo cách người viết nhìn thấy ở trang "Đơn của tôi". */
+function serializeForAuthor(review: Review) {
+  const canEdit = review.hiddenAt === null && review.hostReply === null;
+  return { id: review.id, rating: review.rating, comment: review.comment, canEdit };
+}
+
+/** Đánh giá khách đã viết cho từng đơn: id đơn → đánh giá. */
+export async function loadOwnReviews(bookingIds: number[]) {
+  const reviews = await prisma.review.findMany({ where: { bookingId: { in: bookingIds } } });
+  return new Map(reviews.map((review) => [review.bookingId, serializeForAuthor(review)]));
+}
+
+/** Khách sửa đánh giá của mình. */
+export async function updateReview(user: AuthUser, id: number, input: UpdateReviewInput) {
+  const found = await prisma.review.findUnique({ where: { id }, include: { booking: { include: { room: true } } } });
+  if (!found || found.booking.guestId !== user.id) throw notFound('Không tìm thấy đánh giá');
+  // Điều kiện nằm trong lệnh ghi: chủ nhà có thể vừa trả lời giữa lúc đọc và lúc ghi.
+  const { count } = await prisma.review.updateMany({ where: { id, ...EDITABLE_REVIEW_WHERE }, data: input });
+  if (count === 0) throw new HttpError(409, 'REVIEW_LOCKED', 'Chủ nhà đã trả lời hoặc đánh giá đã bị ẩn, bạn không sửa được nữa');
+  syncHomestay(found.booking.room.homestayId);
+  return serializeForAuthor({ ...found, ...input });
 }
 
 /** Khách đánh giá đơn đã hoàn thành của mình, mỗi đơn một lần. */

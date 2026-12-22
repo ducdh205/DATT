@@ -64,7 +64,7 @@ export default function MyBookingsPage() {
   const inTab = (id: BookingTab) => all.filter((b) => tabOf(b) === id)
   // The server sends the latest check-in first; upcoming trips read better soonest first.
   const upcoming = inTab('upcoming').sort((a, b) => a.checkIn.localeCompare(b.checkIn))
-  const unreviewed = all.filter((b) => b.status === 'completed' && b.reviewRating == null)
+  const unreviewed = all.filter((b) => b.status === 'completed' && !b.review)
   // Falls back to every stay once the last one is reviewed.
   const past = tab === 'done' && onlyUnreviewed && unreviewed.length > 0 ? unreviewed : inTab(tab)
 
@@ -131,7 +131,7 @@ export default function MyBookingsPage() {
               {(i === 0 || monthLabel(b.checkIn) !== monthLabel(past[i - 1].checkIn)) && (
                 <h2 className="pt-2 text-sm font-semibold text-muted">{monthLabel(b.checkIn)}</h2>
               )}
-              <PastRow booking={b} onReviewed={() => changed('Cảm ơn bạn đã đánh giá')} />
+              <PastRow booking={b} onReviewed={() => changed(b.review ? 'Đã sửa đánh giá' : 'Cảm ơn bạn đã đánh giá')} />
             </Fragment>
           ))}
           {past.length > limit && (
