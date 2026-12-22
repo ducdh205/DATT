@@ -50,7 +50,8 @@ export function DateInput({ value, className, bare = false, onChange, ...p }: Om
   return (
     <span className={cx('relative flex items-center justify-between gap-2', bare ? 'rounded focus-within:ring-2 focus-within:ring-ocean-500/40' : cx(inputCls, 'focus-within:border-ocean-500 focus-within:ring-2 focus-within:ring-ocean-500/20'), className)}>
       <span aria-hidden className={cx('truncate', !value && 'opacity-60')}>{value ? formatDate(value) : 'Chọn ngày'}</span>
-      <CalendarDays aria-hidden className="size-4 shrink-0 opacity-60" strokeWidth={1.8} />
+      {/* Màn 320px: ô không khung chỉ vừa ngày, thêm biểu tượng thì ngày bị cắt chữ. */}
+      <CalendarDays aria-hidden className={cx('size-4 shrink-0 opacity-60', bare && 'max-[359px]:hidden')} strokeWidth={1.8} />
       {/* max: a 5-digit year typed by mistake is not a date JavaScript can read. */}
       <input max="9999-12-31" {...p} type="date" value={typing ?? value} onChange={change} onBlur={() => setTyping(null)} onClick={(e) => e.currentTarget.showPicker?.()} className="absolute inset-0 size-full cursor-pointer opacity-0" />
     </span>

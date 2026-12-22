@@ -77,7 +77,7 @@ export default function Lightbox({
       }}
       onKeyDown={onKeyDown}
       onClick={onBackdrop}
-      className="m-auto h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-navy-950/80 sm:h-auto sm:w-[min(64rem,94vw)]"
+      className="m-auto h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-navy-950/80 sm:h-fit sm:w-[min(64rem,94vw)]"
     >
       {/* Phones: the photo takes the whole screen, on a dark ground. Wider: a white frame.
           It is its own element, so only the real backdrop (the dialog itself) closes on click. */}

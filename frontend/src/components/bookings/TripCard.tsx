@@ -86,13 +86,13 @@ export default function TripCard({ booking: b, onEdited, onCancelled }: {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <DateBlock label="Nhận phòng" date={b.checkIn} time={`từ ${place?.checkInTime ?? '14:00'}`} />
               <ArrowRight aria-hidden className="size-5 shrink-0 text-faint max-sm:hidden" strokeWidth={1.8} />
               <DateBlock label="Trả phòng" date={b.checkOut} time={`trước ${place?.checkOutTime ?? '12:00'}`} />
             </div>
-            <div className="flex flex-1 items-center justify-between gap-3">
-              <p className="flex gap-3 text-sm text-ink">
+            <div className="flex flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <p className="flex gap-3 whitespace-nowrap text-sm text-ink">
                 <span className="flex items-center gap-1">
                   <Moon aria-hidden className="size-4 text-muted" strokeWidth={1.8} />
                   {nightsBetween(b.checkIn, b.checkOut)} đêm

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import type { RoomFilters } from '../lib/filters'
+import { cx } from '../lib/cx'
 import { PROVINCES, addDays, formatVnd, todayVn } from '../lib/format'
 import { LAST_DATE, checkOutFor, stayProblem } from '../lib/stay'
 import GuestStepper from './home/GuestStepper'
@@ -26,9 +27,16 @@ export function priceLabel(f: RoomFilters): string {
 
 const control = 'w-full bg-transparent text-base sm:text-sm font-medium text-ink focus:outline-none'
 
-function Slot({ label, wide, children }: { label: string; wide?: boolean; children: ReactNode }) {
+/** Bề ngang một ô khi bộ lọc xếp hai cột (điện thoại). 'half-or-full': màn 320px thì chiếm cả hàng, kẻo cắt chữ. */
+const WIDTHS = {
+  half: '',
+  'half-or-full': 'max-[359px]:col-span-2',
+  full: 'col-span-2 lg:col-span-1',
+}
+
+function Slot({ label, width = 'half', children }: { label: string; width?: keyof typeof WIDTHS; children: ReactNode }) {
   return (
-    <div className={`bg-white px-4 py-2.5 focus-within:bg-mist-100 ${wide ? 'col-span-2 lg:col-span-1' : ''}`}>
+    <div className={cx('bg-white px-4 py-2.5 focus-within:bg-mist-100', WIDTHS[width])}>
       <span aria-hidden className="block text-xs font-medium text-muted">
         {label}
       </span>
@@ -71,7 +79,7 @@ export default function SearchFilters({ filters, onChange }: { filters: RoomFilt
   return (
     <form onSubmit={(e) => e.preventDefault()} aria-label="Bộ lọc tìm phòng">
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-[0_4px_20px_-8px_rgba(11,42,91,0.12)] lg:grid-cols-5">
-        <Slot label="Điểm đến" wide>
+        <Slot label="Điểm đến" width="full">
           <select aria-label="Điểm đến" value={filters.province ?? ''} onChange={(e) => onChange({ province: e.target.value })} className={`${control} -ml-1`}>
             <option value="">Tất cả</option>
             {PROVINCES.map((p) => (
@@ -101,7 +109,7 @@ export default function SearchFilters({ filters, onChange }: { filters: RoomFilt
             className={control}
           />
         </Slot>
-        <Slot label="Số khách">
+        <Slot label="Số khách" width="half-or-full">
           <GuestStepper
             value={guests}
             onChange={(v) => {
@@ -110,7 +118,7 @@ export default function SearchFilters({ filters, onChange }: { filters: RoomFilt
             }}
           />
         </Slot>
-        <Slot label="Giá mỗi đêm">
+        <Slot label="Giá mỗi đêm" width="half-or-full">
           <select aria-label="Giá mỗi đêm" value={price} onChange={(e) => changePrice(e.target.value)} className={`${control} -ml-1`}>
             {PRICE_RANGES.map((r) => (
               <option key={r.value} value={r.value}>
