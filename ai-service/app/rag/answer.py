@@ -1,4 +1,4 @@
-"""Grounded answer generation: numbered context blocks, [n] citations, deduplicated sources."""
+"""Trả lời dựa trên các đoạn tài liệu tìm được, có đánh số [1], [2] để trích nguồn."""
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
@@ -20,20 +20,21 @@ class Source(BaseModel):
     homestay_id: int | None = None
 
 
-def _title(c: RetrievedChunk) -> str:
-    return str(c.metadata.get("title") or c.doc_id)
+def _title(chunk: RetrievedChunk) -> str:
+    return str(chunk.metadata.get("title") or chunk.doc_id)
 
 
 def format_context(chunks: list[RetrievedChunk]) -> str:
-    return "\n\n".join(f"[{i}] {_title(c)}\n{c.text}" for i, c in enumerate(chunks, 1))
+    return "\n\n".join(f"[{number}] {_title(chunk)}\n{chunk.text}" for number, chunk in enumerate(chunks, 1))
 
 
 def sources_from(chunks: list[RetrievedChunk]) -> list[Source]:
-    seen: dict[str, Source] = {}
-    for c in chunks:
-        if c.doc_id not in seen:
-            seen[c.doc_id] = Source(doc_id=c.doc_id, title=_title(c), homestay_id=c.metadata.get("homestay_id"))
-    return list(seen.values())
+    """Danh sách tài liệu gốc. Nhiều đoạn cùng một tài liệu thì chỉ tính một lần."""
+    sources: dict[str, Source] = {}
+    for chunk in chunks:
+        if chunk.doc_id not in sources:
+            sources[chunk.doc_id] = Source(doc_id=chunk.doc_id, title=_title(chunk), homestay_id=chunk.metadata.get("homestay_id"))
+    return list(sources.values())
 
 
 def generate_answer(llm: BaseChatModel, question: str, chunks: list[RetrievedChunk], history: list[BaseMessage]) -> AIMessage:
@@ -44,5 +45,5 @@ def generate_answer(llm: BaseChatModel, question: str, chunks: list[RetrievedChu
         *history[-ANSWER_HISTORY_WINDOW:],
         HumanMessage(f"Ngữ cảnh:\n{format_context(chunks)}\n\nCâu hỏi: {question}"),
     ]
-    out = llm.invoke(messages)
-    return out if isinstance(out, AIMessage) else AIMessage(str(out.content))
+    reply = llm.invoke(messages)
+    return reply if isinstance(reply, AIMessage) else AIMessage(str(reply.content))

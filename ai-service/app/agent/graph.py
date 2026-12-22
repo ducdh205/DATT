@@ -1,10 +1,11 @@
-"""Sơ đồ của trợ lý. Mỗi tin nhắn đi qua:
+"""Sơ đồ của trợ lý. Mỗi tin nhắn đi qua input_guard → router, rồi vào một trong bốn nhánh:
 
-    input_guard ─→ router ─┬→ chitchat ──────────────────────────────┐
-         │                 ├→ out_of_scope ──────────────────────────┤
-         │                 ├→ rewrite → cache_lookup → retrieve → answer ─┤
-         │                 └→ agent ⇄ (confirm_gate → tools) ────────┤
-         └→ refuse ──────────────────────────────────────────────────┴→ output_guard → memory_update
+    chitchat       trò chuyện xã giao
+    out_of_scope   việc ngoài phạm vi, trả lời câu viết sẵn
+    knowledge      rewrite → cache_lookup → retrieve → answer   (cache có sẵn câu trả lời thì bỏ qua hai bước cuối)
+    action         agent → confirm_gate → tools → agent → ...   (lặp tới khi agent không gọi công cụ nữa)
+
+Cuối cùng mọi nhánh đều qua output_guard → memory_update. Tin nhắn không hợp lệ thì input_guard → refuse → output_guard.
 """
 
 from langgraph.checkpoint.base import BaseCheckpointSaver

@@ -1,4 +1,4 @@
-"""Settings of the ai-service, read once from the environment and the repo-root .env (get_settings())."""
+"""Cấu hình của ai-service, đọc một lần từ biến môi trường và file .env ở thư mục gốc."""
 
 import os
 from functools import lru_cache
@@ -6,10 +6,9 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# The monorepo keeps one .env at the repo root (ai-service/app/config.py → ../../.env).
 ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"
 
-# Provider SDKs read their keys from os.environ; values that only live in .env are exported once.
+# Thư viện của các nhà cung cấp tự tìm key trong os.environ, nên phải chép key từ .env sang đó.
 _EXPORTED_KEYS = (
     "GROQ_API_KEY",
     "OPENROUTER_API_KEY",
@@ -25,11 +24,11 @@ _EXPORTED_KEYS = (
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ROOT_ENV, env_file_encoding="utf-8", extra="ignore")
 
-    # LLM, as "provider:model" for init_chat_model; "fake:<text>" is a canned model for tests.
+    # LLM, viết dạng "nhà cung cấp:tên model" (xem app/llm.py)
     main_model: str = "openrouter:qwen/qwen3.8-27b"
     fast_model: str = "openrouter:openai/gpt-oss-20b"
     fallback_model: str | None = None
-    # Output cap; OpenRouter otherwise reserves the model maximum against the account credit.
+    # Giới hạn độ dài câu trả lời. Không đặt thì OpenRouter giữ trước số tiền ứng với độ dài tối đa của model.
     llm_max_tokens: int = 2048
 
     backend_url: str = "http://localhost:4000"
@@ -42,12 +41,12 @@ class Settings(BaseSettings):
 
     embed_model: str = "bge-m3"
     rerank_model: str = "BAAI/bge-reranker-v2-m3"
-    # Off by default: on CPU the reranker adds ~20 s per question and ~2 GB RAM for a small accuracy gain.
+    # Tắt mặc định: chạy trên CPU thì thêm khoảng 20 giây mỗi câu hỏi và 2 GB RAM, độ chính xác chỉ tăng ít.
     use_rerank: bool = False
     chunk_size: int = 512
     chunk_overlap: int = 64
 
-    # Provider keys (optional; exported to os.environ for the SDKs).
+    # Key của các nhà cung cấp, chỉ cần điền cái đang dùng
     groq_api_key: str | None = None
     openrouter_api_key: str | None = None
     openai_api_key: str | None = None
@@ -58,15 +57,15 @@ class Settings(BaseSettings):
     langsmith_project: str | None = None
 
 
-def _export_provider_keys(s: Settings) -> None:
+def _export_provider_keys(settings: Settings) -> None:
     for name in _EXPORTED_KEYS:
-        value = getattr(s, name.lower())
+        value = getattr(settings, name.lower())
         if value and not os.environ.get(name):
             os.environ[name] = value
 
 
 @lru_cache
 def get_settings() -> Settings:
-    s = Settings()  # type: ignore[call-arg]  # required fields come from the environment
-    _export_provider_keys(s)
-    return s
+    settings = Settings()  # type: ignore[call-arg]  # các trường bắt buộc lấy từ biến môi trường
+    _export_provider_keys(settings)
+    return settings

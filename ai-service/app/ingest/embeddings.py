@@ -1,4 +1,7 @@
-"""Dense embedders: local sentence-transformers models (free, CPU) plus a deterministic hash embedder for tests."""
+"""Đổi câu chữ thành vector: hai câu gần nghĩa thì vector gần nhau.
+
+Hệ thống dùng model bge-m3 chạy trên máy. Các model khác để so sánh trong eval/, HashEmbedder để test cho nhanh.
+"""
 
 from __future__ import annotations
 
@@ -11,10 +14,12 @@ from typing import Any, Literal, Protocol
 from langchain_core.embeddings import Embeddings
 
 EmbedderName = Literal["bge-m3", "e5-large", "vn-embedding", "hash"]
-QUERY_CACHE_SIZE = 1024  # a 1024-d vector as a tuple of Python floats is ~32 KB, so ~33 MB at most
+QUERY_CACHE_SIZE = 1024  # tối đa khoảng 33 MB
 
 
 class DenseEmbedder(Protocol):
+    """Bất kỳ lớp nào có các thuộc tính và hàm dưới đây đều dùng được."""
+
     name: str
     dim: int
 
@@ -24,7 +29,7 @@ class DenseEmbedder(Protocol):
 
 
 class SentenceTransformerEmbedder:
-    """Loads the model lazily on first use, so building one (e.g. to read its config) downloads nothing."""
+    """Model chỉ được nạp ở lần dùng đầu tiên."""
 
     def __init__(self, model_id: str, dim: int, query_prefix: str = "", doc_prefix: str = "", name: str | None = None):
         self.model_id = model_id
@@ -33,37 +38,39 @@ class SentenceTransformerEmbedder:
         self.doc_prefix = doc_prefix
         self.name = name or model_id
         self._model: Any = None
-        self._queries: OrderedDict[str, tuple[float, ...]] = OrderedDict()  # LRU of query vectors
+        self._queries: OrderedDict[str, tuple[float, ...]] = OrderedDict()  # vector của các câu hỏi gần đây
         self._lock = threading.Lock()
 
     def _encode(self, texts: list[str]) -> list[list[float]]:
         if self._model is None:
-            from sentence_transformers import SentenceTransformer  # heavy import
+            from sentence_transformers import SentenceTransformer  # import chậm nên chỉ import khi cần
 
             self._model = SentenceTransformer(self.model_id, device="cpu")
         vectors = self._model.encode(texts, batch_size=16, normalize_embeddings=True, show_progress_bar=False)
-        return [[float(x) for x in v] for v in vectors]
+        return [[float(number) for number in vector] for vector in vectors]
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        return self._encode([self.doc_prefix + t for t in texts]) if texts else []
+        if not texts:
+            return []
+        return self._encode([self.doc_prefix + text for text in texts])
 
     def embed_query(self, text: str) -> list[float]:
-        """Repeated questions reuse their vector: a query embedding costs ~220 ms of CPU on the single model
-        worker (app.inference), and FAQ-style traffic asks the same thing again and again."""
+        """Câu đã hỏi gần đây thì dùng lại vector, vì mỗi lần tính tốn khoảng 220 ms."""
         with self._lock:
-            if (hit := self._queries.get(text)) is not None:
-                self._queries.move_to_end(text)
-                return list(hit)
+            saved = self._queries.get(text)
+            if saved is not None:
+                self._queries.move_to_end(text)  # đánh dấu vừa dùng
+                return list(saved)
         vector = self._encode([self.query_prefix + text])[0]
         with self._lock:
             self._queries[text] = tuple(vector)
             if len(self._queries) > QUERY_CACHE_SIZE:
-                self._queries.popitem(last=False)
+                self._queries.popitem(last=False)  # bỏ câu lâu nhất không dùng
         return vector
 
 
 class HashEmbedder:
-    """Deterministic, L2-normalised pseudo-embedding from sha256 of the text. Tests only."""
+    """Vector giả tính từ mã băm của câu, chỉ dùng cho test: chạy ngay, không cần tải model."""
 
     def __init__(self, dim: int = 64):
         self.dim = dim
@@ -74,14 +81,14 @@ class HashEmbedder:
         counter = 0
         while len(raw) < self.dim:
             digest = hashlib.sha256(f"{counter}:{text}".encode("utf-8")).digest()
-            raw.extend((b - 127.5) / 127.5 for b in digest)
+            raw.extend((byte - 127.5) / 127.5 for byte in digest)
             counter += 1
         raw = raw[: self.dim]
-        norm = math.sqrt(sum(x * x for x in raw)) or 1.0
-        return [x / norm for x in raw]
+        length = math.sqrt(sum(number * number for number in raw)) or 1.0
+        return [number / length for number in raw]
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        return [self.embed_query(t) for t in texts]
+        return [self.embed_query(text) for text in texts]
 
 
 def make_embedder(name: EmbedderName) -> DenseEmbedder:
@@ -97,6 +104,8 @@ def make_embedder(name: EmbedderName) -> DenseEmbedder:
 
 
 class _LangchainAdapter(Embeddings):
+    """Bọc embedder của mình cho đúng kiểu mà thư viện langchain yêu cầu."""
+
     def __init__(self, inner: DenseEmbedder):
         self.inner = inner
 
@@ -107,5 +116,5 @@ class _LangchainAdapter(Embeddings):
         return self.inner.embed_query(text)
 
 
-def as_langchain(e: DenseEmbedder) -> Embeddings:
-    return _LangchainAdapter(e)
+def as_langchain(embedder: DenseEmbedder) -> Embeddings:
+    return _LangchainAdapter(embedder)

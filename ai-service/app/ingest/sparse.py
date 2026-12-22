@@ -1,7 +1,7 @@
-"""BM25-style sparse vectors for Vietnamese: syllable unigrams + bigrams, hashed with mmh3.
+"""Vector từ khóa (kiểu BM25) cho tiếng Việt: đếm số lần mỗi từ xuất hiện.
 
-Documents carry term frequencies; queries carry 1.0 per unique token. IDF is applied by Qdrant
-(sparse vector `bm25` with modifier IDF), so nothing here needs corpus statistics.
+Ví dụ "hồ bơi" cho ra các từ "hồ", "bơi" và cặp "hồ_bơi". Mỗi từ được đổi thành một con số bằng hàm băm mmh3.
+Qdrant tự giảm điểm những từ có trong quá nhiều tài liệu (IDF).
 """
 
 import re
@@ -17,14 +17,15 @@ _WORD = re.compile(r"\w+", re.UNICODE)
 
 def tokenize_vi(text: str) -> list[str]:
     syllables = _WORD.findall(normalize_text(text).lower())
-    return syllables + [f"{a}_{b}" for a, b in zip(syllables, syllables[1:])]
+    pairs = [f"{first}_{second}" for first, second in zip(syllables, syllables[1:])]
+    return syllables + pairs
 
 
 def _to_vector(counts: Counter) -> SparseVector:
-    merged: Counter = Counter()
-    for token, n in counts.items():
-        merged[mmh3.hash(token, signed=False)] += n  # hash collisions just add up
-    return SparseVector(indices=list(merged), values=[float(v) for v in merged.values()])
+    counts_by_hash: Counter = Counter()
+    for token, count in counts.items():
+        counts_by_hash[mmh3.hash(token, signed=False)] += count
+    return SparseVector(indices=list(counts_by_hash), values=[float(count) for count in counts_by_hash.values()])
 
 
 def encode_sparse_doc(text: str) -> SparseVector:
@@ -32,4 +33,4 @@ def encode_sparse_doc(text: str) -> SparseVector:
 
 
 def encode_sparse_query(text: str) -> SparseVector:
-    return _to_vector(Counter(dict.fromkeys(tokenize_vi(text), 1)))
+    return _to_vector(Counter(set(tokenize_vi(text))))  # trong câu hỏi, mỗi từ chỉ tính một lần

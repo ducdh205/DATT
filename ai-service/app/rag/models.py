@@ -1,4 +1,4 @@
-"""Retrieval data contracts shared by the RAG chain and the agent."""
+"""Các kiểu dữ liệu của phần tìm kiếm tài liệu."""
 
 from typing import Any
 
@@ -18,6 +18,8 @@ class SearchFilters(BaseModel):
 
 
 class RetrievedChunk(BaseModel):
+    """Một đoạn tài liệu tìm được."""
+
     chunk_id: str
     doc_id: str
     text: str

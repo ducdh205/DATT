@@ -1,4 +1,4 @@
-"""👍/👎 on an assistant answer, forwarded to the backend chat log (service key)."""
+"""Nhận đánh giá 👍/👎 của người dùng và chuyển sang backend để lưu."""
 
 from typing import Any, Literal
 
@@ -21,11 +21,11 @@ async def feedback(body: FeedbackRequest, http: Any = Depends(get_http)) -> dict
     if http is None:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="backend_unavailable")
     try:
-        r = await http.patch(f"/internal/chat-logs/{body.log_id}/feedback", json={"feedback": body.rating})
-    except httpx.HTTPError as e:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail="backend_unavailable") from e
-    if r.status_code == 404:
+        response = await http.patch(f"/internal/chat-logs/{body.log_id}/feedback", json={"feedback": body.rating})
+    except httpx.HTTPError as error:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail="backend_unavailable") from error
+    if response.status_code == 404:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="log_not_found")
-    if r.status_code >= 300:
+    if response.status_code >= 300:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail="backend_error")
     return {"ok": True}

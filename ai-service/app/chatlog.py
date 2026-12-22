@@ -1,4 +1,4 @@
-"""Per-turn run statistics and the chat log written to MySQL through the backend (POST /internal/chat-logs)."""
+"""Số liệu của một lượt chat, và việc lưu nhật ký chat vào MySQL qua backend."""
 
 import logging
 from dataclasses import dataclass, field
@@ -29,7 +29,7 @@ async def post_chat_log(
     answer: str,
     stats: RunStats,
 ) -> int | None:
-    """Never raises: a logging failure must not break the chat stream. Returns the log id, or None."""
+    """Trả về id của dòng nhật ký. Lưu không được thì chỉ ghi log và trả về None, không làm hỏng cuộc chat."""
     if client is None:
         return None
     body = {
@@ -47,11 +47,11 @@ async def post_chat_log(
         "cached": stats.cached,
     }
     try:
-        r = await client.post("/internal/chat-logs", json=body)
-        if r.status_code >= 300:
-            log.warning("chat log rejected by backend: %s %s", r.status_code, r.text[:200])
+        response = await client.post("/internal/chat-logs", json=body)
+        if response.status_code >= 300:
+            log.warning("chat log rejected by backend: %s %s", response.status_code, response.text[:200])
             return None
-        return int(r.json()["data"]["id"])
-    except (httpx.HTTPError, ValueError, KeyError, TypeError) as e:
-        log.warning("chat log failed: %s", e)
+        return int(response.json()["data"]["id"])
+    except (httpx.HTTPError, ValueError, KeyError, TypeError) as error:
+        log.warning("chat log failed: %s", error)
         return None

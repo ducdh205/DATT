@@ -1,4 +1,4 @@
-"""FastAPI entry point: builds the models, retriever, cache and LangGraph agent once at startup (lifespan)."""
+"""Điểm khởi động của ai-service."""
 
 import asyncio
 import logging
@@ -11,7 +11,10 @@ log = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Build the heavy objects once: Qdrant client, embedder, reranker (warmed up), Redis checkpointer/store, graph."""
+    """Tạo các thành phần nặng (model, kết nối, graph) một lần khi khởi động và đóng lại khi tắt.
+
+    Import đặt trong hàm vì các thư viện này nạp chậm: test không chạy lifespan thì không phải chờ.
+    """
     import httpx
     from qdrant_client import QdrantClient
 
@@ -25,33 +28,31 @@ async def lifespan(app: FastAPI):
     from app.rag.reranker import CrossEncoderReranker, IdentityReranker, Reranker
     from app.rag.retriever import HybridRetriever
 
-    s = get_settings()
-    embedder = make_embedder(s.embed_model)  # type: ignore[arg-type]
-    retriever = HybridRetriever(QdrantClient(url=s.qdrant_url), s.collection, embedder)
-    reranker: Reranker
-    if s.use_rerank:
-        reranker = CrossEncoderReranker(s.rerank_model)
-        reranker.rerank("khởi động", [RetrievedChunk(chunk_id="w#0", doc_id="w", text="khởi động", score=0.0)], top_n=1)  # load model now
-    else:
-        reranker = IdentityReranker()  # keep the hybrid search order, no model to load
+    settings = get_settings()
+    embedder = make_embedder(settings.embed_model)  # type: ignore[arg-type]
+    reranker: Reranker = CrossEncoderReranker(settings.rerank_model) if settings.use_rerank else IdentityReranker()
+
+    # Chạy thử một lần để model được nạp ngay bây giờ, người dùng đầu tiên không phải chờ.
     embedder.embed_query("khởi động")
-    checkpointer, store = await asyncio.gather(make_checkpointer(s.redis_url), make_store(s.redis_url))  # independent Redis setups
-    cache = RedisSemanticCache(s.redis_url, embedder)
+    reranker.rerank("khởi động", [RetrievedChunk(chunk_id="w#0", doc_id="w", text="khởi động", score=0.0)], top_n=1)
+
+    checkpointer, store = await asyncio.gather(make_checkpointer(settings.redis_url), make_store(settings.redis_url))
+    cache = RedisSemanticCache(settings.redis_url, embedder)
     deps = GraphDeps(
         main_llm=get_chat_model("main"),
         fast_llm=get_chat_model("fast"),
-        retriever=retriever,
+        retriever=HybridRetriever(QdrantClient(url=settings.qdrant_url), settings.collection, embedder),
         reranker=reranker,
-        backend_url=s.backend_url,
+        backend_url=settings.backend_url,
         cache=cache,
     )
     app.state.graph = build_graph(deps, checkpointer, store)
     app.state.cache = cache
     app.state.embedder = embedder
-    app.state.http = httpx.AsyncClient(base_url=s.backend_url, headers={"X-Service-Key": s.service_key}, timeout=10)
+    app.state.http = httpx.AsyncClient(base_url=settings.backend_url, headers={"X-Service-Key": settings.service_key}, timeout=10)
     log.info("ai-service ready")
     try:
-        yield
+        yield  # ai-service phục vụ ở đây, tới khi được yêu cầu tắt
     finally:
         await app.state.http.aclose()
         await close_persistence(checkpointer, store)
