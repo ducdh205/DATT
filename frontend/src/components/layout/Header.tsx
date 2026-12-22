@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { BedDouble, CalendarCheck, ClipboardCheck, Compass, Inbox, LayoutDashboard, ShieldCheck, Star, type LucideIcon } from 'lucide-react'
+import { BedDouble, CalendarCheck, ClipboardCheck, Compass, Inbox, LayoutDashboard, ShieldCheck, Star, Wallet, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { apiFetch } from '../../lib/api'
@@ -13,7 +13,7 @@ import AccountArea from './AccountArea'
 import Logo from './Logo'
 
 /** Mục nào hiện cho vai trò nào. `anon` là khách chưa đăng nhập. */
-type NavItem = { to: string; label: string; icon: LucideIcon; roles: (Role | 'anon')[]; end?: boolean }
+type NavItem = { to: string; label: string; icon: LucideIcon; roles: (Role | 'anon')[]; end?: boolean; wideOnly?: boolean }
 
 const NAV: NavItem[] = [
   { to: SEARCH_PATH, label: 'Tìm phòng', icon: Compass, roles: ['anon', 'guest', 'host', 'admin'] },
@@ -23,6 +23,8 @@ const NAV: NavItem[] = [
   { to: '/host/bookings', label: 'Đơn đặt', icon: Inbox, roles: ['host'] },
   { to: '/host/approvals', label: 'Yêu cầu', icon: ClipboardCheck, roles: ['host'] },
   { to: '/host/reviews', label: 'Đánh giá', icon: Star, roles: ['host'] },
+  // Menu hẹp không đủ chỗ cho mục thứ bảy; trang Tổng quan luôn có nút dẫn tới đây.
+  { to: '/host/revenue', label: 'Doanh thu', icon: Wallet, roles: ['host'], wideOnly: true },
   { to: '/admin', label: 'Quản trị', icon: ShieldCheck, roles: ['admin'] },
 ]
 
@@ -79,6 +81,7 @@ export default function Header({ overlay, landing, wide }: { overlay: boolean; l
                   'relative flex min-h-11 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-xl px-1.5 text-[11px] leading-none',
                   'lg:min-h-0 lg:flex-row lg:gap-1.5 lg:px-3 lg:py-1.5 lg:text-sm lg:leading-normal',
                   isHost && 'max-lg:flex-1',
+                  item.wideOnly && 'max-xl:hidden',
                   isHost && item.to === SEARCH_PATH && 'max-lg:hidden', // ít dùng khi quản lý nhà, nhường chỗ cho mục khác
                   linkColors(overlay, isActive),
                 )

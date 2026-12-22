@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ActionNotice from '../../components/host/ActionNotice'
@@ -42,14 +43,23 @@ export default function HostOverviewPage() {
     <div>
       <PageTitle
         actions={
-          <Select aria-label="Homestay" value={homestayId} onChange={(e) => setParam('homestayId', e.target.value)} className="sm:w-64">
-            <option value="">Tất cả homestay</option>
-            {mine?.map((homestay) => (
-              <option key={homestay.id} value={homestay.id}>
-                {homestay.name}
-              </option>
-            ))}
-          </Select>
+          <div className="flex gap-2 max-sm:w-full">
+            <Select aria-label="Homestay" value={homestayId} onChange={(e) => setParam('homestayId', e.target.value)} className="sm:w-64">
+              <option value="">Tất cả homestay</option>
+              {mine?.map((homestay) => (
+                <option key={homestay.id} value={homestay.id}>
+                  {homestay.name}
+                </option>
+              ))}
+            </Select>
+            <Link
+              to={`/host/revenue${homestayId ? `?homestayId=${homestayId}` : ''}`}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-silver-200 bg-white px-4 py-2 text-sm font-semibold text-navy-900 hover:bg-mist-100"
+            >
+              <Wallet aria-hidden className="size-4" strokeWidth={1.8} />
+              Doanh thu
+            </Link>
+          </div>
         }
       >
         Hôm nay{board ? `, ${formatDayMonth(board.date)}` : ''}

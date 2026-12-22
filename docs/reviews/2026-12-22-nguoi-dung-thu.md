@@ -185,7 +185,7 @@ Cả 15 mục đã sửa: 2 mục ở nhóm B, 13 mục trên nhánh `fix/loi-nh
 
 ## D. Tính năng người dùng thật cần mà chưa có
 
-- Chủ nhà: chặn vài ngày, nhập đơn khách gọi điện, xem doanh thu.
+- ✔ Chủ nhà: chặn vài ngày, nhập đơn khách gọi điện, xem doanh thu. Đã làm ngày 23/12/2026.
 - Admin: kênh khiếu nại, nhật ký thao tác, doanh thu theo chủ nhà/tỉnh/tháng, xuất Excel, trang hồ sơ người dùng.
 
 ## Phần chạy tốt

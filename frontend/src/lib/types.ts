@@ -173,6 +173,16 @@ export type HostCalendar = {
   }[]
 }
 
+/** Tổng của một nhóm đơn. upcomingRevenue: phần trong revenue của những đơn khách chưa nhận phòng. */
+export type RevenueTotals = { revenue: number; upcomingRevenue: number; bookings: number }
+
+/** GET /stats/host */
+export type HostStats = RevenueTotals & {
+  occupancyRate: number
+  byMonth: (RevenueTotals & { month: string })[]
+  byHomestay: (RevenueTotals & { id: number; name: string })[]
+}
+
 /** GET /host/rooms item; meta.summary carries the counts. */
 export type HostRoom = Room & { homestay: { id: number; name: string }; coverImage: string | null }
 export type RoomSummary = { total: number; active: number; inactive: number }

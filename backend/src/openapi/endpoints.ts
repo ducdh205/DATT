@@ -97,7 +97,7 @@ export const endpoints: Endpoint[] = [
   { method: 'post', path: '/api/v1/reviews', tag: 'reviews', summary: 'Khách đánh giá đơn đã hoàn thành (mỗi đơn một lần)', auth: 'guest', body: createReviewSchema, status: 201, errors: ['400 BOOKING_NOT_COMPLETED', '409 REVIEW_EXISTS'] },
   { method: 'patch', path: '/api/v1/reviews/{id}', tag: 'reviews', summary: 'Khách sửa đánh giá của mình, tới khi chủ nhà trả lời hoặc admin ẩn', auth: 'guest', params: idParams, body: updateReviewSchema, errors: ['404 NOT_FOUND', '409 REVIEW_LOCKED'] },
   { method: 'put', path: '/api/v1/reviews/{id}/reply', tag: 'reviews', summary: 'Chủ nhà trả lời đánh giá (gửi lần nữa là sửa)', auth: 'host|admin', params: idParams, body: replySchema },
-  { method: 'get', path: '/api/v1/stats/host', tag: 'stats', summary: 'Doanh thu, số đơn, công suất phòng theo tháng (đơn confirmed + completed; tối đa 366 ngày)', auth: 'host|admin', query: hostStatsRange },
+  { method: 'get', path: '/api/v1/stats/host', tag: 'stats', summary: 'Doanh thu, số đơn, công suất phòng, chia theo tháng và theo homestay (đơn confirmed + checked_in + completed; upcomingRevenue là phần của đơn confirmed; tối đa 366 ngày)', auth: 'host|admin', query: hostStatsRange },
 
   { method: 'get', path: '/api/v1/knowledge-docs', tag: 'knowledge-docs', summary: 'Danh sách tài liệu tri thức', auth: 'admin', query: listKnowledgeDocsQuery },
   { method: 'get', path: '/api/v1/knowledge-docs/{id}', tag: 'knowledge-docs', summary: 'Chi tiết tài liệu', auth: 'admin', params: idParams },

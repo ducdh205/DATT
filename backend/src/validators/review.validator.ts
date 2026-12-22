@@ -27,7 +27,7 @@ export const replySchema = z.object({ reply: z.string().trim().min(1).max(1000) 
 const MAX_STATS_DAYS = 366;
 
 /** Phần khung, dùng cho tài liệu OpenAPI. hostStatsQuery bên dưới thêm bước kiểm tra khoảng ngày. */
-export const hostStatsRange = z.object({ from: dateString, to: dateString });
+export const hostStatsRange = z.object({ from: dateString, to: dateString, homestayId: z.coerce.number().int().positive().optional() });
 
 export const hostStatsQuery = hostStatsRange
   .refine(({ from, to }) => dateOnly(to) >= dateOnly(from), { message: 'to phải không trước from', path: ['to'] })
