@@ -53,7 +53,8 @@ export default function ChatWidget() {
     if (!pending || loading) return
     const q = takePending()
     if (!q) return
-    if (streaming) setDraft(q)
+    // Khách có thể đang gõ dở một tin: nối câu hỏi vào sau, không xóa mất tin đó.
+    if (streaming) setDraft((typed) => (typed.trim() ? `${typed}\n${q}` : q))
     else send(q)
   }, [pending, loading, streaming, send, takePending])
 

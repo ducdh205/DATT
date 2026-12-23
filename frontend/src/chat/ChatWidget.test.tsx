@@ -221,6 +221,16 @@ describe('ChatWidget (Đức)', () => {
     expect(chatCalls(spy)).toHaveLength(1)
   })
 
+  it('ask() while Đức is still answering keeps the message being typed', async () => {
+    mockApi({ 'POST /ai/chat': () => new Promise<Response>(() => {}) })
+    renderWithProbe()
+    await userEvent.click(await screen.findByRole('button', { name: 'probe-1' }))
+    const messageBox = within(screen.getByRole('dialog', { name: 'Trợ lý Đức' })).getByLabelText('Tin nhắn')
+    await userEvent.type(messageBox, 'Có bếp không?')
+    await userEvent.click(screen.getByRole('button', { name: 'probe-2' }))
+    await waitFor(() => expect(messageBox).toHaveValue('Có bếp không?\nĐà Lạt 2 người'))
+  })
+
   it('ask() while the saved conversation is loading sends after it loaded, and the question stays', async () => {
     localStorage.setItem('chat:anon', 'tA')
     let release: (r: Response) => void = () => {}
