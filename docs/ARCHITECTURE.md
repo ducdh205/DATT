@@ -100,7 +100,7 @@ graph TD;
 |---|---|
 | `input_guard` | chặn prompt injection, nội dung độc hại; làm sạch tin nhắn (`agent/guardrails.py`) |
 | `router` | model nhanh phân loại `chitchat` / `knowledge` / `action` / `out_of_scope`; gắn `intent` vào trace |
-| `rewrite` → `cache_lookup` → `retrieve` → `answer` | nhánh RAG: viết lại câu hỏi, tra semantic cache, hybrid search (dense bge-m3 + BM25) + rerank, trả lời có trích nguồn |
+| `rewrite` → `cache_lookup` → `retrieve` → `answer` | nhánh RAG: viết lại câu hỏi, tra semantic cache, hybrid search (dense bge-m3 + BM25) lấy 20 đoạn rồi giữ 5 đoạn đầu, trả lời có trích nguồn. Bước rerank mặc định **tắt** vì chậm trên CPU; bật bằng `USE_RERANK=true` |
 | `agent` ⇄ `tools` | ReAct trên model chính; tool đọc chạy thẳng, tool ghi đi qua `confirm_gate` |
 | `confirm_gate` | `interrupt()` chờ người dùng xác nhận thao tác ghi; hủy thì báo lại cho agent |
 | `output_guard` | chặn lộ system prompt (canary), che JWT, gắn cờ số tiền không có trong bằng chứng (giá bịa) |
@@ -120,7 +120,8 @@ bộ của chủ nhà, backend cho phép trên mọi homestay.
 | `create_homestay`, `update_homestay`, `create_room`, `update_room`, `delete_room`, `confirm_booking`, `reject_booking` | | | ✓ | ✓ |
 
 Homestay tạo mới (kể cả qua chat) ở trạng thái `pending_review` và sinh một `approval_request` cho admin duyệt; chỉ khi
-được duyệt mới đưa vào chỉ mục tìm kiếm. Hủy đơn sát ngày cũng thành yêu cầu chờ chủ nhà duyệt.
+được duyệt mới đưa vào chỉ mục tìm kiếm. Hủy đơn đã quá hạn miễn phí và đổi ngày
+đơn đã xác nhận cũng thành yêu cầu chờ chủ nhà duyệt.
 
 ## 5. Quan sát và đánh giá
 

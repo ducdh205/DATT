@@ -8,7 +8,7 @@ Hệ thống cho thuê homestay có trợ lý AI (RAG + agent LangGraph gọi AP
 
 ## Chạy nhanh toàn bộ hệ thống (Docker, 4 lệnh)
 
-Cần Docker Engine + compose plugin, khoảng 8 GB RAM trống và 10 GB đĩa (image + model bge-m3, reranker).
+Cần Docker Engine + compose plugin, khoảng 8 GB RAM trống và 10 GB đĩa (image + model bge-m3). Bật thêm reranker (`USE_RERANK=true`) thì cần thêm khoảng 2 GB RAM.
 
 ```bash
 cp .env.example .env    # rồi điền OPENROUTER_API_KEY hoặc GROQ_API_KEY, SEED_ADMIN_PASSWORD, đổi JWT_SECRET và SERVICE_KEY
@@ -33,7 +33,7 @@ xdg-open http://localhost 2>/dev/null || echo "mở http://localhost"
 bash infra/smoke.sh http://localhost
 ```
 
-Lần đầu ai-service tải bge-m3 và bge-reranker-v2-m3 (khoảng 4,5 GB) nên có thể chưa healthy trong 10–15 phút. Nếu file tải trong volume `hf_cache` đứng yên lâu (mạng chập chờn làm kết nối treo), chạy `docker compose ... restart ai-service` (cùng các cờ `--env-file`/`-f` như trên) để tải tiếp từ chỗ dở, rồi chạy lại bước 3.
+Lần đầu ai-service tải model bge-m3 (khoảng 2,2 GB; bật reranker thì tải thêm bge-reranker-v2-m3, cũng khoảng 2,2 GB) nên có thể chưa healthy trong 10–15 phút. Nếu file tải trong volume `hf_cache` đứng yên lâu (mạng chập chờn làm kết nối treo), chạy `docker compose ... restart ai-service` (cùng các cờ `--env-file`/`-f` như trên) để tải tiếp từ chỗ dở, rồi chạy lại bước 3.
 
 Grafana ở `http://localhost/grafana` (admin / `admin`). Bản production trên VPS dùng image từ GHCR và HTTPS: xem [docs/DEPLOY.md](docs/DEPLOY.md).
 
@@ -56,6 +56,7 @@ Admin đăng nhập vào khu `/admin`: tổng quan số liệu, khóa/mở khóa
 | `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `DATABASE_URL`, `DATABASE_URL_TEST` | MySQL (compose tự đặt `DATABASE_URL` nội bộ) |
 | `JWT_SECRET`, `SERVICE_KEY` | ký JWT; khóa ai-service ↔ backend (webhook, chat log) |
 | `OPENROUTER_API_KEY` / `GROQ_API_KEY`, `MAIN_MODEL`, `FAST_MODEL`, `FALLBACK_MODEL` | LLM, dạng `openrouter:<model>` hoặc `groq:<model>` |
+| `USE_RERANK` | bật bước chấm lại kết quả tìm kiếm; mặc định `false` vì chậm thêm khoảng 20 giây mỗi câu hỏi trên CPU |
 | `BACKEND_URL`, `AI_SERVICE_URL`, `REDIS_URL`, `QDRANT_URL` | địa chỉ dịch vụ khi chạy dev (compose tự đặt khi chạy Docker) |
 | `LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT` | tracing LangSmith (tùy chọn) |
 | `SEED_ADMIN_PASSWORD` | mật khẩu admin khi seed |
